@@ -25,11 +25,13 @@ export interface Framing {
   centre: THREE.Vector3;
   /** Radius of a sphere holding every key pose, in metres. */
   radius: number;
+  /** The box the sphere holds, for a tighter fit. */
+  box: THREE.Box3;
 }
 
 const LOAD_SPRING: SpringSpec = { freq: 3.2, damping: 0.72 };
 
-/** Centre and radius that contain every key pose, for framing a camera. */
+/** Centre, radius and box that contain every key pose, for framing a camera. */
 export function framingOf(m: Motion): Framing {
   const box = new THREE.Box3();
   const p = new THREE.Vector3();
@@ -39,16 +41,17 @@ export function framingOf(m: Motion): Framing {
   }
   box.expandByPoint(p.set(box.min.x, 0, box.min.z)); // keep the floor contact in view
   box.expandByScalar(0.16);
-  return { centre: box.getCenter(new THREE.Vector3()), radius: Math.max(box.getSize(p).length() / 2, 0.6) };
+  return { centre: box.getCenter(new THREE.Vector3()), radius: Math.max(box.getSize(p).length() / 2, 0.6), box };
 }
 
 /**
- * Grows a framing to show the equipment around the body, up to 0.8 m
- * past the poses: enough for a bench end or a pulley tower, not a whole rig.
+ * Grows a framing to show the equipment around the body, up to 0.45 m
+ * past the poses: the bench and handles in full, a rack or pulley tower
+ * cropped rather than shrinking the body to fit it.
  */
 function withEquipment(f: Framing, parts: Built[]): Framing {
-  const box = new THREE.Box3().setFromCenterAndSize(f.centre, new THREE.Vector3().setScalar((f.radius * 2) / Math.sqrt(3)));
-  const reach = box.clone().expandByScalar(0.8);
+  const box = f.box.clone();
+  const reach = box.clone().expandByScalar(0.45);
   const eq = new THREE.Box3();
   for (const p of parts) {
     p.object.updateMatrixWorld(true);
@@ -57,7 +60,7 @@ function withEquipment(f: Framing, parts: Built[]): Framing {
   if (eq.isEmpty()) return f;
   box.union(eq.intersect(reach));
   const size = box.getSize(new THREE.Vector3());
-  return { centre: box.getCenter(new THREE.Vector3()), radius: Math.max(f.radius, size.length() / 2) };
+  return { centre: box.getCenter(new THREE.Vector3()), radius: Math.max(f.radius, size.length() / 2), box };
 }
 
 export class GymScene {

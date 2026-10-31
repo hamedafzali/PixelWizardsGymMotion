@@ -200,7 +200,7 @@ const TRUNK: { c: V3; r: V3; pelvic: boolean }[] = [
 ];
 
 /** How deep a limb point of radius `r` sits inside the trunk (0 when clear). */
-function trunkDepth(p: V3, r: number, pelvis: V3, f: Frame, pf: Frame): number {
+export function trunkDepth(p: V3, r: number, pelvis: V3, f: Frame, pf: Frame): number {
   let depth = 0;
   for (const e of TRUNK) {
     const fr = e.pelvic ? pf : f;

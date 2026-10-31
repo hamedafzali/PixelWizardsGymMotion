@@ -11,3 +11,4 @@ export { solve, anchorPoint, BODY, frameOf, KNEE_FLOOR, type Skeleton } from "./
 export { sample, cycleLength, peakTime, lerpPose, type Frame } from "./timeline.js";
 export { phasesOf, checkPhases, positionsOf, withTempo, TEMPO_PHASES, type ResolvedPhase } from "./phases.js";
 export { Spring, type SpringSpec } from "./spring.js";
+export { auditMotion, centreOfMass, jointAngles, RANGES, AUDIT_KEYS, AUDIT_NOTICE, type AuditResult, type JointAngles } from "./audit.js";

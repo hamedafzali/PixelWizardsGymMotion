@@ -1039,7 +1039,7 @@ function mountainClimber(): Motion {
     head: -15,
     hands: pair((_, s) => [s * 0.3, 0.03, 0.02]),
     feet: [left ? tuck(0) : back(0), left ? back(1) : tuck(1)],
-    kneePole: pair(() => [0, -1, 0.3]),
+    kneePole: pair(() => [0, -0.4, 1]),
     toes: pair(() => [0, -0.85, -0.5]),
   });
   return loop([pose(true), pose(false)], 0.9, ["Drive knees", "Drive knees"]);

@@ -62,7 +62,11 @@ const DEFAULT_YAW = 50;
 const YAW_SPRING = { freq: 1.4, damping: 1 };
 
 /** Where the camera looks before the first exercise is shown: a standing figure's height. */
-const EMPTY_FRAMING = { centre: new THREE.Vector3(0, 0.9, 0), radius: 1.1 };
+const EMPTY_FRAMING = { centre: new THREE.Vector3(0, 0.9, 0), radius: 1.1, box: new THREE.Box3(new THREE.Vector3(-0.45, 0, -0.4), new THREE.Vector3(0.45, 1.85, 0.4)) };
+// Khronos PBR Neutral keeps skin and powder-coat hues as lit, where ACES
+// shifts and desaturates them; three.js added it in r162.
+const NEUTRAL = "NeutralToneMapping" in THREE;
+const EXPOSURE = NEUTRAL ? 1.6 : 1.15;
 
 const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -90,6 +94,8 @@ export class GymViewer {
   private drag: { x: number; yaw: number; id: number } | null = null;
   private cleanups: (() => void)[] = [];
   private key!: THREE.DirectionalLight;
+  private fill!: THREE.DirectionalLight;
+  private fit = { key: "", d: 0 };
   private fog!: THREE.Fog;
   private composer: EffectComposer | null = null;
   private ao: GTAOPass | null = null;
@@ -113,8 +119,8 @@ export class GymViewer {
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: "low-power" });
     this.renderer.setClearColor(options.background ?? PALETTE.background);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.15;
+    this.renderer.toneMapping = NEUTRAL ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = EXPOSURE;
     this.renderer.shadowMap.enabled = options.shadows ?? true;
     // Plain PCF honours shadow.radius, so shadows get a soft penumbra.
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -252,8 +258,8 @@ export class GymViewer {
   private lights() {
     const s = this.three;
     const bg = this.opts.background ?? PALETTE.background;
-    s.add(new THREE.HemisphereLight("#E4E8FF", "#1E2448", 0.25));
-    const key = new THREE.DirectionalLight("#ffffff", 2.1);
+    s.add(new THREE.HemisphereLight("#E4E8FF", "#2A3050", 0.4));
+    const key = new THREE.DirectionalLight("#FFF8F0", 2.1);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
     key.shadow.radius = 4;
@@ -261,9 +267,13 @@ export class GymViewer {
     key.shadow.bias = -0.0003;
     key.shadow.normalBias = 0.01;
     this.key = key;
+    // Fill from the other front side lifts the key's shadow side, so faces
+    // and the far arm read instead of going black.
+    const fill = new THREE.DirectionalLight("#FFEFE4", 0.55);
+    this.fill = fill;
     const rim = new THREE.DirectionalLight("#B8C4FF", 0.8);
     rim.position.set(2.8, 2.2, -2.6);
-    s.add(key, key.target, rim);
+    s.add(key, key.target, fill, fill.target, rim);
 
     // Rubber tile floor that fades into the background instead of ending.
     const tex = floorTexture();
@@ -277,7 +287,7 @@ export class GymViewer {
     s.add(floor);
     // Fog is tone mapped like every lit surface; pre-invert the curve so the
     // floor fades into exactly the requested background colour.
-    this.fog = new THREE.Fog(untoneMapped(new THREE.Color(bg), this.renderer.toneMappingExposure), 4, 10);
+    this.fog = new THREE.Fog(untoneMapped(new THREE.Color(bg), EXPOSURE), 4, 10);
     s.fog = this.fog;
     this.cleanups.push(() => {
       tex.dispose();
@@ -290,7 +300,7 @@ export class GymViewer {
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     const studio = studioScene();
     s.environment = pmrem.fromScene(studio, 0.03).texture;
-    s.environmentIntensity = 0.55;
+    s.environmentIntensity = 0.7;
     studio.traverse((o) => {
       if (o instanceof THREE.Mesh) {
         o.geometry.dispose();
@@ -324,26 +334,30 @@ export class GymViewer {
     this.ao = ao;
   }
 
-  /** Keeps the key light's shadow tight around the exercise. */
+  /** Aims the key and fill at the exercise and keeps the key's shadow tight round it. */
   private fitShadow() {
     if (!this.scene) return;
     const { centre, radius } = this.scene.framing;
     const r = radius + 0.7;
     this.key.target.position.copy(centre);
-    this.key.position.copy(centre).add(new THREE.Vector3(-2.6, 4, 2.2));
+    // High, as a studio key: shadows pool under the body rather than streak away.
+    this.key.position.copy(centre).add(new THREE.Vector3(-1.8, 6, 2));
+    this.fill.target.position.copy(centre);
+    this.fill.position.copy(centre).add(new THREE.Vector3(3, 1.4, 3.2));
     Object.assign(this.key.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 0.5, far: 12 });
     this.key.shadow.camera.updateProjectionMatrix();
   }
 
   private placeCamera() {
-    const { centre, radius } = this.scene?.framing ?? EMPTY_FRAMING;
+    const framing = this.scene?.framing ?? EMPTY_FRAMING;
+    const { centre, radius } = framing;
     const cam = this.scene?.spec.camera;
     const pitch = THREE.MathUtils.degToRad(cam?.pitch ?? 14);
     const y = THREE.MathUtils.degToRad(this.yaw.value);
-    // Fit the bounding sphere in the narrower of the two fields of view.
-    const vHalf = THREE.MathUtils.degToRad(FOV / 2);
-    const half = Math.min(vHalf, Math.atan(Math.tan(vHalf) * this.camera.aspect));
-    const d = (radius / Math.sin(half)) * (cam?.zoom ?? 1) * 1.02;
+    // The fit only changes with the framing, pitch or shape of the view.
+    const key = `${framing.box.min.toArray()}${framing.box.max.toArray()}${pitch}${this.camera.aspect}`;
+    if (this.fit.key !== key) this.fit = { key, d: fitDistance(framing.box, centre, pitch, this.camera.aspect) };
+    const d = this.fit.d * (cam?.zoom ?? 1);
     this.camera.position.set(
       centre.x + d * Math.sin(y) * Math.cos(pitch),
       centre.y + d * Math.sin(pitch),
@@ -476,13 +490,60 @@ function aces([r, g, b]: number[], exposure: number) {
   ].map((v) => Math.min(1, Math.max(0, v)));
 }
 
-/** The linear colour that ACES maps onto `target`, found by fixed-point iteration. */
+// Khronos PBR Neutral as three.js applies it, in linear RGB.
+const NEUTRAL_START = 0.76;
+function neutral(rgb: number[], exposure: number) {
+  let c = rgb.map((v) => v * exposure);
+  const x = Math.min(...c);
+  const offset = x < 0.08 ? x - 6.25 * x * x : 0.04;
+  c = c.map((v) => v - offset);
+  const peak = Math.max(...c);
+  if (peak < NEUTRAL_START) return c;
+  const d = 1 - NEUTRAL_START;
+  const top = 1 - (d * d) / (peak + d - NEUTRAL_START);
+  const g = 1 - 1 / (0.15 * (peak - top) + 1);
+  return c.map((v) => (v * top) / peak).map((v) => v + (top - v) * g);
+}
+
+/** The linear colour that the renderer's tone mapping maps onto `target`. */
 function untoneMapped(target: THREE.Color, exposure: number) {
   const t = [target.r, target.g, target.b];
+  // Below its shoulder Neutral only shifts every channel by the darkest one's
+  // offset, so it inverts exactly; elsewhere, fixed-point iteration.
+  if (NEUTRAL && Math.max(...t) < NEUTRAL_START) {
+    const lo = Math.min(...t);
+    const x = lo < 0.04 ? Math.sqrt(lo / 6.25) : lo + 0.04;
+    return new THREE.Color(...t.map((v) => (v + x - lo) / exposure));
+  }
+  const [curve, rate] = NEUTRAL ? [neutral, 0.9 / exposure] : [aces, 1.5];
   let c = [...t];
-  for (let n = 0; n < 40; n++) {
-    const m = aces(c, exposure);
-    c = c.map((v, j) => Math.max(1e-6, v + (t[j] - m[j]) * 1.5));
+  for (let n = 0; n < 60; n++) {
+    const m = curve(c, exposure);
+    c = c.map((v, j) => Math.max(1e-6, v + (t[j] - m[j]) * rate));
   }
   return new THREE.Color(c[0], c[1], c[2]);
+}
+
+/**
+ * Camera distance at which every corner of `box` is in view from any yaw at
+ * this pitch: tighter than its bounding sphere, and steady as the view orbits.
+ */
+function fitDistance(box: THREE.Box3, centre: THREE.Vector3, pitch: number, aspect: number) {
+  const tanV = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+  const tanH = tanV * aspect;
+  const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((k) =>
+    new THREE.Vector3(k & 1 ? box.max.x : box.min.x, k & 2 ? box.max.y : box.min.y, k & 4 ? box.max.z : box.min.z).sub(centre),
+  );
+  const back = new THREE.Vector3();
+  const right = new THREE.Vector3();
+  const up = new THREE.Vector3();
+  let d = 0;
+  for (let k = 0; k < 24; k++) {
+    const yaw = (k / 24) * Math.PI * 2;
+    back.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+    right.set(Math.cos(yaw), 0, -Math.sin(yaw));
+    up.crossVectors(back, right);
+    for (const c of corners) d = Math.max(d, c.dot(back) + (Math.abs(c.dot(right)) * 1.03) / tanH, c.dot(back) + (Math.abs(c.dot(up)) * 1.03) / tanV);
+  }
+  return d;
 }

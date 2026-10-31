@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Gym Motion snapshot</title>
+<script type="importmap">
+{ "imports": {
+  "three": "/node_modules/three/build/three.module.js",
+  "three/examples/jsm/": "/node_modules/three/examples/jsm/"
+} }
+</script>
+<style>
+  html, body, #stage { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0A1119; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script type="module">
+  // A bare, paused viewer for scripts/snapshots.mjs: `await snap(t)` poses
+  // the figure at `t` seconds and draws it, so a screenshot is repeatable.
+  import { cycleLength, DEVICE, EXERCISE_IDS, MOTIONS } from "../dist/index.js";
+  import { GymViewer } from "../dist/three/index.js";
+
+  const id = new URLSearchParams(location.search).get("id") ?? "e-legpress";
+  const viewer = new GymViewer(document.getElementById("stage"), {
+    spec: { ...MOTIONS[id], device: DEVICE[id] },
+    playing: false,
+    interactive: false,
+  });
+  window.ids = EXERCISE_IDS;
+  window.ready = viewer.ready.then(() => {
+    const m = viewer.scene.motion;
+    // Three stills per exercise: where it starts, half-way, and the working end
+    // (a quarter and a half of the way round for loops).
+    const cycle = cycleLength(m);
+    const peak = m.kind === "loop" ? cycle / 2 : viewer.scene.peakTime;
+    return [0, peak / 2, peak];
+  });
+  window.snap = async (t) => {
+    viewer.seek(t);
+    viewer.render();
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  };
+</script>
+</body>
+</html>

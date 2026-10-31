@@ -50,6 +50,8 @@
     "typecheck": "tsc --noEmit",
     "test": "npm run build && node --test \"test/*.test.mjs\"",
     "demo": "npm run build && node scripts/serve.mjs",
+    "audit": "npm run build && node scripts/audit.mjs",
+    "snapshots": "npm run build && node scripts/snapshots.mjs",
     "prepublishOnly": "npm test"
   },
   "keywords": [

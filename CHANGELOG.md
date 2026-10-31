@@ -32,3 +32,9 @@ First release.
   - `JOINTS` is the joint hierarchy with each joint's range; `RANGES` and the spine and neck ranges come from it.
   - The solver never folds an elbow or knee past its limit. The hack squat, calf raise, ab crunch machine, shoulder presses (and the Arnold's turn) and thruster rack were moved to stay within it.
   - `siteOf` and `sitesOf` give named places on the skin, each with its outward direction, for devices to meet.
+- Devices, where the machine leads and the body follows:
+  - A `Device` is data: surfaces the body rests on, handles, and a lever turning about a pivot with its pad on body sites.
+  - `fitDevice` sets one up for a body: adjustable pads move to meet it, the knees line up with the pivot, and the lever pad finds its place on the shin.
+  - `deviceMotion` solves the body at each lever angle, `poseIn` at any one, and `deviceParts` gives what to draw.
+  - The leg extension and seated leg curl are now `DEVICES` (`pattern: "machine"`). Each works the knee through a full range on bodies from 1.55 m to 1.95 m.
+  - A lever part can rest its roller on sites (`on`), on a rigid arm (`length`).

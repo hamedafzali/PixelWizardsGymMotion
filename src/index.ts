@@ -9,6 +9,7 @@ export { MOTIONS, MACHINE, DEVICE, EXERCISE_IDS, motionSpecFor, resolveMotion } 
 export { buildMotion, PATTERN_IDS } from "./patterns.js";
 export { solve, anchorPoint, BODY, frameOf, KNEE_FLOOR, type Skeleton } from "./rig.js";
 export { bodyOf, JOINTS, REFERENCE_HEIGHT, type Body, type BodySpec, type Joint, type JointAxis, type JointName, type Segments } from "./body.js";
+export { DEVICES, deviceMotion, deviceParts, fitDevice, poseIn, type Device, type DeviceName, type Fit, type Lever, type Surface } from "./device.js";
 export { siteOf, sitesOf, SITE_NAMES, type Site, type SiteName } from "./sites.js";
 export { sample, cycleLength, peakTime, lerpPose, type Frame } from "./timeline.js";
 export { phasesOf, checkPhases, positionsOf, withTempo, TEMPO_PHASES, type ResolvedPhase } from "./phases.js";

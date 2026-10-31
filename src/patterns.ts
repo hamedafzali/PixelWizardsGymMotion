@@ -2,6 +2,7 @@ import type { Motion, Params, PatternId, Pose, V3 } from "./types.js";
 import { ARM, BODY, LEG, STAND, chestOf, frameOf, hipOf, local, shoulderOf, sideSign, type Frame } from "./rig.js";
 import { add, comb, lerp, mid, mix, mul, norm, rad, sub } from "./vec.js";
 import { loopPhases, standardPhases } from "./phases.js";
+import { DEVICES, deviceMotion, type DeviceName } from "./device.js";
 
 // Movement patterns. Each one turns a handful of settings into a Motion.
 // ~30 patterns cover the whole library: a new exercise is a new set of
@@ -1338,6 +1339,19 @@ function cardio(p: Params): Motion {
   }
 }
 
+/** A rep in one of the DEVICES, fitted to the reference body: the machine leads and the body follows. */
+const fitted = new Map<DeviceName, Motion>();
+function machine(p: Params): Motion {
+  const name = str(p, "device", "legExtension" as DeviceName);
+  const device = DEVICES[name] ?? DEVICES.legExtension;
+  let m = fitted.get(name);
+  if (!m) {
+    const { fit: _, ...motion } = deviceMotion(device);
+    fitted.set(name, (m = motion));
+  }
+  return { ...m, phases: standardPhases("first", cues(p, device.cues), device.tempo) };
+}
+
 const PATTERNS: Record<PatternId, (p: Params) => Motion> = {
   squat,
   hinge,
@@ -1372,6 +1386,7 @@ const PATTERNS: Record<PatternId, (p: Params) => Motion> = {
   thruster,
   carry,
   cardio,
+  machine,
 };
 
 export const PATTERN_IDS = Object.keys(PATTERNS) as PatternId[];

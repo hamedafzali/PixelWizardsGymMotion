@@ -180,6 +180,30 @@ comes with the direction out of the body there, so a device can meet any
 body. Poses are in world metres, so the 3D figure is still the reference
 figure.
 
+## Devices
+
+A machine can lead the body instead of following it. A `Device` is data:
+- the surfaces a body rests on (seat, back pad, thigh hold-down), each
+  against a site;
+- its handles;
+- a lever that turns about a pivot, with its pad pressing on sites.
+
+`fitDevice` sets the machine up for a body, as a gym user does. Adjustable
+pads move to meet the body, the knees line up with the lever's pivot, and the
+lever pad finds its place on the shin. `deviceMotion` then sweeps the lever
+through the task and solves the body at each step, so the body's sites stay
+on the machine whatever its size.
+
+```ts
+const short = bodyOf({ height: 1.55 });
+const rep = deviceMotion(DEVICES.legExtension, short); // a Motion, with rep.fit
+const parts = deviceParts(rep.fit); // seat, back pad where it was set, a rigid lever
+const pose = poseIn(rep.fit, 60); // the body with the lever at 60°
+```
+
+The leg extension and seated leg curl in the catalog are driven this way
+(`pattern: "machine"`).
+
 ## Accessibility and performance
 
 - The canvas has `role="img"` and a descriptive label.

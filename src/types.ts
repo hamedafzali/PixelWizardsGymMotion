@@ -8,6 +8,8 @@
 // World space: metres, Y up, floor at y = 0. The figure stands at the origin
 // facing +Z, so its left hand side is +X.
 
+import type { SiteName } from "./sites.js";
+
 export type V3 = [number, number, number];
 
 /** A full-body pose. Hands and feet are IK targets; the solver places the rest. */
@@ -73,7 +75,18 @@ export type Part =
   | { kind: "cable"; from: V3; to: Anchor; handle?: "bar" | "rope" | "single" | "none"; tower?: boolean }
   /** Cable crossover frame bridging the tower at `from` and its mirror across x. */
   | { kind: "crossover"; from: V3 }
-  | { kind: "lever"; pivot: V3; to: Anchor; offset?: V3; end?: "handle" | "roller" | "pad" | "none"; width?: number }
+  | {
+      kind: "lever";
+      pivot: V3;
+      to: Anchor;
+      offset?: V3;
+      end?: "handle" | "roller" | "pad" | "none";
+      width?: number;
+      /** Body sites the roller rests on instead of following `to`: a device's lever pad (see `deviceParts`). */
+      on?: SiteName[];
+      /** A rigid arm about a sideways axis: the tip stays this far from the pivot. */
+      length?: number;
+    }
   | { kind: "platform"; to: Anchor; /** plate normal tilt from vertical, degrees */ tilt: number; offset?: V3 }
   /** Plate-loaded sled on rails (leg press): the carriage rides with `to` along rails rising at `angle` degrees. */
   | { kind: "sled"; to: Anchor; angle: number; offset?: V3 }
@@ -130,7 +143,8 @@ export type PatternId =
   | "burpee"
   | "thruster"
   | "carry"
-  | "cardio";
+  | "cardio"
+  | "machine";
 
 export type ParamValue = number | string | boolean;
 export type Params = Record<string, ParamValue>;

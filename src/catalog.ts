@@ -46,19 +46,8 @@ export const MOTIONS: Record<string, MotionSpec> = {
     params: { angle: 42 },
     equipment: [seat(48, [0, 0.4, 0]), { kind: "sled", to: "feet", angle: 42, offset: [0, 0.1, 0.05] }],
   },
-  "e-legcurl": {
-    pattern: "kneeCurl",
-    equipment: [
-      seat(12, [0, 0.51, 0]),
-      { kind: "pad", to: "knees", size: [0.44, 0.08, 0.14], offset: [0, 0.1, -0.06] },
-      { kind: "lever", pivot: [0.34, 0.59, 0.44], to: "feet", offset: [0, 0.03, -0.07], end: "roller", width: 0.42 },
-      stack(),
-    ],
-  },
-  "e-legext": {
-    pattern: "kneeExtension",
-    equipment: [seat(12, [0, 0.51, 0]), { kind: "lever", pivot: [0.34, 0.59, 0.44], to: "feet", offset: [0, 0.02, 0.07], end: "roller", width: 0.42 }, stack()],
-  },
+  "e-legcurl": { pattern: "machine", params: { device: "seatedLegCurl" } },
+  "e-legext": { pattern: "machine", params: { device: "legExtension" } },
   "e-lycurl": {
     pattern: "kneeExtension",
     params: { mode: "lyingCurl" },

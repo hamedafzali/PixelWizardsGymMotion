@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { anchorPoint, type Skeleton } from "../rig.js";
+import { siteOf } from "../sites.js";
 import type { Anchor, Part, V3 } from "../types.js";
 import { add, cross, mid, mul, norm, rad, sub } from "../vec.js";
 import { bike, elliptical, stairs, treadmill } from "./cardio.js";
@@ -1054,6 +1055,9 @@ function crossover(p: Part & { kind: "crossover" }): Built {
 
 // ── Machines ───────────────────────────────────────────────────────────────
 
+/** Radius of a lever's roller pad. */
+const ROLLER = 0.05;
+
 /** Lever arm on a pivot, mounted to the machine frame; its tip follows a body anchor. */
 function lever(p: Part & { kind: "lever" }): Built {
   const m = M();
@@ -1072,12 +1076,12 @@ function lever(p: Part & { kind: "lever" }): Built {
   const end = p.end ?? "handle";
   const width = p.width ?? 0;
   let tip: THREE.Object3D | null = null;
-  if (end === "roller") tip = group(xRod(width || 0.36, 0.05, m.pad), xRod((width || 0.36) + 0.02, 0.014, m.chrome));
+  if (end === "roller") tip = group(xRod(width || 0.36, ROLLER, m.pad), xRod((width || 0.36) + 0.02, 0.014, m.chrome));
   else if (end === "pad") tip = mesh(roundedGeo([0.24, 0.06, 0.2], 0.025), m.pad);
   else if (end === "handle") tip = width ? xRod(width, 0.016, m.grip) : mesh(G().cyl, m.grip);
   if (tip) g.add(tip);
   if (end === "handle" && tip) touchAt(tip, p.to, "grip", AXIS);
-  if (end === "roller" && tip) touchAt(tip, p.to, "pad", { a: [-(width || 0.36) / 2, 0, 0], b: [(width || 0.36) / 2, 0, 0], r: 0.05 });
+  if (end === "roller" && tip) touchAt(tip, p.to, "pad", { a: [-(width || 0.36) / 2, 0, 0], b: [(width || 0.36) / 2, 0, 0], r: ROLLER });
   if (end === "pad" && tip) touchAt(tip, p.to, "pad", { box: [0.12, 0.03, 0.1] });
   return {
     object: g,
@@ -1089,6 +1093,20 @@ function lever(p: Part & { kind: "lever" }): Built {
         if (end === "handle" && !width) span(tip, add(at, [0, -0.07, 0]), add(at, [0, 0.07, 0]), 0.019);
         else tip.position.copy(v(at));
       };
+      // A device's roller sits on its sites, the arm rigid: the body was solved to meet it.
+      if (p.on?.length) {
+        const pads = p.on.map((n) => {
+          const s = siteOf(sk, n);
+          return add(s.at, mul(s.normal, ROLLER));
+        });
+        let at = mul(pads.reduce(add), 1 / pads.length);
+        if (p.length) {
+          const d = norm([0, at[1] - p.pivot[1], at[2] - p.pivot[2]]);
+          at = [at[0], p.pivot[1] + d[1] * p.length, p.pivot[2] + d[2] * p.length];
+        }
+        place(at);
+        return;
+      }
       // A tip with a contact rests on its limb; a bare arm keeps its offset.
       // Grips go to the hand; pads and rollers rest on their limb on the offset's side.
       if (tip && end !== "handle") settle(sk, add(anchorPoint(sk, p.to), off), off, tip, place, 0.005);

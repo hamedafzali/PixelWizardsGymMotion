@@ -38,11 +38,7 @@ const thrustBench: Part = { kind: "benchBox", at: [0, 0.22, -0.72], size: [0.9, 
 // ── The library ────────────────────────────────────────────────────────────
 export const MOTIONS: Record<string, MotionSpec> = {
   // Legs — machines
-  "e-legpress": {
-    pattern: "legPress",
-    params: { angle: 42 },
-    equipment: [seat(48, [0, 0.4, 0]), { kind: "sled", to: "feet", angle: 42, offset: [0, 0.1, 0.05] }],
-  },
+  "e-legpress": { pattern: "machine", params: { device: "legPress" } },
   "e-legcurl": { pattern: "machine", params: { device: "seatedLegCurl" } },
   "e-legext": { pattern: "machine", params: { device: "legExtension" } },
   "e-lycurl": { pattern: "machine", params: { device: "lyingLegCurl" } },
@@ -120,11 +116,7 @@ export const MOTIONS: Record<string, MotionSpec> = {
 
   // Chest
   "e-chestpress": { pattern: "machine", params: { device: "chestPress" } },
-  "e-inclinepressm": {
-    pattern: "press",
-    params: { posture: "seated", lean: -30, grip: 0.3 },
-    equipment: [seat(30), ...handles([0.42, 1.55, -0.3]), stack()],
-  },
+  "e-inclinepressm": { pattern: "machine", params: { device: "inclinePress" } },
   "e-pecdeck": {
     pattern: "armArc",
     params: { plane: "transverse", posture: "seated", from: 80, to: 10, bend: 25, elevFrom: 5, elevTo: 5, cues: "Squeeze|Open" },
@@ -159,25 +151,10 @@ export const MOTIONS: Record<string, MotionSpec> = {
 
   // Back
   "e-pulldown": { pattern: "machine", params: { device: "pulldown" } },
-  "e-row": {
-    pattern: "row",
-    params: { style: "machine" },
-    equipment: [seat(), { kind: "padStand", at: [0, 0.98, 0.2], size: [0.36, 0.36, 0.08] }, ...handles([0.3, 0.25, 0.8]), stack([-0.62, 0, 0.6])],
-  },
-  "e-cablerow": {
-    pattern: "row",
-    params: { style: "cable" },
-    equipment: [
-      { kind: "station", type: "rowBench" },
-      tower([0, 0.38, 1.05], "single"),
-    ],
-  },
+  "e-row": { pattern: "machine", params: { device: "machineRow" } },
+  "e-cablerow": { pattern: "machine", params: { device: "cableRow" } },
   "e-closepulldown": { pattern: "machine", params: { device: "closePulldown" } },
-  "e-straightpd": {
-    pattern: "armArc",
-    params: { plane: "sagittal", lean: 22, from: 118, to: 12, bend: 10, poleU: 0.3, poleF: -1, poleL: 0.4, cues: "Pull down|Return" },
-    equipment: [tower([0, 2.1, 0.8], "bar")],
-  },
+  "e-straightpd": { pattern: "machine", params: { device: "straightArmPulldown" } },
   "e-tbarrow": {
     pattern: "row",
     params: { style: "tbar" },
@@ -220,12 +197,7 @@ export const MOTIONS: Record<string, MotionSpec> = {
     ],
   },
   "e-shrug": { pattern: "shrug", equipment: dbs },
-  "e-facepull": {
-    pattern: "row",
-    params: { style: "face", cues: "Pull to face|Release" },
-    equipment: [tower([0, 1.75, 0.95], "rope")],
-    camera: { yaw: 55, pitch: 18 },
-  },
+  "e-facepull": { pattern: "machine", params: { device: "facePull" }, camera: { yaw: 55, pitch: 18 } },
 
   // Shoulders
   "e-shpressm": { pattern: "machine", params: { device: "shoulderPress" } },
@@ -275,17 +247,13 @@ export const MOTIONS: Record<string, MotionSpec> = {
     params: { posture: "seated", upperArm: 40, lean: 12, from: 15, to: 125 },
     equipment: [seat(), { kind: "padStand", at: [0, 1.0, 0.33], size: [0.5, 0.05, 0.32], tilt: -50 }, bar("ez", 1.3)],
   },
-  "e-cablecurl": { pattern: "elbow", equipment: [tower([0, 0.1, 0.6], "bar")] },
+  "e-cablecurl": { pattern: "machine", params: { device: "cableCurl" } },
   "e-curlm": {
     pattern: "elbow",
     params: { posture: "seated", upperArm: 50, lean: 10, from: 15, to: 125 },
     equipment: [seat(), ...[1, -1].map((x): Part => ({ kind: "padStand", at: [x * 0.2, 0.83, 0.1], size: [0.14, 0.05, 0.22], tilt: 40 })), ...handles([0.22, 0.86, 0.38])],
   },
-  "e-pushdown": {
-    pattern: "elbow",
-    params: { upperArm: 8, lean: 8, from: 100, to: 6, cues: "Push down|Return" },
-    equipment: [tower([0, 2.05, 0.42], "bar")],
-  },
+  "e-pushdown": { pattern: "machine", params: { device: "pushdown" } },
   "e-ohcableext": {
     pattern: "elbow",
     params: { upperArm: 162, lean: 22, from: 140, to: 12, together: true, cues: "Extend|Return" },

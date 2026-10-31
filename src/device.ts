@@ -1,8 +1,10 @@
-import type { Anchor, Motion, Part, Pose, V3 } from "./types.js";
+import type { Anchor, Motion, Muscle, Part, Pose, V3 } from "./types.js";
 import type { Body } from "./body.js";
 import { BODY, solve, type Skeleton } from "./rig.js";
 import { siteOf, type SiteName } from "./sites.js";
 import { standardPhases } from "./phases.js";
+import { lerpPose } from "./timeline.js";
+import { solveBody, type Goal } from "./solver.js";
 import { add, cross, dot, lerp, mul, norm, rad, sub } from "./vec.js";
 
 // Devices: machines as data the body is fitted into. A device says where the
@@ -11,7 +13,7 @@ import { add, cross, dot, lerp, mul, norm, rad, sub } from "./vec.js";
 // body, as a gym user moves the back pad and lines the knee up with the
 // pivot; deviceMotion then solves the body at each lever angle so its sites
 // stay on the device. The machine leads and the body follows, whatever its
-// size.
+// size. Each pose is a whole-body solve (solver.ts) of the device's goals.
 
 /** A fixed surface a body site rests on: a seat, a back pad, a thigh hold-down. */
 export interface Surface {
@@ -25,6 +27,14 @@ export interface Surface {
   adjust?: boolean;
   /** Draw it as a pad on a stand, this size (width, height, thickness); the thinnest side faces the body. */
   pad?: V3;
+  /**
+   * Moves with the lever, as a leg press's footplate rides its sled: `at` is
+   * where it is at the start of the range. Once fitted, the site stays where
+   * it met the surface.
+   */
+  ride?: boolean;
+  /** Once fitted, the site stays where it met the surface, as a standing foot stays planted. */
+  plant?: boolean;
 }
 
 /** A lever arm the task turns, its pad pressing on the body. */
@@ -52,12 +62,17 @@ export interface Lever {
   hands?: V3;
   /**
    * The handles slide along this unit direction instead of turning, as a
-   * cable's bar does; the range is then metres along it, from `hands`. The
-   * path is the reference body's, and for another body it is scaled about the
-   * hips, since the arms lead the cable.
+   * cable's bar does or a sled runs; the range is then metres along it,
+   * the handles measured from `hands`.
    */
   track?: V3;
-  /** Which way the toes point at angle 0; they turn with the lever. */
+  /**
+   * The lever's geometry is the reference body's and moves with the body:
+   * for another body it is scaled about the hips. A cable's handle, which
+   * the arms lead, or an arm turning about the elbow it is held by.
+   */
+  follow?: boolean;
+  /** Which way the toes point at angle 0; they turn with the lever (not along a track). */
   toes?: V3;
   /** The limbs the pad presses, as equipment marks them for contacts. */
   to: Anchor;
@@ -67,6 +82,8 @@ export interface Lever {
 
 export interface Device {
   name: string;
+  /** What it works: the main muscle first. */
+  muscles: [Muscle, ...Muscle[]];
   /**
    * How it seats a body of the reference size at the start of the task. The
    * solver starts here and keeps whatever the device leaves free.
@@ -77,6 +94,8 @@ export interface Device {
   grips?: [V3, V3];
   /** The seat is set, when fitted, so the shoulders are this far above the lever's handles at the start (metres, for the reference body; it scales). */
   shoulders?: number;
+  /** Standing on the floor: the hips start as high as the body's legs hold them. */
+  stand?: boolean;
   lever?: Lever;
   /**
    * Lever angle through the working half of a rep, degrees: from → to. It is
@@ -89,6 +108,10 @@ export interface Device {
   tempo: [number, number, number, number];
   /** Frame and other fixed parts drawn with it. */
   parts?: Part[];
+  /** Where the task takes what the device leaves free by the end of the range, as the torso leans back through a cable row. */
+  finish?: Partial<Pose>;
+  /** Further goals for the body: balance when standing, joints kept inside their range. */
+  goals?: Goal[];
 }
 
 /** A device set up for one body. */
@@ -99,6 +122,8 @@ export interface Fit {
   surfaces: Surface[];
   /** How far each lever pad sits from the pivot's axis, metres. */
   reach: number[];
+  /** Sites on riding and planted surfaces, where they met them at the start of the range. */
+  holds: { site: SiteName; at: V3; ride: boolean }[];
   /** The body at the start of the task. */
   pose: Pose;
 }
@@ -123,131 +148,97 @@ const flip = (v: V3): V3 => [-v[0], v[1], v[2]];
 /** How a lever's arm is reflected for a right-side pad or joint. */
 const sideOf = (l: Lever, right: boolean) => (l.mirror && right ? flip : same);
 
-/** The unknowns: pelvis, torso and both feet. Hands go to the grips, or stay where the posture has them. */
-const pack = (p: Pose): number[] => [...p.pelvis, ...p.torso, ...p.feet[0], ...p.feet[1]];
-const v3 = (x: number[], k: number): V3 => [x[k], x[k + 1], x[k + 2]];
-
-/** The posture moved for a body: hands and feet as far apart as its hips and shoulders. */
-function seedFor(d: Device, body: Body): Pose {
-  const wide = (p: V3): V3 => [p[0] * body.scale, p[1], p[2]];
-  const p = d.posture;
-  return { ...p, hands: d.grips ?? [wide(p.hands[0]), wide(p.hands[1])], feet: [wide(p.feet[0]), wide(p.feet[1])] };
+/** A posture moved for a body: hands and feet as far apart as its hips and shoulders, and standing as tall as its legs. */
+function seedFor(p: Pose, d: Device, body: Body): Pose {
+  const wide = (v: V3): V3 => [v[0] * body.scale, v[1], v[2]];
+  const legs = (b: Body) => b.ankle + b.shin + b.thigh;
+  const tall = (v: V3, by: number): V3 => (d.stand ? [v[0], v[1] * by, v[2]] : v);
+  const foot = (v: V3) => tall(wide(v), body.ankle / BODY.ankle);
+  return { ...p, pelvis: tall(p.pelvis, legs(body) / legs(BODY)), hands: d.grips ?? [wide(p.hands[0]), wide(p.hands[1])], feet: [foot(p.feet[0]), foot(p.feet[1])] };
 }
 
-/** Where a lever's handles are at `angle` (metres along a track) for a body this `scale` with its hips at `pelvis`, left and right. */
-function handlesAt(d: Device, angle: number, scale: number, pelvis: V3): [V3, V3] | undefined {
+/** Where the task has the body that nothing else decides, `u` of the way through the range. */
+function seedAt(d: Device, body: Body, u: number): Pose {
+  const start = seedFor(d.posture, d, body);
+  return d.finish ? lerpPose(start, seedFor({ ...d.posture, ...d.finish }, d, body), u) : start;
+}
+
+/** How far `angle` is through the device's range, 0 → 1. */
+const progress = (d: Device, angle: number) => Math.min(1, Math.max(0, (angle - d.range[0]) / (d.range[1] - d.range[0] || 1)));
+
+/** Places a lever's points for a body this `scale` with its hips at `pelvis`: a `follow` lever's are scaled about the hips. */
+function placer(d: Device, scale: number, pelvis: V3): (p: V3) => V3 {
+  if (!d.lever?.follow) return same;
+  const hips = (p: V3): V3 => [0, p[1], p[2]];
+  const o = hips(d.posture.pelvis);
+  return (p) => add(hips(pelvis), mul(sub(p, o), scale));
+}
+
+/** A point carried by the lever from the start of the range to `angle`: along its track, or turned about its axis. */
+function carried(d: Device, p: V3, angle: number): V3 {
+  const l = d.lever!;
+  const by = angle - d.range[0];
+  return l.track ? add(p, mul(l.track, by)) : add(l.pivot, turn(sub(p, l.pivot), l.axis ?? AXIS, by));
+}
+
+/** Where a lever's handles are at `angle` (metres along a track, from `hands`), left and right. */
+function handlesAt(d: Device, angle: number, at: (p: V3) => V3): [V3, V3] | undefined {
   const l = d.lever;
   if (!l?.hands) return;
-  let h: V3;
-  if (l.track) {
-    const hips = (p: V3): V3 => [0, p[1], p[2]];
-    h = add(hips(pelvis), mul(sub(add(l.hands, mul(l.track, angle)), hips(d.posture.pelvis)), scale));
-  } else h = add(l.pivot, turn(sub(l.hands, l.pivot), l.axis ?? AXIS, angle - d.range[0]));
+  const h = at(l.track ? add(l.hands, mul(l.track, angle)) : carried(d, l.hands, angle));
   return [h, flip(h)];
 }
 
-function poseAt(seed: Pose, d: Device, x: number[], angle: number, scale: number): Pose {
+/** What the device decides on a trial pose at `angle`: the handles in the hands, the toes' turn. */
+const placeAt = (d: Device, body: Body, angle: number) => (pose: Pose): Pose => {
   const l = d.lever;
-  const toes = l?.toes && turn(l.toes, l.axis ?? AXIS, angle);
-  const hands = handlesAt(d, angle, scale, v3(x, 0));
-  return { ...seed, pelvis: v3(x, 0), torso: v3(x, 3), feet: [v3(x, 6), v3(x, 9)], ...(toes && { toes: [toes, sideOf(l, true)(toes)] }), ...(hands && { hands }) };
+  const toes = l?.toes && (l.track ? l.toes : turn(l.toes, l.axis ?? AXIS, angle));
+  const hands = handlesAt(d, angle, placer(d, body.scale, pose.pelvis));
+  return { ...pose, ...(toes && { toes: [toes, sideOf(l, true)(toes)] }), ...(hands && { hands }) };
+};
+
+/** The body's goals in the device at `angle`: its surfaces (once fitted, the riding and planted ones hold their sites) and the device's own. */
+function goalsAt(d: Device, angle: number, fit?: Fit): Goal[] {
+  const goals: Goal[] = [];
+  for (const s of fit?.surfaces ?? d.surfaces) {
+    if (s.adjust && !fit) continue;
+    if ((s.ride || s.plant) && fit) continue;
+    const at = s.ride ? carried(d, s.at, angle) : s.at;
+    const normal = s.ride && !d.lever!.track ? turn(s.normal, d.lever!.axis ?? AXIS, angle - d.range[0]) : s.normal;
+    goals.push({ kind: "surface", site: s.site, at, normal });
+  }
+  for (const h of fit?.holds ?? []) goals.push({ kind: "point", site: h.site, at: h.ride ? carried(d, h.at, angle) : h.at });
+  return goals.concat(d.goals ?? []);
 }
 
 /**
- * How far the body is from sitting in the device at `angle`: each surface's
- * gap, each lever pad off its arm (and off its place along it, once fitted),
- * aligned joints off the axis, and a light pull back to the posture.
+ * How far the body is from the lever at `angle`: each pad off its arm (and
+ * off its place along it, once fitted), aligned joints off the axis, and the
+ * shoulders off their height above the handles.
  */
-function misfit(sk: Skeleton, x: number[], seed: number[], d: Device, angle: number, fit?: Pick<Fit, "surfaces" | "reach">): number[] {
+function leverMisfit(sk: Skeleton, pose: Pose, d: Device, angle: number, fit?: Fit): number[] {
   const r: number[] = [];
-  (fit?.surfaces ?? d.surfaces).forEach((s) => {
-    if (!fit && s.adjust) return;
-    r.push(dot(sub(siteOf(sk, s.site).at, s.at), s.normal));
-  });
   const l = d.lever;
-  if (l) {
-    const axis = l.axis ?? AXIS;
-    const dir = turn(l.zero ?? DOWN, axis, angle);
-    const side = cross(axis, dir);
-    l.pads.forEach((name, k) => {
-      const m = sideOf(l, name.endsWith("R"));
-      const s = siteOf(sk, name);
-      const v = sub(add(s.at, mul(s.normal, l.radius ?? 0.05)), m(l.pivot));
-      r.push(dot(v, m(side)));
-      if (fit && !l.slide) r.push(dot(v, m(dir)) - fit.reach[k]);
+  if (!l) return r;
+  const at = placer(d, sk.body.scale, pose.pelvis);
+  const pivot = at(l.pivot);
+  const axis = l.axis ?? AXIS;
+  const dir = turn(l.zero ?? DOWN, axis, angle);
+  const side = cross(axis, dir);
+  l.pads.forEach((name, k) => {
+    const m = sideOf(l, name.endsWith("R"));
+    const s = siteOf(sk, name);
+    const v = sub(add(s.at, mul(s.normal, l.radius ?? 0.05)), m(pivot));
+    r.push(dot(v, m(side)));
+    if (fit && !l.slide) r.push(dot(v, m(dir)) - fit.reach[k]);
+  });
+  if (!fit && d.shoulders !== undefined && l.hands) r.push((sk.shoulder[0][1] + sk.shoulder[1][1]) / 2 - l.hands[1] - d.shoulders * sk.body.scale);
+  for (const j of l.align ?? [])
+    (j === "knee" ? sk.knee : sk.elbow).forEach((p, i) => {
+      const m = sideOf(l, i === 1);
+      r.push(...mul(across(sub(p, m(pivot)), m(axis)), 0.7));
     });
-    if (!fit && d.shoulders !== undefined && l.hands) r.push((sk.shoulder[0][1] + sk.shoulder[1][1]) / 2 - l.hands[1] - d.shoulders * sk.body.scale);
-    for (const j of l.align ?? [])
-      (j === "knee" ? sk.knee : sk.elbow).forEach((p, i) => {
-        const m = sideOf(l, i === 1);
-        r.push(...mul(across(sub(p, m(l.pivot)), m(axis)), 0.7));
-      });
-  }
-  // Light enough to bend only what nothing else decides; angles count 20° as a metre.
-  x.forEach((v, k) => r.push((v - seed[k]) * (k >= 3 && k < 6 ? 0.02 / 20 : 0.02)));
   return r;
-}
-
-/** Levenberg–Marquardt with a numerical Jacobian: few unknowns, so it is cheap. */
-function leastSquares(f: (x: number[]) => number[], x0: number[]): number[] {
-  const sq = (r: number[]) => r.reduce((a, v) => a + v * v, 0);
-  let x = x0;
-  let r = f(x);
-  let cost = sq(r);
-  let mu = 1e-3;
-  const n = x.length;
-  for (let it = 0; it < 80 && cost > 1e-16; it++) {
-    const J = x.map((_, j) => {
-      const h = 1e-6;
-      const xh = x.slice();
-      xh[j] += h;
-      return f(xh).map((v, i) => (v - r[i]) / h);
-    });
-    const A = J.map((a) => J.map((b) => dot1(a, b)));
-    const g = J.map((a) => dot1(a, r));
-    let step = 0;
-    for (let tries = 0; tries < 10; tries++) {
-      const M = A.map((row, i) => row.map((v, j) => v + (i === j ? mu * (v + 1e-9) : 0)));
-      const dx = gauss(M, g.map((v) => -v));
-      const xn = x.map((v, i) => v + dx[i]);
-      const rn = f(xn);
-      const c = sq(rn);
-      if (c < cost) {
-        step = Math.hypot(...dx);
-        [x, r, cost] = [xn, rn, c];
-        mu = Math.max(mu / 3, 1e-9);
-        break;
-      }
-      mu *= 4;
-    }
-    if (step < 1e-10 * n) break;
-  }
-  return x;
-}
-
-const dot1 = (a: number[], b: number[]) => a.reduce((s, v, i) => s + v * b[i], 0);
-
-/** Solves M x = b by Gaussian elimination with partial pivoting. */
-function gauss(M: number[][], b: number[]): number[] {
-  const n = b.length;
-  const a = M.map((row, i) => [...row, b[i]]);
-  for (let c = 0; c < n; c++) {
-    let p = c;
-    for (let i = c + 1; i < n; i++) if (Math.abs(a[i][c]) > Math.abs(a[p][c])) p = i;
-    [a[c], a[p]] = [a[p], a[c]];
-    if (Math.abs(a[c][c]) < 1e-300) continue;
-    for (let i = c + 1; i < n; i++) {
-      const k = a[i][c] / a[c][c];
-      for (let j = c; j <= n; j++) a[i][j] -= k * a[c][j];
-    }
-  }
-  const x = new Array<number>(n).fill(0);
-  for (let i = n - 1; i >= 0; i--) {
-    let s = a[i][n];
-    for (let j = i + 1; j < n; j++) s -= a[i][j] * x[j];
-    x[i] = Math.abs(a[i][i]) < 1e-300 ? 0 : s / a[i][i];
-  }
-  return x;
 }
 
 /**
@@ -256,35 +247,44 @@ function gauss(M: number[][], b: number[]): number[] {
  * they stay put through the rep.
  */
 export function fitDevice(device: Device, body: Body = BODY): Fit {
-  const seed = seedFor(device, body);
-  const s0 = pack(seed);
   const angle = device.range[0];
-  const x = leastSquares((x) => misfit(solve(poseAt(seed, device, x, angle, body.scale), body), x, s0, device, angle), s0);
-  const pose = poseAt(seed, device, x, angle, body.scale);
+  const pose = solveBody({
+    body,
+    seed: seedAt(device, body, 0),
+    goals: goalsAt(device, angle),
+    place: placeAt(device, body, angle),
+    more: (sk, p) => leverMisfit(sk, p, device, angle),
+  });
   const sk = solve(pose, body);
   const surfaces = device.surfaces.map((s) => (s.adjust ? { ...s, at: add(s.at, mul(s.normal, dot(sub(siteOf(sk, s.site).at, s.at), s.normal))) } : s));
   const l = device.lever;
+  const pivot = l && placer(device, body.scale, pose.pelvis)(l.pivot);
   const reach = (l?.pads ?? []).map((name) => {
     const m = sideOf(l!, name.endsWith("R"));
     const s = siteOf(sk, name);
-    return dot(sub(add(s.at, mul(s.normal, l!.radius ?? 0.05)), m(l!.pivot)), m(turn(l!.zero ?? DOWN, l!.axis ?? AXIS, angle)));
+    return dot(sub(add(s.at, mul(s.normal, l!.radius ?? 0.05)), m(pivot!)), m(turn(l!.zero ?? DOWN, l!.axis ?? AXIS, angle)));
   });
-  return { device, body, surfaces, reach, pose };
+  const holds = surfaces.filter((s) => s.ride || s.plant).map((s) => ({ site: s.site, at: siteOf(sk, s.site).at, ride: !!s.ride }));
+  return { device, body, surfaces, reach, holds, pose };
 }
 
 /** The body in a fitted device with its lever at `angle` degrees. `from` is a nearby pose to start the search from. */
 export function poseIn(fit: Fit, angle: number, from: Pose = fit.pose): Pose {
   const d = fit.device;
-  const seed = seedFor(d, fit.body);
-  const s0 = pack(seed);
-  const x = leastSquares((x) => misfit(solve(poseAt(seed, d, x, angle, fit.body.scale), fit.body), x, s0, d, angle, fit), pack(from));
-  return poseAt(seed, d, x, angle, fit.body.scale);
+  return solveBody({
+    body: fit.body,
+    seed: seedAt(d, fit.body, progress(d, angle)),
+    from,
+    goals: goalsAt(d, angle, fit),
+    place: placeAt(d, fit.body, angle),
+    more: (sk, p) => leverMisfit(sk, p, d, angle, fit),
+  });
 }
 
 /** What to draw for a fitted device: its frame, the adjusted pads, and the lever (mirrored arms are the device's own parts). */
 export function deviceParts(fit: Fit): Part[] {
   // A seat drawn in the frame rides with an adjustable seat surface.
-  const seat = fit.surfaces.find((s) => s.site === "seat");
+  const seat = fit.surfaces.find((s) => s.site === "seat" && s.adjust);
   const out: Part[] = (fit.device.parts ?? []).map((p) => (p.kind === "seat" && seat ? { ...p, at: [p.at[0], seat.at[1], p.at[2]] } : p));
   for (const s of fit.surfaces) {
     if (!s.pad) continue;
@@ -294,10 +294,10 @@ export function deviceParts(fit: Fit): Part[] {
     out.push({ kind: "padStand", at: sub(s.at, mul(s.normal, thin / 2)), size: s.pad, tilt: (tilt * 180) / Math.PI });
   }
   const l = fit.device.lever;
-  // A track's handle is the cable's own, drawn with it.
-  if (l?.hands && !l.track)
+  // A track's or follower's handle is the cable's own, drawn with it.
+  if (l?.hands && !l.track && !l.follow)
     for (const to of ["handL", "handR"] as const) out.push({ kind: "lever", pivot: to === "handL" ? l.pivot : flip(l.pivot), to, end: "handle" });
-  else if (l && !l.mirror && !l.hands) {
+  else if (l && !l.mirror && !l.hands && l.pads.length) {
     const length = fit.reach.reduce((a, v) => a + v, 0) / Math.max(1, fit.reach.length);
     out.push({ kind: "lever", pivot: l.pivot, to: l.to, end: "roller", width: l.width, on: l.pads, length });
   }
@@ -305,27 +305,53 @@ export function deviceParts(fit: Fit): Part[] {
 }
 
 /**
- * The part of the range the hands can take the lever's handles through: a
- * press ends, and a pulldown starts, where the arms straighten, sooner for
- * short arms than the machine's stop.
+ * The part of the range the body can take the lever through: a press ends,
+ * and a pulldown starts, where the arms straighten, and a leg press where the
+ * legs do, sooner for a short body than the machine's stop.
  */
 function reachable(fit: Fit): [number, number] {
   const d = fit.device;
   const [from, to] = d.range;
-  if (!d.lever?.hands) return [from, to];
-  const sk = solve(fit.pose, fit.body);
-  const arm = 0.99 * (fit.body.upperArm + fit.body.forearm);
-  const ok = (a: number) => handlesAt(d, a, fit.body.scale, fit.pose.pelvis)!.every((h, i) => Math.hypot(...sub(h, sk.shoulder[i])) <= arm);
+  const rides = fit.holds.filter((h) => h.ride);
+  if (!d.lever?.hands && !rides.length) return [from, to];
+  const { body, pose } = fit;
+  const arm = 0.99 * (body.upperArm + body.forearm);
+  const leg = 0.97 * (body.thigh + body.shin);
+  const at = placer(d, body.scale, pose.pelvis);
+  /** Whether the limbs reach at an angle, measured from a body solved at `p` (its shoulders and hips). */
+  const reaches = (a: number, p: Pose) => {
+    const sk = solve(p, body);
+    return (
+      (handlesAt(d, a, at)?.every((h, i) => Math.hypot(...sub(h, sk.shoulder[i])) <= arm) ?? true) &&
+      rides.every((h) => {
+        const i = h.site.endsWith("R") ? 1 : 0;
+        const ankle = add(carried(d, h.at, a), sub(sk.ankle[i], siteOf(sk, h.site).at));
+        return Math.hypot(...sub(ankle, sk.hip[i])) <= leg;
+      })
+    );
+  };
   /** Bisects between a reachable angle and one that is not. */
-  const edge = (good: number, bad: number) => {
-    for (let k = 0; k < 30; k++) {
+  const edge = (good: number, bad: number, ok: (a: number) => boolean, steps: number) => {
+    for (let k = 0; k < steps; k++) {
       const mid = (good + bad) / 2;
       if (ok(mid)) good = mid;
       else bad = mid;
     }
     return good;
   };
-  return [ok(from) ? from : edge(to, from), ok(to) ? to : edge(from, to)];
+  // First on the fitted body, which is quick; then on the body solved at each
+  // end, since the shoulder blades glide and the pelvis rolls as it goes.
+  const quick = (a: number) => reaches(a, pose);
+  const solved = (a: number) => reaches(a, poseIn(fit, a));
+  const end = (e: number, other: number) => {
+    const q = quick(e) ? e : edge(other, e, quick, 30);
+    if (solved(q)) return q === e ? e : edge(q, e, solved, 6);
+    return edge(other, q, solved, 8);
+  };
+  const ends: [number, number] = [end(from, to), end(to, from)];
+  // Out of reach at both ends, the clip would turn the rep around.
+  if ((ends[1] - ends[0]) * (to - from) <= 0) throw new Error(`${d.name}: no part of the range is within the body's reach`);
+  return ends;
 }
 
 /** A rep in a device for a body: the lever swept through the task's range, the body solved at each step. */
@@ -463,6 +489,7 @@ const pulldown = (name: string, from: V3, to: V3, elbow: V3, handle: "bar" | "si
   const length = Math.hypot(...path);
   return {
     name,
+    muscles: ["lats", "biceps", "upper back"],
     posture: {
       pelvis: [0, 0.53, 0],
       torso: [-12, 0, 0],
@@ -481,7 +508,7 @@ const pulldown = (name: string, from: V3, to: V3, elbow: V3, handle: "bar" | "si
       ...floor,
     ],
     // The handle starts higher than any arms reach; each body takes it where its arms straighten.
-    lever: { pivot: [0, 2.3, 0.08], hands: from, track: mul(path, 1 / length), pads: [], to: "hands" },
+    lever: { pivot: [0, 2.3, 0.08], hands: from, track: mul(path, 1 / length), follow: true, pads: [], to: "hands" },
     range: [-0.25, length],
     cues: ["Pull", "Release"],
     tempo: [1.1, 0.4, 2, 0.4],
@@ -493,10 +520,60 @@ const pulldown = (name: string, from: V3, to: V3, elbow: V3, handle: "bar" | "si
   };
 };
 
+// The seated cable row: on the row bench, the feet against its footplate, the
+// handle drawn from straight arms to the stomach while the torso comes up from
+// leaning forward to just past upright.
+const ROW_BENCH: Surface[] = [
+  { site: "seat", at: [0, 0.34, 0], normal: [0, 1, 0] },
+  ...(["soleL", "soleR"] as const).map((site): Surface => ({ site, at: [0, 0.26, 0.72], normal: [0, 0.8, -0.6] })),
+];
+
+// The leg press: reclined on its seat and back pad, the feet on a footplate
+// that rides the sled up its rails at 42°. The footplate's stop is set so the
+// knees start well bent, and the press ends where the legs straighten.
+const SLED = 42;
+const sled: V3 = [0, Math.sin(rad(SLED)), Math.cos(rad(SLED))];
+const legPressBack: V3 = [0, Math.sin(rad(48)), Math.cos(rad(48))];
+
+// The cable stations: standing at a tower, the feet flat, the hands on the
+// cable's handle. The handle's path moves with the body (`follow`): about the
+// elbow for a pushdown or a curl, about the shoulder for a straight-arm
+// pulldown, along a line for a face pull. The body balances over its feet and
+// keeps its joints inside their range.
+const STANDING: Pose = {
+  pelvis: [0, 0.967, 0],
+  torso: [0, 0, 0],
+  hands: [
+    [0.22, 1.2, 0.36],
+    [-0.22, 1.2, 0.36],
+  ],
+  feet: [
+    [0.13, 0.08, 0],
+    [-0.13, 0.08, 0],
+  ],
+  toes: [
+    [0.139, 0, 0.99],
+    [-0.139, 0, 0.99],
+  ],
+};
+const station = (d: Omit<Device, "surfaces" | "tempo"> & { cable: V3; handle: "bar" | "rope" | "single" }): Device => {
+  const { cable, handle, ...rest } = d;
+  return {
+    stand: true,
+    surfaces: floor.map((s) => ({ ...s, plant: true })),
+    goals: [{ kind: "balance" }, { kind: "limits" }],
+    ...rest,
+    tempo: [1.1, 0.4, 2, 0.3],
+    parts: [...(d.parts ?? []), { kind: "cable", from: cable, to: "hands", handle, tower: true }],
+  };
+};
+const pair = (l: V3): [V3, V3] => [l, flip(l)];
+
 /** Devices the catalog uses, by name. */
 export const DEVICES = {
   legExtension: {
     name: "Leg extension",
+    muscles: ["quads"],
     posture: SEATED,
     surfaces: [seat, backPad],
     grips,
@@ -508,6 +585,7 @@ export const DEVICES = {
   },
   seatedLegCurl: {
     name: "Seated leg curl",
+    muscles: ["hamstrings", "calves"],
     posture: { ...SEATED, feet: [
       [0.11, 0.47, 0.84],
       [-0.11, 0.47, 0.84],
@@ -528,6 +606,7 @@ export const DEVICES = {
   },
   lyingLegCurl: {
     name: "Lying leg curl",
+    muscles: ["hamstrings", "calves"],
     posture: PRONE,
     surfaces: [
       { site: "thighL", at: [0.095, 0.728, -0.339], normal: [0, 0.992, -0.123] },
@@ -547,6 +626,7 @@ export const DEVICES = {
   },
   adductor: {
     name: "Hip adductor",
+    muscles: ["adductors"],
     posture: { ...HIP_SEAT, feet: [
       [0.36, 0.15, 0.4],
       [-0.36, 0.15, 0.4],
@@ -561,6 +641,7 @@ export const DEVICES = {
   },
   abductor: {
     name: "Hip abductor",
+    muscles: ["abductors", "glutes"],
     posture: HIP_SEAT,
     surfaces: hipSurfaces,
     grips,
@@ -572,6 +653,7 @@ export const DEVICES = {
   },
   chestPress: {
     name: "Chest press",
+    muscles: ["chest", "triceps", "shoulders"],
     posture: PRESS_SEAT,
     surfaces: pressSurfaces(12, [0, 0.877, -0.196]),
     shoulders: 0.075,
@@ -584,6 +666,7 @@ export const DEVICES = {
   },
   shoulderPress: {
     name: "Shoulder press",
+    muscles: ["shoulders", "triceps", "traps"],
     posture: { ...PRESS_SEAT, torso: [-6, 0, 0], elbowPole: [
       [0.9, -1, 0],
       [-0.9, -1, 0],
@@ -599,6 +682,145 @@ export const DEVICES = {
   },
   pulldown: pulldown("Lat pulldown", [0.44, 1.51, -0.067], [0.405, 1.077, 0.02], [0.7, -1.02, -0.06], "bar"),
   closePulldown: pulldown("Close-grip pulldown", [0.08, 1.589, 0.06], [0.1, 1.077, 0.08], [0.25, -1.03, -0.16], "single"),
+  cableRow: {
+    name: "Seated cable row",
+    muscles: ["upper back", "lats", "biceps", "rear delts"],
+    posture: {
+      pelvis: [0, 0.45, 0],
+      torso: [18, 0, 0],
+      head: -9,
+      hands: pair([0.07, 0.852, 0.704]),
+      feet: pair([0.12, 0.3, 0.64]),
+      kneePole: pair([0, 1, 0]),
+      elbowPole: pair([0.3, -0.07, -1.07]),
+    },
+    finish: { torso: [-6, 0, 0], head: 3, elbowPole: pair([0.3, -0.5, -0.95]) },
+    surfaces: ROW_BENCH,
+    goals: [{ kind: "reach" }],
+    // The handle comes in from straight arms to the stomach, the hands drifting apart on the V-grip.
+    lever: { pivot: [0, 0.38, 1.05], hands: [0.07, 0.852, 0.704], track: norm([0.05, -0.169, -0.588]), follow: true, pads: [], to: "hands" },
+    range: [-0.15, Math.hypot(0.05, 0.169, 0.588)],
+    cues: ["Pull", "Release"],
+    tempo: [1.1, 0.5, 2, 0.3],
+    parts: [
+      { kind: "station", type: "rowBench" },
+      { kind: "cable", from: [0, 0.38, 1.05], to: "hands", handle: "single", tower: true },
+    ],
+  },
+  machineRow: {
+    name: "Seated row machine",
+    muscles: ["upper back", "lats", "biceps", "rear delts"],
+    posture: {
+      pelvis: [0, 0.53, 0],
+      torso: [6, 0, 0],
+      head: -3,
+      hands: pair([0.2, 0.95, 0.6]),
+      feet: pair([0.14, 0.08, 0.47]),
+      elbowPole: pair([0.3, -0.3, -1.04]),
+    },
+    finish: { torso: [2, 0, 0], head: -1 },
+    surfaces: [
+      { site: "seat", at: [0, 0.43, 0], normal: [0, 1, 0], adjust: true },
+      // The chest pad comes back to meet the chest, which stays on it.
+      { site: "chest", at: [0, 0.9, 0.2], normal: [0, 0, -1], adjust: true, pad: [0.36, 0.36, 0.08] },
+      ...floor,
+    ],
+    shoulders: 0.03,
+    // The handles top two arms that turn back about an axle at the floor in front.
+    lever: { pivot: [0.3, 0.03, 0.75], hands: [0.2, 0.968, 0.771], pads: [], to: "hands" },
+    range: [0, 41],
+    cues: ["Pull", "Release"],
+    tempo: [1.1, 0.5, 2, 0.3],
+    parts: [{ kind: "seat", at: [0, 0.43, 0] }, { kind: "stack", at: [-0.62, 0, 0.6] }],
+  },
+  inclinePress: {
+    name: "Incline press machine",
+    muscles: ["chest", "triceps", "shoulders"],
+    posture: { ...PRESS_SEAT, torso: [-30, 0, 0], head: 9, hands: pair([0.3, 0.9, -0.1]), elbowPole: pair([0.8, -0.85, -0.67]) },
+    surfaces: pressSurfaces(30, [0, 0.799, -0.294]),
+    shoulders: 0.03,
+    // The arms hang from an axle above and behind, swinging the handles up and forwards.
+    lever: { pivot: [0.42, 1.55, -0.3], hands: [0.3, 0.9, -0.098], pads: [], to: "hands" },
+    range: [0, 70],
+    cues: ["Press", "Return"],
+    tempo: [1.1, 0.4, 2, 0.3],
+    parts: [{ kind: "seat", at: [0, pressSeatAt, 0], back: 30 }, { kind: "stack", at: [-0.62, 0, -0.35] }],
+  },
+  legPress: {
+    name: "Leg press",
+    muscles: ["quads", "glutes", "adductors"],
+    posture: {
+      pelvis: [0, 0.5, 0],
+      torso: [-48, 0, 0],
+      head: 30,
+      hands: pair([0.27, 0.52, 0.14]),
+      // High on the plate, so the ankles bend no further than they can.
+      feet: pair([0.15, 0.955, 0.382]),
+      kneePole: pair([0.3, 1, 0.1]),
+      toes: pair([0, 0.743, -0.669]),
+    },
+    grips: [
+      [0.27, 0.52, 0.14],
+      [-0.27, 0.52, 0.14],
+    ],
+    surfaces: [
+      { site: "seat", at: [0, 0.426, 0], normal: [0, 1, 0] },
+      { site: "lowerBack", at: [0, 0.536, -0.182], normal: legPressBack },
+      { site: "upperBack", at: [0, 0.665, -0.363], normal: legPressBack },
+      ...(["soleL", "soleR"] as const).map((site): Surface => ({ site, at: [0, 1.03, 0.4], normal: mul(sled, -1), adjust: true, ride: true })),
+    ],
+    lever: { pivot: [0, 0, 0], track: sled, pads: [], to: "feet" },
+    range: [0, 0.6],
+    goals: [{ kind: "limits" }],
+    cues: ["Press", "Lower"],
+    tempo: [1.1, 0.3, 2, 0.3],
+    parts: [{ kind: "seat", at: [0, 0.4, 0], back: 48 }, { kind: "sled", to: "feet", angle: SLED, offset: [0, 0.1, 0.05] }],
+  },
+  pushdown: station({
+    name: "Triceps pushdown",
+    muscles: ["triceps"],
+    posture: { ...STANDING, torso: [8, 0, 0], elbowPole: pair([0.07, -0.75, -0.65]) },
+    // The forearm turns down about the elbow, held at the side.
+    lever: { pivot: [0.22, 1.144, 0.065], hands: [0.22, 1.196, 0.361], align: ["elbow"], follow: true, pads: [], to: "hands" },
+    range: [0, -92],
+    cues: ["Push down", "Return"],
+    cable: [0, 2.05, 0.42],
+    handle: "bar",
+  }),
+  cableCurl: station({
+    name: "Cable curl",
+    muscles: ["biceps", "forearms"],
+    posture: { ...STANDING, elbowPole: pair([0.1, -1, -0.3]) },
+    lever: { pivot: [0.22, 1.158, 0.07], hands: [0.22, 0.865, 0.132], align: ["elbow"], follow: true, pads: [], to: "hands" },
+    range: [0, 119],
+    cues: ["Curl", "Lower"],
+    cable: [0, 0.1, 0.6],
+    handle: "bar",
+  }),
+  straightArmPulldown: station({
+    name: "Straight-arm pulldown",
+    muscles: ["lats", "triceps"],
+    posture: { ...STANDING, torso: [22, 0, 0], elbowPole: pair([0.4, 0.65, -0.8]) },
+    // Leaning onto the cable, which holds the weight a little ahead of the feet.
+    goals: [{ kind: "balance", slack: 0.08 }, { kind: "limits" }],
+    // Nearly straight arms swing down about the shoulders, from ahead to beside the thighs.
+    lever: { pivot: [0.26, 1.403, 0.176], hands: [0.26, 1.463, 0.752], follow: true, pads: [], to: "hands" },
+    range: [0, -94],
+    cues: ["Pull down", "Return"],
+    cable: [0, 2.1, 0.8],
+    handle: "bar",
+  }),
+  facePull: station({
+    name: "Face pull",
+    muscles: ["rear delts", "upper back", "traps"],
+    posture: { ...STANDING, pelvis: [0, 0.967, -0.04], torso: [-3, 0, 0], head: 1.5, feet: pair([0.15, 0.08, -0.04]), elbowPole: pair([1, 0.2, -0.2]) },
+    // The rope comes in to the face, its ends parting either side of it, the elbows out at shoulder height.
+    lever: { pivot: [0, 1.75, 0.95], hands: [0.05, 1.557, 0.483], track: norm([0.22, 0.061, -0.527]), follow: true, pads: [], to: "hands" },
+    range: [-0.05, Math.hypot(0.22, 0.061, 0.527)],
+    cues: ["Pull to face", "Release"],
+    cable: [0, 1.75, 0.95],
+    handle: "rope",
+  }),
 } satisfies Record<string, Device>;
 
 export type DeviceName = keyof typeof DEVICES;

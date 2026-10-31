@@ -1,13 +1,13 @@
 {
  "e-legpress": {
   "reach": 0,
-  "joints": 16.7755,
+  "joints": 0,
   "balance": 0,
   "slip": 0,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0182,
-  "joint": "ankleL",
+  "jolt": 0.0172,
+  "joint": "",
   "slipped": ""
  },
  "e-legcurl": {
@@ -270,7 +270,7 @@
   "slip": 0.001,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0392,
+  "jolt": 0.0409,
   "joint": "",
   "slipped": "foot11"
  },
@@ -281,7 +281,7 @@
   "slip": 0.0007,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0369,
+  "jolt": 0.0386,
   "joint": "",
   "slipped": "foot11"
  },
@@ -429,24 +429,24 @@
   "slipped": "foot11"
  },
  "e-row": {
-  "reach": 0,
+  "reach": 0.0023,
   "joints": 0,
   "balance": 0,
-  "slip": 0.0019,
+  "slip": 0.0022,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0762,
+  "jolt": 0.0922,
   "joint": "",
   "slipped": "foot11"
  },
  "e-cablerow": {
-  "reach": 0,
+  "reach": 0.0011,
   "joints": 0,
   "balance": 0,
   "slip": 0,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0849,
+  "jolt": 0.0742,
   "joint": "",
   "slipped": ""
  },
@@ -462,13 +462,13 @@
   "slipped": "foot11"
  },
  "e-straightpd": {
-  "reach": 0.0051,
+  "reach": 0.0013,
   "joints": 0,
   "balance": 0,
   "slip": 0,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0633,
+  "jolt": 0.0778,
   "joint": "",
   "slipped": "foot01"
  },
@@ -616,15 +616,15 @@
   "slipped": "foot00"
  },
  "e-facepull": {
-  "reach": 0.0018,
-  "joints": 9.4957,
+  "reach": 0.0013,
+  "joints": 0,
   "balance": 0,
-  "slip": 0.0011,
+  "slip": 0.0001,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.1169,
-  "joint": "shoulderFlexR",
-  "slipped": "foot01"
+  "jolt": 0.0804,
+  "joint": "",
+  "slipped": "foot10"
  },
  "e-shpressm": {
   "reach": 0,
@@ -633,7 +633,7 @@
   "slip": 0.0011,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0465,
+  "jolt": 0.0461,
   "joint": "",
   "slipped": "foot11"
  },
@@ -803,13 +803,13 @@
   "slipped": "foot01"
  },
  "e-cablecurl": {
-  "reach": 0.0054,
+  "reach": 0.0027,
   "joints": 0,
   "balance": 0,
-  "slip": 0,
+  "slip": 0.0014,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0484,
+  "jolt": 0.0967,
   "joint": "",
   "slipped": "foot00"
  },
@@ -825,15 +825,15 @@
   "slipped": "foot01"
  },
  "e-pushdown": {
-  "reach": 0.0014,
+  "reach": 0.001,
   "joints": 0,
   "balance": 0,
   "slip": 0,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0345,
+  "jolt": 0.03,
   "joint": "",
-  "slipped": "foot00"
+  "slipped": "foot01"
  },
  "e-ohcableext": {
   "reach": 0.0073,

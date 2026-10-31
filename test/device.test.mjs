@@ -122,7 +122,7 @@ for (const [name, side, from, to] of [
 
 // The presses: the hands on handles that turn with the lever, the seat set
 // for the body, and the rep ending where the arms straighten.
-for (const name of ["chestPress", "shoulderPress"]) {
+for (const name of ["chestPress", "shoulderPress", "inclinePress"]) {
   const device = DEVICES[name];
   describe(`${device.name} fitted to a body`, () => {
     for (const [label, body] of BODIES)
@@ -179,6 +179,85 @@ for (const name of ["pulldown", "closePulldown"]) {
   });
 }
 
+/** Every surface but the riding ones within `tol` of its site, and the hands on their handles, at each key; then a clean audit. */
+function heldThrough(m, body, label, tol = 0.002) {
+  const sks = m.keys.map((pose) => {
+    const sk = solve(pose, body);
+    for (const s of m.fit.surfaces.filter((s) => !s.ride)) {
+      const gap = dot(sub(siteOf(sk, s.site).at, s.at), s.normal);
+      assert.ok(Math.abs(gap) < tol, `${label}: ${s.site} ${gap} m from its surface`);
+    }
+    for (const i of [0, 1]) assert.ok(dist(sk.hand[i], pose.hands[i]) < 0.008, `${label}: a hand is ${dist(sk.hand[i], pose.hands[i])} m off the handle`);
+    return sk;
+  });
+  const audit = auditMotion(m, deviceParts(m.fit), { body });
+  for (const k of ["reach", "joints", "balance", "slip", "floor", "collide", "jolt"]) assert.ok(audit[k] < AUDIT_NOTICE[k], `${label}: ${k} ${audit[k]}`);
+  return sks;
+}
+
+// The rows: the handle drawn from straight arms to the stomach. On the cable
+// row the torso comes up from leaning forward; on the machine the chest stays
+// on its pad.
+for (const name of ["cableRow", "machineRow"]) {
+  const device = DEVICES[name];
+  describe(`${device.name} fitted to a body`, () => {
+    for (const [label, body] of BODIES)
+      it(`rows the handle from straight arms to a ${label} body's stomach`, () => {
+        const m = deviceMotion(device, body);
+        const elbows = heldThrough(m, body, label).map((sk) => jointAngles(sk).elbow[0]);
+        assert.ok(elbows[0] < 25 && elbows.at(-1) > 110, `${label}: elbow ${elbows[0]} → ${elbows.at(-1)}`);
+        if (name === "cableRow") assert.ok(m.keys[0].torso[0] - m.keys.at(-1).torso[0] > 15, `${label}: the torso comes up as it rows`);
+      });
+  });
+}
+
+describe("Leg press fitted to a body", () => {
+  const device = DEVICES.legPress;
+  for (const [label, body] of BODIES)
+    it(`presses the footplate up its sled from bent knees for a ${label} body`, () => {
+      const m = deviceMotion(device, body);
+      const sks = heldThrough(m, body, label);
+      const knees = sks.map((sk) => jointAngles(sk).knee[0]);
+      assert.ok(knees[0] > 70 && knees.at(-1) < 55 && knees[0] - knees.at(-1) > 35, `${label}: knee ${knees[0]} → ${knees.at(-1)}`);
+      // The feet ride the footplate: they move straight up the sled.
+      for (const site of ["soleL", "soleR"]) {
+        const moved = sub(siteOf(sks.at(-1), site).at, siteOf(sks[0], site).at);
+        const along = dot(moved, device.lever.track);
+        assert.ok(along > 0.1 && dist(moved, device.lever.track.map((v) => v * along)) < 0.005, `${label}: the ${site} leaves the plate`);
+      }
+    });
+
+  it("draws the seat and the sled", () => {
+    const kinds = deviceParts(fitDevice(device)).map((p) => p.kind);
+    assert.deepEqual(kinds.sort(), ["seat", "sled"]);
+  });
+});
+
+// The cable stations: standing at a tower, the feet planted on the floor, the
+// body balanced over them and the knees soft.
+const STATIONS = {
+  pushdown: { from: [80, 180], to: [0, 25], hands: "end by the thighs", below: true },
+  cableCurl: { from: [0, 30], to: [110, 180], hands: "come up to the shoulders", below: true },
+  straightArmPulldown: { from: [0, 20], to: [0, 20], hands: "sweep from shoulder height to the thighs", below: true },
+  facePull: { from: [0, 30], to: [130, 180], hands: "come in to the face", below: false },
+};
+for (const [name, want] of Object.entries(STATIONS)) {
+  const device = DEVICES[name];
+  describe(`${device.name} fitted to a body`, () => {
+    for (const [label, body] of BODIES)
+      it(`stands a ${label} body at the tower, its hands ${want.hands}`, () => {
+        const m = deviceMotion(device, body);
+        const sks = heldThrough(m, body, label, 0.004);
+        const elbows = sks.map((sk) => jointAngles(sk).elbow[0]);
+        assert.ok(elbows[0] >= want.from[0] && elbows[0] <= want.from[1], `${label}: the elbow starts at ${elbows[0]}`);
+        assert.ok(elbows.at(-1) >= want.to[0] && elbows.at(-1) <= want.to[1], `${label}: the elbow ends at ${elbows.at(-1)}`);
+        for (const sk of sks) assert.ok(jointAngles(sk).knee[0] < 20, `${label}: knees bent ${jointAngles(sk).knee[0]}°`);
+        const above = sks.at(-1).hand[0][1] - sks.at(-1).shoulder[0][1];
+        assert.ok(want.below ? above < 0 : above > 0.1, `${label}: the hands end ${above} m above the shoulders`);
+      });
+  });
+}
+
 describe("devices", () => {
   it("pose a body at any lever angle", () => {
     const fit = fitDevice(DEVICES.legExtension);
@@ -196,8 +275,11 @@ describe("devices", () => {
       if (id !== "e-lycurl") assert.ok(equipment.some((p) => p.kind === "padStand"), `${id} has its back pad`);
       assert.equal(motion.keys.length, 7);
     }
-    for (const id of ["e-chestpress", "e-shpressm", "e-pulldown", "e-closepulldown"]) assert.equal(MOTIONS[id].pattern, "machine");
-    for (const id of ["e-pulldown", "e-closepulldown"]) {
+    const machines = ["e-chestpress", "e-shpressm", "e-inclinepressm", "e-pulldown", "e-closepulldown", "e-row", "e-cablerow", "e-legpress"];
+    const cables = ["e-pulldown", "e-closepulldown", "e-cablerow", "e-pushdown", "e-cablecurl", "e-straightpd", "e-facepull"];
+    for (const id of [...machines, ...cables]) assert.equal(MOTIONS[id].pattern, "machine");
+    assert.deepEqual(MOTIONS["e-facepull"].camera, { yaw: 55, pitch: 18 });
+    for (const id of cables) {
       const { equipment } = resolveMotion(MOTIONS[id]);
       assert.ok(equipment.some((p) => p.kind === "cable" && p.to === "hands"), `${id} has its cable`);
       assert.ok(!equipment.some((p) => p.kind === "lever"), `${id} has no lever arms`);

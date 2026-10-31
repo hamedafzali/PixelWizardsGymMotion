@@ -48,3 +48,23 @@ First release.
   - The back has a groove down the spine and flatter traps, and muscle fills in under the skull.
   - The thigh's muscles meet the knee, so the knee no longer bulges.
   - `scripts/portraits.mjs` renders the head, face, torso, legs and whole body from several sides, side by side with an earlier run.
+- A whole-body solver (`solveBody`, `goalResiduals`): a situation states what the body must do as goals, and the solver finds the pelvis, torso and feet (and the hands, when free) that meet them, keeping the rest near a seed pose. The goals are:
+  - `surface`: a site against a surface;
+  - `point`: a site at a point;
+  - `balance`: the centre of mass over the feet, within a slack;
+  - `reach`: the trunk leans so the arms reach their handles;
+  - `limits`: every joint inside its range.
+- More of the device model, built on the solver:
+  - A device can add goals of its own.
+  - It can name the muscles it works, which the muscle map now reads.
+  - It can set a `finish` posture that the body blends toward over the rep.
+  - It can stand on the floor (`stand`), with the hips as high as each body's legs hold them.
+  - A surface can ride with the lever (`ride`), or keep a site where it first met (`plant`), as a standing foot does.
+  - A lever's handles can `follow` the hands.
+  - The reach clip checks the solved body at each end, so the shoulder blades' glide and the pelvis's roll count. A device out of reach at both ends now fails loudly instead of running backwards.
+- New `DEVICES`, each checked on bodies from 1.55 m to 1.95 m:
+  - The seated cable row: the torso comes up from leaning forward as the handle reaches the stomach.
+  - The chest-supported machine row.
+  - The incline press: the seat moves so each body's shoulders sit where the machine asks.
+  - The leg press: the footplate rides the sled from bent knees to nearly straight, the feet high enough on it that the ankles stay in range.
+  - Four cable stations, standing balanced with soft knees and planted feet: the triceps pushdown, the cable curl, the straight-arm pulldown and the face pull.

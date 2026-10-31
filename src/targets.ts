@@ -1,4 +1,5 @@
 import type { Muscle, MotionSpec, Params } from "./types.js";
+import { DEVICES, type DeviceName } from "./device.js";
 
 // The muscles a movement works, read from its pattern and parameters. Used
 // when there is no exercise record to say so, e.g. a bare spec or the demo.
@@ -31,25 +32,10 @@ export function musclesFor(spec: MotionSpec): Targets {
       return T("quads");
     case "kneeCurl":
       return T("hamstrings", "calves");
-    case "machine":
-      switch (s(p, "device", "legExtension")) {
-        case "seatedLegCurl":
-        case "lyingLegCurl":
-          return T("hamstrings", "calves");
-        case "adductor":
-          return T("adductors");
-        case "abductor":
-          return T("abductors", "glutes");
-        case "pulldown":
-        case "closePulldown":
-          return T("lats", "biceps", "upper back");
-        case "chestPress":
-          return T("chest", "triceps", "shoulders");
-        case "shoulderPress":
-          return T("shoulders", "triceps", "traps");
-        default:
-          return T("quads");
-      }
+    case "machine": {
+      const [primary, ...secondary] = (DEVICES[s(p, "device", "legExtension") as DeviceName] ?? DEVICES.legExtension).muscles;
+      return T(primary, ...secondary);
+    }
     case "hipAbduction":
       return p?.out === false ? T("adductors") : T("abductors", "glutes");
     case "calfRaise":

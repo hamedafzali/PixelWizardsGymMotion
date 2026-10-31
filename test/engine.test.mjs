@@ -66,13 +66,19 @@ describe("movement engine", () => {
   });
 
   it("lifts the load during the working half and rests it after", () => {
-    const { motion } = resolveMotion(MOTIONS["e-legpress"]);
+    const { motion } = resolveMotion(MOTIONS["e-hacksquat"]);
     const [a, h1, b] = phasesOf(motion).map((p) => p.time);
     assert.equal(motion.rest, 1);
-    // Leg press: keys[0] is the extended (lifted) end, so load starts high.
+    // Hack squat: keys[0] is the standing (lifted) end, so load starts high.
     assert.ok(sample(motion, 0).load > 0.99);
     assert.ok(sample(motion, a + h1 * 0.5).load < 0.01);
     assert.ok(sample(motion, a + h1 + b).load > 0.99);
+    // A device's rep starts at rest and lifts in its first half, as the leg press does.
+    const press = resolveMotion(MOTIONS["e-legpress"]).motion;
+    const [c, h2] = phasesOf(press).map((p) => p.time);
+    assert.equal(press.rest, 0);
+    assert.ok(sample(press, 0).load < 0.01);
+    assert.ok(sample(press, c + h2).load > 0.99);
     const loop = resolveMotion(MOTIONS[EXERCISE_IDS.find((id) => resolveMotion(MOTIONS[id]).motion.kind === "loop")]).motion;
     assert.equal(sample(loop, 0.4).load, 0);
   });

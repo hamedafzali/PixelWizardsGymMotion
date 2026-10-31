@@ -40,6 +40,10 @@ export function musclesFor(spec: MotionSpec): Targets {
           return T("adductors");
         case "abductor":
           return T("abductors", "glutes");
+        case "chestPress":
+          return T("chest", "triceps", "shoulders");
+        case "shoulderPress":
+          return T("shoulders", "triceps", "traps");
         default:
           return T("quads");
       }

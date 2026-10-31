@@ -120,6 +120,39 @@ for (const [name, side, from, to] of [
   });
 }
 
+// The presses: the hands on handles that turn with the lever, the seat set
+// for the body, and the rep ending where the arms straighten.
+for (const name of ["chestPress", "shoulderPress"]) {
+  const device = DEVICES[name];
+  describe(`${device.name} fitted to a body`, () => {
+    for (const [label, body] of BODIES)
+      it(`takes a ${label} body from bent arms to straight`, () => {
+        const m = deviceMotion(device, body);
+        const elbows = m.keys.map((pose) => {
+          const sk = solve(pose, body);
+          for (const s of m.fit.surfaces) {
+            const gap = dot(sub(siteOf(sk, s.site).at, s.at), s.normal);
+            assert.ok(Math.abs(gap) < 0.002, `${label}: ${s.site} ${gap} m from its surface`);
+          }
+          for (const i of [0, 1]) assert.ok(dist(sk.hand[i], pose.hands[i]) < 0.003, `${label}: a hand is off its handle`);
+          assert.ok(Math.abs(pose.hands[0][0] + pose.hands[1][0]) < 1e-9, `${label}: the handles are mirror images`);
+          return jointAngles(sk).elbow[0];
+        });
+        assert.ok(elbows[0] > 120 && elbows.at(-1) < 40, `${label}: elbow ${elbows[0]} → ${elbows.at(-1)}`);
+        const audit = auditMotion(m, deviceParts(m.fit), { body });
+        for (const k of ["reach", "joints", "balance", "slip", "floor", "collide", "jolt"]) assert.ok(audit[k] < AUDIT_NOTICE[k], `${label}: ${k} ${audit[k]}`);
+      });
+
+    it("raises the seat for a shorter body", () => {
+      const seat = (b) => fitDevice(device, b).surfaces.find((s) => s.site === "seat").at[1];
+      assert.ok(seat(BODIES[0][1]) > seat(BODIES[1][1]) && seat(BODIES[1][1]) > seat(BODIES[2][1]));
+      const parts = deviceParts(fitDevice(device, BODIES[0][1]));
+      assert.equal(parts.find((p) => p.kind === "seat").at[1], seat(BODIES[0][1]), "the seat is drawn where it is set");
+      assert.equal(parts.filter((p) => p.kind === "lever" && p.end === "handle").length, 2);
+    });
+  });
+}
+
 describe("devices", () => {
   it("pose a body at any lever angle", () => {
     const fit = fitDevice(DEVICES.legExtension);
@@ -137,6 +170,7 @@ describe("devices", () => {
       if (id !== "e-lycurl") assert.ok(equipment.some((p) => p.kind === "padStand"), `${id} has its back pad`);
       assert.equal(motion.keys.length, 7);
     }
+    for (const id of ["e-chestpress", "e-shpressm"]) assert.equal(MOTIONS[id].pattern, "machine");
     for (const id of ["e-adduct", "e-abduct"]) {
       const { equipment } = resolveMotion(MOTIONS[id]);
       assert.equal(MOTIONS[id].pattern, "machine");

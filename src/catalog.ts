@@ -120,7 +120,7 @@ export const MOTIONS: Record<string, MotionSpec> = {
   "e-glutebridge": { pattern: "hipThrust", params: { floor: true, hold: "floor" }, equipment: [mat] },
 
   // Chest
-  "e-chestpress": { pattern: "press", params: { posture: "seated", grip: 0.3 }, equipment: [seat(12), ...handles([0.42, 1.35, -0.2]), stack()] },
+  "e-chestpress": { pattern: "machine", params: { device: "chestPress" } },
   "e-inclinepressm": {
     pattern: "press",
     params: { posture: "seated", lean: -30, grip: 0.3 },
@@ -229,7 +229,7 @@ export const MOTIONS: Record<string, MotionSpec> = {
   },
 
   // Shoulders
-  "e-shpressm": { pattern: "overheadPress", params: { posture: "seated", style: "machine" }, equipment: [seat(6), ...handles([0.42, 0.95, -0.35]), stack()] },
+  "e-shpressm": { pattern: "machine", params: { device: "shoulderPress" } },
   "e-ohp": { pattern: "overheadPress", equipment: [bar()] },
   "e-dbpress": { pattern: "overheadPress", params: { posture: "seated", style: "dumbbell" }, equipment: [uprightBench, ...dbs], camera: { yaw: 30 } },
   "e-arnold": { pattern: "overheadPress", params: { posture: "seated", style: "arnold" }, equipment: [uprightBench, ...dbs], camera: { yaw: 30 } },

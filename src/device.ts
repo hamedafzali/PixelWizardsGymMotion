@@ -48,6 +48,8 @@ export interface Lever {
   mirror?: boolean;
   /** The pads are long and the limb slides along them, so their place along the arm is not held. */
   slide?: boolean;
+  /** The left handle where the hands take it at the start of the task; the right is its mirror image. Both turn with the lever. */
+  hands?: V3;
   /** Which way the toes point at angle 0; they turn with the lever. */
   toes?: V3;
   /** The limbs the pad presses, as equipment marks them for contacts. */
@@ -66,6 +68,8 @@ export interface Device {
   surfaces: Surface[];
   /** Fixed handles, left and right. */
   grips?: [V3, V3];
+  /** The seat is set, when fitted, so the shoulders are this far above the lever's handles at the start (metres, for the reference body; it scales). */
+  shoulders?: number;
   lever?: Lever;
   /**
    * Lever angle through the working half of a rep, degrees: from → to. It is
@@ -123,10 +127,19 @@ function seedFor(d: Device, body: Body): Pose {
   return { ...p, hands: d.grips ?? [wide(p.hands[0]), wide(p.hands[1])], feet: [wide(p.feet[0]), wide(p.feet[1])] };
 }
 
+/** Where a lever's handles are at `angle`, left and right. */
+function handlesAt(d: Device, angle: number): [V3, V3] | undefined {
+  const l = d.lever;
+  if (!l?.hands) return;
+  const h = add(l.pivot, turn(sub(l.hands, l.pivot), l.axis ?? AXIS, angle - d.range[0]));
+  return [h, flip(h)];
+}
+
 function poseAt(seed: Pose, d: Device, x: number[], angle: number): Pose {
   const l = d.lever;
   const toes = l?.toes && turn(l.toes, l.axis ?? AXIS, angle);
-  return { ...seed, pelvis: v3(x, 0), torso: v3(x, 3), feet: [v3(x, 6), v3(x, 9)], ...(toes && { toes: [toes, sideOf(l, true)(toes)] }) };
+  const hands = handlesAt(d, angle);
+  return { ...seed, pelvis: v3(x, 0), torso: v3(x, 3), feet: [v3(x, 6), v3(x, 9)], ...(toes && { toes: [toes, sideOf(l, true)(toes)] }), ...(hands && { hands }) };
 }
 
 /**
@@ -152,6 +165,7 @@ function misfit(sk: Skeleton, x: number[], seed: number[], d: Device, angle: num
       r.push(dot(v, m(side)));
       if (fit && !l.slide) r.push(dot(v, m(dir)) - fit.reach[k]);
     });
+    if (!fit && d.shoulders !== undefined && l.hands) r.push((sk.shoulder[0][1] + sk.shoulder[1][1]) / 2 - l.hands[1] - d.shoulders * sk.body.scale);
     for (const j of l.align ?? [])
       (j === "knee" ? sk.knee : sk.elbow).forEach((p, i) => {
         const m = sideOf(l, i === 1);
@@ -258,7 +272,9 @@ export function poseIn(fit: Fit, angle: number, from: Pose = fit.pose): Pose {
 
 /** What to draw for a fitted device: its frame, the adjusted pads, and the lever (mirrored arms are the device's own parts). */
 export function deviceParts(fit: Fit): Part[] {
-  const out: Part[] = [...(fit.device.parts ?? [])];
+  // A seat drawn in the frame rides with an adjustable seat surface.
+  const seat = fit.surfaces.find((s) => s.site === "seat");
+  const out: Part[] = (fit.device.parts ?? []).map((p) => (p.kind === "seat" && seat ? { ...p, at: [p.at[0], seat.at[1], p.at[2]] } : p));
   for (const s of fit.surfaces) {
     if (!s.pad) continue;
     const thin = Math.min(...s.pad);
@@ -267,17 +283,40 @@ export function deviceParts(fit: Fit): Part[] {
     out.push({ kind: "padStand", at: sub(s.at, mul(s.normal, thin / 2)), size: s.pad, tilt: (tilt * 180) / Math.PI });
   }
   const l = fit.device.lever;
-  if (l && !l.mirror) {
+  if (l?.hands)
+    for (const to of ["handL", "handR"] as const) out.push({ kind: "lever", pivot: to === "handL" ? l.pivot : flip(l.pivot), to, end: "handle" });
+  else if (l && !l.mirror) {
     const length = fit.reach.reduce((a, v) => a + v, 0) / Math.max(1, fit.reach.length);
     out.push({ kind: "lever", pivot: l.pivot, to: l.to, end: "roller", width: l.width, on: l.pads, length });
   }
   return out;
 }
 
+/**
+ * How far through the range the hands can take the lever's handles: a press
+ * ends where the arms straighten, sooner for short arms than the machine's stop.
+ */
+function reachable(fit: Fit): number {
+  const d = fit.device;
+  let [from, to] = d.range;
+  if (!d.lever?.hands) return to;
+  const sk = solve(fit.pose, fit.body);
+  const arm = 0.99 * (fit.body.upperArm + fit.body.forearm);
+  const ok = (a: number) => handlesAt(d, a)!.every((h, i) => Math.hypot(...sub(h, sk.shoulder[i])) <= arm);
+  if (ok(to)) return to;
+  for (let k = 0; k < 30; k++) {
+    const mid = (from + to) / 2;
+    if (ok(mid)) from = mid;
+    else to = mid;
+  }
+  return from;
+}
+
 /** A rep in a device for a body: the lever swept through the task's range, the body solved at each step. */
 export function deviceMotion(device: Device, body: Body = BODY, keys = 7): Motion & { fit: Fit } {
   const fit = fitDevice(device, body);
-  const [from, to] = device.range;
+  const from = device.range[0];
+  const to = reachable(fit);
   const poses: Pose[] = [];
   for (let k = 0; k < keys; k++) poses.push(k === 0 ? fit.pose : poseIn(fit, lerp(from, to, ease(k / (keys - 1))), poses[k - 1]));
   return { keys: poses, kind: "rep", rest: 0, phases: standardPhases("first", device.cues, device.tempo), defaultEquipment: deviceParts(fit), fit };
@@ -375,6 +414,33 @@ const hipSurfaces: Surface[] = [
 /** The left arm turns about an upright axis under the hip: a positive angle swings its pad out. */
 const hipLever = (pads: SiteName[]): Lever => ({ pivot: [0.095, 0.4, 0], axis: [0, 1, 0], zero: [0, 0, 1], mirror: true, slide: true, pads, toes: [0, 0, 1], to: "knees" });
 
+// The pressing machines: upright on an adjustable seat, the back on a fixed
+// pad, both hands on handles at the ends of a lever's arms. The seat is set so
+// the handles start level with the chest, or just above the shoulders.
+const PRESS_SEAT: Pose = {
+  pelvis: [0, 0.53, 0],
+  torso: [-12, 0, 0],
+  hands: [
+    [0.3, 0.91, 0.02],
+    [-0.3, 0.91, 0.02],
+  ],
+  feet: [
+    [0.14, 0.08, 0.47],
+    [-0.14, 0.08, 0.47],
+  ],
+  elbowPole: [
+    [0.8, -0.6, -0.9],
+    [-0.8, -0.6, -0.9],
+  ],
+};
+const pressSeatAt = 0.422;
+const floor = (["soleL", "soleR"] as const).map((site): Surface => ({ site, at: [0, 0, 0], normal: [0, 1, 0] }));
+const pressSurfaces = (recline: number, back: V3): Surface[] => [
+  { site: "seat", at: [0, pressSeatAt, 0], normal: [0, 1, 0], adjust: true },
+  { site: "upperBack", at: back, normal: [0, Math.sin(rad(recline)), Math.cos(rad(recline))] },
+  ...floor,
+];
+
 /** Devices the catalog uses, by name. */
 export const DEVICES = {
   legExtension: {
@@ -451,6 +517,33 @@ export const DEVICES = {
     cues: ["Push out", "Return"],
     tempo: [1.1, 0.5, 2, 0.3],
     parts: hipFrame(0.08),
+  },
+  chestPress: {
+    name: "Chest press",
+    posture: PRESS_SEAT,
+    surfaces: pressSurfaces(12, [0, 0.877, -0.196]),
+    shoulders: 0.075,
+    // The arms hang from an axle overhead and swing the handles forwards and up.
+    lever: { pivot: [0.42, 1.9, -0.08], hands: [0.3, 0.913, 0.021], pads: [], to: "hands" },
+    range: [6, 45],
+    cues: ["Press", "Return"],
+    tempo: [1.1, 0.4, 2, 0.3],
+    parts: [{ kind: "seat", at: [0, pressSeatAt, 0], back: 12 }, { kind: "stack", at: [-0.62, 0, -0.35] }],
+  },
+  shoulderPress: {
+    name: "Shoulder press",
+    posture: { ...PRESS_SEAT, torso: [-6, 0, 0], elbowPole: [
+      [0.9, -1, 0],
+      [-0.9, -1, 0],
+    ] },
+    surfaces: pressSurfaces(6, [0, 0.895, -0.159]),
+    shoulders: -0.14,
+    // The arms turn on axles behind the shoulders, tilted so the handles close in overhead.
+    lever: { pivot: [0.3, 1.293, -0.5], axis: norm([-0.975, -0.21, -0.076]), hands: [0.3, 1.138, 0.004], pads: [], to: "hands" },
+    range: [0, 57],
+    cues: ["Press", "Lower"],
+    tempo: [1.1, 0.4, 2, 0.3],
+    parts: [{ kind: "seat", at: [0, pressSeatAt, 0], back: 6 }, { kind: "stack", at: [-0.62, 0, -0.35] }],
   },
 } satisfies Record<string, Device>;
 

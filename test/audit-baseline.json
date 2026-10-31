@@ -33,13 +33,13 @@
   "slipped": ""
  },
  "e-lycurl": {
-  "reach": 0.0003,
+  "reach": 0.0008,
   "joints": 0,
   "balance": 0,
   "slip": 0,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0599,
+  "jolt": 0.0555,
   "joint": "",
   "slipped": ""
  },
@@ -61,7 +61,7 @@
   "slip": 0,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.013,
+  "jolt": 0.0198,
   "joint": "",
   "slipped": ""
  },
@@ -72,7 +72,7 @@
   "slip": 0,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0126,
+  "jolt": 0.0175,
   "joint": "",
   "slipped": ""
  },
@@ -270,7 +270,7 @@
   "slip": 0.001,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0378,
+  "jolt": 0.0392,
   "joint": "",
   "slipped": "foot11"
  },
@@ -627,13 +627,13 @@
   "slipped": "foot01"
  },
  "e-shpressm": {
-  "reach": 0.0209,
+  "reach": 0,
   "joints": 0,
   "balance": 0,
   "slip": 0.0011,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.2196,
+  "jolt": 0.0465,
   "joint": "",
   "slipped": "foot11"
  },

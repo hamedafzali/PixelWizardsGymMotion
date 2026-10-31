@@ -38,6 +38,7 @@ First release.
   - `deviceMotion` solves the body at each lever angle, `poseIn` at any one, and `deviceParts` gives what to draw.
   - The leg extension and seated leg curl are now `DEVICES` (`pattern: "machine"`). Each works the knee through a full range on bodies from 1.55 m to 1.95 m.
   - A lever part can rest its roller on sites (`on`), on a rigid arm (`length`).
+  - The lying leg curl, hip adductor and hip abductor are `DEVICES` too. A lever can be two arms mirrored across the body (`mirror`), turning about any axis, with long pads the limb slides along (`slide`): the hip machines swing each thigh about 25° on bodies from 1.55 m to 1.95 m, the pelvis centred and the toes turning with the arms.
 - A more human head and body:
   - The head is sculpted over its skull: forehead, temples, brow ridge, cheekbones, a jaw that tapers to the chin, eyes with lids, a crease and an iris, a nose with nostrils, lips with a mouth line, and ears.
   - Hair follows a hairline across the forehead, down the sideburns, over the ears and square at the nape. Stubble shades the jaw and upper lip, and a flush warms the cheeks, nose and ears.

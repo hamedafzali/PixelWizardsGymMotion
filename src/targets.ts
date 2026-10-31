@@ -32,7 +32,17 @@ export function musclesFor(spec: MotionSpec): Targets {
     case "kneeCurl":
       return T("hamstrings", "calves");
     case "machine":
-      return s(p, "device", "legExtension") === "seatedLegCurl" ? T("hamstrings", "calves") : T("quads");
+      switch (s(p, "device", "legExtension")) {
+        case "seatedLegCurl":
+        case "lyingLegCurl":
+          return T("hamstrings", "calves");
+        case "adductor":
+          return T("adductors");
+        case "abductor":
+          return T("abductors", "glutes");
+        default:
+          return T("quads");
+      }
     case "hipAbduction":
       return p?.out === false ? T("adductors") : T("abductors", "glutes");
     case "calfRaise":

@@ -41,6 +41,13 @@ export interface Lever {
   radius?: number;
   /** Joints held on the axis, both sides: a leg extension's knees. */
   align?: ("knee" | "elbow")[];
+  /**
+   * Two arms mirrored across the body, one per side, as on an adductor: the
+   * right-side pads ride an arm that is the left one reflected in x.
+   */
+  mirror?: boolean;
+  /** The pads are long and the limb slides along them, so their place along the arm is not held. */
+  slide?: boolean;
   /** Which way the toes point at angle 0; they turn with the lever. */
   toes?: V3;
   /** The limbs the pad presses, as equipment marks them for contacts. */
@@ -100,6 +107,10 @@ const across = (v: V3, axis: V3): V3 => sub(v, mul(axis, dot(v, axis)));
 
 const AXIS: V3 = [-1, 0, 0];
 const DOWN: V3 = [0, -1, 0];
+const same = (v: V3): V3 => v;
+const flip = (v: V3): V3 => [-v[0], v[1], v[2]];
+/** How a lever's arm is reflected for a right-side pad or joint. */
+const sideOf = (l: Lever, right: boolean) => (l.mirror && right ? flip : same);
 
 /** The unknowns: pelvis, torso and both feet. Hands go to the grips, or stay where the posture has them. */
 const pack = (p: Pose): number[] => [...p.pelvis, ...p.torso, ...p.feet[0], ...p.feet[1]];
@@ -114,8 +125,8 @@ function seedFor(d: Device, body: Body): Pose {
 
 function poseAt(seed: Pose, d: Device, x: number[], angle: number): Pose {
   const l = d.lever;
-  const toes = l?.toes && (turn(l.toes, l.axis ?? AXIS, angle) as V3);
-  return { ...seed, pelvis: v3(x, 0), torso: v3(x, 3), feet: [v3(x, 6), v3(x, 9)], ...(toes && { toes: [toes, toes] }) };
+  const toes = l?.toes && turn(l.toes, l.axis ?? AXIS, angle);
+  return { ...seed, pelvis: v3(x, 0), torso: v3(x, 3), feet: [v3(x, 6), v3(x, 9)], ...(toes && { toes: [toes, sideOf(l, true)(toes)] }) };
 }
 
 /**
@@ -135,13 +146,17 @@ function misfit(sk: Skeleton, x: number[], seed: number[], d: Device, angle: num
     const dir = turn(l.zero ?? DOWN, axis, angle);
     const side = cross(axis, dir);
     l.pads.forEach((name, k) => {
+      const m = sideOf(l, name.endsWith("R"));
       const s = siteOf(sk, name);
-      const v = sub(add(s.at, mul(s.normal, l.radius ?? 0.05)), l.pivot);
-      r.push(dot(v, side));
-      if (fit) r.push(dot(v, dir) - fit.reach[k]);
+      const v = sub(add(s.at, mul(s.normal, l.radius ?? 0.05)), m(l.pivot));
+      r.push(dot(v, m(side)));
+      if (fit && !l.slide) r.push(dot(v, m(dir)) - fit.reach[k]);
     });
     for (const j of l.align ?? [])
-      for (const p of j === "knee" ? sk.knee : sk.elbow) r.push(...mul(across(sub(p, l.pivot), axis), 0.7));
+      (j === "knee" ? sk.knee : sk.elbow).forEach((p, i) => {
+        const m = sideOf(l, i === 1);
+        r.push(...mul(across(sub(p, m(l.pivot)), m(axis)), 0.7));
+      });
   }
   // Light enough to bend only what nothing else decides; angles count 20° as a metre.
   x.forEach((v, k) => r.push((v - seed[k]) * (k >= 3 && k < 6 ? 0.02 / 20 : 0.02)));
@@ -225,8 +240,9 @@ export function fitDevice(device: Device, body: Body = BODY): Fit {
   const surfaces = device.surfaces.map((s) => (s.adjust ? { ...s, at: add(s.at, mul(s.normal, dot(sub(siteOf(sk, s.site).at, s.at), s.normal))) } : s));
   const l = device.lever;
   const reach = (l?.pads ?? []).map((name) => {
+    const m = sideOf(l!, name.endsWith("R"));
     const s = siteOf(sk, name);
-    return dot(sub(add(s.at, mul(s.normal, l!.radius ?? 0.05)), l!.pivot), turn(l!.zero ?? DOWN, l!.axis ?? AXIS, angle));
+    return dot(sub(add(s.at, mul(s.normal, l!.radius ?? 0.05)), m(l!.pivot)), m(turn(l!.zero ?? DOWN, l!.axis ?? AXIS, angle)));
   });
   return { device, body, surfaces, reach, pose };
 }
@@ -240,7 +256,7 @@ export function poseIn(fit: Fit, angle: number, from: Pose = fit.pose): Pose {
   return poseAt(seed, d, x, angle);
 }
 
-/** What to draw for a fitted device: its frame, the adjusted pads, and the lever. */
+/** What to draw for a fitted device: its frame, the adjusted pads, and the lever (mirrored arms are the device's own parts). */
 export function deviceParts(fit: Fit): Part[] {
   const out: Part[] = [...(fit.device.parts ?? [])];
   for (const s of fit.surfaces) {
@@ -251,7 +267,7 @@ export function deviceParts(fit: Fit): Part[] {
     out.push({ kind: "padStand", at: sub(s.at, mul(s.normal, thin / 2)), size: s.pad, tilt: (tilt * 180) / Math.PI });
   }
   const l = fit.device.lever;
-  if (l) {
+  if (l && !l.mirror) {
     const length = fit.reach.reduce((a, v) => a + v, 0) / Math.max(1, fit.reach.length);
     out.push({ kind: "lever", pivot: l.pivot, to: l.to, end: "roller", width: l.width, on: l.pads, length });
   }
@@ -305,6 +321,60 @@ const grips: [V3, V3] = [
 ];
 const kneeLever = (pads: SiteName[]): Lever => ({ pivot: [0.34, 0.59, 0.44], pads, align: ["knee"], toes: [0, 0, 1], to: "feet", width: 0.42 });
 
+// Lying face down on the leg curl's bench: thighs on the hip pad, chest on the
+// lower pad ahead, knees just past the bench's end on the lever's axis.
+const PRONE: Pose = {
+  pelvis: [0, 0.84, 0],
+  torso: [84, 0, 0],
+  head: -50,
+  hands: [
+    [0.22, 0.74, 0.74],
+    [-0.22, 0.74, 0.74],
+  ],
+  feet: [
+    [0.095, 0.83, -0.88],
+    [-0.095, 0.83, -0.88],
+  ],
+  kneePole: [
+    [0, -1, 0],
+    [0, -1, 0],
+  ],
+};
+
+// The hip adductor and abductor: upright, the knees between (or inside) two
+// pads on arms that swing about upright axes under the hips, the feet on
+// footrests riding with them.
+const HIP_SEAT: Pose = {
+  pelvis: [0, 0.58, 0],
+  torso: [-10, 0, 0],
+  hands: [
+    [0.27, 0.55, 0.06],
+    [-0.27, 0.55, 0.06],
+  ],
+  feet: [
+    [0.2, 0.15, 0.45],
+    [-0.2, 0.15, 0.45],
+  ],
+  kneePole: [
+    [0, 1, 0.3],
+    [0, 1, 0.3],
+  ],
+};
+const hipSeatAt = 0.472;
+const hipFrame = (pad: number): Part[] => [
+  { kind: "seat", at: [0, hipSeatAt, 0] },
+  { kind: "pad", to: "kneeL", size: [0.05, 0.2, 0.26], offset: [pad, 0, 0] },
+  { kind: "pad", to: "kneeR", size: [0.05, 0.2, 0.26], offset: [-pad, 0, 0] },
+  ...(["footL", "footR"] as const).map((to): Part => ({ kind: "pad", to, size: [0.12, 0.03, 0.24], offset: [0, -0.1, 0.05] })),
+  { kind: "stack", at: [-0.62, 0, -0.35] },
+];
+const hipSurfaces: Surface[] = [
+  { site: "seat", at: [0, hipSeatAt, 0], normal: [0, 1, 0] },
+  { ...backPad, at: [0, 0.72, -0.12], normal: [0, Math.sin(rad(10)), Math.cos(rad(10))] },
+];
+/** The left arm turns about an upright axis under the hip: a positive angle swings its pad out. */
+const hipLever = (pads: SiteName[]): Lever => ({ pivot: [0.095, 0.4, 0], axis: [0, 1, 0], zero: [0, 0, 1], mirror: true, slide: true, pads, toes: [0, 0, 1], to: "knees" });
+
 /** Devices the catalog uses, by name. */
 export const DEVICES = {
   legExtension: {
@@ -337,6 +407,50 @@ export const DEVICES = {
     cues: ["Curl", "Return"],
     tempo: [1.1, 0.5, 2, 0.3],
     parts: [...frame, { kind: "pad", to: "knees", size: [0.44, 0.08, 0.14], offset: [0, 0.1, -0.06] }],
+  },
+  lyingLegCurl: {
+    name: "Lying leg curl",
+    posture: PRONE,
+    surfaces: [
+      { site: "thighL", at: [0.095, 0.728, -0.339], normal: [0, 0.992, -0.123] },
+      { site: "thighR", at: [-0.095, 0.728, -0.339], normal: [0, 0.992, -0.123] },
+      { site: "chest", at: [0, 0.77, 0.389], normal: [0, 0.995, -0.105] },
+    ],
+    grips: [
+      [0.22, 0.74, 0.74],
+      [-0.22, 0.74, 0.74],
+    ],
+    // The arm turns up from behind the knees; the roller rests on the backs of the ankles.
+    lever: { pivot: [0.32, 0.786, -0.457], axis: [1, 0, 0], zero: [0, 0, -1], pads: ["calfL", "calfR"], align: ["knee"], toes: [0, -1, 0], to: "feet", width: 0.42 },
+    range: [21, 128],
+    cues: ["Curl", "Lower"],
+    tempo: [1.1, 0.4, 2, 0.3],
+    parts: [{ kind: "station", type: "legCurl" }],
+  },
+  adductor: {
+    name: "Hip adductor",
+    posture: { ...HIP_SEAT, feet: [
+      [0.36, 0.15, 0.4],
+      [-0.36, 0.15, 0.4],
+    ] },
+    surfaces: hipSurfaces,
+    grips,
+    lever: hipLever(["kneeInnerL", "kneeInnerR"]),
+    range: [20, -9],
+    cues: ["Squeeze in", "Return"],
+    tempo: [1.1, 0.5, 2, 0.3],
+    parts: hipFrame(-0.07),
+  },
+  abductor: {
+    name: "Hip abductor",
+    posture: HIP_SEAT,
+    surfaces: hipSurfaces,
+    grips,
+    lever: hipLever(["kneeOuterL", "kneeOuterR"]),
+    range: [16, 42],
+    cues: ["Push out", "Return"],
+    tempo: [1.1, 0.5, 2, 0.3],
+    parts: hipFrame(0.08),
   },
 } satisfies Record<string, Device>;
 

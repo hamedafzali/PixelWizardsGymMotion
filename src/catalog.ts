@@ -19,8 +19,6 @@ const inclineBench: Part = { kind: "bench", at: [0, 0.46, -0.02], incline: 35, l
 const uprightBench: Part = { kind: "bench", at: [0, 0.43, -0.13], incline: 82, length: 0.72 };
 const seat = (back?: number, at: V3 = [0, 0.43, 0]): Part => ({ kind: "seat", at, back });
 const stack = (at: V3 = [-0.62, 0, -0.35]): Part => ({ kind: "stack", at });
-/** Footrests on a machine's swinging leg arms, one under each sole. */
-const footrests: Part[] = (["footL", "footR"] as const).map((to) => ({ kind: "pad", to, size: [0.12, 0.03, 0.24], offset: [0, -0.1, 0.05] }));
 const mat: Part = { kind: "box", at: [0, 0.006, 0], size: [0.65, 0.012, 1.8], tone: "pad" };
 const tower = (from: V3, handle: "bar" | "rope" | "single" | "none" = "bar", to: "hands" | "handL" | "handR" = "hands"): Part => ({
   kind: "cable",
@@ -48,14 +46,7 @@ export const MOTIONS: Record<string, MotionSpec> = {
   },
   "e-legcurl": { pattern: "machine", params: { device: "seatedLegCurl" } },
   "e-legext": { pattern: "machine", params: { device: "legExtension" } },
-  "e-lycurl": {
-    pattern: "kneeExtension",
-    params: { mode: "lyingCurl" },
-    equipment: [
-      { kind: "station", type: "legCurl" },
-      { kind: "lever", pivot: [0.32, 0.72, -0.44], to: "feet", offset: [0, 0.06, 0], end: "roller", width: 0.42 },
-    ],
-  },
+  "e-lycurl": { pattern: "machine", params: { device: "lyingLegCurl" } },
   "e-hacksquat": {
     pattern: "squat",
     params: { load: "hack" },
@@ -66,29 +57,8 @@ export const MOTIONS: Record<string, MotionSpec> = {
     ],
     camera: { yaw: 70 },
   },
-  "e-adduct": {
-    pattern: "hipAbduction",
-    params: { out: false },
-    equipment: [
-      seat(10, [0, 0.48, 0]),
-      { kind: "pad", to: "kneeL", size: [0.05, 0.2, 0.26], offset: [-0.07, 0, 0] },
-      { kind: "pad", to: "kneeR", size: [0.05, 0.2, 0.26], offset: [0.07, 0, 0] },
-      ...footrests,
-      stack(),
-    ],
-    camera: { yaw: 20, pitch: 30 },
-  },
-  "e-abduct": {
-    pattern: "hipAbduction",
-    equipment: [
-      seat(10, [0, 0.48, 0]),
-      { kind: "pad", to: "kneeL", size: [0.05, 0.2, 0.26], offset: [0.08, 0, 0] },
-      { kind: "pad", to: "kneeR", size: [0.05, 0.2, 0.26], offset: [-0.08, 0, 0] },
-      ...footrests,
-      stack(),
-    ],
-    camera: { yaw: 20, pitch: 30 },
-  },
+  "e-adduct": { pattern: "machine", params: { device: "adductor" }, camera: { yaw: 20, pitch: 30 } },
+  "e-abduct": { pattern: "machine", params: { device: "abductor" }, camera: { yaw: 20, pitch: 30 } },
   "e-calfraise": {
     pattern: "calfRaise",
     params: { step: 0.1 },

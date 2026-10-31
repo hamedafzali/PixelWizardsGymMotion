@@ -19,7 +19,7 @@ const BODIES = [
 /** The pad's centre off the lever's sideways axis, in the plane it turns in. */
 const offAxis = (p, pivot) => [0, p[1] - pivot[1], p[2] - pivot[2]];
 
-for (const name of ["legExtension", "seatedLegCurl"]) {
+for (const name of ["legExtension", "seatedLegCurl", "lyingLegCurl"]) {
   const device = DEVICES[name];
   const lever = device.lever;
 
@@ -57,17 +57,65 @@ for (const name of ["legExtension", "seatedLegCurl"]) {
       const [start, end] = [knee(m.keys[0]), knee(m.keys.at(-1))];
       if (name === "legExtension") assert.ok(start > 80 && end < 20, `${start} → ${end}`);
       else assert.ok(start < 25 && end > 105, `${start} → ${end}`);
+      assert.ok(Math.max(start, end) < JOINTS.kneeL.limits.flex[1]);
     });
 
-    it("is set up for each body, as a gym user adjusts it", () => {
-      const [small, ref, tall] = BODIES.slice(0, 3).map(([, b]) => fitDevice(device, b));
-      const back = (f) => f.surfaces.find((s) => s.site === "lowerBack").at[2];
-      // A longer thigh sits further back from the knee's pivot, so the back pad moves back,
-      assert.ok(back(small) > back(ref) && back(ref) > back(tall), "back pad");
-      // and a longer shin puts the pad further down the arm.
-      assert.ok(small.reach[0] < ref.reach[0] && ref.reach[0] < tall.reach[0], "pad along the arm");
-      // The fixed seat does not move.
-      assert.deepEqual(small.surfaces[0], device.surfaces[0]);
+    // The lying curl has nothing to adjust.
+    if (name !== "lyingLegCurl")
+      it("is set up for each body, as a gym user adjusts it", () => {
+        const [small, ref, tall] = BODIES.slice(0, 3).map(([, b]) => fitDevice(device, b));
+        const back = (f) => f.surfaces.find((s) => s.site === "lowerBack").at[2];
+        // A longer thigh sits further back from the knee's pivot, so the back pad moves back,
+        assert.ok(back(small) > back(ref) && back(ref) > back(tall), "back pad");
+        // and a longer shin puts the pad further down the arm.
+        assert.ok(small.reach[0] < ref.reach[0] && ref.reach[0] < tall.reach[0], "pad along the arm");
+        // The fixed seat does not move.
+        assert.deepEqual(small.surfaces[0], device.surfaces[0]);
+      });
+  });
+}
+
+// The hip machines: two arms mirrored across the body, turning about upright
+// axes, their long pads on the insides or outsides of the knees.
+for (const [name, side, from, to] of [
+  ["adductor", "Inner", 30, 6],
+  ["abductor", "Outer", 6, 30],
+]) {
+  const device = DEVICES[name];
+  const lever = device.lever;
+  /** How far the left thigh is turned out from straight ahead, degrees. */
+  const out = (sk) => (Math.atan2(sk.knee[0][0] - sk.hip[0][0], sk.knee[0][2] - sk.hip[0][2]) * 180) / Math.PI;
+
+  describe(`${device.name} fitted to a body`, () => {
+    for (const [label, body] of BODIES)
+      it(`holds a ${label} body between its arms through the rep`, () => {
+        const m = deviceMotion(device, body);
+        const angles = [];
+        for (const pose of m.keys) {
+          const sk = solve(pose, body);
+          for (const s of m.fit.surfaces) {
+            const gap = dot(sub(siteOf(sk, s.site).at, s.at), s.normal);
+            assert.ok(Math.abs(gap) < 0.002, `${label}: ${s.site} ${gap} m from its surface`);
+          }
+          // The arms are mirror images, and the body stays between them.
+          const l = siteOf(sk, `knee${side}L`).at;
+          const r = siteOf(sk, `knee${side}R`).at;
+          assert.ok(Math.abs(l[0] + r[0]) < 0.002 && Math.abs(l[2] - r[2]) < 0.002, `${label}: the knees move as mirror images`);
+          assert.ok(Math.abs(sk.pelvis[0]) < 0.002, `${label}: the pelvis stays centred`);
+          angles.push(out(sk));
+        }
+        // Each leg swings about 25° about the hip.
+        assert.ok(Math.abs(angles[0] - from) < 8 && Math.abs(angles.at(-1) - to) < 8, `${label}: ${angles[0]} → ${angles.at(-1)}`);
+        const audit = auditMotion(m, deviceParts(m.fit), { body });
+        for (const k of ["reach", "joints", "balance", "slip", "floor", "collide", "jolt"]) assert.ok(audit[k] < AUDIT_NOTICE[k], `${label}: ${k} ${audit[k]}`);
+      });
+
+    it("turns the toes out with the arms", () => {
+      const m = deviceMotion(device);
+      const toesOut = (p) => p.toes[0][0];
+      assert.ok(Math.sign(toesOut(m.keys.at(-1)) - toesOut(m.keys[0])) === Math.sign(to - from));
+      assert.ok(Math.abs(m.keys[3].toes[0][0] + m.keys[3].toes[1][0]) < 1e-9);
+      assert.equal(lever.mirror, true);
     });
   });
 }
@@ -81,13 +129,19 @@ describe("devices", () => {
   });
 
   it("drive the catalog's leg extension and seated leg curl", () => {
-    for (const id of ["e-legext", "e-legcurl"]) {
+    for (const id of ["e-legext", "e-legcurl", "e-lycurl"]) {
       const { motion, equipment } = resolveMotion(MOTIONS[id]);
       assert.equal(MOTIONS[id].pattern, "machine");
       const lever = equipment.find((p) => p.kind === "lever");
       assert.ok(lever.on?.length === 2 && lever.length > 0.3, `${id} has a rigid lever on its pads`);
-      assert.ok(equipment.some((p) => p.kind === "padStand"), `${id} has its back pad`);
+      if (id !== "e-lycurl") assert.ok(equipment.some((p) => p.kind === "padStand"), `${id} has its back pad`);
       assert.equal(motion.keys.length, 7);
+    }
+    for (const id of ["e-adduct", "e-abduct"]) {
+      const { equipment } = resolveMotion(MOTIONS[id]);
+      assert.equal(MOTIONS[id].pattern, "machine");
+      assert.ok(!equipment.some((p) => p.kind === "lever"), `${id} draws its arms as knee pads`);
+      assert.equal(equipment.filter((p) => p.kind === "pad").length, 4, `${id} has knee pads and footrests`);
     }
   });
 

@@ -31,7 +31,6 @@ const handles = (pivotL: V3, end: "handle" | "roller" | "pad" = "handle"): Part[
   { kind: "lever", pivot: pivotL, to: "handL", end },
   { kind: "lever", pivot: [-pivotL[0], pivotL[1], pivotL[2]], to: "handR", end },
 ];
-const kneePad: Part = { kind: "pad", to: "knees", size: [0.42, 0.07, 0.12], offset: [0, 0.08, -0.02], roller: true };
 const rack: Part = { kind: "rack", height: 1.38, width: 1.2, z: -0.12 };
 const benchRack = (height = 1.08, z = -0.62): Part => ({ kind: "rack", height, width: 1.15, z });
 const thrustBench: Part = { kind: "benchBox", at: [0, 0.22, -0.72], size: [0.9, 0.44, 0.36] };
@@ -159,7 +158,7 @@ export const MOTIONS: Record<string, MotionSpec> = {
   },
 
   // Back
-  "e-pulldown": { pattern: "pulldown", equipment: [seat(), kneePad, tower([0, 2.3, 0.08], "bar")] },
+  "e-pulldown": { pattern: "machine", params: { device: "pulldown" } },
   "e-row": {
     pattern: "row",
     params: { style: "machine" },
@@ -173,7 +172,7 @@ export const MOTIONS: Record<string, MotionSpec> = {
       tower([0, 0.38, 1.05], "single"),
     ],
   },
-  "e-closepulldown": { pattern: "pulldown", params: { grip: "neutral" }, equipment: [seat(), kneePad, tower([0, 2.3, 0.08], "single")] },
+  "e-closepulldown": { pattern: "machine", params: { device: "closePulldown" } },
   "e-straightpd": {
     pattern: "armArc",
     params: { plane: "sagittal", lean: 22, from: 118, to: 12, bend: 10, poleU: 0.3, poleF: -1, poleL: 0.4, cues: "Pull down|Return" },

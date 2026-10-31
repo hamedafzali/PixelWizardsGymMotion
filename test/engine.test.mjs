@@ -60,7 +60,8 @@ describe("movement engine", () => {
     assert.equal(spec.pattern, "armArc");
     assert.equal(spec.device, "Pec deck");
     assert.ok(!spec.equipment?.some((p) => p.kind === "dumbbell"));
-    assert.equal(motionSpecFor({ id: "custom-2", name: "Mystery move", equipment: "machine", primaryMuscle: "lats" }).pattern, "pulldown");
+    const lats = motionSpecFor({ id: "custom-2", name: "Mystery move", equipment: "machine", primaryMuscle: "lats" });
+    assert.deepEqual([lats.pattern, lats.params?.device], ["machine", "pulldown"]);
     assert.equal(motionSpecFor({ id: "custom-3", name: "Thing", equipment: "other", primaryMuscle: null }).pattern, "squat");
   });
 

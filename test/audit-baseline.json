@@ -421,10 +421,10 @@
   "reach": 0,
   "joints": 0,
   "balance": 0,
-  "slip": 0.0011,
+  "slip": 0.001,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0294,
+  "jolt": 0.0291,
   "joint": "",
   "slipped": "foot11"
  },
@@ -451,13 +451,13 @@
   "slipped": ""
  },
  "e-closepulldown": {
-  "reach": 0.0095,
+  "reach": 0,
   "joints": 0,
   "balance": 0,
-  "slip": 0.0011,
+  "slip": 0.001,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0982,
+  "jolt": 0.056,
   "joint": "",
   "slipped": "foot11"
  },

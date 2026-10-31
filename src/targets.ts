@@ -40,6 +40,9 @@ export function musclesFor(spec: MotionSpec): Targets {
           return T("adductors");
         case "abductor":
           return T("abductors", "glutes");
+        case "pulldown":
+        case "closePulldown":
+          return T("lats", "biceps", "upper back");
         case "chestPress":
           return T("chest", "triceps", "shoulders");
         case "shoulderPress":

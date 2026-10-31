@@ -40,6 +40,7 @@ First release.
   - A lever part can rest its roller on sites (`on`), on a rigid arm (`length`).
   - The lying leg curl, hip adductor and hip abductor are `DEVICES` too. A lever can be two arms mirrored across the body (`mirror`), turning about any axis, with long pads the limb slides along (`slide`): the hip machines swing each thigh about 25° on bodies from 1.55 m to 1.95 m, the pelvis centred and the toes turning with the arms.
   - The chest press and seated shoulder press are `DEVICES`. A lever can carry handles (`hands`) that turn with it, and the seat rises or drops so the shoulders sit where the device asks (`shoulders`). The rep ends where the arms straighten, so a short body is not overstretched and a tall one presses to full reach. The seat is drawn where it is set.
+  - The lat pulldown and close-grip pulldown are `DEVICES`. A lever's handles can slide along a straight `track`, as a cable's handle does, its path scaled about the hips for each body. Each body takes the handle overhead where its arms straighten and pulls it to the top of the chest; the close grip comes down in front of the face rather than through it.
 - A more human head and body:
   - The head is sculpted over its skull: forehead, temples, brow ridge, cheekbones, a jaw that tapers to the chin, eyes with lids, a crease and an iris, a nose with nostrils, lips with a mouth line, and ears.
   - Hair follows a hairline across the forehead, down the sideburns, over the ears and square at the nape. Stubble shades the jaw and upper lip, and a flush warms the cheeks, nose and ears.

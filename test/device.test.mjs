@@ -153,6 +153,32 @@ for (const name of ["chestPress", "shoulderPress"]) {
   });
 }
 
+// The pulldowns: the cable's handle drawn down a track from overhead, which
+// each body takes where its arms straighten, to the upper chest.
+for (const name of ["pulldown", "closePulldown"]) {
+  const device = DEVICES[name];
+  describe(`${device.name} fitted to a body`, () => {
+    for (const [label, body] of BODIES)
+      it(`pulls the handle from straight arms to a ${label} body's chest`, () => {
+        const m = deviceMotion(device, body);
+        const at = m.keys.map((pose) => {
+          const sk = solve(pose, body);
+          for (const s of m.fit.surfaces) {
+            const gap = dot(sub(siteOf(sk, s.site).at, s.at), s.normal);
+            assert.ok(Math.abs(gap) < 0.002, `${label}: ${s.site} ${gap} m from its surface`);
+          }
+          for (const i of [0, 1]) assert.ok(dist(sk.hand[i], pose.hands[i]) < 0.003, `${label}: a hand is off the handle`);
+          return { elbow: jointAngles(sk).elbow[0], above: sk.hand[0][1] - sk.shoulder[0][1] };
+        });
+        assert.ok(at[0].elbow < 20 && at.at(-1).elbow > 110, `${label}: elbow ${at[0].elbow} → ${at.at(-1).elbow}`);
+        // The handle ends at the top of the chest, just above the shoulder joints.
+        assert.ok(at.at(-1).above > 0.03 && at.at(-1).above < 0.13, `${label}: the handle ends ${at.at(-1).above} m above the shoulders`);
+        const audit = auditMotion(m, deviceParts(m.fit), { body });
+        for (const k of ["reach", "joints", "balance", "slip", "floor", "collide", "jolt"]) assert.ok(audit[k] < AUDIT_NOTICE[k], `${label}: ${k} ${audit[k]}`);
+      });
+  });
+}
+
 describe("devices", () => {
   it("pose a body at any lever angle", () => {
     const fit = fitDevice(DEVICES.legExtension);
@@ -170,7 +196,12 @@ describe("devices", () => {
       if (id !== "e-lycurl") assert.ok(equipment.some((p) => p.kind === "padStand"), `${id} has its back pad`);
       assert.equal(motion.keys.length, 7);
     }
-    for (const id of ["e-chestpress", "e-shpressm"]) assert.equal(MOTIONS[id].pattern, "machine");
+    for (const id of ["e-chestpress", "e-shpressm", "e-pulldown", "e-closepulldown"]) assert.equal(MOTIONS[id].pattern, "machine");
+    for (const id of ["e-pulldown", "e-closepulldown"]) {
+      const { equipment } = resolveMotion(MOTIONS[id]);
+      assert.ok(equipment.some((p) => p.kind === "cable" && p.to === "hands"), `${id} has its cable`);
+      assert.ok(!equipment.some((p) => p.kind === "lever"), `${id} has no lever arms`);
+    }
     for (const id of ["e-adduct", "e-abduct"]) {
       const { equipment } = resolveMotion(MOTIONS[id]);
       assert.equal(MOTIONS[id].pattern, "machine");

@@ -14,3 +14,16 @@ First release.
 - Naturalness audit: `auditMotion` measures a motion over one cycle for reach misses, joints past their range (`jointAngles`, `RANGES`), the centre of mass outside the support (`centreOfMass`, de Leva segment masses), planted feet and hands that slide, the floor, limbs in the trunk and jolts. `npm run audit` reports every exercise; a test holds each to its recorded baseline. `npm run snapshots` renders stills of every exercise, side by side with an earlier run.
 - Lighting: Khronos PBR Neutral tone mapping where three.js has it (r162+), keeping skin hues; a fill light; a higher key, so shadows pool under the body; brighter ambient and reflections. The camera fits the framing box rather than its bounding sphere, and shows at most 0.45 m of equipment past the body, so racks and towers no longer shrink it. `Framing` has a `box`.
 - The mountain climber's knee no longer flips behind the foot as it passes under the hip.
+- Smoother motion (jolts flagged by the audit: 43 exercises → 4):
+  - Soft IK: a limb eases into its last 0.8% of reach instead of snapping straight.
+  - The elbow's swing clear of the trunk is continuous, so it no longer hops.
+  - Phases hand over at matching speeds.
+  - A hand, foot or toe at the same spot in neighbouring keys stays planted and arrives and leaves at rest, rather than the spline overshooting through the floor.
+  - Keys without their own spine or toes blend with the rig's natural choice for the pose between them, instead of with a fixed value.
+- The rig lifts a toe that would go through the floor about its ankle (`naturalSpine` is now exported).
+- Standing poses keep the knees nearly straight (about 10° instead of 30°).
+- Fixed poses:
+  - The burpee squats with the hips back and keeps the feet planted.
+  - The push-up and mountain climber hands stay put.
+  - The floor glute bridge sets the feet flat and well in front of the hips, with the chin tucked.
+  - The leg curl, leg extension and hip adductor/abductor seats are raised. The adductor and abductor machines have footrests.

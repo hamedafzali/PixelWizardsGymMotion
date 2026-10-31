@@ -41,6 +41,8 @@ const stance = (w = 0.12, z = 0, y = A): [V3, V3] => [
   [w, y, z],
   [-w, y, z],
 ];
+/** Pelvis height standing tall: the knees soft, about 8° short of locked. */
+const UPRIGHT = STAND + 0.017;
 const toesOut = (deg = 12): [V3, V3] => pair((_, s) => [s * Math.sin(rad(deg)), 0, Math.cos(rad(deg))]);
 /** Feet flat under the knees for a seat whose pelvis is at `pelvis`. */
 const seatedFeet = (pelvis: V3, w = 0.14): [V3, V3] => stance(w, pelvis[2] + BODY.thigh + 0.03);
@@ -79,7 +81,7 @@ function base(posture: Posture, lean = 0): { pelvis: V3; torso: V3; feet: [V3, V
         toes: pair(() => [0, -0.2, -1]),
       };
     default:
-      return { pelvis: [0, STAND - 0.01, 0], torso: [lean, 0, 0], feet: stance(0.13), toes: toesOut(8) };
+      return { pelvis: [0, UPRIGHT, 0], torso: [lean, 0, 0], feet: stance(0.13), toes: toesOut(8) };
   }
 }
 
@@ -96,7 +98,7 @@ function squat(p: Params): Motion {
     const e = ease(t) * depth;
     const pelvis: V3 = hack
       ? [0, lerp(STAND - 0.03, 0.5, e), lerp(feetZ - 0.26, feetZ - 0.5, e)]
-      : [0, lerp(STAND - 0.01, 0.5, e), lerp(feetZ, feetZ - 0.2, e)];
+      : [0, lerp(UPRIGHT, 0.5, e), lerp(feetZ, feetZ - 0.2, e)];
     const torso: V3 = [hack ? lean : lerp(3, lean, e), 0, 0];
     const f = frameOf(torso);
     const chest = chestOf(pelvis, torso);
@@ -150,9 +152,9 @@ function hinge(p: Params): Motion {
     const bottomLean = trap ? 45 : 62;
     const keys = sweep(7, (t) => {
       const e = ease(t);
-      const pelvis = mix(bottomPelvis, [0, STAND - 0.01, 0], e);
+      const pelvis = mix(bottomPelvis, [0, UPRIGHT, 0], e);
       const torso: V3 = [lerp(bottomLean, 0, e), 0, 0];
-      const hands = pair((_, s): V3 => [s * grip, lerp(trap ? 0.3 : 0.23, STAND - 0.01 + 0.47 - ARM * 0.97, e), trap ? 0 : 0.04]);
+      const hands = pair((_, s): V3 => [s * grip, lerp(trap ? 0.3 : 0.23, UPRIGHT + 0.47 - ARM * 0.97, e), trap ? 0 : 0.04]);
       return { pelvis, torso, head: -torso[0] * 0.45, hands, feet: stance(0.13, 0), toes: toesOut(8), kneePole: pair((_, s) => [s * 0.25, 0, 1]) };
     });
     return rep(keys, "first", cues(p, ["Lift", "Lower"]), [1.2, 0.6, 1.8, 0.4]);
@@ -160,7 +162,7 @@ function hinge(p: Params): Motion {
   // Romanian deadlift: hips travel back with soft knees.
   const keys = sweep(7, (t) => {
     const e = ease(t);
-    const pelvis: V3 = [0, lerp(STAND - 0.01, 0.86, e), lerp(0, -0.18, e)];
+    const pelvis: V3 = [0, lerp(UPRIGHT, 0.86, e), lerp(0, -0.18, e)];
     const torso: V3 = [lerp(3, 72, e), 0, 0];
     return {
       pelvis,
@@ -177,7 +179,7 @@ function hinge(p: Params): Motion {
 function swing(p: Params): Motion {
   const keys = sweep(9, (t) => {
     const e = ease(t);
-    const pelvis: V3 = [0, lerp(0.84, STAND - 0.01, e), lerp(-0.16, 0, e)];
+    const pelvis: V3 = [0, lerp(0.84, UPRIGHT, e), lerp(-0.16, 0, e)];
     const torso: V3 = [lerp(62, -4, e), 0, 0];
     const sh = mid(shoulderOf(pelvis, torso, 0), shoulderOf(pelvis, torso, 1));
     const a = rad(lerp(-30, 95, e));
@@ -235,7 +237,9 @@ function kneeExtension(p: Params): Motion {
     });
     return rep(keys, "first", cues(p, ["Curl", "Lower"]), [1.1, 0.4, 2, 0.3]);
   }
-  const pelvis: V3 = [0, 0.53, 0];
+  // The seat is high enough for the heels to pass under the knees clear of
+  // the floor.
+  const pelvis: V3 = [0, 0.61, 0];
   const torso: V3 = [-12, 0, 0];
   const [from, to] = mode === "curl" ? [72, -28] : [2, 82];
   const keys = sweep(7, (t) => {
@@ -247,7 +251,7 @@ function kneeExtension(p: Params): Motion {
     return {
       pelvis,
       torso,
-      hands: pair((_, s) => [s * 0.27, 0.5, 0.06]),
+      hands: pair((_, s) => [s * 0.27, 0.58, 0.06]),
       feet: pair((i) => add(knees[i], mul([0, -Math.cos(th), Math.sin(th)], BODY.shin))),
       kneePole: pair(() => [0, 1, 0]),
       toes: pair(() => [0, Math.sin(th), Math.cos(th)]),
@@ -258,7 +262,9 @@ function kneeExtension(p: Params): Motion {
 
 function hipAbduction(p: Params): Motion {
   const out = bool(p, "out", true);
-  const pelvis: V3 = [0, 0.53, 0];
+  // A seat high enough that the feet ride on the machine's footrests, clear
+  // of the floor, as the legs swing.
+  const pelvis: V3 = [0, 0.58, 0];
   const torso: V3 = [-10, 0, 0];
   const [from, to] = out ? [4, 36] : [38, 5];
   const keys = sweep(5, (t) => {
@@ -267,7 +273,7 @@ function hipAbduction(p: Params): Motion {
     return {
       pelvis,
       torso,
-      hands: pair((_, s) => [s * 0.27, 0.5, 0.06]),
+      hands: pair((_, s) => [s * 0.27, 0.55, 0.06]),
       feet: pair((i) => add(knees[i], [0, -BODY.shin + 0.01, 0.03])),
       kneePole: pair(() => [0, 1, 0.3]),
       toes: pair((_, s) => [s * Math.sin(a) * 0.5, 0, 1]),
@@ -350,12 +356,15 @@ function hipThrust(p: Params): Motion {
     return {
       pelvis,
       torso,
-      head: floor ? 10 : 25,
+      // Lying, the chin tucks as the hips rise so the head stays on the mat.
+      head: floor ? lerp(10, 45, ease(t)) : 25,
       hands: pair((_, s) =>
-        bar === "bar" ? local(pelvis, f, [s * 0.32, 0.0, 0.17]) : bar === "handles" ? local(pelvis, f, [s * 0.3, 0.12, 0.05]) : [s * 0.28, 0.03, pelvis[2] - 0.1]
+        bar === "bar" ? local(pelvis, f, [s * 0.32, 0.0, 0.17]) : bar === "handles" ? local(pelvis, f, [s * 0.3, 0.12, 0.05]) : [s * 0.28, 0.03, -0.12]
       ),
-      feet: stance(0.16, floor ? 0.0 : 0.42),
+      // Heels planted flat about half a leg in front of the hips.
+      feet: stance(0.16, floor ? 0.45 : 0.42),
       kneePole: pair((_, s) => [s * 0.2, 1, 0.3]),
+      toes: pair(() => [0, 0, 1]),
     };
   });
   return rep(keys, "first", cues(p, ["Drive hips up", "Lower"]), [1, 0.8, 1.6, 0.3]);
@@ -386,7 +395,7 @@ function lunge(p: Params): Motion {
   const rear: V3 = bulgarian ? [-0.12, 0.5, -0.62] : [-0.12, 0.14, -0.44];
   const keys = sweep(7, (t) => {
     const e = ease(t);
-    const pelvis: V3 = [0, lerp(bulgarian ? 0.88 : 0.88, bulgarian ? 0.52 : 0.5, e), lerp(-0.04, -0.07, e)];
+    const pelvis: V3 = [0, lerp(0.88, bulgarian ? 0.52 : 0.55, e), lerp(-0.04, -0.07, e)];
     const torso: V3 = [lerp(2, bulgarian ? 12 : 6, e), 0, 0];
     const f = frameOf(torso);
     return {
@@ -542,7 +551,7 @@ function row(p: Params): Motion {
       };
       break;
     default:
-      posture = { pelvis: [0, STAND - 0.01, -0.04], torso: [-3, -3], feet: stance(0.15, -0.04) };
+      posture = { pelvis: [0, UPRIGHT, -0.04], torso: [-3, -3], feet: stance(0.15, -0.04) };
   }
   const keys = sweep(7, (t) => {
     const e = ease(t);
@@ -661,12 +670,16 @@ function inverted(p: Params): Motion {
   return rep(keys, "first", cues(p, ["Pull", "Lower"]), [1.1, 0.4, 1.8, 0.3]);
 }
 
+/** Chest height in a high plank: the hands on the floor, the arms straight but not locked. */
+const PLANK_CHEST = 0.03 + ARM * 0.95 + 0.03;
+
 /** Straight-body poses on the floor, pivoting at the toes. */
-function plankPose(chestY: number, chestZ: number, opts: { hands?: (f: Frame, pelvis: V3) => [V3, V3]; ankleY?: number } = {}) {
+function plankPose(chestY: number, chestZ: number, opts: { hands?: (f: Frame, pelvis: V3) => [V3, V3]; ankleY?: number; ankleZ?: number } = {}) {
   const ankleY = opts.ankleY ?? 0.17;
   const body = LEG * 0.995 + 0.02 + BODY.torso;
   const g = Math.asin((chestY - ankleY) / body);
-  const ankleZ = chestZ - body * Math.cos(g);
+  // Pivoting on planted toes when `ankleZ` is given; otherwise the chest is placed.
+  const ankleZ = opts.ankleZ ?? chestZ - body * Math.cos(g);
   const dir: V3 = [0, Math.sin(g), Math.cos(g)];
   const ankle: V3 = [0, ankleY, ankleZ];
   const pelvis = add(ankle, mul(dir, LEG * 0.995 + 0.02));
@@ -674,10 +687,26 @@ function plankPose(chestY: number, chestZ: number, opts: { hands?: (f: Frame, pe
   return { pelvis, torso, ankleZ, ankleY };
 }
 
+/**
+ * A leg set by its thigh's swing forward of straight down and its knee bend,
+ * both degrees, in the body's side plane: the foot it puts down, the knee
+ * pole that bends it so, and the toes of a relaxed foot in the air, pointed
+ * 45° from the shin.
+ */
+function legAt(pelvis: V3, torso: V3, i: 0 | 1, thigh: number, bend: number) {
+  const hip = hipOf(pelvis, torso, i);
+  const shin = rad(thigh - bend);
+  const knee = add(hip, [0, -BODY.thigh * Math.cos(rad(thigh)), BODY.thigh * Math.sin(rad(thigh))]);
+  const foot = add(knee, [0, -BODY.shin * Math.cos(shin), BODY.shin * Math.sin(shin)]);
+  return { foot, pole: sub(knee, mid(hip, foot)), toes: [0, -Math.cos(shin + rad(45)), Math.sin(shin + rad(45))] as V3 };
+}
+
 function pushUp(p: Params): Motion {
   const keys = sweep(5, (t) => {
-    const chestY = lerp(0.03 + ARM * 0.97 + 0.03, 0.22, ease(t));
-    const { pelvis, torso, ankleZ, ankleY } = plankPose(chestY, 0.02);
+    const chestY = lerp(PLANK_CHEST, 0.26, ease(t));
+    // The body pivots on the toes, so the chest comes forward of the hands a
+    // little as it lowers.
+    const { pelvis, torso, ankleZ, ankleY } = plankPose(chestY, 0.02, { ankleZ: plankPose(PLANK_CHEST, 0.02).ankleZ });
     const f = frameOf(torso);
     return {
       pelvis,
@@ -1029,42 +1058,93 @@ function deadBug(): Motion {
 }
 
 function mountainClimber(): Motion {
-  const { pelvis, torso, ankleZ, ankleY } = plankPose(0.03 + ARM * 0.97 + 0.03, 0.02);
-  const hip = pair((i) => hipOf(pelvis, torso, i));
-  const tuck = (i: 0 | 1): V3 => add(hip[i], [0, -0.32, 0.3]);
-  const back = (i: 0 | 1): V3 => [sideSign(i) * 0.09, ankleY, ankleZ];
-  const pose = (left: boolean): Pose => ({
-    pelvis,
-    torso,
-    head: -15,
-    hands: pair((_, s) => [s * 0.3, 0.03, 0.02]),
-    feet: [left ? tuck(0) : back(0), left ? back(1) : tuck(1)],
-    kneePole: pair(() => [0, -0.4, 1]),
-    toes: pair(() => [0, -0.85, -0.5]),
-  });
-  return loop([pose(true), pose(false)], 0.9, ["Drive knees", "Drive knees"]);
+  // Hips piked a little above the plank line, as people do to make room for
+  // the knee to come through under them.
+  const chestY = PLANK_CHEST - 0.01;
+  const { torso: flat } = plankPose(chestY, 0.02);
+  const torso: V3 = [flat[0] + 12, 0, 0];
+  const pelvis = sub([0, chestY, 0.02], mul(frameOf(torso).up, BODY.torso));
+  // Back: straight, on the toes. Tuck: knee driven up under the chest, foot
+  // tucked under the hip. Between, both shins run back level off the knees,
+  // the one on its way back opening out, the one coming through leading
+  // with the knee, so neither foot drags.
+  const reach = -Math.acos((hipOf(pelvis, torso, 0)[1] - 0.17) / (LEG * 0.995)) * (180 / Math.PI);
+  const at: Record<string, [number, number]> = { back: [reach, 3], tuck: [70, 145], out: [0, 115], through: [14, 125] };
+  const pose = (l: string, r: string): Pose => {
+    const legs = [legAt(pelvis, torso, 0, ...at[l]), legAt(pelvis, torso, 1, ...at[r])];
+    return {
+      pelvis,
+      torso,
+      head: -15,
+      hands: pair((i, s) => [s * 0.2, 0.03, shoulderOf(pelvis, torso, i)[2] + 0.02]),
+      feet: [legs[0].foot, legs[1].foot],
+      kneePole: [legs[0].pole, legs[1].pole],
+      // Tucked under on the floor, pointed in the air.
+      toes: [l, r].map((k, i): V3 => (k === "back" ? [0, -0.85, -0.5] : legs[i].toes)) as [V3, V3],
+    };
+  };
+  return loop([pose("tuck", "back"), pose("out", "through"), pose("back", "tuck"), pose("through", "out")], 0.9, ["Drive knees", "Drive knees"]);
 }
 
 function burpee(): Motion {
   const stand = base("standing");
-  const standPose: Pose = { ...stand, hands: pair((i) => hang(stand.pelvis, stand.torso, i)) };
-  const squatPose: Pose = {
-    pelvis: [0, 0.42, -0.12],
-    torso: [65, 0, 0],
-    head: -30,
-    hands: pair((_, s) => [s * 0.25, 0.03, 0.32]),
-    feet: stance(0.14, 0),
+  // Every key sets the toes, so they blend all the way round: flat on the
+  // floor whenever the feet are down.
+  const flat = pair(() => [0, 0, 1]);
+  // The feet stay on one spot from the landing to the kick-back, so they stay planted.
+  const standPose: Pose = { ...stand, hands: pair((i) => hang(stand.pelvis, stand.torso, i)), toes: flat };
+  const floorHands = pair((_, s): V3 => [s * 0.25, 0.03, 0.32]);
+  // On the way down the hands reach for the floor ahead of the feet.
+  const lowerPelvis: V3 = [0, 0.66, -0.07];
+  const lowerTorso: V3 = [38, 0, 0];
+  const lower: Pose = {
+    pelvis: lowerPelvis,
+    torso: lowerTorso,
+    head: -15,
+    hands: pair((i) => {
+      const sh = shoulderOf(lowerPelvis, lowerTorso, i);
+      return add(sh, mul(norm(sub(floorHands[i], sh)), ARM * 0.85));
+    }),
+    feet: stand.feet,
     kneePole: pair((_, s) => [s * 0.3, 0, 1]),
+    toes: flat,
   };
-  const top = plankPose(0.03 + ARM * 0.97 + 0.03, 0.32);
+  const squatPose: Pose = {
+    // Hips back over the heels and the chest well forward over the hands, so
+    // the shins stay inside the ankles' bend and the arms reach the floor.
+    pelvis: [0, 0.46, -0.18],
+    torso: [75, 0, 0],
+    // The back rounds over the knees, as it does crouching to the floor.
+    spine: 35,
+    head: -30,
+    hands: floorHands,
+    feet: stand.feet,
+    kneePole: pair((_, s) => [s * 0.3, 0, 1]),
+    toes: flat,
+  };
+  const top = plankPose(PLANK_CHEST, 0.32);
   const plankP: Pose = {
     pelvis: top.pelvis,
     torso: top.torso,
     head: -15,
-    hands: pair((_, s) => [s * 0.25, 0.03, 0.32]),
+    hands: floorHands,
     feet: pair((_, s) => [s * 0.11, top.ankleY, top.ankleZ]),
     kneePole: pair(() => [0, -1, 0]),
     toes: pair(() => [0, -0.85, -0.5]),
+  };
+  // Kicking back and jumping in, the feet leave the floor: the hips lift a
+  // little over the planted hands and the legs tuck, so nothing drags.
+  const airTorso: V3 = [95, 0, 0];
+  const airPelvis = sub([0, PLANK_CHEST - 0.02, 0.3], mul(frameOf(airTorso).up, BODY.torso));
+  const airLegs = pair((i) => legAt(airPelvis, airTorso, i, 35, 120).foot);
+  const air: Pose = {
+    pelvis: airPelvis,
+    torso: airTorso,
+    head: -20,
+    hands: plankP.hands,
+    feet: airLegs,
+    kneePole: pair((i) => legAt(airPelvis, airTorso, i, 35, 120).pole),
+    toes: pair((i) => legAt(airPelvis, airTorso, i, 35, 120).toes),
   };
   const jump: Pose = {
     pelvis: [0, STAND + 0.12, 0],
@@ -1081,8 +1161,9 @@ function burpee(): Motion {
     pelvis: drivePelvis,
     torso: driveTorso,
     hands: pair((i, s) => add(shoulderOf(drivePelvis, driveTorso, i), [s * 0.04, 0.22, 0.52])),
-    feet: stance(0.13, 0),
+    feet: stand.feet,
     kneePole: pair((_, s) => [s * 0.2, 0, 1]),
+    toes: flat,
   };
   // And they come down in front on the landing.
   const land: Pose = {
@@ -1090,19 +1171,20 @@ function burpee(): Motion {
     pelvis: [0, STAND - 0.03, 0],
     hands: pair((i, s) => add(shoulderOf([0, STAND - 0.03, 0], stand.torso, i), [s * 0.05, -0.3, 0.45])),
   };
-  // One key per part, so key i sits at i / 7 along the lap.
-  const at = (i: number) => i / 7;
+  // A key per part, one reaching down, and one in the air each way between
+  // squat and plank.
+  const at = (i: number) => i / 10;
   return {
-    keys: [standPose, squatPose, plankP, squatPose, drive, jump, land],
+    keys: [standPose, lower, squatPose, air, plankP, air, squatPose, drive, jump, land],
     kind: "loop",
     phases: [
-      { name: "squat", to: at(1), time: 0.6, cue: "Squat down", effort: 0.5, breath: "in" },
-      { name: "kick back", to: at(2), time: 0.45, cue: "Kick back", effort: 0.8, breath: "out", ease: "explosive" },
-      { name: "jump in", to: at(3), time: 0.5, cue: "Jump in", effort: 0.8, breath: "in" },
-      { name: "drive", to: at(4), time: 0.55, cue: "Drive", effort: 1, breath: "out", ease: "explosive" },
-      { name: "jump", to: at(5), time: 0.5, cue: "Jump", effort: 1, breath: "out" },
-      { name: "land", to: at(6), time: 0.5, cue: "Land soft", effort: 0.6, breath: "in" },
-      { name: "stand", to: 1, time: 1, cue: "Stand tall", effort: 0.2, breath: "in", ease: "smooth" },
+      { name: "squat", to: at(2), time: 0.6, cue: "Squat down", effort: 0.5, breath: "in" },
+      { name: "kick back", to: at(4), time: 0.45, cue: "Kick back", effort: 0.8, breath: "out", ease: "explosive" },
+      { name: "jump in", to: at(6), time: 0.5, cue: "Jump in", effort: 0.8, breath: "in" },
+      { name: "drive", to: at(7), time: 0.6, cue: "Drive", effort: 1, breath: "out", ease: "explosive" },
+      { name: "jump", to: at(8), time: 0.5, cue: "Jump", effort: 1, breath: "out" },
+      { name: "land", to: at(9), time: 0.5, cue: "Land soft", effort: 0.6, breath: "in" },
+      { name: "stand", to: 1, time: 0.95, cue: "Stand tall", effort: 0.2, breath: "in", ease: "smooth" },
     ],
   };
 }

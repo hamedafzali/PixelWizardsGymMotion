@@ -1,6 +1,6 @@
 import type { Motion, Pose, V3 } from "./types.js";
-import { defaultElbowPole, defaultKneePole, frameOf } from "./rig.js";
-import { comb, lerp, mix } from "./vec.js";
+import { defaultElbowPole, defaultKneePole, frameOf, naturalSpine, solve } from "./rig.js";
+import { comb, lerp, mix, norm, sub } from "./vec.js";
 import { easePhase, phasesOf, restOf, withTempo, type ResolvedPhase } from "./phases.js";
 
 // Plays a Motion over time, phase by phase (see phases.ts). Keys are already
@@ -38,25 +38,60 @@ const lerpPair = (a: Pair, b: Pair, t: number): Pair => [mix(a[0], b[0], t), mix
 const elbowPoles = (p: Pose): Pair => p.elbowPole ?? [defaultElbowPole(frameOf(p.torso), 0), defaultElbowPole(frameOf(p.torso), 1)];
 const kneePoles = (p: Pose): Pair => p.kneePole ?? [defaultKneePole(frameOf(p.torso), 0), defaultKneePole(frameOf(p.torso), 1)];
 
-/** Blends two poses. Missing poles take their defaults; toes only blend when both keys set them. */
+/**
+ * What the rig picks for a key that leaves its toes unset, so a key that sets
+ * them blends smoothly with one that doesn't instead of snapping.
+ */
+const chosenToes = new WeakMap<Pose, Pair>();
+function toesOf(p: Pose): Pair {
+  if (p.toes) return p.toes;
+  let t = chosenToes.get(p);
+  if (!t) {
+    const sk = solve(p);
+    t = [norm(sub(sk.toe[0], sk.ankle[0])), norm(sub(sk.toe[1], sk.ankle[1]))];
+    chosenToes.set(p, t);
+  }
+  return t;
+}
+
+/**
+ * A key's spine as a bend on top of the one its legs ask for. Blending these
+ * and adding them back to what the blended legs ask for keeps a set spine
+ * from snapping to the automatic one at its neighbours, and leaves the
+ * automatic one free to follow the legs between keys.
+ */
+const chosenSpine = new WeakMap<Pose, number>();
+function extraSpine(p: Pose): number {
+  if (p.spine === undefined) return 0;
+  let n = chosenSpine.get(p);
+  if (n === undefined) chosenSpine.set(p, (n = naturalSpine(p)));
+  return p.spine - n;
+}
+function blendSpine(blended: Pose, ps: Pose[], ws: number[]): number | undefined {
+  if (ps.every((p) => p.spine === undefined)) return undefined;
+  if (ps.every((p) => p.spine !== undefined)) return ps.reduce((acc, p, i) => acc + p.spine! * ws[i], 0);
+  return naturalSpine(blended) + ps.reduce((acc, p, i) => acc + extraSpine(p) * ws[i], 0);
+}
+
+/** Blends two poses. Missing poles take their defaults, missing toes what the rig picks. */
 export function lerpPose(a: Pose, b: Pose, t: number): Pose {
   if (t <= 0) return a;
   if (t >= 1) return b;
-  return {
+  const pose: Pose = {
     pelvis: mix(a.pelvis, b.pelvis, t),
     torso: mix(a.torso, b.torso, t),
-    spine: a.spine !== undefined && b.spine !== undefined ? lerp(a.spine, b.spine, t) : undefined,
     head: lerp(a.head ?? 0, b.head ?? 0, t),
     shrug: lerp(a.shrug ?? 0, b.shrug ?? 0, t),
     hands: lerpPair(a.hands, b.hands, t),
     feet: lerpPair(a.feet, b.feet, t),
     elbowPole: a.elbowPole || b.elbowPole ? lerpPair(elbowPoles(a), elbowPoles(b), t) : undefined,
     kneePole: a.kneePole || b.kneePole ? lerpPair(kneePoles(a), kneePoles(b), t) : undefined,
-    toes: a.toes && b.toes ? lerpPair(a.toes, b.toes, t) : undefined,
+    toes: a.toes || b.toes ? lerpPair(toesOf(a), toesOf(b), t) : undefined,
   };
+  return { ...pose, spine: blendSpine(pose, [a, b], [1 - t, t]) };
 }
 
-/** Weighted sum of poses; the weights sum to 1. */
+/** Weighted sum of poses but for the spine (see blendSpine); the weights sum to 1. */
 function blendPoses(ps: Pose[], ws: number[]): Pose {
   const v = (f: (p: Pose) => V3) => comb(...ps.map((p, i): [V3, number] => [f(p), ws[i]]));
   const s = (f: (p: Pose) => number) => ps.reduce((acc, p, i) => acc + f(p) * ws[i], 0);
@@ -64,14 +99,13 @@ function blendPoses(ps: Pose[], ws: number[]): Pose {
   return {
     pelvis: v((p) => p.pelvis),
     torso: v((p) => p.torso),
-    spine: ps.every((p) => p.spine !== undefined) ? s((p) => p.spine!) : undefined,
     head: s((p) => p.head ?? 0),
     shrug: s((p) => p.shrug ?? 0),
     hands: pr((p) => p.hands),
     feet: pr((p) => p.feet),
     elbowPole: ps.some((p) => p.elbowPole) ? pr(elbowPoles) : undefined,
     kneePole: ps.some((p) => p.kneePole) ? pr(kneePoles) : undefined,
-    toes: ps.every((p) => p.toes) ? pr((p) => p.toes!) : undefined,
+    toes: ps.some((p) => p.toes) ? pr(toesOf) : undefined,
   };
 }
 
@@ -101,7 +135,34 @@ function along(keys: Pose[], u: number, cyclic: boolean): Pose {
   // Past either end of a rep the path is mirrored, so it arrives at the
   // turnaround with zero velocity and the hold that follows is seamless.
   const at = (j: number) => keys[cyclic ? ((j % n) + n) % n : j < 0 ? Math.min(1, n - 1) : j >= n ? Math.max(0, n - 2) : j];
-  return blendPoses([at(i - 1), at(i), at(i + 1), at(i + 2)], splineWeights(t));
+  const ps = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+  const ws = splineWeights(t);
+  const blended = blendPoses(ps, ws);
+  const pose: Pose = {
+    ...blended,
+    hands: planted(ps.map((p) => p.hands), ws),
+    feet: planted(ps.map((p) => p.feet), ws),
+    toes: blended.toes && planted(ps.map(toesOf), ws),
+  };
+  return { ...pose, spine: blendSpine(pose, ps, ws) };
+}
+
+/**
+ * Hands, feet and toes through the spline, treating a contact that stays on the same
+ * spot across two keys as planted: it holds there exactly (the spline would
+ * otherwise bow it through the floor or off the handle under the pull of the
+ * keys either side) and it arrives and leaves at rest, as a real foot or hand
+ * does when it is set down and picked up.
+ */
+function planted(qs: Pair[], ws: number[]): Pair {
+  const same = (a: V3, b: V3) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 1e-6;
+  return [0, 1].map((s) => {
+    const [a, b, c, d] = qs.map((q) => q[s]);
+    if (same(b, c)) return b;
+    // A neighbour standing on its key's spot zeroes the key's tangent.
+    const pts: V3[] = [same(a, b) ? c : a, b, c, same(c, d) ? b : d];
+    return comb(...pts.map((p, k): [V3, number] => [p, ws[k]]));
+  }) as Pair;
 }
 
 /** A motion with a tempo override applied (old-style timing). */
@@ -152,8 +213,48 @@ export function peakTime(m: Motion, tempo?: Motion["tempo"]): number {
   return at;
 }
 
+/** Each ease's own slope at its start and end, in path per phase. */
+const EASE_SLOPES = { linear: [1, 1], smooth: [0, 0], explosive: [2.2, 0] } as const;
+
+/**
+ * Where one phase hands over to the next, both must move at the same speed,
+ * or every joint jolts there. Phases going the same way along the path meet
+ * at the mean of their own speeds; a turnaround or a hold meets at rest,
+ * except at either end of a rep's path, where the spline already brings the
+ * body to rest and the phases keep their eases. Phases with keys of their own
+ * run on their own path and keep their eases too.
+ * Returns each phase's slopes at its start and end, in path per phase.
+ */
+function handover(phases: ResolvedPhase[], loop: boolean): [number, number][] {
+  const slopes = phases.map((p): [number, number] => [...EASE_SLOPES[p.ease]]);
+  const moving = (p: ResolvedPhase) => !p.hold && p.time > 0 && p.to !== p.from;
+  phases.forEach((a, i) => {
+    const b = phases[(i + 1) % phases.length];
+    if (a.keys || b.keys || a.time <= 0 || b.time <= 0) return;
+    if (!loop && (a.to <= 1e-9 || a.to >= 1 - 1e-9)) return;
+    // Speeds along the path, per second.
+    const span = (p: ResolvedPhase) => (p.to - p.from) / p.time;
+    let v = 0;
+    if (moving(a) && moving(b)) {
+      const va = slopes[i][1] * span(a);
+      const vb = EASE_SLOPES[b.ease][0] * span(b);
+      if (Math.sign(span(a)) === Math.sign(span(b))) v = (va + vb) / 2;
+    }
+    const limit = (x: number) => Math.min(3, Math.max(0, x));
+    if (moving(a)) slopes[i][1] = limit(v / span(a));
+    if (moving(b)) slopes[(i + 1) % phases.length][0] = limit(v / span(b));
+  });
+  return slopes;
+}
+
+/** A phase's ease with its end slopes bent to `[s0, s1]`, keeping its shape between. */
+function eased(p: ResolvedPhase, [s0, s1]: [number, number], x: number): number {
+  const [b0, b1] = EASE_SLOPES[p.ease];
+  return easePhase(p.ease, x) + (s0 - b0) * (x * x * x - 2 * x * x + x) + (s1 - b1) * (x * x * x - x * x);
+}
+
 // Resolving phases is cheap but runs every frame; remember the last motion's.
-let cache: { m: Motion; tempo?: Motion["tempo"]; phases: ResolvedPhase[]; breath: number[] } | null = null;
+let cache: { m: Motion; tempo?: Motion["tempo"]; phases: ResolvedPhase[]; breath: number[]; slopes: [number, number][] } | null = null;
 
 function resolved(m: Motion, tempo?: Motion["tempo"]) {
   if (cache?.m === m && cache.tempo === tempo) return cache;
@@ -168,13 +269,13 @@ function resolved(m: Motion, tempo?: Motion["tempo"]) {
       if (p.breath === "out") level = 0;
       else if (p.breath === "in") level = 1;
     });
-  cache = { m, tempo, phases, breath };
+  cache = { m, tempo, phases, breath, slopes: handover(phases, m.kind === "loop") };
   return cache;
 }
 
 export function sample(m: Motion, time: number, tempo?: Motion["tempo"], opts: SampleOptions = {}): Frame {
   const live = opts.alive ?? true;
-  const { phases, breath: breathAt } = resolved(m, tempo);
+  const { phases, breath: breathAt, slopes } = resolved(m, tempo);
   const cycle = phases.reduce((s, p) => s + p.time, 0);
   const rep = Math.floor(time / cycle);
   const t = time - rep * cycle;
@@ -187,7 +288,7 @@ export function sample(m: Motion, time: number, tempo?: Motion["tempo"], opts: S
     }
   const ph = phases[i];
   const phase = ph.time > 0 ? Math.min(1, Math.max(0, (t - ph.start) / ph.time)) : 1;
-  const e = easePhase(ph.ease, phase);
+  const e = eased(ph, slopes[i], phase);
   const u = lerp(ph.from, ph.to, e);
   const loop = m.kind === "loop";
   const pose = ph.keys ? along(ph.keys, e, false) : along(m.keys, u, loop);

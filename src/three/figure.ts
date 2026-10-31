@@ -20,6 +20,8 @@ export const SKIN = {
   iris: "#3A2A1F",
   lips: "#A9776F",
   brow: "#2A211C",
+  flush: "#C98A78",
+  stubble: "#7D6A62",
   primary: "#CDF542",
   secondary: "#86A23A",
 };

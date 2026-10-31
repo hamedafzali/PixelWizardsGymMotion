@@ -162,12 +162,16 @@ export function bindPose(): Pose {
 // ── Anatomy ────────────────────────────────────────────────────────────────
 
 /** What a shape paints when it is the nearest one. */
-export type Paint = "skin" | "hair" | "shoe" | "sole" | "sock" | "shorts" | "eye" | "iris" | "lips" | "brow";
-export const PAINTS: Paint[] = ["skin", "hair", "shoe", "sole", "sock", "shorts", "eye", "iris", "lips", "brow"];
+export type Paint = "skin" | "hair" | "shoe" | "sole" | "sock" | "shorts" | "eye" | "iris" | "lips" | "brow" | "flush" | "stubble";
+export const PAINTS: Paint[] = ["skin", "hair", "shoe", "sole", "sock", "shorts", "eye", "iris", "lips", "brow", "flush", "stubble"];
 export const PAINT_COUNT = PAINTS.length;
 const SOCK = PAINTS.indexOf("sock");
 const SHORTS = PAINTS.indexOf("shorts");
 const SOLE = PAINTS.indexOf("sole");
+const HAIR = PAINTS.indexOf("hair");
+const BROW = PAINTS.indexOf("brow");
+const FLUSH = PAINTS.indexOf("flush");
+const STUBBLE = PAINTS.indexOf("stubble");
 /**
  * Paints that sit inside other shapes and override the rest: the eye behind
  * its lids wins on its own surface; brows win wherever the skin lies within
@@ -218,12 +222,26 @@ const TORSO: Shape[] = [
   M(E([0.098, 0.17, 0.022], [0.036, 0.095, 0.05], { k: 0.05, muscle: "obliques" })),
   M(E([0.116, 0.315, -0.04], [0.05, 0.13, 0.066], { k: 0.03, muscle: "lats" })),
   M(E([0.075, 0.37, -0.074], [0.075, 0.075, 0.036], { k: 0.025, muscle: "upper back" })),
-  M(C([0.0, 0.36, -0.072], [0.1, 0.468, -0.034], 0.045, 0.03, { k: 0.03, muscle: "traps" })),
+  M(C([0.012, 0.32, -0.074], [0.1, 0.468, -0.036], 0.034, 0.028, { k: 0.03, muscle: "traps" })),
   M(C([0.035, 0.53, -0.03], [0.14, 0.47, -0.014], 0.03, 0.027, { k: 0.026, muscle: "traps" })),
   M(C([0.032, 0.03, -0.064], [0.032, 0.27, -0.072], 0.03, 0.022, { k: 0.035, muscle: "lower back" })),
   M(E([0.075, -0.055, -0.068], [0.086, 0.092, 0.072], { k: 0.03, muscle: "glutes" })),
   M(E([0.13, 0.0, -0.012], [0.042, 0.07, 0.062], { k: 0.03, muscle: "abductors" })),
-  C([0, 0.06, -0.122], [0, 0.42, -0.128], 0.01, 0.01, { k: 0.016, sub: true }), // spine groove
+  // Spine: a groove between the erectors low down, shallower between the
+  // shoulder blades, following the curve of the back.
+  ...([
+    [0.02, -0.12],
+    [0.12, -0.103],
+    [0.22, -0.107],
+    [0.3, -0.111],
+    [0.38, -0.122],
+    [0.44, -0.1],
+  ] as const)
+    .slice(1)
+    .map(([y, z], i, a) => {
+      const [y0, z0] = i ? a[i - 1] : [0.02, -0.12];
+      return C([0, y0, z0], [0, y, z], 0.008, 0.008, { k: 0.012, sub: true });
+    }),
 ];
 
 // Neck: y = chest → head, z = front.
@@ -231,47 +249,124 @@ const NECK: Shape[] = [
   C([0, -0.02, -0.006], [0, 0.11, 0.004], 0.053, 0.048, { k: 0.03 }),
   M(C([0.024, 0.0, 0.042], [0.05, 0.12, -0.004], 0.013, 0.012, { k: 0.016 })), // sternocleidomastoid
   E([0, 0.03, -0.034], [0.06, 0.05, 0.03], { k: 0.03, muscle: "traps" }),
+  // The muscles up the back of the neck that fill in under the skull.
+  M(E([0.018, 0.1, -0.032], [0.026, 0.06, 0.03], { k: 0.03 })),
 ];
 
-// Head: origin at the centre of the skull, y up, z = face.
+// Head: origin at the centre of the skull, y up, z = face. Built as a skull
+// first (vault, brow, cheekbones, jaw), then the soft features on it.
 const HEAD: Shape[] = [
-  E([0, 0.016, -0.012], [0.076, 0.091, 0.097], { k: 0.02 }), // cranium
-  E([0, -0.04, 0.03], [0.061, 0.062, 0.064], { k: 0.03 }), // face and jaw
-  E([0, -0.087, 0.066], [0.024, 0.018, 0.021], { k: 0.02 }), // chin
-  M(E([0.011, -0.093, 0.077], [0.011, 0.009, 0.01], { k: 0.012 })), // chin mounds
-  M(C([0.05, -0.05, -0.012], [0.025, -0.09, 0.05], 0.015, 0.015, { k: 0.022 })), // jawline
-  M(E([0.047, -0.011, 0.052], [0.026, 0.014, 0.022], { k: 0.03 })), // cheekbones
-  M(E([0.042, -0.048, 0.038], [0.018, 0.026, 0.026], { k: 0.03 })), // cheeks over the masseter
-  // Brows: a ridge rising from the bridge of the nose and fading at the temple.
-  M(C([0.008, 0.024, 0.0832], [0.046, 0.027, 0.0745], 0.006, 0.0048, { k: 0.026 })),
-  E([0, 0.022, 0.087], [0.011, 0.01, 0.007], { k: 0.012 }), // glabella
+  E([0, 0.026, -0.014], [0.0735, 0.09, 0.094], { k: 0.02 }), // vault
+  E([0, 0.046, 0.024], [0.06, 0.066, 0.064], { k: 0.03 }), // forehead
+  M(E([0.05, 0.004, -0.002], [0.02, 0.03, 0.04], { k: 0.03 })), // temples over the jaw muscle
+  // Brow ridge: a bar over both eyes, strongest above the inner corners.
+  M(C([0.006, 0.025, 0.085], [0.05, 0.026, 0.068], 0.0075, 0.005, { k: 0.015 })),
+  // Cheekbones: the arch from the ear to the prominence under the eye.
+  M(C([0.066, -0.004, -0.004], [0.05, -0.012, 0.05], 0.009, 0.011, { k: 0.02 })),
+  M(E([0.042, -0.016, 0.062], [0.022, 0.016, 0.018], { k: 0.025 })),
+  // Midface and the muzzle of the mouth over the dental arch.
+  E([0, -0.026, 0.056], [0.038, 0.032, 0.036], { k: 0.03 }),
+  E([0, -0.05, 0.062], [0.029, 0.021, 0.027], { k: 0.02 }),
+  // Flesh over the cheeks and under the eyes, so the face is full between its bones.
+  M(E([0.032, -0.042, 0.053], [0.018, 0.021, 0.024], { k: 0.025 })),
+  E([0, -0.04, 0.077], [0.024, 0.011, 0.019], { k: 0.015 }), // upper lip over the teeth
+  M(E([0.033, -0.015, 0.064], [0.019, 0.009, 0.014], { k: 0.02 })),
+  // Jaw: ramus down from below the ear to the angle, body forward to the chin.
+  M(C([0.05, -0.03, -0.014], [0.047, -0.068, -0.01], 0.009, 0.01, { k: 0.015 })),
+  M(C([0.047, -0.068, -0.01], [0.018, -0.091, 0.072], 0.01, 0.011, { k: 0.018 })),
+  M(E([0.043, -0.048, 0.008], [0.012, 0.026, 0.024], { k: 0.018 })), // masseter
+  E([0, -0.066, 0.03], [0.036, 0.03, 0.045], { k: 0.025 }), // floor of the mouth
+  E([0, -0.086, 0.08], [0.02, 0.016, 0.016], { k: 0.015 }), // chin
+  M(E([0.009, -0.09, 0.083], [0.01, 0.009, 0.009], { k: 0.01 })), // chin mounds
   // Eyes: a socket carved under the brow, a lid shell with an almond opening
   // cut through it, and the eyeball and iris showing behind.
-  M(E([0.031, 0.006, 0.092], [0.016, 0.0095, 0.0105], { k: 0.016, sub: true })),
-  M(E([0.031, 0.003, 0.0712], [0.0127, 0.0118, 0.0124], { k: 0.004 })), // lids
-  M(E([0.031, 0.0022, 0.0842], [0.0122, 0.0041, 0.006], { k: 0.0016, sub: true })), // opening
-  M(E([0.031, 0.003, 0.0712], [0.0114, 0.0114, 0.0114], { k: 0.0012, paint: "eye" })), // eyeball
-  M(E([0.0305, 0.0024, 0.0812], [0.0056, 0.0056, 0.0018], { k: 0.0006, paint: "iris" })),
-  // Brows: hair along the ridge, thick at the bridge, thinning at the temple.
-  M(C([0.011, 0.0262, 0.0888], [0.047, 0.0292, 0.0802], 0.0042, 0.0026, { k: 0.003, paint: "brow" })),
+  M(E([0.032, 0.009, 0.09], [0.017, 0.01, 0.011], { k: 0.012, sub: true })),
+  M(E([0.032, 0.0035, 0.0705], [0.0138, 0.0135, 0.0136], { k: 0.005 })), // lids
+  M(C([0.019, 0.0105, 0.0835], [0.044, 0.0115, 0.0775], 0.0011, 0.0009, { k: 0.002, sub: true })), // upper lid crease
+  M(E([0.032, 0.0028, 0.079], [0.0138, 0.0046, 0.0115], { k: 0.0018, sub: true })), // opening
+  M(E([0.032, 0.0035, 0.0705], [0.0124, 0.0124, 0.0124], { k: 0.0012, paint: "eye" })), // eyeball
+  M(E([0.0315, 0.003, 0.0818], [0.0058, 0.0058, 0.0016], { k: 0.0006, paint: "iris" })),
+  // Brows: hair along the ridge, rising to a peak two thirds out.
+  M(C([0.011, 0.0255, 0.0912], [0.034, 0.0315, 0.0892], 0.0032, 0.0026, { k: 0.003, paint: "brow" })),
+  M(C([0.034, 0.0315, 0.0892], [0.051, 0.0282, 0.0778], 0.0026, 0.0015, { k: 0.003, paint: "brow" })),
   // Nose: bridge, tip, wings, nostrils.
-  C([0, 0.008, 0.088], [0, -0.022, 0.104], 0.0058, 0.0075, { k: 0.006 }),
-  E([0, -0.006, 0.091], [0.0105, 0.018, 0.007], { k: 0.012 }), // nose sides
-  E([0, -0.026, 0.103], [0.0095, 0.0085, 0.0088], { k: 0.006 }), // tip
-  M(E([0.0105, -0.03, 0.093], [0.0062, 0.006, 0.0068], { k: 0.006 })), // wings
-  // Mouth: philtrum, lips, and the line between them.
-  M(C([0, -0.0478, 0.094], [0.021, -0.0525, 0.0835], 0.0048, 0.003, { k: 0.006, paint: "lips" })), // upper lip
-  M(E([0.0075, -0.0585, 0.0895], [0.0125, 0.0056, 0.0064], { k: 0.006, paint: "lips" })), // lower lip
-  M(C([0, -0.0528, 0.0975], [0.0215, -0.0538, 0.0855], 0.0014, 0.0011, { k: 0.005, sub: true })), // mouth line
-  // Ears: a shell with a rolled rim and a hollow.
-  M(E([0.074, -0.004, -0.01], [0.007, 0.027, 0.016], { k: 0.006 })),
-  M(C([0.079, 0.016, 0.0], [0.081, 0.023, -0.012], 0.0032, 0.0034, { k: 0.003 })),
-  M(C([0.081, 0.023, -0.012], [0.081, 0.008, -0.025], 0.0034, 0.0034, { k: 0.003 })),
-  M(C([0.081, 0.008, -0.025], [0.08, -0.015, -0.02], 0.0034, 0.0034, { k: 0.003 })),
-  M(C([0.08, -0.015, -0.02], [0.077, -0.028, -0.01], 0.0034, 0.0055, { k: 0.004 })), // lobe
-  M(E([0.0805, -0.004, -0.009], [0.004, 0.011, 0.0075], { k: 0.003, sub: true })), // hollow
-  E([0, 0.036, -0.02], [0.08, 0.094, 0.1], { k: 0.01, paint: "hair" }),
+  C([0, 0.01, 0.087], [0, -0.02, 0.109], 0.0052, 0.0066, { k: 0.008 }),
+  E([0, -0.006, 0.093], [0.0115, 0.019, 0.008], { k: 0.012 }), // nose sides
+  E([0, -0.025, 0.107], [0.0085, 0.0082, 0.0088], { k: 0.007 }), // tip
+  M(E([0.0122, -0.029, 0.0955], [0.0068, 0.0066, 0.0074], { k: 0.006 })), // wings
+  E([0, -0.031, 0.104], [0.0036, 0.0045, 0.0055], { k: 0.005 }), // columella
+  M(E([0.006, -0.0345, 0.1], [0.0024, 0.0012, 0.0032], { k: 0.003, sub: true })), // nostrils
+  // Mouth: philtrum ridges, lips, and the line between them.
+  M(C([0.0042, -0.035, 0.0985], [0.0052, -0.0455, 0.098], 0.0016, 0.0018, { k: 0.004 })),
+  M(C([0, -0.0474, 0.0962], [0.0215, -0.053, 0.0858], 0.0036, 0.002, { k: 0.006, paint: "lips" })), // upper lip
+  M(E([0.0068, -0.0582, 0.0895], [0.011, 0.0044, 0.0045], { k: 0.006, paint: "lips" })), // lower lip
+  M(C([0, -0.0522, 0.1005], [0.0205, -0.0531, 0.0885], 0.0011, 0.0006, { k: 0.003, sub: true })), // mouth line
+  E([0, -0.0705, 0.0915], [0.015, 0.0026, 0.005], { k: 0.006, sub: true }), // fold under the lip
+  // Ears: a shell with a rolled rim and a hollow, tilted back a little.
+  M(E([0.0745, -0.004, -0.012], [0.0075, 0.029, 0.017], { k: 0.006 })),
+  M(C([0.08, 0.018, -0.002], [0.082, 0.025, -0.015], 0.0033, 0.0035, { k: 0.003 })),
+  M(C([0.082, 0.025, -0.015], [0.082, 0.008, -0.029], 0.0035, 0.0035, { k: 0.003 })),
+  M(C([0.082, 0.008, -0.029], [0.08, -0.016, -0.024], 0.0035, 0.0035, { k: 0.003 })),
+  M(C([0.08, -0.016, -0.024], [0.077, -0.03, -0.013], 0.0035, 0.0058, { k: 0.004 })), // lobe
+  M(E([0.081, -0.004, -0.011], [0.0042, 0.012, 0.008], { k: 0.003, sub: true })), // hollow
+  // Short hair: a few millimetres over the sides, more on top. Its colour
+  // follows HAIRLINE, not this shape.
+  E([0, 0.04, -0.017], [0.0775, 0.087, 0.096], { k: 0.012 }),
+  E([0, 0.094, 0.03], [0.055, 0.03, 0.044], { k: 0.02 }),
 ];
+
+/**
+ * Where the hair starts on the head, by angle round it (0 = front, 90 = the
+ * side, 180 = the back) in degrees → head-local height: across the forehead,
+ * back at the temples, down the sideburn, up over the ear, down to the nape.
+ */
+const HAIRLINE: [deg: number, y: number][] = [
+  [0, 0.08],
+  [22, 0.077],
+  [34, 0.07],
+  [46, 0.056],
+  [56, 0.038],
+  [63, 0.012],
+  [69, -0.016],
+  [74, -0.016],
+  [79, 0.024],
+  [88, 0.038],
+  [104, 0.038],
+  [116, 0.014],
+  [128, -0.034],
+  [146, -0.06],
+  [180, -0.068],
+];
+
+/** Where a shaved beard's shadow ends at the top, the same way: from the upper lip, below the cheeks, up to the sideburn. */
+const BEARDLINE: [deg: number, y: number][] = [
+  [0, -0.035],
+  [14, -0.038],
+  [24, -0.052],
+  [44, -0.046],
+  [60, -0.03],
+  [72, -0.016],
+  [90, -0.03],
+  [110, -0.07],
+];
+
+function curve(line: [number, number][], deg: number): number {
+  for (let i = 1; i < line.length; i++) {
+    const [d1, y1] = line[i];
+    if (deg <= d1) {
+      const [d0, y0] = line[i - 1];
+      const t = (deg - d0) / (d1 - d0);
+      return y0 + (y1 - y0) * t * t * (3 - 2 * t);
+    }
+  }
+  return line[line.length - 1][1];
+}
+
+/** 1 inside the ellipsoid (centre c, radii r), fading to 0 at twice its size. */
+function blob(p: V3, c: V3, r: V3): number {
+  const q = Math.hypot((p[0] - c[0]) / r[0], (p[1] - c[1]) / r[1], (p[2] - c[2]) / r[2]);
+  return 1 - smooth(1, 2, q);
+}
 
 // Limbs: y = along the bone from the proximal joint, z = front, x = lateral.
 const UPPER_ARM: Shape[] = [
@@ -334,15 +429,15 @@ const HAND: Shape[] = (() => {
 })();
 
 const THIGH: Shape[] = [
-  C([0.005, -0.01, -0.005], [0, 0.42, 0.0], 0.08, 0.05, { k: 0.025 }),
+  C([0.005, -0.01, -0.005], [0, 0.42, 0.0], 0.08, 0.053, { k: 0.025 }),
   E([0.0, 0.2, 0.04], [0.05, 0.16, 0.045], { k: 0.025, muscle: "quads" }),
-  E([0.04, 0.22, 0.01], [0.045, 0.15, 0.05], { k: 0.025, muscle: "quads" }),
-  E([-0.032, 0.34, 0.03], [0.038, 0.065, 0.04], { k: 0.02, muscle: "quads" }),
+  E([0.04, 0.21, 0.01], [0.048, 0.17, 0.05], { k: 0.025, muscle: "quads" }),
+  E([-0.03, 0.33, 0.028], [0.03, 0.058, 0.032], { k: 0.02, muscle: "quads" }),
   E([0.0, 0.2, -0.04], [0.058, 0.16, 0.048], { k: 0.025, muscle: "hamstrings" }),
-  E([-0.04, 0.12, 0.0], [0.045, 0.12, 0.055], { k: 0.025, muscle: "adductors" }),
+  E([-0.036, 0.15, 0.0], [0.045, 0.15, 0.052], { k: 0.025, muscle: "adductors" }),
   E([0.06, 0.04, 0.02], [0.03, 0.07, 0.04], { k: 0.025, muscle: "abductors" }),
-  C([0, 0.4, -0.004], [0, 0.47, -0.004], 0.05, 0.047, { k: 0.02 }), // knee
-  E([0, 0.435, 0.042], [0.028, 0.032, 0.018], { k: 0.015 }), // kneecap
+  C([0, 0.4, -0.006], [0, 0.47, -0.006], 0.043, 0.041, { k: 0.025 }), // knee
+  E([0, 0.432, 0.036], [0.024, 0.028, 0.016], { k: 0.018 }), // kneecap
 ];
 
 const SHIN: Shape[] = [
@@ -472,7 +567,7 @@ export function buildBody(cell = 0.0065): BodyMesh {
     const p: V3 = [x, y, z];
     const h = toLocal(head, p);
     if (Math.hypot(h[0], h[1] - 0.0, h[2] + 0.01) < 0.13) {
-      const face = h[2] > 0.035 && h[1] < 0.045 && h[1] > -0.08;
+      const face = h[2] > 0.035 && h[1] < 0.045 && h[1] > -0.112;
       const ear = Math.abs(h[0]) > 0.06 && h[1] < 0.035 && h[2] < 0.01;
       return face || ear ? 0.0016 : 0.0035;
     }
@@ -601,7 +696,9 @@ export function buildBody(cell = 0.0065): BodyMesh {
     // than following the meshing grid. Shorts and socks then cover the skin
     // share by region.
     const pw = paints.subarray(v * PAINT_COUNT, (v + 1) * PAINT_COUNT);
-    paintDist[PAINTS.indexOf("hair")] -= 0.0012; // the hair sits only a few millimetres proud
+    // Inset paints show only through their own rule below, so the white of
+    // the eye never bleeds onto the lids a millimetre over it.
+    for (const [j] of INSET) if (j !== BROW) paintDist[j] = Infinity;
     const shoeDist = paintDist[PAINTS.indexOf("shoe")];
     const dm = Math.min(...paintDist);
     let sum = 0;
@@ -612,6 +709,21 @@ export function buildBody(cell = 0.0065): BodyMesh {
       for (let k = 0; k < PAINT_COUNT; k++) pw[k] *= 1 - w;
       pw[j] += w;
     });
+    // Head: hair above the hairline, with a soft edge; a flush over the
+    // cheeks, nose and ears; a shaved beard's shadow below the beard line,
+    // fading down the throat.
+    if (ob === BONE.head || ob === BONE.neck) {
+      const h = toLocal(bind[BONE.head], p);
+      const ax: V3 = [Math.abs(h[0]), h[1], h[2]];
+      const deg = (Math.atan2(ax[0], h[2]) * 180) / Math.PI;
+      const tone = (j: number, w: number) => {
+        pw[j] += pw[0] * w;
+        pw[0] *= 1 - w;
+      };
+      tone(HAIR, smooth(-0.0025, 0.0025, h[1] - curve(HAIRLINE, deg)));
+      tone(STUBBLE, 0.45 * smooth(-0.008, 0.008, curve(BEARDLINE, deg) - h[1]) * smooth(-0.15, -0.115, h[1]) * (1 - smooth(100, 115, deg)));
+      tone(FLUSH, 0.3 * Math.max(blob(ax, [0.042, -0.022, 0.066], [0.02, 0.014, 0.02]), blob(ax, [0, -0.024, 0.104], [0.012, 0.01, 0.01]), blob(ax, [0.08, -0.004, -0.012], [0.008, 0.026, 0.018])));
+    }
     // Shorts: below the waistband, and above the hem on whichever thigh is
     // near. Socks: below their cuff. Both are cloth over the skin, so they
     // stand a little proud of it and end in a small lip.

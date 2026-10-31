@@ -159,6 +159,27 @@ own marks with `touch(object, limbs, { a, b, r })` or a box
 (`{ box: halfExtents }`), and `measureContacts` / `limbCapsule` give the raw
 numbers. The rig also keeps the knees above the floor (`KNEE_FLOOR`).
 
+## The body
+
+The solver poses a `Body`: segment lengths plus its height. `bodyOf()` is
+the 1.78 m reference figure that exercises are written for (`BODY`).
+`bodyOf({ height, arms, legs, shoulders, hips, segments })` makes any other.
+Every length scales with height, and the ratios lengthen or shorten parts
+from there.
+
+```ts
+const tall = bodyOf({ height: 1.92, arms: 1.04 });
+const skeleton = solve(frame.pose, tall);
+```
+
+Joints form one tree from the pelvis (`JOINTS`). Each has its range of
+motion, and the solver never folds a hinge (elbow, knee) past its limit.
+`siteOf(skeleton, "shinL")` and `sitesOf` give named places on the skin,
+for example the soles, shins, calves, knees, the seat and the back. Each
+comes with the direction out of the body there, so a device can meet any
+body. Poses are in world metres, so the 3D figure is still the reference
+figure.
+
 ## Accessibility and performance
 
 - The canvas has `role="img"` and a descriptive label.

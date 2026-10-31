@@ -1,4 +1,5 @@
 import type { Motion, Part, Pose, V3 } from "./types.js";
+import { JOINTS, type Body } from "./body.js";
 import { BODY, hipFlexion, KNEE_FLOOR, local, solve, trunkDepth, type Skeleton } from "./rig.js";
 import { cycleLength, sample } from "./timeline.js";
 import { cross, dist, dot, len, lerp, mix, mul, norm, sub } from "./vec.js";
@@ -101,16 +102,16 @@ export function jointAngles(sk: Skeleton): JointAngles {
   };
 }
 
-/** What a typical, trained adult can do, in degrees. */
-export const RANGES = {
-  elbow: [0, 150],
-  knee: [0, 155],
-  hipFlex: [-25, 130],
-  hipAbduct: [-30, 55],
-  kneeTurn: [0, 60],
-  ankle: [-55, 40],
-  shoulderFlex: [-65, 185],
-} as const satisfies Record<keyof JointAngles, readonly [number, number]>;
+/** What a typical, trained adult can do, in degrees: the joint limits (see JOINTS) by measure. */
+export const RANGES: Record<keyof JointAngles, readonly [number, number]> = {
+  elbow: JOINTS.elbowL.limits.flex!,
+  knee: JOINTS.kneeL.limits.flex!,
+  hipFlex: JOINTS.hipL.limits.flex!,
+  hipAbduct: JOINTS.hipL.limits.abduct!,
+  kneeTurn: JOINTS.hipL.limits.turn!,
+  ankle: JOINTS.ankleL.limits.flex!,
+  shoulderFlex: JOINTS.shoulderL.limits.flex!,
+};
 
 // ── Audit ───────────────────────────────────────────────────────────────────
 
@@ -141,7 +142,7 @@ export const AUDIT_NOTICE: Record<(typeof AUDIT_KEYS)[number], number> = { reach
 /** Equipment that bears the body's weight, so it balances on more than the floor. */
 const HOLDS = new Set<Part["kind"]>(["bench", "seat", "benchBox", "station", "sled", "padStand", "pullupBar", "dipBars", "treadmill", "bike", "rower", "elliptical", "stairs", "lever"]);
 
-/** Radii of body parts that can meet the floor, metres. */
+/** Radii of the reference figure's parts that can meet the floor, metres. */
 const FLOOR_RADIUS = { head: BODY.head * 0.95, pelvis: 0.09, hand: 0.025 };
 
 interface Sampled {
@@ -151,16 +152,19 @@ interface Sampled {
 
 /**
  * Plays one cycle of a motion and measures it. `equipment` says whether
- * something other than the floor holds the body up.
+ * something other than the floor holds the body up; `body` is who plays it
+ * (the reference figure by default).
  */
-export function auditMotion(m: Motion, equipment: Part[] = [], opts: { rate?: number } = {}): AuditResult {
+export function auditMotion(m: Motion, equipment: Part[] = [], opts: { rate?: number; body?: Body } = {}): AuditResult {
   const rate = opts.rate ?? 240;
+  const body = opts.body ?? BODY;
+  const sc = body.scale;
   const cycle = cycleLength(m);
   const n = Math.max(8, Math.ceil(cycle * rate));
   const frames: Sampled[] = [];
   for (let k = 0; k <= n; k++) {
     const pose = sample(m, (k / n) * cycle).pose;
-    frames.push({ pose, sk: solve(pose) });
+    frames.push({ pose, sk: solve(pose, body) });
   }
   const r: AuditResult = { reach: 0, joints: 0, joint: "", balance: 0, slip: 0, slipped: "", floor: 0, collide: 0, jolt: 0 };
 
@@ -181,9 +185,9 @@ export function auditMotion(m: Motion, equipment: Part[] = [], opts: { rate?: nu
       }
     r.floor = Math.max(
       r.floor,
-      FLOOR_RADIUS.head - sk.head[1],
-      FLOOR_RADIUS.pelvis - sk.pelvis[1],
-      ...[0, 1].flatMap((i) => [FLOOR_RADIUS.hand - sk.hand[i][1], -sk.toe[i][1]]),
+      FLOOR_RADIUS.head * sc - sk.head[1],
+      FLOOR_RADIUS.pelvis * sc - sk.pelvis[1],
+      ...[0, 1].flatMap((i) => [FLOOR_RADIUS.hand * sc - sk.hand[i][1], -sk.toe[i][1]]),
     );
     // Hands and elbows inside the trunk; the knees and ankles inside each other.
     for (const i of [0, 1] as const)
@@ -191,8 +195,8 @@ export function auditMotion(m: Motion, equipment: Part[] = [], opts: { rate?: nu
         [sk.hand[i], 0.03],
         [sk.elbow[i], 0.035],
       ] as const)
-        r.collide = Math.max(r.collide, trunkDepth(p, rad, sk.pelvis, sk.frame, sk.pelvisFrame));
-    r.collide = Math.max(r.collide, 0.1 - dist(sk.knee[0], sk.knee[1]), 0.07 - dist(sk.ankle[0], sk.ankle[1]));
+        r.collide = Math.max(r.collide, trunkDepth(p, rad * sc, sk.pelvis, sk.frame, sk.pelvisFrame, sc));
+    r.collide = Math.max(r.collide, 0.1 * sc - dist(sk.knee[0], sk.knee[1]), 0.07 * sc - dist(sk.ankle[0], sk.ankle[1]));
   }
 
   // Jolts: the change in each joint's speed over one step.
@@ -222,7 +226,8 @@ type Contact = { key: string; at: V3 }[];
 /** Heel and ball of a foot, on the sole. */
 function footPoints(sk: Skeleton, i: 0 | 1): V3[] {
   const along = norm(sub(sk.toe[i], sk.ankle[i]));
-  const heel: V3 = [sk.ankle[i][0] - along[0] * 0.05, sk.ankle[i][1] - BODY.ankle, sk.ankle[i][2] - along[2] * 0.05];
+  const back = 0.05 * sk.body.scale;
+  const heel: V3 = [sk.ankle[i][0] - along[0] * back, sk.ankle[i][1] - sk.body.ankle, sk.ankle[i][2] - along[2] * back];
   return [heel, sk.toe[i]];
 }
 
@@ -232,13 +237,14 @@ function floorContacts(sks: Skeleton[], held: boolean): Contact[] {
   // With equipment holding the body, only the floor itself counts.
   const low = [0, 1].map((i) => Math.min(...sks.map((sk) => sk.ankle[i][1])));
   const ground = Math.min(...low);
-  const down = (i: 0 | 1, y: number) => (held ? y < BODY.ankle + 0.03 : low[i] < ground + 0.5 && y < low[i] + 0.03);
+  const body = sks[0].body;
+  const down = (i: 0 | 1, y: number) => (held ? y < body.ankle + 0.03 : low[i] < ground + 0.5 && y < low[i] + 0.03);
   return sks.map((sk) => {
     const c: Contact = [];
     for (const i of [0, 1] as const) {
       if (down(i, sk.ankle[i][1])) footPoints(sk, i).forEach((p, k) => c.push({ key: `foot${i}${k}`, at: p }));
-      if (sk.hand[i][1] < FLOOR_RADIUS.hand + 0.03) c.push({ key: `hand${i}`, at: sk.hand[i] });
-      if (sk.knee[i][1] < KNEE_FLOOR + 0.02) c.push({ key: `knee${i}`, at: sk.knee[i] });
+      if (sk.hand[i][1] < FLOOR_RADIUS.hand * body.scale + 0.03) c.push({ key: `hand${i}`, at: sk.hand[i] });
+      if (sk.knee[i][1] < KNEE_FLOOR * body.scale + 0.02) c.push({ key: `knee${i}`, at: sk.knee[i] });
     }
     // Lying or sitting on the floor: the seat, the lower back and the shoulder
     // blades are patches, not points.

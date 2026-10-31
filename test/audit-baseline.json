@@ -45,13 +45,13 @@
  },
  "e-hacksquat": {
   "reach": 0,
-  "joints": 2.501,
+  "joints": 0,
   "balance": 0,
   "slip": 0,
   "floor": 0,
   "collide": 0,
   "jolt": 0.0259,
-  "joint": "elbowL",
+  "joint": "",
   "slipped": "foot00"
  },
  "e-adduct": {
@@ -78,13 +78,13 @@
  },
  "e-calfraise": {
   "reach": 0,
-  "joints": 7.1107,
+  "joints": 0,
   "balance": 0,
   "slip": 0,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0109,
-  "joint": "elbowR",
+  "jolt": 0.0108,
+  "joint": "",
   "slipped": ""
  },
  "e-seatcalf": {
@@ -539,7 +539,7 @@
   "slipped": ""
  },
  "e-chinup": {
-  "reach": 0,
+  "reach": 0.0009,
   "joints": 0,
   "balance": 0,
   "slip": 0,
@@ -628,13 +628,13 @@
  },
  "e-shpressm": {
   "reach": 0.0209,
-  "joints": 1.3756,
+  "joints": 0,
   "balance": 0,
   "slip": 0.0011,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.211,
-  "joint": "elbowL",
+  "jolt": 0.2196,
+  "joint": "",
   "slipped": "foot11"
  },
  "e-ohp": {
@@ -650,24 +650,24 @@
  },
  "e-dbpress": {
   "reach": 0.0209,
-  "joints": 1.3756,
+  "joints": 0,
   "balance": 0,
   "slip": 0.0011,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.211,
-  "joint": "elbowL",
+  "jolt": 0.2196,
+  "joint": "",
   "slipped": "foot11"
  },
  "e-arnold": {
   "reach": 0.0209,
-  "joints": 4.5597,
+  "joints": 0,
   "balance": 0,
   "slip": 0.0011,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.254,
-  "joint": "elbowR",
+  "jolt": 0.2267,
+  "joint": "",
   "slipped": "foot11"
  },
  "e-lateral": {
@@ -738,13 +738,13 @@
  },
  "e-uprightrow": {
   "reach": 0.0329,
-  "joints": 3.6902,
+  "joints": 0,
   "balance": 0,
   "slip": 0.0011,
   "floor": 0,
   "collide": 0,
   "jolt": 1.2602,
-  "joint": "elbowR",
+  "joint": "",
   "slipped": "foot01"
  },
  "e-curl": {
@@ -880,8 +880,8 @@
   "slipped": "foot11"
  },
  "e-dipm": {
-  "reach": 0,
-  "joints": 17.8236,
+  "reach": 0.0002,
+  "joints": 17.796,
   "balance": 0,
   "slip": 0.001,
   "floor": 0,
@@ -936,13 +936,13 @@
  },
  "e-abs": {
   "reach": 0,
-  "joints": 8.408,
+  "joints": 0,
   "balance": 0,
   "slip": 0.0537,
   "floor": 0,
   "collide": 0,
   "jolt": 0.0366,
-  "joint": "elbowR",
+  "joint": "",
   "slipped": "foot01"
  },
  "e-cablecrunch": {
@@ -1101,13 +1101,13 @@
  },
  "e-thruster": {
   "reach": 0.0244,
-  "joints": 6.1341,
+  "joints": 0,
   "balance": 0,
   "slip": 0.0398,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.5941,
-  "joint": "elbowR",
+  "jolt": 0.5812,
+  "joint": "",
   "slipped": "foot11"
  },
  "e-kbgoblet": {

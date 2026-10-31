@@ -114,7 +114,8 @@ function squat(p: Params): Motion {
           return hang(pelvis, torso, i, 0.24);
         case "hack":
         case "shoulders":
-          return local(chest, f, [s * 0.27, 0.03, 0.1]);
+          // Far enough in front of the shoulder for the elbow to fold no more than it can.
+          return local(chest, f, [s * 0.28, 0.05, 0.12]);
         default:
           return local(chest, f, [s * 0.42, 0.0, -0.07]);
       }
@@ -307,7 +308,7 @@ function calfRaise(p: Params): Motion {
     return {
       pelvis,
       torso,
-      hands: pair((_, s) => local(chest, frameOf(torso), [s * 0.25, 0.04, 0.08])),
+      hands: pair((_, s) => local(chest, frameOf(torso), [s * 0.27, 0.06, 0.13])),
       elbowPole: pair((_, s) => [s * 0.6, -1, 0.1]),
       feet: ankles,
       toes: pair(() => u),
@@ -456,14 +457,17 @@ function overheadPress(p: Params): Motion {
   const b = base(posture, posture === "seated" ? -6 : -2);
   const f = frameOf(b.torso);
   const chest = chestOf(b.pelvis, b.torso);
+  // The Arnold's turn: hands sweep out from in front of the face, rising a
+  // little on the way so the folded elbow stays inside its range.
+  const arnold = (u: number, s: number) => local(chest, f, [s * lerp(0.12, 0.3, u), 0.08 + 0.03 * Math.sin(Math.PI * u), lerp(0.14, 0.06, u)]);
   const keys = sweep(7, (t) => {
     const e = ease(t);
     const bottom = pair((_, s): V3 =>
       style === "barbell"
         ? local(chest, f, [s * 0.27, 0.04, 0.14])
         : style === "arnold"
-          ? local(chest, f, [s * lerp(0.12, 0.3, Math.min(1, t * 1.6)), 0.05, lerp(0.14, 0.03, Math.min(1, t * 1.6))])
-          : local(chest, f, [s * 0.3, 0.06, 0.04])
+          ? arnold(Math.min(1, t * 1.6), s)
+          : local(chest, f, [s * 0.3, 0.08, 0.06])
     );
     const top = pair((_, s) => local(chest, f, [s * (style === "barbell" ? 0.24 : 0.2), 0.58, 0.03]));
     const elbowPole = pair((_, s) =>
@@ -844,7 +848,7 @@ function trunkFlex(p: Params): Motion {
           torso,
           spine: lerp(-2, 30, e),
           head: 10,
-          hands: pair((_, s) => local(chest, f, [s * 0.17, 0.05, 0.1])),
+          hands: pair((_, s) => local(chest, f, [s * 0.2, 0.08, 0.14])),
           elbowPole: pair((_, s) => pole(f, s, -1, 0.3, 0.3)),
           feet: seatedFeet(pelvis),
         };
@@ -1191,7 +1195,7 @@ function burpee(): Motion {
 
 function thruster(p: Params): Motion {
   const stand = base("standing", -2);
-  const rack = (pelvis: V3, torso: V3) => pair((_, s) => local(chestOf(pelvis, torso), frameOf(torso), [s * 0.28, 0.06, 0.06]));
+  const rack = (pelvis: V3, torso: V3) => pair((_, s) => local(chestOf(pelvis, torso), frameOf(torso), [s * 0.27, 0.07, 0.11]));
   const overhead: Pose = {
     ...stand,
     hands: pair((_, s) => local(chestOf(stand.pelvis, stand.torso), frameOf(stand.torso), [s * 0.2, 0.58, 0.03])),

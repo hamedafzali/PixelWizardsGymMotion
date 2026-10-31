@@ -27,3 +27,8 @@ First release.
   - The push-up and mountain climber hands stay put.
   - The floor glute bridge sets the feet flat and well in front of the hips, with the chin tucked.
   - The leg curl, leg extension and hip adductor/abductor seats are raised. The adductor and abductor machines have footrests.
+- Skeleton v2, a body defined once:
+  - `bodyOf` builds a body from its height, with arm, leg, shoulder and hip ratios and any segment set outright. `solve(pose, body)`, `auditMotion(motion, equipment, { body })` and the rig's helpers take any body, and nothing in the solver is tied to the reference figure.
+  - `JOINTS` is the joint hierarchy with each joint's range; `RANGES` and the spine and neck ranges come from it.
+  - The solver never folds an elbow or knee past its limit. The hack squat, calf raise, ab crunch machine, shoulder presses (and the Arnold's turn) and thruster rack were moved to stay within it.
+  - `siteOf` and `sitesOf` give named places on the skin, each with its outward direction, for devices to meet.

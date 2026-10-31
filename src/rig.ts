@@ -1,22 +1,11 @@
 import type { Anchor, Pose, V3 } from "./types.js";
+import { bodyOf, hingeLimit, JOINTS, type Body } from "./body.js";
 import { add, comb, cross, dot, len, mid, mul, norm, rad, sub } from "./vec.js";
 
-/** Body proportions of the standard figure (≈ 1.78 m), in metres. */
-export const BODY = {
-  hipHalf: 0.095,
-  shoulderHalf: 0.19,
-  torso: 0.5, // pelvis centre → base of neck
-  neck: 0.08,
-  head: 0.105,
-  upperArm: 0.29,
-  forearm: 0.3, // elbow → grip point
-  thigh: 0.44,
-  shin: 0.43,
-  ankle: 0.08, // ankle height above the sole
-  foot: 0.19,
-} as const;
+/** The reference figure (1.78 m): the body exercises are written for, and every function's default. */
+export const BODY: Body = bodyOf();
 
-/** Pelvis height when standing tall. */
+/** The reference figure's pelvis height when standing tall. */
 export const STAND = BODY.ankle + BODY.shin + BODY.thigh;
 export const ARM = BODY.upperArm + BODY.forearm;
 export const LEG = BODY.thigh + BODY.shin;
@@ -53,20 +42,20 @@ export function local(origin: V3, f: Frame, [l, u, fw]: V3): V3 {
 export const sideSign = (i: 0 | 1) => (i === 0 ? 1 : -1);
 
 /** Chest (base of neck) for a pelvis and torso orientation. */
-export function chestOf(pelvis: V3, torso: V3): V3 {
-  return add(pelvis, mul(frameOf(torso).up, BODY.torso));
+export function chestOf(pelvis: V3, torso: V3, body: Body = BODY): V3 {
+  return add(pelvis, mul(frameOf(torso).up, body.torso));
 }
 
 /** Shoulder joint (0 = left, 1 = right). */
-export function shoulderOf(pelvis: V3, torso: V3, i: 0 | 1, shrug = 0): V3 {
+export function shoulderOf(pelvis: V3, torso: V3, i: 0 | 1, shrug = 0, body: Body = BODY): V3 {
   const f = frameOf(torso);
-  return local(chestOf(pelvis, torso), f, [sideSign(i) * BODY.shoulderHalf, -0.03 + shrug, 0]);
+  return local(chestOf(pelvis, torso, body), f, [sideSign(i) * body.shoulderHalf, -0.03 * body.scale + shrug, 0]);
 }
 
 /** Range of the spine between pelvis and chest, degrees of flexion (− is extension). */
-export const SPINE_RANGE = [-30, 50] as const;
+export const SPINE_RANGE = JOINTS.spine.limits.flex!;
 /** Range of the head on the neck, degrees of flexion. */
-export const NECK_RANGE = [-45, 60] as const;
+export const NECK_RANGE = JOINTS.neck.limits.flex!;
 
 const clamp = (x: number, [lo, hi]: readonly [number, number]) => Math.min(hi, Math.max(lo, x));
 
@@ -76,8 +65,8 @@ export function pelvisFrameOf(torso: V3, spine = 0): Frame {
 }
 
 /** Hip joint (0 = left, 1 = right), on the pelvis for the given spine flexion. */
-export function hipOf(pelvis: V3, torso: V3, i: 0 | 1, spine = 0): V3 {
-  return local(pelvis, pelvisFrameOf(torso, spine), [sideSign(i) * BODY.hipHalf, -0.02, 0]);
+export function hipOf(pelvis: V3, torso: V3, i: 0 | 1, spine = 0, body: Body = BODY): V3 {
+  return local(pelvis, pelvisFrameOf(torso, spine), [sideSign(i) * body.hipHalf, -0.02 * body.scale, 0]);
 }
 
 /** Hip flexion in degrees of a thigh on a pelvis frame: 0 hanging straight down, 90 forwards, − behind. */
@@ -88,7 +77,7 @@ export function hipFlexion(f: Frame, hip: V3, knee: V3): number {
 
 /** How far the hips flex and extend before the lower back has to help (degrees). */
 export const HIP_RANGE = [-12, 112] as const;
-/** Lowest the knee joint goes: a kneecap resting on the floor. */
+/** Lowest the reference figure's knee joint goes: a kneecap resting on the floor. Scales with the body. */
 export const KNEE_FLOOR = 0.06;
 
 /**
@@ -109,7 +98,7 @@ export function autoSpine(flex: [number, number]): number {
  * back as the elbow drives behind, and up as the arm rises overhead. A
  * nearly straight arm keeps its shoulder put, so it still reaches its grip.
  */
-export function scapula(f: Frame, i: 0 | 1, upperArm: V3, straight: number): V3 {
+export function scapula(f: Frame, i: 0 | 1, upperArm: V3, straight: number, scale = 1): V3 {
   const s = sideSign(i);
   const a = norm(upperArm);
   const fw = dot(a, f.fwd);
@@ -117,7 +106,7 @@ export function scapula(f: Frame, i: 0 | 1, upperArm: V3, straight: number): V3 
   const out = dot(a, f.left) * s;
   const protract = Math.min(0.035, Math.max(-0.028, 0.03 * fw + 0.022 * Math.max(0, -out)));
   const elevate = 0.035 * Math.max(0, up) ** 2;
-  const k = 1 - straight;
+  const k = (1 - straight) * scale;
   return comb([f.fwd, protract * k], [f.up, elevate * k], [f.left, -s * 0.35 * Math.max(0, protract) * k]);
 }
 
@@ -126,20 +115,22 @@ const SOFT_REACH = 0.008;
 
 /**
  * Two-bone IK. Places the middle joint so the chain reaches `target` (or as
- * close as the bones allow) and bends towards `pole`.
+ * close as the bones allow) and bends towards `pole`. The joint folds at most
+ * `maxFlex` degrees, so a hinge stays inside its range.
  */
-export function twoBone(root: V3, target: V3, l1: number, l2: number, pole: V3, minY = -Infinity): { joint: V3; end: V3 } {
+export function twoBone(root: V3, target: V3, l1: number, l2: number, pole: V3, minY = -Infinity, maxFlex = 180): { joint: V3; end: V3 } {
   let to = sub(target, root);
   let d = len(to);
   const reach = l1 + l2;
-  const min = Math.abs(l1 - l2) + 1e-3;
+  const min = Math.max(Math.abs(l1 - l2), Math.sqrt(Math.max(0, l1 * l1 + l2 * l2 + 2 * l1 * l2 * Math.cos(rad(maxFlex))))) + 1e-3;
   const dir = d > 1e-9 ? mul(to, 1 / d) : ([0, -1, 0] as V3);
   // Soft IK: the last bit of reach comes ever more slowly, so the middle
   // joint eases into a straight limb instead of racing to it and stopping
   // dead, which a hard clamp at full length does.
   const soft = reach * SOFT_REACH;
   if (d > reach - soft) d = reach - soft * Math.exp(-(d - reach + soft) / soft);
-  if (d < min) d = min;
+  // The same at the other end: the hinge eases into its stop.
+  if (d < min + soft) d = min + soft * Math.exp(-(min + soft - d) / soft);
   to = mul(dir, d);
   const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d);
   const h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
@@ -168,6 +159,8 @@ export function twoBone(root: V3, target: V3, l1: number, l2: number, pole: V3, 
 }
 
 export interface Skeleton {
+  /** The body solved. */
+  body: Body;
   /** Chest frame. */
   frame: Frame;
   /** Pelvis frame; differs from the chest by the spine's bend. */
@@ -207,17 +200,17 @@ const TRUNK: { c: V3; r: V3; pelvic: boolean }[] = [
 ];
 
 /** How deep a limb point of radius `r` sits inside the trunk (0 when clear). */
-export function trunkDepth(p: V3, r: number, pelvis: V3, f: Frame, pf: Frame): number {
+export function trunkDepth(p: V3, r: number, pelvis: V3, f: Frame, pf: Frame, scale = 1): number {
   let depth = 0;
   for (const e of TRUNK) {
     const fr = e.pelvic ? pf : f;
     const d = sub(p, pelvis);
     const q = Math.hypot(
-      (dot(d, fr.left) - e.c[0]) / (e.r[0] + r),
-      (dot(d, fr.up) - e.c[1]) / (e.r[1] + r),
-      (dot(d, fr.fwd) - e.c[2]) / (e.r[2] + r),
+      (dot(d, fr.left) - e.c[0] * scale) / (e.r[0] * scale + r),
+      (dot(d, fr.up) - e.c[1] * scale) / (e.r[1] * scale + r),
+      (dot(d, fr.fwd) - e.c[2] * scale) / (e.r[2] * scale + r),
     );
-    if (q < 1) depth += (1 - q) * Math.min(e.r[0], e.r[2]);
+    if (q < 1) depth += (1 - q) * Math.min(e.r[0], e.r[2]) * scale;
   }
   return depth;
 }
@@ -229,7 +222,7 @@ function rotateAbout(v: V3, axis: V3, a: number): V3 {
   return comb([v, c], [cross(axis, v), s], [axis, dot(axis, v) * (1 - c)]);
 }
 
-/** Upper arm, elbow and forearm sample points, with the limb's radius at each. */
+/** Upper arm, elbow and forearm sample points, with the reference figure's limb radius at each. */
 const ARM_SAMPLES: [number, number][] = [
   [0.45, 0.045],
   [0.75, 0.042],
@@ -244,26 +237,28 @@ const ARM_SAMPLES: [number, number][] = [
  * would put the arm through the body, it swings round the shoulder–hand line
  * to the nearest place where the arm clears it.
  */
-function clearArm(shoulder: V3, target: V3, pole: V3, pelvis: V3, f: Frame, pf: Frame) {
+function clearArm(shoulder: V3, target: V3, pole: V3, pelvis: V3, f: Frame, pf: Frame, body: Body) {
+  const sc = body.scale;
   const depthOf = (arm: { joint: V3; end: V3 }) => {
     let d = 0;
     for (const [t, r] of ARM_SAMPLES) {
       const p = t <= 1 ? comb([shoulder, 1 - t], [arm.joint, t]) : comb([arm.joint, 2 - t], [arm.end, t - 1]);
-      d += trunkDepth(p, r, pelvis, f, pf);
+      d += trunkDepth(p, r * sc, pelvis, f, pf, sc);
     }
     return d;
   };
-  const first = twoBone(shoulder, target, BODY.upperArm, BODY.forearm, pole);
+  const arm = (pole: V3) => twoBone(shoulder, target, body.upperArm, body.forearm, pole, -Infinity, hingeLimit("elbowL"));
+  const first = arm(pole);
   const d0 = depthOf(first);
-  if (d0 < 1e-4) return first;
+  if (d0 < 1e-4 * sc) return first;
   const axis = norm(sub(first.end, shoulder));
-  const swing = (deg: number) => twoBone(shoulder, target, BODY.upperArm, BODY.forearm, rotateAbout(pole, axis, rad(deg)));
+  const swing = (deg: number) => arm(rotateAbout(pole, axis, rad(deg)));
   // Swinging costs more the further it goes (0.2 mm of depth per degree at
   // 25°), so where the trunk runs nearly along the swing a graze skin would
   // hide anyway can't throw the elbow a long way. Quadratic rather than
   // linear: as the swing stops helping (an arm going straight) the best
   // swing shrinks smoothly to none instead of snapping back from far out.
-  const cost = (deg: number) => depthOf(swing(deg)) + 4e-6 * deg * deg;
+  const cost = (deg: number) => depthOf(swing(deg)) + 4e-6 * sc * deg * deg;
   // Walk out each way to the nearest minimum, not the best anywhere round
   // the circle: a far one barely better would make the elbow leap to it.
   let best = 0;
@@ -302,13 +297,17 @@ const smoothstep = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
+/** Thigh and shin IK: the knee stays off the floor and inside its range. */
+const legOf = (hip: V3, foot: V3, pole: V3, body: Body) =>
+  twoBone(hip, foot, body.thigh, body.shin, pole, KNEE_FLOOR * body.scale, hingeLimit("kneeL"));
+
 /** The spine bend a pose's legs ask for when it leaves the spine unset (see autoSpine). */
-export function naturalSpine(pose: Pose): number {
+export function naturalSpine(pose: Pose, body: Body = BODY): number {
   const f = frameOf(pose.torso);
   const pf = pelvisFrameOf(pose.torso, 0);
   const flex = ([0, 1] as const).map((i) => {
-    const hip = hipOf(pose.pelvis, pose.torso, i, 0);
-    const leg = twoBone(hip, pose.feet[i], BODY.thigh, BODY.shin, pose.kneePole?.[i] ?? defaultKneePole(f, i), KNEE_FLOOR);
+    const hip = hipOf(pose.pelvis, pose.torso, i, 0, body);
+    const leg = legOf(hip, pose.feet[i], pose.kneePole?.[i] ?? defaultKneePole(f, i), body);
     return hipFlexion(pf, hip, leg.joint);
   });
   return autoSpine(flex as [number, number]);
@@ -318,26 +317,23 @@ export function naturalSpine(pose: Pose): number {
  * Solves a pose into joint positions. The chest goes where the pose says;
  * the pelvis tilts by the spine's bend (given, or what the legs need), the
  * legs hang off the pelvis, and the shoulder blades glide with the arms.
+ * Poses are in world metres, so a pose written for one body fits another
+ * only as far as its limbs reach.
  */
-export function solve(pose: Pose): Skeleton {
+export function solve(pose: Pose, body: Body = BODY): Skeleton {
   const f = frameOf(pose.torso);
-  const chest = add(pose.pelvis, mul(f.up, BODY.torso));
+  const sc = body.scale;
+  const chest = add(pose.pelvis, mul(f.up, body.torso));
   const h = rad(clamp(pose.head ?? 0, NECK_RANGE));
   const headUp = norm(comb([f.up, Math.cos(h)], [f.fwd, Math.sin(h)]));
   const headFwd = norm(comb([f.fwd, Math.cos(h)], [f.up, -Math.sin(h)]));
-  const neck = add(chest, mul(f.up, BODY.neck));
-  const head = add(neck, mul(headUp, BODY.head));
+  const neck = add(chest, mul(f.up, body.neck));
+  const head = add(neck, mul(headUp, body.head));
 
-  const legs = (spine: number) => {
-    const pf = pelvisFrameOf(pose.torso, spine);
-    const hip = [0, 1].map((i) => hipOf(pose.pelvis, pose.torso, i as 0 | 1, spine)) as [V3, V3];
-    const solved = ([0, 1] as const).map((i) =>
-      twoBone(hip[i], pose.feet[i], BODY.thigh, BODY.shin, pose.kneePole?.[i] ?? defaultKneePole(f, i), KNEE_FLOOR),
-    );
-    return { pf, hip, solved };
-  };
-  const spine = clamp(pose.spine ?? naturalSpine(pose), SPINE_RANGE);
-  const { pf, hip, solved } = legs(spine);
+  const spine = clamp(pose.spine ?? naturalSpine(pose, body), SPINE_RANGE);
+  const pf = pelvisFrameOf(pose.torso, spine);
+  const hip = [0, 1].map((i) => hipOf(pose.pelvis, pose.torso, i as 0 | 1, spine, body)) as [V3, V3];
+  const solved = ([0, 1] as const).map((i) => legOf(hip[i], pose.feet[i], pose.kneePole?.[i] ?? defaultKneePole(f, i), body));
 
   const shoulder: V3[] = [];
   const scap: V3[] = [];
@@ -347,19 +343,19 @@ export function solve(pose: Pose): Skeleton {
   const ankle: V3[] = [];
   const toe: V3[] = [];
   for (const i of [0, 1] as const) {
-    const rest = shoulderOf(pose.pelvis, pose.torso, i, pose.shrug ?? 0);
+    const rest = shoulderOf(pose.pelvis, pose.torso, i, pose.shrug ?? 0, body);
     // A pole along the arm says nothing about where the elbow goes (a "down"
     // pole with the hands overhead), so lean it out to the side as it lines up.
     const asked = norm(pose.elbowPole?.[i] ?? defaultElbowPole(f, i));
     // Faded out with the hand near the shoulder, where the arm's line spins.
     const reach = sub(pose.hands[i], rest);
-    const along = Math.abs(dot(asked, norm(reach))) * smoothstep(0.04, 0.1, len(reach));
+    const along = Math.abs(dot(asked, norm(reach))) * smoothstep(0.04 * sc, 0.1 * sc, len(reach));
     const ePole = comb([asked, 1], [f.left, 1.5 * sideSign(i) * smoothstep(0.3, 0.95, along)]);
-    const first = clearArm(rest, pose.hands[i], ePole, pose.pelvis, f, pf);
-    const straight = smoothstep(0.9, 0.985, len(sub(first.end, rest)) / ARM);
-    const glide = scapula(f, i, sub(first.joint, rest), straight);
+    const first = clearArm(rest, pose.hands[i], ePole, pose.pelvis, f, pf, body);
+    const straight = smoothstep(0.9, 0.985, len(sub(first.end, rest)) / (body.upperArm + body.forearm));
+    const glide = scapula(f, i, sub(first.joint, rest), straight, sc);
     const sh = add(rest, glide);
-    const arm = clearArm(sh, pose.hands[i], ePole, pose.pelvis, f, pf);
+    const arm = clearArm(sh, pose.hands[i], ePole, pose.pelvis, f, pf, body);
     shoulder.push(sh);
     scap.push(glide);
     elbow.push(arm.joint);
@@ -374,24 +370,25 @@ export function solve(pose: Pose): Skeleton {
     if (!toeDir) {
       const shin = norm(sub(leg.end, leg.joint));
       let facing = sub(leg.joint, mid(hip[i], leg.end));
-      if (len(facing) < 0.02) facing = kPole;
+      if (len(facing) < 0.02 * sc) facing = kPole;
       const perp = sub(facing, mul(shin, dot(facing, shin)));
       toeDir = len(perp) > 1e-6 ? perp : f.fwd;
     }
     // The floor stops the toes: a foot pointing into it pitches up about the
     // ankle until its tip rests on it, so the heel rises first and the toes
     // leave last, as in a push-off.
-    let foot = mul(norm(toeDir), BODY.foot);
+    let foot = mul(norm(toeDir), body.foot);
     const y = leg.end[1];
-    if (y + foot[1] < 0 && y > 0 && y < BODY.foot) {
+    if (y + foot[1] < 0 && y > 0 && y < body.foot) {
       const flat: V3 = [foot[0], 0, foot[2]];
       const way = len(flat) > 1e-6 ? norm(flat) : norm([f.fwd[0], 0, f.fwd[2]]);
-      foot = add(mul(way, Math.sqrt(BODY.foot ** 2 - y * y)), [0, -y, 0]);
+      foot = add(mul(way, Math.sqrt(body.foot ** 2 - y * y)), [0, -y, 0]);
     }
     toe.push(add(leg.end, foot));
   }
 
   return {
+    body,
     frame: f,
     pelvisFrame: pf,
     spine,
@@ -439,9 +436,9 @@ export function anchorPoint(sk: Skeleton, a: Anchor): V3 {
     case "pelvis":
       return sk.pelvis;
     case "chest":
-      return local(sk.chest, sk.frame, [0, -0.12, 0.11]);
+      return local(sk.chest, sk.frame, mul([0, -0.12, 0.11], sk.body.scale));
     case "upperBack":
-      return local(sk.chest, sk.frame, [0, -0.12, -0.12]);
+      return local(sk.chest, sk.frame, mul([0, -0.12, -0.12], sk.body.scale));
     case "shoulders":
       return mid(sk.shoulder[0], sk.shoulder[1]);
   }

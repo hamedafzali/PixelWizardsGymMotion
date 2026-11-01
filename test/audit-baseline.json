@@ -77,24 +77,24 @@
   "slipped": ""
  },
  "e-calfraise": {
+  "reach": 0.0003,
+  "joints": 0,
+  "balance": 0,
+  "slip": 0,
+  "floor": 0,
+  "collide": 0,
+  "jolt": 0.0106,
+  "joint": "",
+  "slipped": ""
+ },
+ "e-seatcalf": {
   "reach": 0,
   "joints": 0,
   "balance": 0,
   "slip": 0,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0108,
-  "joint": "",
-  "slipped": ""
- },
- "e-seatcalf": {
-  "reach": 0.0369,
-  "joints": 0,
-  "balance": 0,
-  "slip": 0,
-  "floor": 0,
-  "collide": 0,
-  "jolt": 0.011,
+  "jolt": 0.0105,
   "joint": "",
   "slipped": ""
  },
@@ -413,7 +413,7 @@
   "slip": 0,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0193,
+  "jolt": 0.0192,
   "joint": "",
   "slipped": ""
  },
@@ -470,7 +470,7 @@
   "collide": 0,
   "jolt": 0.0778,
   "joint": "",
-  "slipped": "foot01"
+  "slipped": "foot00"
  },
  "e-tbarrow": {
   "reach": 0.0039,
@@ -622,9 +622,9 @@
   "slip": 0.0001,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0804,
+  "jolt": 0.0774,
   "joint": "",
-  "slipped": "foot10"
+  "slipped": "foot01"
  },
  "e-shpressm": {
   "reach": 0,
@@ -833,7 +833,7 @@
   "collide": 0,
   "jolt": 0.03,
   "joint": "",
-  "slipped": "foot01"
+  "slipped": "foot00"
  },
  "e-ohcableext": {
   "reach": 0.0073,

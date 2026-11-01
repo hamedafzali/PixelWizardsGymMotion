@@ -45,24 +45,8 @@ export const MOTIONS: Record<string, MotionSpec> = {
   "e-hacksquat": { pattern: "machine", params: { device: "hackSquat" }, camera: { yaw: 70 } },
   "e-adduct": { pattern: "machine", params: { device: "adductor" }, camera: { yaw: 20, pitch: 30 } },
   "e-abduct": { pattern: "machine", params: { device: "abductor" }, camera: { yaw: 20, pitch: 30 } },
-  "e-calfraise": {
-    pattern: "calfRaise",
-    params: { step: 0.1 },
-    equipment: [
-      { kind: "station", type: "calf" },
-      { kind: "pad", to: "shoulders", size: [0.6, 0.08, 0.14], offset: [0, 0.07, 0] },
-    ],
-  },
-  "e-seatcalf": {
-    pattern: "calfRaise",
-    params: { seated: true, step: 0.1 },
-    equipment: [
-      seat(undefined, [0, 0.55, 0]),
-      { kind: "station", type: "seatedCalf" },
-      { kind: "pad", to: "knees", size: [0.42, 0.07, 0.16], offset: [0, 0.08, 0] },
-      { kind: "lever", pivot: [0.32, 0.6, -0.2], to: "knees", offset: [0, 0.1, 0], end: "none" },
-    ],
-  },
+  "e-calfraise": { pattern: "machine", params: { device: "calfRaise" } },
+  "e-seatcalf": { pattern: "machine", params: { device: "seatedCalf" } },
   "e-glutekick": {
     pattern: "kickback",
     equipment: [

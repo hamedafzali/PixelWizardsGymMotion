@@ -102,8 +102,10 @@ export interface Device {
   grips?: [V3, V3];
   /** The seat (or knee pad) is set, when fitted, so the shoulders are this far above the handles or grips at the start (metres, for the reference body; it scales). */
   shoulders?: number;
-  /** Standing on the floor: the hips start as high as the body's legs hold them. */
+  /** The legs hold the hips up, standing or on a seat set to them: the hips start as high above the feet as the body's legs hold them. */
   stand?: boolean;
+  /** The hands rest on these sites (left, right), `lift` metres off them along their outward direction: on a pad over the thighs. */
+  handsOn?: { sites: [SiteName, SiteName]; lift: number };
   lever?: Lever;
   /**
    * Lever angle through the working half of a rep, degrees: from → to. It is
@@ -158,15 +160,25 @@ const flip = (v: V3): V3 => [-v[0], v[1], v[2]];
 /** How a lever's arm is reflected for a right-side pad or joint. */
 const sideOf = (l: Lever, right: boolean) => (l.mirror && right ? flip : same);
 
-/** A posture moved for a body: hands and feet as far apart as its hips and shoulders, and standing as tall as its legs, the feet as far ahead of the hips. */
+/**
+ * A posture moved for a body: hands and feet as far apart as its hips and
+ * shoulders, and standing as tall as its legs above what the feet stand on,
+ * the feet as far ahead of the hips and the hands as high as its shoulders.
+ * With the balls of the feet on an edge, the feet stay and the hips move.
+ */
 function seedFor(p: Pose, d: Device, body: Body): Pose {
   const wide = (v: V3): V3 => [v[0] * body.scale, v[1], v[2]];
   const legs = (b: Body) => b.ankle + b.shin + b.thigh;
   const by = legs(body) / legs(BODY);
-  const tall = (v: V3, y: number): V3 => (d.stand ? [v[0], v[1] * y, v[2]] : v);
-  const ahead = (v: V3): V3 => (d.stand ? [v[0], v[1], p.pelvis[2] + (v[2] - p.pelvis[2]) * by] : v);
+  const under = d.surfaces.filter((s) => s.plant && /^(sole|ball)/.test(s.site)).map((s) => s.at[1]);
+  const ground = under.length ? Math.min(...under) : 0;
+  const edge = d.surfaces.some((s) => s.site.startsWith("ball"));
+  const from = edge ? (p.feet[0][2] + p.feet[1][2]) / 2 : p.pelvis[2];
+  const tall = (v: V3, y: number): V3 => (d.stand ? [v[0], ground + (v[1] - ground) * y, v[2]] : v);
+  const ahead = (v: V3): V3 => (d.stand ? [v[0], v[1], from + (v[2] - from) * by] : v);
   const foot = (v: V3) => ahead(tall(wide(v), body.ankle / BODY.ankle));
-  return { ...p, pelvis: tall(p.pelvis, by), hands: d.grips ?? [wide(p.hands[0]), wide(p.hands[1])], feet: [foot(p.feet[0]), foot(p.feet[1])] };
+  const hand = (v: V3) => ahead(tall(wide(v), body.scale));
+  return { ...p, pelvis: ahead(tall(p.pelvis, by)), hands: d.grips ?? [hand(p.hands[0]), hand(p.hands[1])], feet: [foot(p.feet[0]), foot(p.feet[1])] };
 }
 
 /** Where the task has the body that nothing else decides, `u` of the way through the range. */
@@ -206,10 +218,16 @@ function handlesAt(d: Device, angle: number, at: (p: V3) => V3): [V3, V3] | unde
 const hipsFor = (d: Device, pose: Pose, fit?: Fit): V3 => (fit && d.lever?.follow === "fit" ? fit.pose.pelvis : pose.pelvis);
 
 /** What the device decides on a trial pose at `angle`: the handles in the hands, the toes' turn. */
+/** Where the hands rest on sites. The legs and trunk do not depend on the hands, so a solve without them finds the sites. */
+function handsOn(on: NonNullable<Device["handsOn"]>, sk: Skeleton): [V3, V3] {
+  const at = (s: SiteName) => add(siteOf(sk, s).at, mul(siteOf(sk, s).normal, on.lift));
+  return [at(on.sites[0]), at(on.sites[1])];
+}
+
 const placeAt = (d: Device, body: Body, angle: number, fit?: Fit) => (pose: Pose): Pose => {
   const l = d.lever;
   const toes = l?.toes && (l.track ? l.toes : turn(l.toes, l.axis ?? AXIS, angle));
-  const hands = handlesAt(d, angle, placer(d, body.scale, hipsFor(d, pose, fit)));
+  const hands = d.handsOn ? handsOn(d.handsOn, solve(pose, body)) : handlesAt(d, angle, placer(d, body.scale, hipsFor(d, pose, fit)));
   return { ...pose, ...(toes && { toes: [toes, sideOf(l, true)(toes)] }), ...(hands && { hands }) };
 };
 
@@ -288,11 +306,18 @@ export function fitDevice(device: Device, body: Body = BODY): Fit {
 /**
  * Where nothing else decides, for a fitted body at `angle`: when a ride
  * carries the trunk (a back on a carriage, shins on a knee pad), the body
- * keeps the height it was fitted at and goes where the ride takes it.
+ * keeps the height it was fitted at and goes where the ride takes it. A
+ * standing body whose lever turns its toes rises on them: the ankles turn
+ * about the lever's axis, and the hips and hands go up with them.
  */
 function seedIn(fit: Fit, angle: number): Pose {
   const d = fit.device;
   const seed = seedAt(d, fit.body, progress(d, angle));
+  if (d.stand && d.lever?.toes && !d.lever.track && !fit.holds.some((h) => h.site === "seat")) {
+    const feet: [V3, V3] = [carried(d, fit.pose.feet[0], angle), carried(d, fit.pose.feet[1], angle)];
+    const by = mul(add(sub(feet[0], fit.pose.feet[0]), sub(feet[1], fit.pose.feet[1])), 0.5);
+    return { ...seed, pelvis: add(fit.pose.pelvis, by), feet, hands: [add(fit.pose.hands[0], by), add(fit.pose.hands[1], by)] };
+  }
   const trunk = fit.holds.find((h) => h.ride && !h.site.startsWith("sole"));
   if (!trunk) return seed;
   const by = add(sub(carried(d, trunk.at, angle), trunk.at), sub(fit.pose.pelvis, seedAt(d, fit.body, 0).pelvis));
@@ -742,6 +767,81 @@ const tbarRow = (): Device => {
   };
 };
 
+// Calf raises: the balls of the feet on a block's back edge, the heels
+// dropping below it and rising as the ankles turn. The lever turns the feet
+// about the edge, from 12° heels-down to 36° heels-up.
+const CALF = [-12, 36] as const;
+const calfTop = 0.105;
+/** Which way a foot pitched `b` degrees heels-up points, ankle to toes. */
+const calfFoot = (b: number): V3 => [0, -Math.sin(rad(b)), Math.cos(rad(b))];
+/** The reference body's left ankle with the ball of its foot (0.14 m ahead of the ankle) on the edge at `edge`. */
+const calfAnkle = (edge: number): V3 => {
+  const b = rad(CALF[0]);
+  return add([0.11, calfTop, edge], add(mul(calfFoot(CALF[0]), -0.14), mul([0, Math.cos(b), Math.sin(b)], BODY.ankle)));
+};
+/** The balls of both feet on the edge: on its top, and up against it from behind. */
+const calfEdge = (edge: number): Surface[] =>
+  (["ballL", "ballR"] as const).flatMap((site): Surface[] => [
+    { site, at: [0, calfTop, edge], normal: [0, 1, 0], plant: true },
+    { site, at: [0, calfTop, edge], normal: [0, 0, 1] },
+  ]);
+const calfLever = (edge: number): Lever => ({ pivot: [0, calfTop, edge], axis: [1, 0, 0], pads: [], toes: calfFoot(CALF[0]), to: "feet" });
+
+// Standing, the shoulders under the yoke's pads and the hands on its handles,
+// the knees soft. The body rises on its toes, hands and all.
+const calfRaise = (): Device => {
+  const ankle = calfAnkle(0.05);
+  return {
+    name: "Standing calf machine",
+    muscles: ["calves"],
+    posture: {
+      pelvis: [0, ankle[1] + 0.885, ankle[2]],
+      torso: [0, 0, 0],
+      hands: pair([0.24, 1.38, 0.1]),
+      elbowPole: pair([0.2, -1, 0]),
+      feet: pair(ankle),
+      toes: pair(calfFoot(CALF[0])),
+    },
+    stand: true,
+    surfaces: calfEdge(0.05),
+    lever: calfLever(0.05),
+    goals: [{ kind: "limits" }],
+    range: [0, CALF[1] - CALF[0]],
+    cues: ["Rise", "Lower"],
+    tempo: [1, 0.6, 1.6, 0.4],
+    parts: [
+      { kind: "station", type: "calf" },
+      { kind: "pad", to: "shoulders", size: [0.6, 0.08, 0.14], offset: [0, 0.07, 0] },
+    ],
+  };
+};
+
+// Seated, the knee pad over the lower thighs and the hands resting on it. The
+// seat is set so the shins stand upright over the balls of the feet; the heels
+// rise against the pad.
+const seatedCalf = (): Device => {
+  const ankle = calfAnkle(0.58);
+  return {
+    name: "Seated calf machine",
+    muscles: ["calves"],
+    posture: { pelvis: [0, 0.65, 0], torso: [-4, 0, 0], hands: pair([0.16, 0.72, 0.38]), feet: pair(ankle), kneePole: pair([0, 1, 0.2]), toes: pair(calfFoot(CALF[0])) },
+    stand: true,
+    handsOn: { sites: ["thighL", "thighR"], lift: 0.09 },
+    surfaces: [{ site: "seat", at: [0, 0.55, 0], normal: [0, 1, 0], adjust: true, plant: true }, ...calfEdge(0.58)],
+    lever: calfLever(0.58),
+    goals: [{ kind: "limits" }],
+    range: [0, CALF[1] - CALF[0]],
+    cues: ["Rise", "Lower"],
+    tempo: [1, 0.6, 1.6, 0.4],
+    parts: [
+      { kind: "seat", at: [0, 0.55, 0] },
+      { kind: "station", type: "seatedCalf" },
+      { kind: "pad", to: "knees", size: [0.42, 0.07, 0.16], offset: [0, 0.08, 0] },
+      { kind: "lever", pivot: [0.32, 0.6, -0.2], to: "knees", offset: [0, 0.1, 0], end: "none" },
+    ],
+  };
+};
+
 /** Devices the catalog uses, by name. */
 export const DEVICES = {
   legExtension: {
@@ -1131,6 +1231,8 @@ export const DEVICES = {
       { kind: "station", type: "rotary" },
     ],
   },
+  calfRaise: calfRaise(),
+  seatedCalf: seatedCalf(),
 } satisfies Record<string, Device>;
 
 export type DeviceName = keyof typeof DEVICES;

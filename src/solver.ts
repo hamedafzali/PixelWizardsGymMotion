@@ -79,7 +79,9 @@ export function goalResiduals(sk: Skeleton, goals: Goal[], pose?: Pose): number[
         angles ??= jointAngles(sk);
         const m = g.margin ?? 5;
         for (const k of Object.keys(RANGES) as (keyof JointAngles)[]) {
-          const [lo, hi] = RANGES[k];
+          const [floor, hi] = RANGES[k];
+          // The knee's turn is measured from 0 and reads 0 when the leg is straight: no floor to keep clear of.
+          const lo = k === "kneeTurn" ? -Infinity : floor;
           for (const a of angles[k]) {
             if (Number.isNaN(a)) continue;
             r.push((Math.max(0, a - (hi - m)) + Math.max(0, lo + m - a)) * (w / 20));
@@ -106,7 +108,10 @@ export function solveBody(p: Problem): Pose {
     x.forEach((v, k) => r.push((v - s0[k]) * (k >= 3 && k < 6 ? 0.02 / 20 : 0.02)));
     return r;
   };
-  return pose(leastSquares(f, pack(p.from ?? p.seed, hands)));
+  const sq = (x: number[]) => f(x).reduce((a, v) => a + v * v, 0);
+  const x = leastSquares(f, pack(p.from ?? p.seed, hands));
+  // Started from a nearby pose, the search can settle somewhere worse than the seed itself: then start again from the seed.
+  return pose(p.from && sq(x) > sq(s0) ? [x, leastSquares(f, s0)].reduce((a, b) => (sq(b) < sq(a) ? b : a)) : x);
 }
 
 /** Levenberg–Marquardt with a numerical Jacobian: few unknowns, so it is cheap. */

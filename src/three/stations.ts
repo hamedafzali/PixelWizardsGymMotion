@@ -131,19 +131,24 @@ function calf(): Built {
   g.add(lip);
   const s = weightStack([0, 0, -0.62], 1.75, 0);
   g.add(s.object);
-  // The yoke rides the uprights with the shoulders.
+  // The yoke rides the uprights with the shoulders; its handles hang from the arms into the hands.
   const yoke = new THREE.Group();
   for (const k of [1, -1]) {
     yoke.add(rbox([k * 0.42, 0, z], [0.12, 0.18, 0.12], m.shroud, 0, 0.016));
     yoke.add(beam([k * 0.33, 0.02, z], [k * 0.3, 0.02, 0.0], 0.06));
-    yoke.add(rod([k * 0.4, -0.05, z + 0.08], [k * 0.4, -0.05, z + 0.24], 0.016, m.grip));
   }
   yoke.add(beam([0.42, 0.02, z], [-0.42, 0.02, z], 0.06));
-  g.add(yoke);
+  const handles = [1, -1].map(() => {
+    const h = new THREE.Group();
+    h.add(rod([0, 0, -0.07], [0, 0, 0.07], 0.016, m.grip), rod([0, 0, -0.07], [0, 0.12, -0.12], 0.012, m.chrome));
+    return h;
+  });
+  g.add(yoke, ...handles);
   return {
     object: g,
     update(sk, ctx) {
       yoke.position.y = anchorPoint(sk, "shoulders")[1] + 0.05;
+      handles.forEach((h, i) => h.position.copy(v(sk.hand[i])));
       s.lift(ctx.load);
     },
   };

@@ -19,6 +19,8 @@ export const SITE_NAMES = [
   "gripR",
   "soleL",
   "soleR",
+  "ballL",
+  "ballR",
   "shinL",
   "shinR",
   "calfL",
@@ -66,12 +68,16 @@ export function siteOf(sk: Skeleton, name: SiteName): Site {
     case "gripR":
       return { at: sk.hand[i], normal: norm(sub(sk.hand[i], sk.elbow[i])) };
     case "soleL":
-    case "soleR": {
-      // Mid-foot, the ankle's height under the joint in the foot's own frame,
-      // so a pointed foot's sole faces back and a flat one the floor.
+    case "soleR":
+    case "ballL":
+    case "ballR": {
+      // On the sole, the ankle's height under the joint in the foot's own
+      // frame, so a pointed foot's sole faces back and a flat one the floor:
+      // mid-foot, or the ball of the foot that rests on a step's edge.
       const along = norm(sub(sk.toe[i], sk.ankle[i]));
       const up = across(sub(sk.knee[i], sk.ankle[i]), along, f.up);
-      return { at: add(add(sk.ankle[i], mul(along, 0.04 * sc)), mul(up, -sk.body.ankle)), normal: mul(up, -1) };
+      const ahead = name.startsWith("ball") ? 0.14 : 0.04;
+      return { at: add(add(sk.ankle[i], mul(along, ahead * sc)), mul(up, -sk.body.ankle)), normal: mul(up, -1) };
     }
     case "shinL":
     case "shinR":

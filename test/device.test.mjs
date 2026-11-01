@@ -392,6 +392,24 @@ describe(`${DEVICES.rotary.name} fitted to a body`, () => {
     });
 });
 
+describe("calf machines fitted to a body", () => {
+  for (const [label, body] of BODIES)
+    for (const name of ["calfRaise", "seatedCalf"])
+      it(`raise a ${label} body's heels on the edge (${DEVICES[name].name})`, () => {
+        const m = deviceMotion(DEVICES[name], body);
+        const sks = heldThrough(m, body, label);
+        const ankle = sks.map((sk) => jointAngles(sk).ankle[0]);
+        assert.ok(ankle[0] > 5 && ankle.at(-1) < -25, `${label}: the ankle turns ${ankle[0]}° → ${ankle.at(-1)}°`);
+        const heel = sks.map((sk) => siteOf(sk, "soleL").at[1]);
+        assert.ok(heel.at(-1) - heel[0] > 0.06, `${label}: the heel rises ${heel.at(-1) - heel[0]} m`);
+        // The ankles do the work: the knees keep their bend.
+        const knee = sks.map((sk) => jointAngles(sk).knee[0]);
+        assert.ok(Math.max(...knee) - Math.min(...knee) < 4, `${label}: the knee goes ${Math.min(...knee)}–${Math.max(...knee)}°`);
+        if (name === "calfRaise") assert.ok(knee.every((k) => k > 4 && k < 20), `${label}: standing knees ${knee}`);
+        else assert.ok(knee.every((k) => k > 75 && k < 100), `${label}: seated knees ${knee}`);
+      });
+});
+
 describe("devices", () => {
   it("pose a body at any lever angle", () => {
     const fit = fitDevice(DEVICES.legExtension);
@@ -409,7 +427,7 @@ describe("devices", () => {
       if (id !== "e-lycurl") assert.ok(equipment.some((p) => p.kind === "padStand"), `${id} has its back pad`);
       assert.equal(motion.keys.length, 7);
     }
-    const machines = ["e-chestpress", "e-shpressm", "e-inclinepressm", "e-pulldown", "e-closepulldown", "e-row", "e-cablerow", "e-legpress", "e-preacher", "e-curlm", "e-trim", "e-pecdeck", "e-reversefly", "e-dipm", "e-hacksquat", "e-tbarrow", "e-abs", "e-assistdip", "e-rotary"];
+    const machines = ["e-chestpress", "e-shpressm", "e-inclinepressm", "e-pulldown", "e-closepulldown", "e-row", "e-cablerow", "e-legpress", "e-preacher", "e-curlm", "e-trim", "e-pecdeck", "e-reversefly", "e-dipm", "e-hacksquat", "e-tbarrow", "e-abs", "e-assistdip", "e-rotary", "e-calfraise", "e-seatcalf"];
     const cables = ["e-pulldown", "e-closepulldown", "e-cablerow", "e-pushdown", "e-cablecurl", "e-straightpd", "e-facepull"];
     for (const id of [...machines, ...cables]) assert.equal(MOTIONS[id].pattern, "machine");
     assert.deepEqual(MOTIONS["e-facepull"].camera, { yaw: 55, pitch: 18 });

@@ -301,6 +301,22 @@ for (const [name, [lo, hi]] of Object.entries(FLIES)) {
   });
 }
 
+describe(`${DEVICES.dipMachine.name} fitted to a body`, () => {
+  for (const [label, body] of BODIES)
+    it(`straightens a ${label} body's arms by its hips`, () => {
+      const m = deviceMotion(DEVICES.dipMachine, body);
+      const sks = heldThrough(m, body, label);
+      const start = jointAngles(sks[0]).elbow[0];
+      const end = jointAngles(sks.at(-1)).elbow[0];
+      assert.ok(start > 105 && start < 135, `${label}: starts with the elbow at ${start}°`);
+      assert.ok(end < 45, `${label}: ends with the elbow at ${end}°`);
+      // The hands end below the shoulders and beside the hips, not in front of them.
+      const hand = sks.at(-1).hand[0];
+      assert.ok(hand[1] < sks.at(-1).pelvis[1] + 0.15, `${label}: the hand ends ${hand[1]} high`);
+      assert.ok(Math.abs(hand[2] - sks.at(-1).pelvis[2]) < 0.2, `${label}: the hand ends ${hand[2]} forwards`);
+    });
+});
+
 describe("devices", () => {
   it("pose a body at any lever angle", () => {
     const fit = fitDevice(DEVICES.legExtension);
@@ -318,7 +334,7 @@ describe("devices", () => {
       if (id !== "e-lycurl") assert.ok(equipment.some((p) => p.kind === "padStand"), `${id} has its back pad`);
       assert.equal(motion.keys.length, 7);
     }
-    const machines = ["e-chestpress", "e-shpressm", "e-inclinepressm", "e-pulldown", "e-closepulldown", "e-row", "e-cablerow", "e-legpress", "e-preacher", "e-curlm", "e-trim", "e-pecdeck", "e-reversefly"];
+    const machines = ["e-chestpress", "e-shpressm", "e-inclinepressm", "e-pulldown", "e-closepulldown", "e-row", "e-cablerow", "e-legpress", "e-preacher", "e-curlm", "e-trim", "e-pecdeck", "e-reversefly", "e-dipm"];
     const cables = ["e-pulldown", "e-closepulldown", "e-cablerow", "e-pushdown", "e-cablecurl", "e-straightpd", "e-facepull"];
     for (const id of [...machines, ...cables]) assert.equal(MOTIONS[id].pattern, "machine");
     assert.deepEqual(MOTIONS["e-facepull"].camera, { yaw: 55, pitch: 18 });

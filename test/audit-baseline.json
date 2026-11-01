@@ -880,15 +880,15 @@
   "slipped": "foot01"
  },
  "e-dipm": {
-  "reach": 0.0002,
-  "joints": 17.796,
+  "reach": 0,
+  "joints": 0,
   "balance": 0,
   "slip": 0.001,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0221,
-  "joint": "shoulderFlexL",
-  "slipped": "foot11"
+  "jolt": 0.0196,
+  "joint": "",
+  "slipped": "foot01"
  },
  "e-closebench": {
   "reach": 0,

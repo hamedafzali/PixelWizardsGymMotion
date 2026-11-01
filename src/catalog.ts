@@ -252,7 +252,7 @@ export const MOTIONS: Record<string, MotionSpec> = {
     equipment: [uprightBench, ...db1],
   },
   "e-trim": { pattern: "machine", params: { device: "tricepsMachine" } },
-  "e-dipm": { pattern: "press", params: { posture: "seated", dir: "down" }, equipment: [seat(5), ...handles([0.4, 0.95, -0.4]), stack()] },
+  "e-dipm": { pattern: "machine", params: { device: "dipMachine" } },
   "e-closebench": { pattern: "press", params: { grip: 0.2, tucked: true }, equipment: [flatBench(), benchRack(), bar()] },
   "e-benchdip": { pattern: "dip", params: { style: "bench" }, equipment: [{ kind: "benchBox", at: [0, 0.22, -0.435], size: [0.9, 0.44, 0.36] }] },
   "e-wristcurl": { pattern: "elbow", params: { posture: "seated", upperArm: 35, lean: 25, from: 85, to: 110 }, equipment: [flatBench([0, 0.43, 0.2]), ...dbs] },

@@ -923,6 +923,24 @@ export const DEVICES = {
     ],
   },
   reverseFly: reverseFly(),
+  // The seated dip: back on the pad, the handles beside the lower chest pushed
+  // down and slightly forwards until the arms straighten by the hips.
+  dipMachine: {
+    name: "Triceps dip machine",
+    muscles: ["triceps", "chest", "shoulders"],
+    posture: { ...PRESS_SEAT, hands: pair([0.27, 0.74, -0.04]), elbowPole: pair([0.15, -0.21, -0.98]) },
+    surfaces: pressSurfaces(12, [0, 0.877, -0.196]),
+    lever: { pivot: [0.4, 0.95, -0.4], hands: [0.27, 0.74, -0.04], track: norm([-0.02, -0.29, 0.098]), follow: true, pads: [], to: "hands" },
+    goals: [{ kind: "limits" }],
+    range: [0, 0.31],
+    cues: ["Push down", "Return"],
+    tempo: [1.1, 0.4, 1.8, 0.3],
+    parts: [
+      { kind: "seat", at: [0, pressSeatAt, 0], back: 12 },
+      ...(["handL", "handR"] as const).map((to, i): Part => ({ kind: "lever", pivot: [i ? -0.4 : 0.4, 0.95, -0.4], to, end: "handle" })),
+      { kind: "stack", at: [-0.62, 0, -0.35] },
+    ],
+  },
 } satisfies Record<string, Device>;
 
 export type DeviceName = keyof typeof DEVICES;

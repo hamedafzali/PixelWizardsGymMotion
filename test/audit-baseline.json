@@ -792,13 +792,13 @@
   "slipped": "foot00"
  },
  "e-preacher": {
-  "reach": 0.0044,
+  "reach": 0.0036,
   "joints": 0,
   "balance": 0,
-  "slip": 0.0017,
+  "slip": 0.0034,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0409,
+  "jolt": 0.0402,
   "joint": "",
   "slipped": "foot01"
  },
@@ -814,15 +814,15 @@
   "slipped": "foot00"
  },
  "e-curlm": {
-  "reach": 0.0043,
+  "reach": 0,
   "joints": 0,
   "balance": 0,
-  "slip": 0.0016,
+  "slip": 0.0024,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0409,
+  "jolt": 0.0339,
   "joint": "",
-  "slipped": "foot01"
+  "slipped": "foot11"
  },
  "e-pushdown": {
   "reach": 0.001,
@@ -872,12 +872,12 @@
   "reach": 0,
   "joints": 0,
   "balance": 0,
-  "slip": 0.0012,
+  "slip": 0.0042,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0357,
+  "jolt": 0.0364,
   "joint": "",
-  "slipped": "foot11"
+  "slipped": "foot01"
  },
  "e-dipm": {
   "reach": 0.0002,

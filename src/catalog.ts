@@ -242,17 +242,9 @@ export const MOTIONS: Record<string, MotionSpec> = {
   "e-hammercurl": { pattern: "elbow", equipment: dbs },
   "e-bbcurl": { pattern: "elbow", params: { out: 10 }, equipment: [bar("straight", 1.4)] },
   "e-ezcurl": { pattern: "elbow", params: { out: 10 }, equipment: [bar("ez", 1.3)] },
-  "e-preacher": {
-    pattern: "elbow",
-    params: { posture: "seated", upperArm: 40, lean: 12, from: 15, to: 125 },
-    equipment: [seat(), { kind: "padStand", at: [0, 1.0, 0.33], size: [0.5, 0.05, 0.32], tilt: -50 }, bar("ez", 1.3)],
-  },
+  "e-preacher": { pattern: "machine", params: { device: "preacherCurl" } },
   "e-cablecurl": { pattern: "machine", params: { device: "cableCurl" } },
-  "e-curlm": {
-    pattern: "elbow",
-    params: { posture: "seated", upperArm: 50, lean: 10, from: 15, to: 125 },
-    equipment: [seat(), ...[1, -1].map((x): Part => ({ kind: "padStand", at: [x * 0.2, 0.83, 0.1], size: [0.14, 0.05, 0.22], tilt: 40 })), ...handles([0.22, 0.86, 0.38])],
-  },
+  "e-curlm": { pattern: "machine", params: { device: "machineCurl" } },
   "e-pushdown": { pattern: "machine", params: { device: "pushdown" } },
   "e-ohcableext": {
     pattern: "elbow",
@@ -269,11 +261,7 @@ export const MOTIONS: Record<string, MotionSpec> = {
     params: { posture: "seated", upperArm: 165, from: 135, to: 12, together: true, cues: "Extend|Lower" },
     equipment: [uprightBench, ...db1],
   },
-  "e-trim": {
-    pattern: "elbow",
-    params: { posture: "seated", upperArm: 50, from: 110, to: 15, cues: "Extend|Return" },
-    equipment: [seat(), ...[1, -1].map((x): Part => ({ kind: "padStand", at: [x * 0.2, 0.83, 0.1], size: [0.14, 0.05, 0.22], tilt: 40 })), ...handles([0.22, 0.86, 0.36])],
-  },
+  "e-trim": { pattern: "machine", params: { device: "tricepsMachine" } },
   "e-dipm": { pattern: "press", params: { posture: "seated", dir: "down" }, equipment: [seat(5), ...handles([0.4, 0.95, -0.4]), stack()] },
   "e-closebench": { pattern: "press", params: { grip: 0.2, tucked: true }, equipment: [flatBench(), benchRack(), bar()] },
   "e-benchdip": { pattern: "dip", params: { style: "bench" }, equipment: [{ kind: "benchBox", at: [0, 0.22, -0.435], size: [0.9, 0.44, 0.36] }] },

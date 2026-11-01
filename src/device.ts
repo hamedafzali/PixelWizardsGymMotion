@@ -569,6 +569,38 @@ const station = (d: Omit<Device, "surfaces" | "tempo"> & { cable: V3; handle: "b
 };
 const pair = (l: V3): [V3, V3] => [l, flip(l)];
 
+// The arm-pad machines: seated, the backs of the upper arms on a sloping pad,
+// the elbows on the lever's axis. The pad and the axis are where the reference
+// body's arms lie in the posture; the seat then rises or drops to set each
+// body's arms on them, and the handles turn about its elbows. Each posture lays
+// the upper arm in the lever's upright plane, so the elbow's hinge lines up with
+// the axis and the arm does not twist on the pad as it works.
+const armPad = (d: Omit<Device, "surfaces" | "lever" | "tempo"> & { wide?: boolean }): Device => {
+  const { wide, ...rest } = d;
+  const sk = solve(d.posture);
+  const elbow = sk.elbow[0];
+  const arm = sub(elbow, sk.shoulder[0]);
+  // Square to the upper arm, facing up and forwards into it.
+  const normal = norm([0, arm[2], -arm[1]]);
+  const pads = (["upperArmL", "upperArmR"] as const).map((site): Surface => ({ site, at: siteOf(sk, site).at, normal }));
+  const tilt = (Math.atan2(normal[2], normal[1]) * 180) / Math.PI;
+  const stand = (at: V3, size: V3): Part => ({ kind: "padStand", at: sub(at, mul(normal, size[1] / 2)), size, tilt });
+  return {
+    ...rest,
+    surfaces: [{ site: "seat", at: [0, pressSeatAt, 0], normal: [0, 1, 0], adjust: true }, ...pads, ...floor.map((s) => ({ ...s, plant: true }))],
+    lever: { pivot: elbow, hands: d.posture.hands[0], align: ["elbow"], follow: true, pads: [], to: "hands" },
+    goals: [{ kind: "limits" }],
+    tempo: [1.1, 0.4, 2, 0.3],
+    parts: [
+      { kind: "seat", at: [0, pressSeatAt, 0] },
+      // A wide pad's top edge sits under the armpits, clear of the chest.
+      ...(wide ? [stand(add([0, pads[0].at[1], pads[0].at[2]], mul(norm([0, arm[1], arm[2]]), 0.12)), [0.5, 0.05, 0.24])] : pads.map((s) => stand(s.at, [0.14, 0.05, 0.22]))),
+      ...(d.parts ?? []),
+    ],
+  };
+};
+const ARM_SEAT: Pose = { ...PRESS_SEAT, torso: [10, 0, 0], head: -8 };
+
 /** Devices the catalog uses, by name. */
 export const DEVICES = {
   legExtension: {
@@ -820,6 +852,31 @@ export const DEVICES = {
     cues: ["Pull to face", "Release"],
     cable: [0, 1.75, 0.95],
     handle: "rope",
+  }),
+  preacherCurl: armPad({
+    name: "Preacher curl",
+    muscles: ["biceps", "forearms"],
+    posture: { ...ARM_SEAT, torso: [12, 0, 0], hands: pair([0.26, 0.53, 0.45]), elbowPole: pair([0.3, -1, -0.3]) },
+    wide: true,
+    range: [0, 110],
+    cues: ["Curl", "Lower"],
+    parts: [{ kind: "barbell", style: "ez", length: 1.3 }],
+  }),
+  machineCurl: armPad({
+    name: "Biceps curl machine",
+    muscles: ["biceps", "forearms"],
+    posture: { ...ARM_SEAT, hands: pair([0.19, 0.66, 0.55]), elbowPole: pair([0, -1, -0.3]) },
+    range: [0, 95],
+    cues: ["Curl", "Lower"],
+    parts: (["handL", "handR"] as const).map((to, i): Part => ({ kind: "lever", pivot: [i ? -0.3 : 0.3, 0.773, 0.272], to, end: "handle" })),
+  }),
+  tricepsMachine: armPad({
+    name: "Triceps extension machine",
+    muscles: ["triceps"],
+    posture: { ...ARM_SEAT, hands: pair([0.19, 1.09, 0.39]), elbowPole: pair([0, -1, 0]) },
+    range: [0, -100],
+    cues: ["Extend", "Return"],
+    parts: (["handL", "handR"] as const).map((to, i): Part => ({ kind: "lever", pivot: [i ? -0.3 : 0.3, 0.797, 0.325], to, end: "handle" })),
   }),
 } satisfies Record<string, Device>;
 

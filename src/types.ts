@@ -25,6 +25,8 @@ export interface Pose {
    * within their range, the spine taking only what they cannot.
    */
   spine?: number;
+  /** Spine rotation in degrees between pelvis and chest (+ turns the chest left of the hips): the pelvis keeps the rest of the torso's yaw. */
+  twist?: number;
   /** Neck flexion in degrees (+ looks down). */
   head?: number;
   /** Shoulder elevation in metres (shrugs). */

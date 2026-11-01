@@ -241,7 +241,7 @@ export const MOTIONS: Record<string, MotionSpec> = {
   // Core
   "e-abs": { pattern: "machine", params: { device: "absMachine" } },
   "e-cablecrunch": { pattern: "trunkFlex", params: { style: "cable" }, equipment: [mat, tower([0, 2.15, 0.62], "rope")] },
-  "e-rotary": { pattern: "twist", params: { style: "machine" }, equipment: [seat(), { kind: "pad", to: "chest", size: [0.4, 0.08, 0.1], offset: [0, 0, 0.06] }, { kind: "station", type: "rotary" }], camera: { yaw: 20, pitch: 45 } },
+  "e-rotary": { pattern: "machine", params: { device: "rotary" }, camera: { yaw: 20, pitch: 45 } },
   "e-woodchop": { pattern: "woodchop", equipment: [tower([-1.0, 2.1, 0.12], "single")], camera: { yaw: 15 } },
   "e-crunch": { pattern: "trunkFlex", params: { style: "crunch" }, equipment: [mat] },
   "e-legraise": { pattern: "legRaise", equipment: [{ kind: "pullupBar", height: 2.25 }] },

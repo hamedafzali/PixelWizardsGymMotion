@@ -947,17 +947,6 @@ function legRaise(p: Params): Motion {
 }
 
 function twist(p: Params): Motion {
-  const style = str(p, "style", "russian" as "russian" | "machine");
-  if (style === "machine") {
-    const pelvis: V3 = [0, 0.53, 0];
-    const keys = sweep(5, (t) => {
-      const torso: V3 = [0, lerp(-4, 45, ease(t)), 0];
-      const f = frameOf(torso);
-      const chest = chestOf(pelvis, torso);
-      return { pelvis, torso, hands: pair((_, s) => local(chest, f, [s * 0.17, -0.06, 0.24])), feet: seatedFeet(pelvis) };
-    });
-    return rep(keys, "first", cues(p, ["Rotate", "Return"]), [1.1, 0.4, 1.8, 0.3]);
-  }
   const pelvis: V3 = [0, 0.13, 0];
   const keys = sweep(7, (t) => {
     const torso: V3 = [-42, lerp(-38, 38, ease(t)), 0];

@@ -61,6 +61,12 @@ export interface Lever {
   /** The left handle where the hands take it at the start of the task; the right is its mirror image. Both turn with the lever. */
   hands?: V3;
   /**
+   * Both handles are on one arm and turn together about the axis, as a rotary
+   * torso's do. Otherwise the right handle stays the left one's mirror image,
+   * as if each side had its own arm.
+   */
+  yoke?: boolean;
+  /**
    * The handles slide along this unit direction instead of turning, as a
    * cable's bar does or a sled runs; the range is then metres along it,
    * the handles measured from `hands`.
@@ -193,7 +199,7 @@ function handlesAt(d: Device, angle: number, at: (p: V3) => V3): [V3, V3] | unde
   if (!l?.hands) return;
   // Handles on a sled travel as far as it does; a cable's path is the body's size.
   const h = l.track ? (l.follow === "fit" ? add(at(l.hands), mul(l.track, angle)) : at(add(l.hands, mul(l.track, angle)))) : at(carried(d, l.hands, angle));
-  return [h, flip(h)];
+  return [h, l.yoke && !l.track ? at(carried(d, flip(l.hands), angle)) : flip(h)];
 }
 
 /** The hips a lever's points are placed about: the trial pose's, or the fitted body's for a `follow: "fit"` lever. */
@@ -320,8 +326,8 @@ export function deviceParts(fit: Fit): Part[] {
     out.push({ kind: "padStand", at: sub(s.at, mul(s.normal, thin / 2)), size: s.pad, tilt: (tilt * 180) / Math.PI });
   }
   const l = fit.device.lever;
-  // A track's or follower's handle is the cable's own, drawn with it, and a device can draw its own bar.
-  if (l?.hands && !l.track && !l.follow && !fit.device.parts?.some((p) => p.kind === "lever"))
+  // A track's or follower's handle is the cable's own, drawn with it, a yoke is the station's, and a device can draw its own bar.
+  if (l?.hands && !l.track && !l.follow && !l.yoke && !fit.device.parts?.some((p) => p.kind === "lever"))
     for (const to of ["handL", "handR"] as const) out.push({ kind: "lever", pivot: to === "handL" ? l.pivot : flip(l.pivot), to, end: "handle" });
   else if (l && !l.mirror && !l.hands && l.pads.length) {
     const length = fit.reach.reduce((a, v) => a + v, 0) / Math.max(1, fit.reach.length);
@@ -1103,6 +1109,26 @@ export const DEVICES = {
       { kind: "dipBars", height: 1.3 },
       { kind: "pad", to: "knees", size: [0.42, 0.06, 0.3], offset: [0, -0.07, 0] },
       { kind: "stack", at: [-0.6, 0, -0.5] },
+    ],
+  },
+  // Seated, the chest on the pad and the hands on the yoke's handles, the
+  // yoke turning about an upright axis through the trunk. The chest turns 40°
+  // over the hips while the hips, knees and feet hold still.
+  rotary: {
+    name: "Rotary torso machine",
+    muscles: ["obliques", "abs"],
+    posture: { ...PRESS_SEAT, torso: [0, 0, 0], hands: pair([0.17, 1, 0.32]), elbowPole: pair([0.6, -0.8, 0]), toes: pair(norm([0.08, 0, 1])) },
+    surfaces: [{ site: "seat", at: [0, pressSeatAt, 0], normal: [0, 1, 0], adjust: true, plant: true }, ...floor.map((s) => ({ ...s, plant: true }))],
+    lever: { pivot: [0, 0.9, 0], axis: [0, 1, 0], zero: [0, 0, 1], pads: ["chest"], slide: true, hands: [0.17, 1, 0.32], yoke: true, to: "chest" },
+    goals: [{ kind: "limits" }],
+    finish: { torso: [0, 40, 0], twist: 40 },
+    range: [0, 40],
+    cues: ["Rotate", "Return"],
+    tempo: [1.1, 0.4, 1.8, 0.3],
+    parts: [
+      { kind: "seat", at: [0, pressSeatAt, 0] },
+      { kind: "pad", to: "chest", size: [0.4, 0.08, 0.1], offset: [0, 0, 0.06] },
+      { kind: "station", type: "rotary" },
     ],
   },
 } satisfies Record<string, Device>;

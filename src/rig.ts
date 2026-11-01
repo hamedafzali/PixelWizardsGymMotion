@@ -54,20 +54,25 @@ export function shoulderOf(pelvis: V3, torso: V3, i: 0 | 1, shrug = 0, body: Bod
 
 /** Range of the spine between pelvis and chest, degrees of flexion (− is extension). */
 export const SPINE_RANGE = JOINTS.spine.limits.flex!;
+/** Range of the spine's rotation between pelvis and chest, degrees (+ the chest turns left). */
+export const TWIST_RANGE = JOINTS.spine.limits.turn!;
 /** Range of the head on the neck, degrees of flexion. */
 export const NECK_RANGE = JOINTS.neck.limits.flex!;
 
 const clamp = (x: number, [lo, hi]: readonly [number, number]) => Math.min(hi, Math.max(lo, x));
 
-/** Pelvis frame for a chest orientation and spine flexion: the chest's, pitched back by the flexion. */
-export function pelvisFrameOf(torso: V3, spine = 0): Frame {
-  return frameOf([torso[0] - clamp(spine, SPINE_RANGE), torso[1], torso[2]]);
+/** Pelvis frame for a chest orientation and spine flexion and twist: the chest's, pitched back by the flexion and turned back by the twist. */
+export function pelvisFrameOf(torso: V3, spine = 0, twist = 0): Frame {
+  return frameOf([torso[0] - clamp(spine, SPINE_RANGE), torso[1] - clamp(twist, TWIST_RANGE), torso[2]]);
 }
 
-/** Hip joint (0 = left, 1 = right), on the pelvis for the given spine flexion. */
-export function hipOf(pelvis: V3, torso: V3, i: 0 | 1, spine = 0, body: Body = BODY): V3 {
-  return local(pelvis, pelvisFrameOf(torso, spine), [sideSign(i) * body.hipHalf, -0.02 * body.scale, 0]);
+/** Hip joint (0 = left, 1 = right), on the pelvis for the given spine flexion and twist. */
+export function hipOf(pelvis: V3, torso: V3, i: 0 | 1, spine = 0, body: Body = BODY, twist = 0): V3 {
+  return local(pelvis, pelvisFrameOf(torso, spine, twist), [sideSign(i) * body.hipHalf, -0.02 * body.scale, 0]);
 }
+
+/** The way the hips face, upright: the chest's, turned back by the spine's twist. The knees point this way unless a pose says otherwise. */
+const hipsFacing = (pose: Pose): Frame => (pose.twist ? frameOf([pose.torso[0], pose.torso[1] - clamp(pose.twist, TWIST_RANGE), pose.torso[2]]) : frameOf(pose.torso));
 
 /** Hip flexion in degrees of a thigh on a pelvis frame: 0 hanging straight down, 90 forwards, − behind. */
 export function hipFlexion(f: Frame, hip: V3, knee: V3): number {
@@ -303,10 +308,10 @@ const legOf = (hip: V3, foot: V3, pole: V3, body: Body) =>
 
 /** The spine bend a pose's legs ask for when it leaves the spine unset (see autoSpine). */
 export function naturalSpine(pose: Pose, body: Body = BODY): number {
-  const f = frameOf(pose.torso);
-  const pf = pelvisFrameOf(pose.torso, 0);
+  const f = hipsFacing(pose);
+  const pf = pelvisFrameOf(pose.torso, 0, pose.twist);
   const flex = ([0, 1] as const).map((i) => {
-    const hip = hipOf(pose.pelvis, pose.torso, i, 0, body);
+    const hip = hipOf(pose.pelvis, pose.torso, i, 0, body, pose.twist);
     const leg = legOf(hip, pose.feet[i], pose.kneePole?.[i] ?? defaultKneePole(f, i), body);
     return hipFlexion(pf, hip, leg.joint);
   });
@@ -331,9 +336,10 @@ export function solve(pose: Pose, body: Body = BODY): Skeleton {
   const head = add(neck, mul(headUp, body.head));
 
   const spine = clamp(pose.spine ?? naturalSpine(pose, body), SPINE_RANGE);
-  const pf = pelvisFrameOf(pose.torso, spine);
-  const hip = [0, 1].map((i) => hipOf(pose.pelvis, pose.torso, i as 0 | 1, spine, body)) as [V3, V3];
-  const solved = ([0, 1] as const).map((i) => legOf(hip[i], pose.feet[i], pose.kneePole?.[i] ?? defaultKneePole(f, i), body));
+  const pf = pelvisFrameOf(pose.torso, spine, pose.twist);
+  const hip = [0, 1].map((i) => hipOf(pose.pelvis, pose.torso, i as 0 | 1, spine, body, pose.twist)) as [V3, V3];
+  const hf = hipsFacing(pose);
+  const solved = ([0, 1] as const).map((i) => legOf(hip[i], pose.feet[i], pose.kneePole?.[i] ?? defaultKneePole(hf, i), body));
 
   const shoulder: V3[] = [];
   const scap: V3[] = [];
@@ -361,7 +367,7 @@ export function solve(pose: Pose, body: Body = BODY): Skeleton {
     elbow.push(arm.joint);
     hand.push(arm.end);
 
-    const kPole = pose.kneePole?.[i] ?? defaultKneePole(f, i);
+    const kPole = pose.kneePole?.[i] ?? defaultKneePole(hf, i);
     const leg = solved[i];
     knee.push(leg.joint);
     ankle.push(leg.end);

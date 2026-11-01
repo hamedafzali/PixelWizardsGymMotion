@@ -960,12 +960,12 @@
   "reach": 0,
   "joints": 0,
   "balance": 0,
-  "slip": 0.1482,
+  "slip": 0,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0199,
+  "jolt": 0.0167,
   "joint": "",
-  "slipped": "foot01"
+  "slipped": "foot00"
  },
  "e-woodchop": {
   "reach": 0.0355,

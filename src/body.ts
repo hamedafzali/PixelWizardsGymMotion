@@ -133,7 +133,8 @@ export type JointName =
  * Flexion: spine + curls forward; neck + looks down; shoulder 0 arm hanging,
  * 90 forwards, 180 overhead; elbow and knee 0 straight; hip 0 thigh hanging,
  * + forwards; ankle + toes towards the shin. Abduction + away from the body;
- * hip turn is how far the knee's hinge turns from the pelvis's side axis.
+ * hip turn is how far the knee's hinge turns from the pelvis's side axis;
+ * spine turn + turns the chest left of the hips.
  */
 const SHOULDER = { flex: [-65, 185] } as const;
 const ELBOW = { flex: [0, 150] } as const;
@@ -143,7 +144,7 @@ const ANKLE = { flex: [-55, 40] } as const;
 
 export const JOINTS: Record<JointName, Joint> = {
   pelvis: { parent: null, limits: {} },
-  spine: { parent: "pelvis", limits: { flex: [-30, 50] } },
+  spine: { parent: "pelvis", limits: { flex: [-30, 50], turn: [-45, 45] } },
   neck: { parent: "spine", limits: { flex: [-45, 60] } },
   shoulderL: { parent: "spine", limits: SHOULDER },
   shoulderR: { parent: "spine", limits: SHOULDER },

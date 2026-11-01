@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { anchorPoint } from "../rig.js";
 import type { Part, V3 } from "../types.js";
-import { add, mul, rad, sub } from "../vec.js";
+import { add, mix, mul, rad, sub } from "../vec.js";
 import { AXIS, BOTH, touch, touchEach } from "./contact.js";
 import { G, M, SUPPORT, beam, bolt, cushion, group, mesh, plateDisc, post, rbox, rod, roundedGeo, v, weightStack, xRod, type Built } from "./equipment.js";
 
@@ -270,9 +270,12 @@ function rotary(): Built {
   // Front column with the arm that carries the chest pads.
   g.add(post(0, 0.6, 1.25, 0.09), base(0.26, 0.45, 0.95));
   const arm = mesh(roundedGeo([0.06, 1, 0.06], 0.015), m.frame);
+  // The yoke's handles stand in the hands, its bar across between them.
   const yoke = new THREE.Group();
-  for (const s of [1, -1]) yoke.add(rod([s * 0.2, -0.1, 0], [s * 0.2, 0.1, 0], 0.018, m.grip));
-  yoke.add(xRod(0.44, 0.02, m.frame));
+  const handles = [1, -1].map(() => rod([0, -0.1, 0], [0, 0.1, 0], 0.018, m.grip));
+  const bar = xRod(1, 0.02, m.frame);
+  bar.position.y = -0.1;
+  yoke.add(...handles, bar);
   g.add(arm, yoke);
   const s = weightStack([0.62, 0, -0.55], 1.55);
   g.add(s.object);
@@ -280,14 +283,18 @@ function rotary(): Built {
   return {
     object: g,
     update(sk, ctx) {
-      const at = add(anchorPoint(sk, "chest"), [0, -0.12, 0.17]);
-      const d = sub(at, hub);
+      const at = mix(sk.hand[0], sk.hand[1], 0.5);
+      const across = sub(sk.hand[0], sk.hand[1]);
+      const half = Math.hypot(...across) / 2;
+      handles.forEach((h, i) => (h.position.x = i ? -half : half));
+      bar.scale.y = 2 * half + 0.04;
+      const d = sub(add(at, [0, -0.1, 0]), hub);
       const l = Math.hypot(...d);
       arm.position.copy(v(add(hub, mul(d, 0.5))));
       arm.scale.set(1, l, 1);
       arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v(d).normalize());
       yoke.position.copy(v(at));
-      yoke.rotation.y = Math.atan2(sk.frame.fwd[0], sk.frame.fwd[2]);
+      yoke.rotation.y = Math.atan2(-across[2], across[0]);
       s.lift(ctx.load);
     },
   };

@@ -129,11 +129,7 @@ export const MOTIONS: Record<string, MotionSpec> = {
   "e-pushup": { pattern: "pushUp", equipment: [mat] },
   "e-dip": { pattern: "dip", equipment: [{ kind: "dipBars", height: 1.3 }] },
   "e-weighteddip": { pattern: "dip", equipment: [{ kind: "dipBars", height: 1.3 }, { kind: "kettlebell", to: "pelvis", offset: [0, -0.32, 0.06] }] },
-  "e-assistdip": {
-    pattern: "dip",
-    params: { style: "kneePad" },
-    equipment: [{ kind: "dipBars", height: 1.3 }, { kind: "pad", to: "knees", size: [0.42, 0.06, 0.3], offset: [0, -0.07, 0] }, stack([-0.6, 0, -0.5])],
-  },
+  "e-assistdip": { pattern: "machine", params: { device: "assistDip" } },
 
   // Back
   "e-pulldown": { pattern: "machine", params: { device: "pulldown" } },

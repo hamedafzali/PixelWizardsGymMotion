@@ -94,7 +94,7 @@ export interface Device {
   surfaces: Surface[];
   /** Fixed handles, left and right. */
   grips?: [V3, V3];
-  /** The seat is set, when fitted, so the shoulders are this far above the lever's handles at the start (metres, for the reference body; it scales). */
+  /** The seat (or knee pad) is set, when fitted, so the shoulders are this far above the handles or grips at the start (metres, for the reference body; it scales). */
   shoulders?: number;
   /** Standing on the floor: the hips start as high as the body's legs hold them. */
   stand?: boolean;
@@ -242,7 +242,8 @@ function leverMisfit(sk: Skeleton, pose: Pose, d: Device, angle: number, fit?: F
     r.push(dot(v, m(side)));
     if (fit && !l.slide) r.push(dot(v, m(dir)) - fit.reach[k]);
   });
-  if (!fit && d.shoulders !== undefined && l.hands) r.push((sk.shoulder[0][1] + sk.shoulder[1][1]) / 2 - l.hands[1] - d.shoulders * sk.body.scale);
+  const handles = l.hands ?? d.grips?.[0];
+  if (!fit && d.shoulders !== undefined && handles) r.push((sk.shoulder[0][1] + sk.shoulder[1][1]) / 2 - handles[1] - d.shoulders * sk.body.scale);
   for (const j of l.align ?? [])
     (j === "knee" ? sk.knee : sk.elbow).forEach((p, i) => {
       const m = sideOf(l, i === 1);
@@ -278,12 +279,27 @@ export function fitDevice(device: Device, body: Body = BODY): Fit {
   return { device, body, surfaces, reach, holds, pose };
 }
 
+/**
+ * Where nothing else decides, for a fitted body at `angle`: when a ride
+ * carries the trunk (a back on a carriage, shins on a knee pad), the body
+ * keeps the height it was fitted at and goes where the ride takes it.
+ */
+function seedIn(fit: Fit, angle: number): Pose {
+  const d = fit.device;
+  const seed = seedAt(d, fit.body, progress(d, angle));
+  const trunk = fit.holds.find((h) => h.ride && !h.site.startsWith("sole"));
+  if (!trunk) return seed;
+  const by = add(sub(carried(d, trunk.at, angle), trunk.at), sub(fit.pose.pelvis, seedAt(d, fit.body, 0).pelvis));
+  const held = fit.holds.some((h) => h.site.startsWith("sole"));
+  return { ...seed, pelvis: add(seed.pelvis, by), ...(!held && { feet: [add(seed.feet[0], by), add(seed.feet[1], by)] }) };
+}
+
 /** The body in a fitted device with its lever at `angle` degrees. `from` is a nearby pose to start the search from. */
 export function poseIn(fit: Fit, angle: number, from: Pose = fit.pose): Pose {
   const d = fit.device;
   return solveBody({
     body: fit.body,
-    seed: seedAt(d, fit.body, progress(d, angle)),
+    seed: seedIn(fit, angle),
     from,
     goals: goalsAt(d, angle, fit),
     place: placeAt(d, fit.body, angle, fit),
@@ -1056,6 +1072,37 @@ export const DEVICES = {
       { kind: "seat", at: [0, pressSeatAt, 0] },
       { kind: "pad", to: "chest", size: [0.44, 0.08, 0.1], offset: [0, 0.05, 0.05] },
       { kind: "stack", at: [-0.62, 0, -0.35] },
+    ],
+  },
+  // Kneeling on a pad the stack pushes up, the hands on the bars. The pad is
+  // set so the arms start straight, then carries the shins down as the elbows
+  // bend; the body keeps its shape and leans in a little.
+  assistDip: {
+    name: "Assisted dip machine",
+    muscles: ["triceps", "chest", "shoulders"],
+    posture: {
+      pelvis: [0, 1.407, -0.124],
+      torso: [12, 0, 0],
+      head: -10,
+      hands: pair([0.27, 1.3, 0]),
+      elbowPole: pair([0.2, 0.208, -0.978]),
+      feet: pair([0.1, 0.927, -0.544]),
+      kneePole: pair([0, 0, 1]),
+    },
+    grips: pair([0.27, 1.3, 0]),
+    shoulders: 0.57,
+    surfaces: (["shinL", "shinR"] as const).map((site): Surface => ({ site, at: [0, 0.887, -0.456], normal: [0, 1, 0], adjust: true, ride: true })),
+    lever: { pivot: [0, 0, 0], track: [0, -1, 0], pads: [], to: "knees" },
+    goals: [{ kind: "limits" }, { kind: "reach" }],
+    finish: { torso: [26, 0, 0] },
+    range: [0, 0.2],
+    cues: ["Lower", "Push"],
+    effort: "second",
+    tempo: [1.8, 0.2, 1.1, 0.4],
+    parts: [
+      { kind: "dipBars", height: 1.3 },
+      { kind: "pad", to: "knees", size: [0.42, 0.06, 0.3], offset: [0, -0.07, 0] },
+      { kind: "stack", at: [-0.6, 0, -0.5] },
     ],
   },
 } satisfies Record<string, Device>;

@@ -50,7 +50,7 @@
   "slip": 0,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0164,
+  "jolt": 0.0167,
   "joint": "",
   "slipped": ""
  },
@@ -413,7 +413,7 @@
   "slip": 0,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0197,
+  "jolt": 0.0193,
   "joint": "",
   "slipped": ""
  },

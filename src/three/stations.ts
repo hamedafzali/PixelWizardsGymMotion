@@ -66,10 +66,11 @@ function grip(at: V3, w: number) {
 function hack(): Built {
   const m = M();
   const g = new THREE.Group();
-  // The shoulders travel down and back along this line (60° from the floor).
-  const a = rad(60);
-  const D: V3 = [0, Math.sin(a), Math.cos(a)];
-  const B: V3 = [0, Math.cos(a), -Math.sin(a)]; // behind the back, off the rails
+  // The back rides the carriage along this line, 65° from the floor and
+  // leaning back as the back does, so the hips come down towards the feet.
+  const a = rad(65);
+  const D: V3 = [0, Math.sin(a), -Math.cos(a)];
+  const B: V3 = [0, -Math.cos(a), -Math.sin(a)]; // behind the back, off the rails
   const statics = new THREE.Group();
   g.add(statics, standOn(deck([0, 0.04, 0.26], [0.74, 0.03, 0.56], -14), [0.74, 0.03, 0.56]));
   // Platform supports.
@@ -79,8 +80,8 @@ function hack(): Built {
   for (const s of [1, -1]) {
     car.add(rbox([s * 0.3, 0, 0], [0.1, 0.24, 0.1], m.shroud, 0, 0.014));
     car.add(rbox([s * 0.3, 0, 0.055], [0.06, 0.18, 0.01], m.accent, 0, 0.003));
-    // Handles beside the shoulders.
-    car.add(rod([s * 0.3, 0.2, 0.05], [s * 0.3, 0.26, 0.22], 0.016, m.grip));
+    // Handles beside the hips.
+    car.add(rod([s * 0.3, -0.4, 0.04], [s * 0.3, -0.44, 0.21], 0.016, m.grip));
   }
   car.add(rbox([0, -0.05, 0.035], [0.52, 0.68, 0.03], m.shroud, 0, 0.01));
   const cross = xRod(0.66, 0.03, m.frame);

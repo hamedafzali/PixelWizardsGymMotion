@@ -73,7 +73,7 @@ describe("movement engine", () => {
     assert.ok(sample(motion, 0).load > 0.99);
     assert.ok(sample(motion, a + h1 * 0.5).load < 0.01);
     assert.ok(sample(motion, a + h1 + b).load > 0.99);
-    // A device's rep starts at rest and lifts in its first half, as the leg press does.
+    // A device's rep starts at rest and lifts in its first half, as the leg press does; the hack squat is a device that lowers first.
     const press = resolveMotion(MOTIONS["e-legpress"]).motion;
     const [c, h2] = phasesOf(press).map((p) => p.time);
     assert.equal(press.rest, 0);

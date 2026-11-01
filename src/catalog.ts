@@ -42,16 +42,7 @@ export const MOTIONS: Record<string, MotionSpec> = {
   "e-legcurl": { pattern: "machine", params: { device: "seatedLegCurl" } },
   "e-legext": { pattern: "machine", params: { device: "legExtension" } },
   "e-lycurl": { pattern: "machine", params: { device: "lyingLegCurl" } },
-  "e-hacksquat": {
-    pattern: "squat",
-    params: { load: "hack" },
-    equipment: [
-      { kind: "station", type: "hack" },
-      { kind: "pad", to: "upperBack", size: [0.42, 0.6, 0.07], offset: [0, -0.12, -0.04], tilt: -14 },
-      { kind: "pad", to: "shoulders", size: [0.56, 0.07, 0.12], offset: [0, 0.07, -0.02] },
-    ],
-    camera: { yaw: 70 },
-  },
+  "e-hacksquat": { pattern: "machine", params: { device: "hackSquat" }, camera: { yaw: 70 } },
   "e-adduct": { pattern: "machine", params: { device: "adductor" }, camera: { yaw: 20, pitch: 30 } },
   "e-abduct": { pattern: "machine", params: { device: "abductor" }, camera: { yaw: 20, pitch: 30 } },
   "e-calfraise": {

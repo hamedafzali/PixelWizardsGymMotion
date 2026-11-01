@@ -69,9 +69,11 @@ export interface Lever {
   /**
    * The lever's geometry is the reference body's and moves with the body:
    * for another body it is scaled about the hips. A cable's handle, which
-   * the arms lead, or an arm turning about the elbow it is held by.
+   * the arms lead, or an arm turning about the elbow it is held by. With
+   * `"fit"` it is scaled about the hips where the body was fitted and then
+   * stays put, as handles fixed to a sled that carries the body.
    */
-  follow?: boolean;
+  follow?: boolean | "fit";
   /** Which way the toes point at angle 0; they turn with the lever (not along a track). */
   toes?: V3;
   /** The limbs the pad presses, as equipment marks them for contacts. */
@@ -104,7 +106,9 @@ export interface Device {
    */
   range: [number, number];
   cues: [string, string];
-  /** Seconds: [working half, pause, return, pause]. */
+  /** Which half of the rep is the effort (default the first): a squat lowers first and drives up second. */
+  effort?: "first" | "second";
+  /** Seconds: [first half, pause, second half, pause]. */
   tempo: [number, number, number, number];
   /** Frame and other fixed parts drawn with it. */
   parts?: Part[];
@@ -148,13 +152,15 @@ const flip = (v: V3): V3 => [-v[0], v[1], v[2]];
 /** How a lever's arm is reflected for a right-side pad or joint. */
 const sideOf = (l: Lever, right: boolean) => (l.mirror && right ? flip : same);
 
-/** A posture moved for a body: hands and feet as far apart as its hips and shoulders, and standing as tall as its legs. */
+/** A posture moved for a body: hands and feet as far apart as its hips and shoulders, and standing as tall as its legs, the feet as far ahead of the hips. */
 function seedFor(p: Pose, d: Device, body: Body): Pose {
   const wide = (v: V3): V3 => [v[0] * body.scale, v[1], v[2]];
   const legs = (b: Body) => b.ankle + b.shin + b.thigh;
-  const tall = (v: V3, by: number): V3 => (d.stand ? [v[0], v[1] * by, v[2]] : v);
-  const foot = (v: V3) => tall(wide(v), body.ankle / BODY.ankle);
-  return { ...p, pelvis: tall(p.pelvis, legs(body) / legs(BODY)), hands: d.grips ?? [wide(p.hands[0]), wide(p.hands[1])], feet: [foot(p.feet[0]), foot(p.feet[1])] };
+  const by = legs(body) / legs(BODY);
+  const tall = (v: V3, y: number): V3 => (d.stand ? [v[0], v[1] * y, v[2]] : v);
+  const ahead = (v: V3): V3 => (d.stand ? [v[0], v[1], p.pelvis[2] + (v[2] - p.pelvis[2]) * by] : v);
+  const foot = (v: V3) => ahead(tall(wide(v), body.ankle / BODY.ankle));
+  return { ...p, pelvis: tall(p.pelvis, by), hands: d.grips ?? [wide(p.hands[0]), wide(p.hands[1])], feet: [foot(p.feet[0]), foot(p.feet[1])] };
 }
 
 /** Where the task has the body that nothing else decides, `u` of the way through the range. */
@@ -185,15 +191,19 @@ function carried(d: Device, p: V3, angle: number): V3 {
 function handlesAt(d: Device, angle: number, at: (p: V3) => V3): [V3, V3] | undefined {
   const l = d.lever;
   if (!l?.hands) return;
-  const h = at(l.track ? add(l.hands, mul(l.track, angle)) : carried(d, l.hands, angle));
+  // Handles on a sled travel as far as it does; a cable's path is the body's size.
+  const h = l.track ? (l.follow === "fit" ? add(at(l.hands), mul(l.track, angle)) : at(add(l.hands, mul(l.track, angle)))) : at(carried(d, l.hands, angle));
   return [h, flip(h)];
 }
 
+/** The hips a lever's points are placed about: the trial pose's, or the fitted body's for a `follow: "fit"` lever. */
+const hipsFor = (d: Device, pose: Pose, fit?: Fit): V3 => (fit && d.lever?.follow === "fit" ? fit.pose.pelvis : pose.pelvis);
+
 /** What the device decides on a trial pose at `angle`: the handles in the hands, the toes' turn. */
-const placeAt = (d: Device, body: Body, angle: number) => (pose: Pose): Pose => {
+const placeAt = (d: Device, body: Body, angle: number, fit?: Fit) => (pose: Pose): Pose => {
   const l = d.lever;
   const toes = l?.toes && (l.track ? l.toes : turn(l.toes, l.axis ?? AXIS, angle));
-  const hands = handlesAt(d, angle, placer(d, body.scale, pose.pelvis));
+  const hands = handlesAt(d, angle, placer(d, body.scale, hipsFor(d, pose, fit)));
   return { ...pose, ...(toes && { toes: [toes, sideOf(l, true)(toes)] }), ...(hands && { hands }) };
 };
 
@@ -220,7 +230,7 @@ function leverMisfit(sk: Skeleton, pose: Pose, d: Device, angle: number, fit?: F
   const r: number[] = [];
   const l = d.lever;
   if (!l) return r;
-  const at = placer(d, sk.body.scale, pose.pelvis);
+  const at = placer(d, sk.body.scale, hipsFor(d, pose, fit));
   const pivot = at(l.pivot);
   const axis = l.axis ?? AXIS;
   const dir = turn(l.zero ?? DOWN, axis, angle);
@@ -276,7 +286,7 @@ export function poseIn(fit: Fit, angle: number, from: Pose = fit.pose): Pose {
     seed: seedAt(d, fit.body, progress(d, angle)),
     from,
     goals: goalsAt(d, angle, fit),
-    place: placeAt(d, fit.body, angle),
+    place: placeAt(d, fit.body, angle, fit),
     more: (sk, p) => leverMisfit(sk, p, d, angle, fit),
   });
 }
@@ -321,12 +331,18 @@ function reachable(fit: Fit): [number, number] {
   /** Whether the limbs reach at an angle, measured from a body solved at `p` (its shoulders and hips). */
   const reaches = (a: number, p: Pose) => {
     const sk = solve(p, body);
+    // Where the ride takes a site that the body has not followed: a riding
+    // sole carries its ankle, a riding back the whole trunk.
+    const miss = (h: Fit["holds"][number]) => sub(carried(d, h.at, a), siteOf(sk, h.site).at);
+    const back = rides.find((h) => !h.site.startsWith("sole"));
+    const trunk: V3 = back ? miss(back) : [0, 0, 0];
     return (
-      (handlesAt(d, a, at)?.every((h, i) => Math.hypot(...sub(h, sk.shoulder[i])) <= arm) ?? true) &&
+      (handlesAt(d, a, at)?.every((h, i) => Math.hypot(...sub(h, add(sk.shoulder[i], trunk))) <= arm) ?? true) &&
       rides.every((h) => {
+        if (h !== back && !h.site.startsWith("sole")) return true;
+        if (h === back) return [0, 1].every((i) => Math.hypot(...sub(sk.ankle[i], add(sk.hip[i], trunk))) <= leg);
         const i = h.site.endsWith("R") ? 1 : 0;
-        const ankle = add(carried(d, h.at, a), sub(sk.ankle[i], siteOf(sk, h.site).at));
-        return Math.hypot(...sub(ankle, sk.hip[i])) <= leg;
+        return Math.hypot(...sub(add(sk.ankle[i], miss(h)), sk.hip[i])) <= leg;
       })
     );
   };
@@ -360,7 +376,8 @@ export function deviceMotion(device: Device, body: Body = BODY, keys = 7): Motio
   const [from, to] = reachable(fit);
   const poses: Pose[] = [];
   for (let k = 0; k < keys; k++) poses.push(k === 0 && from === device.range[0] ? fit.pose : poseIn(fit, lerp(from, to, ease(k / (keys - 1))), poses[k - 1] ?? fit.pose));
-  return { keys: poses, kind: "rep", rest: 0, phases: standardPhases("first", device.cues, device.tempo), defaultEquipment: deviceParts(fit), fit };
+  // The load rests at the start of the range, or at its far end when the effort is the return.
+  return { keys: poses, kind: "rep", rest: device.effort === "second" ? 1 : 0, phases: standardPhases(device.effort ?? "first", device.cues, device.tempo), defaultEquipment: deviceParts(fit), fit };
 }
 
 // ── The devices ──────────────────────────────────────────────────────────────
@@ -622,6 +639,43 @@ const reverseFly = (): Device => {
       { kind: "padStand", at: add(chest.at, mul(chest.normal, 0.04)), size: [0.36, 0.4, 0.08], tilt: (Math.atan2(-chest.normal[1], chest.normal[2]) * 180) / Math.PI },
       ...(["handL", "handR"] as const).map((to, i): Part => ({ kind: "lever", pivot: [i ? -0.19 : 0.19, 1.62, 0.066], to, end: "handle" })),
       { kind: "stack", at: [0, 0, 0.95] },
+    ],
+  };
+};
+
+// The hack squat: the back flat on a carriage that runs down rails at 65°
+// from the floor, the feet planted on a platform tilted 14° toes-up and the
+// hands on the carriage's handles beside the hips. The carriage meets the body
+// standing with soft knees, then carries its back down towards the feet.
+const HACK = 65;
+const hackRail: V3 = [0, -Math.sin(rad(HACK)), Math.cos(rad(HACK))];
+const hackPad: V3 = [0, Math.cos(rad(HACK)), Math.sin(rad(HACK))];
+const hackDeck: V3 = [0, Math.cos(rad(14)), -Math.sin(rad(14))];
+const hackSquat = (): Device => {
+  const back = (site: SiteName, y: number, z: number): Surface => ({ site, at: [0, y, z], normal: hackPad, adjust: true, ride: true });
+  return {
+    name: "Hack squat",
+    muscles: ["quads", "glutes", "hamstrings"],
+    posture: {
+      pelvis: [0, 0.93, -0.06],
+      torso: [-(90 - HACK), 0, 0],
+      hands: pair([0.29, 0.82, -0.1]),
+      feet: pair([0.15, 0.16, 0.4]),
+      toes: pair(norm([0.24, 0.235, 0.94])),
+      elbowPole: pair([0.3, -0.2, -1]),
+    },
+    stand: true,
+    surfaces: [back("upperBack", 1.224, -0.329), back("lowerBack", 1.035, -0.214), ...(["soleL", "soleR"] as const).map((site): Surface => ({ site, at: [0, 0.055, 0.256], normal: hackDeck, plant: true }))],
+    lever: { pivot: [0, 0, 0], hands: [0.29, 0.82, -0.1], track: hackRail, follow: "fit", toes: norm([0.24, 0.235, 0.94]), pads: [], to: "hands" },
+    goals: [{ kind: "limits" }],
+    range: [0, 0.34],
+    cues: ["Sit down", "Drive up"],
+    effort: "second",
+    tempo: [2, 0.2, 1.2, 0.6],
+    parts: [
+      { kind: "station", type: "hack" },
+      { kind: "pad", to: "upperBack", size: [0.42, 0.6, 0.07], offset: [0, -0.12, -0.04], tilt: -(90 - HACK) },
+      { kind: "pad", to: "shoulders", size: [0.56, 0.07, 0.12], offset: [0, 0.07, -0.02] },
     ],
   };
 };
@@ -923,6 +977,7 @@ export const DEVICES = {
     ],
   },
   reverseFly: reverseFly(),
+  hackSquat: hackSquat(),
   // The seated dip: back on the pad, the handles beside the lower chest pushed
   // down and slightly forwards until the arms straighten by the hips.
   dipMachine: {

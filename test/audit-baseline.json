@@ -50,9 +50,9 @@
   "slip": 0,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0259,
+  "jolt": 0.0164,
   "joint": "",
-  "slipped": "foot00"
+  "slipped": ""
  },
  "e-adduct": {
   "reach": 0,

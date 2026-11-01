@@ -317,6 +317,21 @@ describe(`${DEVICES.dipMachine.name} fitted to a body`, () => {
     });
 });
 
+describe(`${DEVICES.hackSquat.name} fitted to a body`, () => {
+  for (const [label, body] of BODIES)
+    it(`carries a ${label} body's back down to bent knees, the feet planted`, () => {
+      const m = deviceMotion(DEVICES.hackSquat, body);
+      const sks = heldThrough(m, body, label);
+      const knee = (sk) => jointAngles(sk).knee[0];
+      assert.ok(knee(sks[0]) > 15 && knee(sks[0]) < 40, `${label}: starts with the knee at ${knee(sks[0])}°`);
+      assert.ok(knee(sks.at(-1)) > 90 && knee(sks.at(-1)) < 125, `${label}: ends with the knee at ${knee(sks.at(-1))}°`);
+      // The back lies flat on the carriage: the trunk keeps its lean.
+      for (const p of m.keys) assert.ok(Math.abs(p.torso[0] + 25) < 3, `${label}: the trunk leans ${p.torso[0]}°`);
+      // The hips come down towards the feet, as the rails lean back.
+      assert.ok(sks.at(-1).pelvis[2] > sks[0].pelvis[2] + 0.1, `${label}: the hips move ${sks.at(-1).pelvis[2] - sks[0].pelvis[2]} forwards`);
+    });
+});
+
 describe("devices", () => {
   it("pose a body at any lever angle", () => {
     const fit = fitDevice(DEVICES.legExtension);
@@ -334,7 +349,7 @@ describe("devices", () => {
       if (id !== "e-lycurl") assert.ok(equipment.some((p) => p.kind === "padStand"), `${id} has its back pad`);
       assert.equal(motion.keys.length, 7);
     }
-    const machines = ["e-chestpress", "e-shpressm", "e-inclinepressm", "e-pulldown", "e-closepulldown", "e-row", "e-cablerow", "e-legpress", "e-preacher", "e-curlm", "e-trim", "e-pecdeck", "e-reversefly", "e-dipm"];
+    const machines = ["e-chestpress", "e-shpressm", "e-inclinepressm", "e-pulldown", "e-closepulldown", "e-row", "e-cablerow", "e-legpress", "e-preacher", "e-curlm", "e-trim", "e-pecdeck", "e-reversefly", "e-dipm", "e-hacksquat"];
     const cables = ["e-pulldown", "e-closepulldown", "e-cablerow", "e-pushdown", "e-cablecurl", "e-straightpd", "e-facepull"];
     for (const id of [...machines, ...cables]) assert.equal(MOTIONS[id].pattern, "machine");
     assert.deepEqual(MOTIONS["e-facepull"].camera, { yaw: 55, pitch: 18 });

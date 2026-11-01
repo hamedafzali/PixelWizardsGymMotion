@@ -601,6 +601,31 @@ const armPad = (d: Omit<Device, "surfaces" | "lever" | "tempo"> & { wide?: boole
 };
 const ARM_SEAT: Pose = { ...PRESS_SEAT, torso: [10, 0, 0], head: -8 };
 
+// The reverse fly: seated facing the machine, the chest on its pad, each
+// handle on an arm turning about an upright axis over the shoulder, swept from
+// in front out to the sides.
+const reverseFly = (): Device => {
+  const posture: Pose = { ...ARM_SEAT, torso: [8, 0, 0], hands: pair([0.12, 0.98, 0.64]), elbowPole: pair([1, 0.4, -0.2]) };
+  const chest = siteOf(solve(posture), "chest");
+  return {
+    name: "Reverse fly machine",
+    muscles: ["rear delts", "upper back"],
+    posture,
+    surfaces: [{ site: "seat", at: [0, pressSeatAt, 0], normal: [0, 1, 0], adjust: true }, { site: "chest", at: chest.at, normal: mul(chest.normal, -1) }, ...floor],
+    lever: { pivot: [0.19, 0.98, 0.066], axis: [0, 1, 0], hands: posture.hands[0], follow: true, pads: [], to: "hands" },
+    goals: [{ kind: "limits" }],
+    range: [0, 80],
+    cues: ["Open", "Return"],
+    tempo: [1.1, 0.4, 2, 0.3],
+    parts: [
+      { kind: "seat", at: [0, pressSeatAt, 0] },
+      { kind: "padStand", at: add(chest.at, mul(chest.normal, 0.04)), size: [0.36, 0.4, 0.08], tilt: (Math.atan2(-chest.normal[1], chest.normal[2]) * 180) / Math.PI },
+      ...(["handL", "handR"] as const).map((to, i): Part => ({ kind: "lever", pivot: [i ? -0.19 : 0.19, 1.62, 0.066], to, end: "handle" })),
+      { kind: "stack", at: [0, 0, 0.95] },
+    ],
+  };
+};
+
 /** Devices the catalog uses, by name. */
 export const DEVICES = {
   legExtension: {
@@ -878,6 +903,26 @@ export const DEVICES = {
     cues: ["Extend", "Return"],
     parts: (["handL", "handR"] as const).map((to, i): Part => ({ kind: "lever", pivot: [i ? -0.3 : 0.3, 0.797, 0.325], to, end: "handle" })),
   }),
+  // The pec deck: on the press seat, back against its pad, each handle on an
+  // arm turning about an upright axis over the shoulder, swept from wide open
+  // until the hands meet in front of the chest.
+  pecDeck: {
+    name: "Pec deck",
+    muscles: ["chest", "shoulders"],
+    posture: { ...PRESS_SEAT, hands: pair([0.75, 0.93, -0.012]), elbowPole: pair([0.6, -0.4, -0.6]) },
+    surfaces: pressSurfaces(12, [0, 0.877, -0.196]),
+    lever: { pivot: [0.19, 0.93, -0.11], axis: [0, -1, 0], hands: [0.75, 0.93, -0.012], follow: true, pads: [], to: "hands" },
+    goals: [{ kind: "limits" }],
+    range: [0, 70],
+    cues: ["Squeeze", "Open"],
+    tempo: [1.1, 0.4, 2, 0.3],
+    parts: [
+      { kind: "seat", at: [0, pressSeatAt, 0], back: 12 },
+      ...(["handL", "handR"] as const).map((to, i): Part => ({ kind: "lever", pivot: [i ? -0.19 : 0.19, 1.62, -0.11], to, end: "handle" })),
+      { kind: "stack", at: [0, 0, -0.62] },
+    ],
+  },
+  reverseFly: reverseFly(),
 } satisfies Record<string, Device>;
 
 export type DeviceName = keyof typeof DEVICES;

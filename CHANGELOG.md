@@ -69,3 +69,4 @@ First release.
   - The leg press: the footplate rides the sled from bent knees to nearly straight, the feet high enough on it that the ankles stay in range.
   - Four cable stations, standing balanced with soft knees and planted feet: the triceps pushdown, the cable curl, the straight-arm pulldown and the face pull.
   - Three arm-pad machines: the preacher curl, the biceps curl machine and the triceps extension machine. Seated, the backs of the upper arms on a sloping pad and the elbows on the lever's axis, with the seat set so each body's arms lie on the pad. The upper arm lies in the lever's upright plane, so the elbow's hinge lines up with the axis and the arm does not twist on the pad.
+  - The pec deck and the reverse fly machine: each handle's arm turns about an upright axis over the shoulder, the back (pec deck) or the chest (reverse fly) on its pad and the elbows softly bent.

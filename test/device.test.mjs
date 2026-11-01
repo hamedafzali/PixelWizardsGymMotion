@@ -279,6 +279,28 @@ for (const [name, [from, to]] of Object.entries(ARM_PADS)) {
   });
 }
 
+// The flies: the hands swept about upright axes over the shoulders, the back
+// (pec deck) or the chest (reverse fly) on its pad, the elbows softly bent.
+const FLIES = { pecDeck: [55, 80], reverseFly: [65, 90] };
+for (const [name, [lo, hi]] of Object.entries(FLIES)) {
+  const device = DEVICES[name];
+  describe(`${device.name} fitted to a body`, () => {
+    for (const [label, body] of BODIES)
+      it(`sweeps a ${label} body's hands about its shoulders`, () => {
+        const m = deviceMotion(device, body);
+        const sks = heldThrough(m, body, label);
+        for (const sk of sks) {
+          const e = jointAngles(sk).elbow[0];
+          assert.ok(e > 10 && e < 50, `${label}: the elbow bends ${e}°`);
+        }
+        // Seen from above, the hand's turn about the shoulder.
+        const flat = (sk) => { const v = sub(sk.hand[0], sk.shoulder[0]); return Math.atan2(v[0], v[2]); };
+        const swept = (Math.abs(flat(sks.at(-1)) - flat(sks[0])) * 180) / Math.PI;
+        assert.ok(swept > lo && swept < hi, `${label}: the hands sweep ${swept}°`);
+      });
+  });
+}
+
 describe("devices", () => {
   it("pose a body at any lever angle", () => {
     const fit = fitDevice(DEVICES.legExtension);
@@ -296,10 +318,11 @@ describe("devices", () => {
       if (id !== "e-lycurl") assert.ok(equipment.some((p) => p.kind === "padStand"), `${id} has its back pad`);
       assert.equal(motion.keys.length, 7);
     }
-    const machines = ["e-chestpress", "e-shpressm", "e-inclinepressm", "e-pulldown", "e-closepulldown", "e-row", "e-cablerow", "e-legpress", "e-preacher", "e-curlm", "e-trim"];
+    const machines = ["e-chestpress", "e-shpressm", "e-inclinepressm", "e-pulldown", "e-closepulldown", "e-row", "e-cablerow", "e-legpress", "e-preacher", "e-curlm", "e-trim", "e-pecdeck", "e-reversefly"];
     const cables = ["e-pulldown", "e-closepulldown", "e-cablerow", "e-pushdown", "e-cablecurl", "e-straightpd", "e-facepull"];
     for (const id of [...machines, ...cables]) assert.equal(MOTIONS[id].pattern, "machine");
     assert.deepEqual(MOTIONS["e-facepull"].camera, { yaw: 55, pitch: 18 });
+    assert.deepEqual(MOTIONS["e-pecdeck"].camera, { yaw: 30, pitch: 40 });
     for (const id of cables) {
       const { equipment } = resolveMotion(MOTIONS[id]);
       assert.ok(equipment.some((p) => p.kind === "cable" && p.to === "hands"), `${id} has its cable`);

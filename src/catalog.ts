@@ -117,12 +117,7 @@ export const MOTIONS: Record<string, MotionSpec> = {
   // Chest
   "e-chestpress": { pattern: "machine", params: { device: "chestPress" } },
   "e-inclinepressm": { pattern: "machine", params: { device: "inclinePress" } },
-  "e-pecdeck": {
-    pattern: "armArc",
-    params: { plane: "transverse", posture: "seated", from: 80, to: 10, bend: 25, elevFrom: 5, elevTo: 5, cues: "Squeeze|Open" },
-    equipment: [seat(4), ...handles([0.2, 1.42, -0.06]), stack()],
-    camera: { yaw: 30, pitch: 40 },
-  },
+  "e-pecdeck": { pattern: "machine", params: { device: "pecDeck" }, camera: { yaw: 30, pitch: 40 } },
   "e-bench": { pattern: "press", params: { grip: 0.4 }, equipment: [flatBench(), benchRack(), bar()] },
   "e-inclinebench": { pattern: "press", params: { posture: "incline", grip: 0.38 }, equipment: [inclineBench, benchRack(1.5, -0.6), bar()] },
   "e-dbbench": { pattern: "press", params: { grip: 0.3, tucked: true }, equipment: [flatBench(), ...dbs] },
@@ -223,12 +218,7 @@ export const MOTIONS: Record<string, MotionSpec> = {
     camera: { yaw: 10 },
   },
   "e-frontraise": { pattern: "armArc", params: { plane: "sagittal", from: 6, to: 88, bend: 10 }, equipment: dbs },
-  "e-reversefly": {
-    pattern: "armArc",
-    params: { plane: "transverse", posture: "seated", lean: 8, from: 8, to: 85, bend: 8, cues: "Open|Return" },
-    equipment: [seat(), { kind: "padStand", at: [0, 0.98, 0.24], size: [0.36, 0.4, 0.08] }, ...handles([0.12, 1.35, 0.3]), stack()],
-    camera: { yaw: 150, pitch: 35 },
-  },
+  "e-reversefly": { pattern: "machine", params: { device: "reverseFly" }, camera: { yaw: 150, pitch: 35 } },
   "e-dbreversefly": {
     pattern: "armArc",
     params: { plane: "transverse", posture: "bent", from: 8, to: 80, bend: 12, cues: "Open|Return" },

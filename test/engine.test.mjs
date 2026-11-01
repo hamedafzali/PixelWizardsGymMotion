@@ -57,7 +57,7 @@ describe("movement engine", () => {
 
   it("infers a movement for exercises outside the catalog", () => {
     const spec = motionSpecFor({ id: "custom-1", name: "Incline Dumbbell Fly", equipment: "dumbbell", primaryMuscle: "chest" });
-    assert.equal(spec.pattern, "armArc");
+    assert.deepEqual([spec.pattern, spec.params?.device], ["machine", "pecDeck"]);
     assert.equal(spec.device, "Pec deck");
     assert.ok(!spec.equipment?.some((p) => p.kind === "dumbbell"));
     const lats = motionSpecFor({ id: "custom-2", name: "Mystery move", equipment: "machine", primaryMuscle: "lats" });

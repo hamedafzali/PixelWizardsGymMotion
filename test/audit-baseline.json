@@ -289,10 +289,10 @@
   "reach": 0,
   "joints": 0,
   "balance": 0,
-  "slip": 0.0012,
+  "slip": 0.001,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.039,
+  "jolt": 0.0458,
   "joint": "",
   "slipped": "foot11"
  },
@@ -715,15 +715,15 @@
   "slipped": "foot00"
  },
  "e-reversefly": {
-  "reach": 0.0069,
+  "reach": 0.0001,
   "joints": 0,
   "balance": 0,
   "slip": 0.0015,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0444,
+  "jolt": 0.0644,
   "joint": "",
-  "slipped": "foot01"
+  "slipped": "foot11"
  },
  "e-dbreversefly": {
   "reach": 0.0048,

@@ -1037,6 +1037,27 @@ export const DEVICES = {
       { kind: "stack", at: [-0.62, 0, -0.35] },
     ],
   },
+  // Seated, the chest on the pad and the hands on its handles by the
+  // shoulders. The arms turn about an axis beside the hips, so the pad stays
+  // on the chest as the trunk folds forward and the back curls; the hips and
+  // feet hold still.
+  absMachine: {
+    name: "Ab crunch machine",
+    muscles: ["abs", "obliques"],
+    posture: { ...PRESS_SEAT, torso: [-6, 0, 0], spine: -2, head: 10, hands: pair([0.2, 1, 0.18]), elbowPole: pair([1, -0.3, 0.3]), toes: pair(norm([0.08, 0, 1])) },
+    surfaces: [{ site: "seat", at: [0, pressSeatAt, 0], normal: [0, 1, 0], adjust: true, plant: true }, ...floor.map((s) => ({ ...s, plant: true }))],
+    lever: { pivot: [0.3, 0.62, 0.02], axis: [1, 0, 0], zero: norm([0, 1, 0.3]), pads: ["chest"], slide: true, hands: [0.2, 1, 0.18], to: "chest" },
+    goals: [{ kind: "limits" }],
+    finish: { torso: [25, 0, 0], spine: 30 },
+    range: [0, 40],
+    cues: ["Crunch", "Return"],
+    tempo: [1.1, 0.4, 2, 0.3],
+    parts: [
+      { kind: "seat", at: [0, pressSeatAt, 0] },
+      { kind: "pad", to: "chest", size: [0.44, 0.08, 0.1], offset: [0, 0.05, 0.05] },
+      { kind: "stack", at: [-0.62, 0, -0.35] },
+    ],
+  },
 } satisfies Record<string, Device>;
 
 export type DeviceName = keyof typeof DEVICES;

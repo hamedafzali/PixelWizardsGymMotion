@@ -938,12 +938,12 @@
   "reach": 0,
   "joints": 0,
   "balance": 0,
-  "slip": 0.0537,
+  "slip": 0.0058,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0366,
+  "jolt": 0.0241,
   "joint": "",
-  "slipped": "foot01"
+  "slipped": "foot10"
  },
  "e-cablecrunch": {
   "reach": 0,

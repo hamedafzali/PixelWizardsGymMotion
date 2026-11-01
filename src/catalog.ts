@@ -141,14 +141,7 @@ export const MOTIONS: Record<string, MotionSpec> = {
   "e-cablerow": { pattern: "machine", params: { device: "cableRow" } },
   "e-closepulldown": { pattern: "machine", params: { device: "closePulldown" } },
   "e-straightpd": { pattern: "machine", params: { device: "straightArmPulldown" } },
-  "e-tbarrow": {
-    pattern: "row",
-    params: { style: "tbar" },
-    equipment: [
-      { kind: "lever", pivot: [0, 0.04, -1.05], to: "hands", end: "handle", width: 0.22 },
-      { kind: "station", type: "tbar" },
-    ],
-  },
+  "e-tbarrow": { pattern: "machine", params: { device: "tbarRow" } },
   "e-bbrow": { pattern: "row", params: { style: "bent" }, equipment: [bar()] },
   "e-dbrow": { pattern: "row", params: { style: "oneArm" }, equipment: [flatBench([0.24, 0.44, 0.32]), { kind: "dumbbell", to: "handR" }], camera: { yaw: -60 } },
   "e-deadlift": { pattern: "hinge", params: { from: "floor" }, equipment: [bar()] },

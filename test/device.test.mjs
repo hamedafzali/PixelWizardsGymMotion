@@ -332,6 +332,21 @@ describe(`${DEVICES.hackSquat.name} fitted to a body`, () => {
     });
 });
 
+describe(`${DEVICES.tbarRow.name} fitted to a body`, () => {
+  for (const [label, body] of BODIES)
+    it(`rows with a ${label} body's arms, its hips still`, () => {
+      const m = deviceMotion(DEVICES.tbarRow, body);
+      const sks = heldThrough(m, body, label);
+      const elbow = (sk) => jointAngles(sk).elbow[0];
+      assert.ok(elbow(sks[0]) < 30, `${label}: starts with the elbow at ${elbow(sks[0])}°`);
+      assert.ok(elbow(sks.at(-1)) > 80 && elbow(sks.at(-1)) < 120, `${label}: ends with the elbow at ${elbow(sks.at(-1))}°`);
+      assert.ok(dist(sks.at(-1).pelvis, sks[0].pelvis) < 0.02, `${label}: the hips move ${dist(sks.at(-1).pelvis, sks[0].pelvis)} m`);
+      // Bent forward, coming up a little as it pulls.
+      const lean = m.keys.map((p) => p.torso[0]);
+      assert.ok(lean[0] > 40 && lean.at(-1) < lean[0] - 3, `${label}: the trunk leans ${lean[0]}° → ${lean.at(-1)}°`);
+    });
+});
+
 describe("devices", () => {
   it("pose a body at any lever angle", () => {
     const fit = fitDevice(DEVICES.legExtension);
@@ -349,7 +364,7 @@ describe("devices", () => {
       if (id !== "e-lycurl") assert.ok(equipment.some((p) => p.kind === "padStand"), `${id} has its back pad`);
       assert.equal(motion.keys.length, 7);
     }
-    const machines = ["e-chestpress", "e-shpressm", "e-inclinepressm", "e-pulldown", "e-closepulldown", "e-row", "e-cablerow", "e-legpress", "e-preacher", "e-curlm", "e-trim", "e-pecdeck", "e-reversefly", "e-dipm", "e-hacksquat"];
+    const machines = ["e-chestpress", "e-shpressm", "e-inclinepressm", "e-pulldown", "e-closepulldown", "e-row", "e-cablerow", "e-legpress", "e-preacher", "e-curlm", "e-trim", "e-pecdeck", "e-reversefly", "e-dipm", "e-hacksquat", "e-tbarrow"];
     const cables = ["e-pulldown", "e-closepulldown", "e-cablerow", "e-pushdown", "e-cablecurl", "e-straightpd", "e-facepull"];
     for (const id of [...machines, ...cables]) assert.equal(MOTIONS[id].pattern, "machine");
     assert.deepEqual(MOTIONS["e-facepull"].camera, { yaw: 55, pitch: 18 });

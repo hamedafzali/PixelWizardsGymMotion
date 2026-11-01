@@ -304,8 +304,8 @@ export function deviceParts(fit: Fit): Part[] {
     out.push({ kind: "padStand", at: sub(s.at, mul(s.normal, thin / 2)), size: s.pad, tilt: (tilt * 180) / Math.PI });
   }
   const l = fit.device.lever;
-  // A track's or follower's handle is the cable's own, drawn with it.
-  if (l?.hands && !l.track && !l.follow)
+  // A track's or follower's handle is the cable's own, drawn with it, and a device can draw its own bar.
+  if (l?.hands && !l.track && !l.follow && !fit.device.parts?.some((p) => p.kind === "lever"))
     for (const to of ["handL", "handR"] as const) out.push({ kind: "lever", pivot: to === "handL" ? l.pivot : flip(l.pivot), to, end: "handle" });
   else if (l && !l.mirror && !l.hands && l.pads.length) {
     const length = fit.reach.reduce((a, v) => a + v, 0) / Math.max(1, fit.reach.length);
@@ -680,6 +680,46 @@ const hackSquat = (): Device => {
   };
 };
 
+// The T-bar row: standing astride a bar anchored to the floor behind, the
+// feet on plates tilted toes-up, bent forward with soft knees. The hands take
+// the handle where the arms hang straight and row it up in an arc about the
+// anchor, sized to the body; the hips hold still over the feet and the trunk
+// comes up a little as it pulls. The bar's load balances the body, so there is
+// no balance goal: on its own the body would tip forward as the arms come in.
+const tbarPlate: V3 = [0, Math.cos(rad(12)), -Math.sin(rad(12))];
+const tbarRow = (): Device => {
+  const pivot: V3 = [0, 0.04, -1.05];
+  const toes = norm([0.12, 0.2, 0.97]);
+  return {
+    name: "T-bar row",
+    muscles: ["lats", "upper back", "biceps"],
+    posture: {
+      pelvis: [0, 0.9, -0.26],
+      torso: [45, 0, 0],
+      hands: pair([0.07, 0.66, 0.12]),
+      feet: pair([0.2, 0.18, 0.04]),
+      toes: pair(toes),
+      elbowPole: pair([0.3, 0.5, -0.95]),
+    },
+    stand: true,
+    surfaces: [
+      // The hips hold where they set: the arms row, not the legs.
+      { site: "seat", at: [0, 0, 0], normal: [0, 1, 0], adjust: true, plant: true },
+      ...(["soleL", "soleR"] as const).map((site): Surface => ({ site, at: [0, 0.1025, 0.04], normal: tbarPlate, plant: true })),
+    ],
+    lever: { pivot, hands: [0.07, 0.66, 0.12], follow: "fit", toes, pads: [], to: "hands" },
+    goals: [{ kind: "limits" }, { kind: "reach" }],
+    finish: { torso: [38, 0, 0] },
+    range: [0, 13],
+    cues: ["Row", "Lower"],
+    tempo: [1.1, 0.4, 2, 0.3],
+    parts: [
+      { kind: "lever", pivot, to: "hands", end: "handle", width: 0.22 },
+      { kind: "station", type: "tbar" },
+    ],
+  };
+};
+
 /** Devices the catalog uses, by name. */
 export const DEVICES = {
   legExtension: {
@@ -978,6 +1018,7 @@ export const DEVICES = {
   },
   reverseFly: reverseFly(),
   hackSquat: hackSquat(),
+  tbarRow: tbarRow(),
   // The seated dip: back on the pad, the handles beside the lower chest pushed
   // down and slightly forwards until the arms straighten by the hips.
   dipMachine: {

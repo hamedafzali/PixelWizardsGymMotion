@@ -473,15 +473,15 @@
   "slipped": "foot01"
  },
  "e-tbarrow": {
-  "reach": 0.0048,
+  "reach": 0.0039,
   "joints": 0,
   "balance": 0,
-  "slip": 0.0031,
+  "slip": 0,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.256,
+  "jolt": 0.2974,
   "joint": "",
-  "slipped": "foot11"
+  "slipped": ""
  },
  "e-bbrow": {
   "reach": 0,

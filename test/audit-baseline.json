@@ -1078,13 +1078,13 @@
   "slipped": "pelvis0.08-0.06"
  },
  "e-mountain": {
-  "reach": 0.0024,
+  "reach": 0,
   "joints": 0,
   "balance": 0,
   "slip": 0,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.8311,
+  "jolt": 0.4468,
   "joint": "",
   "slipped": "hand1"
  },

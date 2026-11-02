@@ -1087,12 +1087,20 @@ function mountainClimber(): Motion {
   const { torso: flat } = plankPose(chestY, 0.02);
   const torso: V3 = [flat[0] + 12, 0, 0];
   const pelvis = sub([0, chestY, 0.02], mul(frameOf(torso).up, BODY.torso));
-  // Back: straight, on the toes. Tuck: knee driven up under the chest, foot
-  // tucked under the hip. Between, both shins run back level off the knees,
-  // the one on its way back opening out, the one coming through leading
-  // with the knee, so neither foot drags.
-  const reach = -Math.acos((hipOf(pelvis, torso, 0)[1] - 0.17) / (LEG * 0.995)) * (180 / Math.PI);
-  const at: Record<string, [number, number]> = { back: [reach, 3], tuck: [70, 145], out: [0, 115], through: [14, 125] };
+  // Back: all but straight, on the toes. Tuck: knee driven up under the
+  // chest, foot tucked under the hip. Between, both shins run back level off
+  // the knees, the one on its way back opening out, the one coming through
+  // leading with the knee, so neither foot drags. The back knee keeps a
+  // little bend: a leg pushed out to its full length snaps the knee about as
+  // the foot turns round.
+  const backBend = 20;
+  let [lo, hi] = [-90, 0];
+  for (let k = 0; k < 40; k++) {
+    const th = (lo + hi) / 2;
+    if (legAt(pelvis, torso, 0, th, backBend).foot[1] < 0.17) hi = th;
+    else lo = th;
+  }
+  const at: Record<string, [number, number]> = { back: [(lo + hi) / 2, backBend], tuck: [70, 145], out: [0, 115], through: [14, 125] };
   const pose = (l: string, r: string): Pose => {
     const legs = [legAt(pelvis, torso, 0, ...at[l]), legAt(pelvis, torso, 1, ...at[r])];
     return {

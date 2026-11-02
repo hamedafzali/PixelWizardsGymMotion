@@ -268,11 +268,15 @@ const ARM_SAMPLES: [number, number][] = [
  */
 function clearArm(shoulder: V3, target: V3, pole: V3, pelvis: V3, f: Frame, pf: Frame, body: Body) {
   const sc = body.scale;
+  // Each point counts by how far a swing carries it, as a share of the
+  // elbow's travel: a graze by the hand, which stays put, is no reason to
+  // throw the elbow round, and swinging away from it would snap back the
+  // moment it clears.
   const depthOf = (arm: { joint: V3; end: V3 }) => {
     let d = 0;
     for (const [t, r] of ARM_SAMPLES) {
       const p = t <= 1 ? comb([shoulder, 1 - t], [arm.joint, t]) : comb([arm.joint, 2 - t], [arm.end, t - 1]);
-      d += trunkDepth(p, r * sc, pelvis, f, pf, sc);
+      d += trunkDepth(p, r * sc, pelvis, f, pf, sc) * (t <= 1 ? t : 2 - t);
     }
     return d;
   };

@@ -593,7 +593,8 @@ function row(p: Params): Motion {
           return mix(start, local(chest, f, [s * 0.27, 0.15, 0.03]), e);
         }
         case "upright":
-          return mix(local(pelvis, f, [s * 0.1, -0.12, 0.15]), local(chest, f, [s * 0.11, -0.02, 0.13]), e);
+          // The hands rise to the collarbones, below the shoulders: no closer than the folded elbow allows.
+          return mix(local(pelvis, f, [s * 0.1, -0.12, 0.15]), local(chest, f, [s * 0.11, -0.09, 0.15]), e);
         default: {
           const start = hang(pelvis, torso, i, grip, 0, 0.02);
           return mix(start, local(chest, f, [s * Math.max(grip, 0.12), -0.3, 0.15]), e);

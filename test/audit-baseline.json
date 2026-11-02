@@ -237,7 +237,7 @@
   "slip": 0.0006,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.4855,
+  "jolt": 0.5058,
   "joint": "",
   "slipped": "foot11"
  },
@@ -479,7 +479,7 @@
   "slip": 0,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.263,
+  "jolt": 0.2884,
   "joint": "",
   "slipped": ""
  },
@@ -737,13 +737,13 @@
   "slipped": "foot01"
  },
  "e-uprightrow": {
-  "reach": 0.0195,
+  "reach": 0.0101,
   "joints": 0,
   "balance": 0,
   "slip": 0.0011,
   "floor": 0,
   "collide": 0,
-  "jolt": 1.2392,
+  "jolt": 0.5959,
   "joint": "",
   "slipped": "foot01"
  },
@@ -974,7 +974,7 @@
   "slip": 0,
   "floor": 0,
   "collide": 0,
-  "jolt": 1.1676,
+  "jolt": 0.9459,
   "joint": "",
   "slipped": "foot11"
  },

@@ -158,7 +158,14 @@ function hinge(p: Params): Motion {
       const e = ease(t);
       const pelvis = mix(bottomPelvis, [0, UPRIGHT, 0], e);
       const torso: V3 = [lerp(bottomLean, 0, e), 0, 0];
-      const hands = pair((_, s): V3 => [s * grip, lerp(trap ? 0.3 : 0.23, UPRIGHT + 0.47 - ARM * 0.97, e), trap ? 0 : 0.04]);
+      // The bar hangs from straight arms, straight up over the feet: it leaves
+      // the floor once the shoulders have risen far enough to lift it.
+      const hands = pair((i, s): V3 => {
+        const z = trap ? 0 : 0.04;
+        const sh = shoulderOf(pelvis, torso, i);
+        const drop = Math.sqrt((ARM * 0.97) ** 2 - (s * grip - sh[0]) ** 2 - (z - sh[2]) ** 2);
+        return [s * grip, Math.max(trap ? 0.3 : 0.23, sh[1] - drop), z];
+      });
       return { pelvis, torso, head: -torso[0] * 0.45, hands, feet: stance(0.13, 0), toes: toesOut(8), kneePole: pair((_, s) => [s * 0.25, 0, 1]) };
     });
     return rep(keys, "first", cues(p, ["Lift", "Lower"]), [1.2, 0.6, 1.8, 0.4]);
@@ -594,7 +601,7 @@ function row(p: Params): Motion {
         }
         case "upright":
           // The hands rise to the collarbones, below the shoulders: no closer than the folded elbow allows.
-          return mix(local(pelvis, f, [s * 0.1, -0.12, 0.15]), local(chest, f, [s * 0.11, -0.09, 0.15]), e);
+          return mix(local(pelvis, f, [s * 0.1, -0.1, 0.15]), local(chest, f, [s * 0.11, -0.09, 0.15]), e);
         default: {
           const start = hang(pelvis, torso, i, grip, 0, 0.02);
           return mix(start, local(chest, f, [s * Math.max(grip, 0.12), -0.3, 0.15]), e);
@@ -996,7 +1003,13 @@ function woodchop(p: Params): Motion {
     const e = ease(t);
     const pelvis: V3 = [0, lerp(STAND - 0.03, 0.86, e), 0];
     const torso: V3 = [lerp(0, 14, e), lerp(-40, 38, e), 0];
-    const h = mix([-0.4, 1.6, 0.26], [0.34, 0.84, 0.34], e);
+    // The arms stay long and the trunk's turn carries the hands round, from
+    // high over one shoulder to low past the other hip, rather than cutting
+    // in across the chest.
+    const f = frameOf(torso);
+    const sh = mid(shoulderOf(pelvis, torso, 0), shoulderOf(pelvis, torso, 1));
+    const dir = norm(comb([f.fwd, lerp(0.87, 0.78, e)], [f.up, lerp(0.41, -0.62, e)], [f.left, lerp(-0.28, 0.1, e)]));
+    const h = add(sh, mul(dir, lerp(0.51, 0.58, e)));
     return {
       pelvis,
       torso,

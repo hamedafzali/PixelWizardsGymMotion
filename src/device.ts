@@ -294,7 +294,7 @@ function fitAngle(d: Device, body: Body): number {
   const sk = solve(seed, body);
   const arm = 0.99 * (body.upperArm + body.forearm);
   const at = placer(d, body.scale, seed.pelvis);
-  const ok = (a: number) => handlesAt(d, a, at)!.every((h, i) => Math.hypot(...sub(h, sk.shoulder[i])) <= arm);
+  const ok = (a: number) => handlesAt(d, a, at)!.every((h, i) => Math.hypot(...sub(h, sub(sk.shoulder[i], sk.stretch[i]))) <= arm);
   if (ok(from) || !ok(to)) return from;
   let [bad, good] = [from, to];
   for (let k = 0; k < 20; k++) {
@@ -413,7 +413,7 @@ function reachable(fit: Fit): [number, number] {
     const back = rides.find((h) => !h.site.startsWith("sole"));
     const trunk: V3 = back ? miss(back) : [0, 0, 0];
     return (
-      (handlesAt(d, a, at)?.every((h, i) => Math.hypot(...sub(h, add(sk.shoulder[i], trunk))) <= arm) ?? true) &&
+      (handlesAt(d, a, at)?.every((h, i) => Math.hypot(...sub(h, add(sub(sk.shoulder[i], sk.stretch[i]), trunk))) <= arm) ?? true) &&
       rides.every((h) => {
         if (h !== back && !h.site.startsWith("sole")) return true;
         if (h === back) return [0, 1].every((i) => Math.hypot(...sub(sk.ankle[i], add(sk.hip[i], trunk))) <= leg);

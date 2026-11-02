@@ -72,7 +72,8 @@ export function goalResiduals(sk: Skeleton, goals: Goal[], pose?: Pose): number[
       }
       case "reach": {
         const arm = 0.99 * (sk.body.upperArm + sk.body.forearm);
-        for (const i of [0, 1]) r.push(Math.max(0, Math.hypot(...sub((pose?.hands ?? sk.hand)[i], sk.shoulder[i])) - arm) * w);
+        // From where the shoulder sits before it slides after an out-of-reach hand: a fit keeps the arm within its length.
+        for (const i of [0, 1]) r.push(Math.max(0, Math.hypot(...sub((pose?.hands ?? sk.hand)[i], sub(sk.shoulder[i], sk.stretch[i]))) - arm) * w);
         break;
       }
       case "limits": {

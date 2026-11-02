@@ -115,6 +115,28 @@ export function scapula(f: Frame, i: 0 | 1, upperArm: V3, straight: number, scal
   return comb([f.fwd, protract * k], [f.up, elevate * k], [f.left, -s * 0.35 * Math.max(0, protract) * k]);
 }
 
+/**
+ * A hand asked for beyond the straight arm: the blade slides the shoulder
+ * after it round the ribs (up overhead, down for a hanging bar, forwards in a
+ * reach), never out to the side, by at most a few centimetres, easing in so
+ * the last of it comes slowly.
+ */
+function reachGlide(f: Frame, sh: V3, hand: V3, body: Body): V3 {
+  const to = sub(hand, sh);
+  const d = len(to);
+  // Setting off a little before the arm runs out, and gently, so the shoulder doesn't jerk into motion.
+  const x = d - (body.upperArm + body.forearm) * (1 - 2 * SOFT_REACH);
+  if (x <= 0) return [0, 0, 0];
+  const w = 0.02 * body.scale;
+  const excess = x < w ? (x * x) / (2 * w) : x - w / 2;
+  const along = comb([f.up, dot(to, f.up)], [f.fwd, dot(to, f.fwd)]);
+  const n = len(along);
+  const k = smoothstep(0.2, 0.4, n / d);
+  if (k === 0) return [0, 0, 0];
+  const most = 0.045 * body.scale;
+  return mul(along, (k * most * (1 - Math.exp(-excess / Math.max(n / d, 0.2) / most))) / n);
+}
+
 /** The share of a limb's length over which it eases into full extension. */
 const SOFT_REACH = 0.008;
 
@@ -174,6 +196,8 @@ export interface Skeleton {
   spine: number;
   /** Shoulder-blade glide from its rest place, per side (world, metres). */
   scap: [V3, V3];
+  /** The part of `scap` that slid the shoulder after a hand asked for beyond the arm (world, metres). */
+  stretch: [V3, V3];
   pelvis: V3;
   chest: V3;
   neck: V3;
@@ -343,6 +367,7 @@ export function solve(pose: Pose, body: Body = BODY): Skeleton {
 
   const shoulder: V3[] = [];
   const scap: V3[] = [];
+  const stretch: V3[] = [];
   const elbow: V3[] = [];
   const hand: V3[] = [];
   const knee: V3[] = [];
@@ -359,11 +384,14 @@ export function solve(pose: Pose, body: Body = BODY): Skeleton {
     const ePole = comb([asked, 1], [f.left, 1.5 * sideSign(i) * smoothstep(0.3, 0.95, along)]);
     const first = clearArm(rest, pose.hands[i], ePole, pose.pelvis, f, pf, body);
     const straight = smoothstep(0.9, 0.985, len(sub(first.end, rest)) / (body.upperArm + body.forearm));
-    const glide = scapula(f, i, sub(first.joint, rest), straight, sc);
+    const rhythm = scapula(f, i, sub(first.joint, rest), straight, sc);
+    const extra = reachGlide(f, add(rest, rhythm), pose.hands[i], body);
+    const glide = add(rhythm, extra);
     const sh = add(rest, glide);
     const arm = clearArm(sh, pose.hands[i], ePole, pose.pelvis, f, pf, body);
     shoulder.push(sh);
     scap.push(glide);
+    stretch.push(extra);
     elbow.push(arm.joint);
     hand.push(arm.end);
 
@@ -399,6 +427,7 @@ export function solve(pose: Pose, body: Body = BODY): Skeleton {
     pelvisFrame: pf,
     spine,
     scap: scap as [V3, V3],
+    stretch: stretch as [V3, V3],
     pelvis: pose.pelvis,
     chest,
     neck,

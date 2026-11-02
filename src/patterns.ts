@@ -649,6 +649,8 @@ function pullUp(p: Params): Motion {
       pelvis,
       torso,
       head: -12,
+      // Hanging, the shoulders ride up to the ears; the pull starts by drawing them down.
+      shrug: 0.04 * (1 - e) ** 2,
       hands: pair((_, s) => [s * g, bar, 0.04]),
       elbowPole: pair((_, s) => (g > 0.3 ? pole(f, s, -1, -0.2, 0.8) : pole(f, s, -1, 0.3, 0.3))),
       feet,

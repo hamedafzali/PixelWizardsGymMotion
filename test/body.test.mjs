@@ -1,9 +1,10 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import * as THREE from "three";
-import { MOTIONS, resolveMotion, solve } from "../dist/index.js";
+import { bodyOf, MOTIONS, resolveMotion, solve } from "../dist/index.js";
+import { BODY } from "../dist/rig.js";
 import { bodyMesh, buildFigure, dualQuaternionSkinning } from "../dist/three/figure.js";
-import { BONE_COUNT, FLEX_CHANNELS, PAINT_COUNT } from "../dist/three/body.js";
+import { bindPose, BONE_COUNT, fitBody, FLEX_CHANNELS, PAINT_COUNT } from "../dist/three/body.js";
 import { MUSCLES } from "../dist/muscles.js";
 
 describe("procedural body", () => {
@@ -63,6 +64,37 @@ describe("procedural body", () => {
       assert.ok(out.y > -0.1 && out.y < 2.2, `vertex ${v} at y ${out.y}`);
     }
     f.dispose();
+  });
+
+  it("fits the mesh to another body", () => {
+    const same = fitBody(b, BODY);
+    for (let i = 0; i < b.position.length; i++) assert.ok(Math.abs(same.position[i] - b.position[i]) < 1e-5);
+    // Skinned in its own bind pose, each body stands its own height on the floor.
+    const span = (body) => {
+      const f = buildFigure({}, body);
+      f.update(solve(bindPose(body), body), 0);
+      f.group.updateMatrixWorld(true);
+      const mesh = f.group.children.find((c) => c.isSkinnedMesh);
+      mesh.skeleton.update();
+      const out = new THREE.Vector3();
+      const box = new THREE.Box3();
+      for (let v = 0; v < nv; v += 7) box.expandByPoint(mesh.getVertexPosition(v, out));
+      f.dispose();
+      return box;
+    };
+    for (const spec of [{ height: 1.55 }, { height: 1.95, legs: 1.1 }]) {
+      const body = bodyOf(spec);
+      const box = span(body);
+      assert.ok(Math.abs(box.max.y - body.height) < 0.02, `${JSON.stringify(spec)}: top ${box.max.y} for ${body.height}`);
+      assert.ok(Math.abs(box.min.y) < 0.02, `${JSON.stringify(spec)}: soles at ${box.min.y}`);
+    }
+    // Broad shoulders make a broad chest, not just arms set further out.
+    const chest = (m) => {
+      let w = 0;
+      for (let v = 0; v < nv; v++) if (m.skinIndex[v * 4] === 0 && m.skinWeight[v * 4] > 0.9) w = Math.max(w, m.position[v * 3]);
+      return w;
+    };
+    assert.ok(chest(fitBody(b, bodyOf({ shoulders: 1.2 }))) > 1.1 * chest(b));
   });
 
   it("bakes bounded muscle flex on both sides", () => {

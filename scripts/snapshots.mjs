@@ -5,6 +5,7 @@
 //   npm run snapshots -- --label before
 //   npm run snapshots -- --label after --compare before
 //   npm run snapshots -- --label after e-squat e-legpress   # just these
+//   npm run snapshots -- --label short --body height=1.55   # another body (bodyOf)
 //
 // Drives Chromium with Playwright; set PLAYWRIGHT to a playwright module path
 // if it isn't installed here. Use a GPU: software WebGL is far slower.
@@ -25,6 +26,7 @@ const flag = (name) => {
 };
 const label = flag("--label") ?? "latest";
 const compare = flag("--compare");
+const body = flag("--body");
 const want = args;
 const out = `${root}snapshots/${label}`;
 const { chromium } = await import(process.env.PLAYWRIGHT ?? "playwright");
@@ -51,7 +53,7 @@ try {
   const ids = want.length ? all.filter((id) => want.includes(id)) : all;
   await mkdir(out, { recursive: true });
   for (const [n, id] of ids.entries()) {
-    await page.goto(`http://localhost:${port}/examples/snap.html?id=${id}`);
+    await page.goto(`http://localhost:${port}/examples/snap.html?id=${id}${body ? `&body=${encodeURIComponent(body)}` : ""}`);
     const times = await page.evaluate(() => window.ready);
     for (const [k, t] of times.entries()) {
       await page.evaluate((t) => window.snap(t), t);

@@ -5,6 +5,7 @@
 //   npm run build && node scripts/portraits.mjs --label before
 //   node scripts/portraits.mjs --label after --compare before
 //   node scripts/portraits.mjs --label wip --only head
+//   node scripts/portraits.mjs --label tall --body height=1.95,legs=1.08   # another body (bodyOf)
 
 import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -21,6 +22,7 @@ const flag = (name) => {
 const label = flag("--label") ?? "portrait";
 const compare = flag("--compare");
 const only = flag("--only");
+const body = flag("--body");
 const out = `${root}snapshots/${label}`;
 const { chromium } = await import(process.env.PLAYWRIGHT ?? "playwright");
 
@@ -57,7 +59,7 @@ const browser = await chromium.launch({ args: ["--use-angle=metal", "--enable-gp
 try {
   const page = await browser.newPage({ viewport: { width: 640, height: 640 } });
   page.on("pageerror", (e) => console.error(`\n${e.message}`));
-  await page.goto(`http://localhost:${port}/examples/portrait.html`);
+  await page.goto(`http://localhost:${port}/examples/portrait.html${body ? `?body=${encodeURIComponent(body)}` : ""}`);
   await page.evaluate(() => window.ready);
   await mkdir(out, { recursive: true });
   for (const [file, what, yaw] of SHOTS) {

@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { MUSCLES, type Highlight } from "../muscles.js";
-import type { Skeleton } from "../rig.js";
-import { BONE_COUNT, boneFrames, buildBody, FLEX_CHANNELS, HELPERS, MAIN_BONES, PAINT_COUNT, PAINTS, type BodyMesh, type BoneFrame } from "./body.js";
+import type { Body } from "../body.js";
+import { BODY, type Skeleton } from "../rig.js";
+import { BONE_COUNT, boneFrames, buildBody, fitBody, FLEX_CHANNELS, HELPERS, MAIN_BONES, PAINT_COUNT, PAINTS, type BodyMesh, type BoneFrame } from "./body.js";
 
 // The figure: one skinned mesh of the procedural body (see body.ts), driven
 // straight from the IK skeleton. Muscle groups are painted into vertex
@@ -187,31 +188,49 @@ function depthMaterial(act: { value: Float32Array }) {
 // ── Shared mesh ──────────────────────────────────────────────────────────────
 
 let body: BodyMesh | null = null;
-let shared: Record<string, THREE.BufferAttribute> | null = null;
-const bindInverse: THREE.Matrix4[] = [];
+
+/** A body's mesh as the GPU takes it, with the inverse of its bind pose. */
+interface Installed {
+  mesh: BodyMesh;
+  attributes: Record<string, THREE.BufferAttribute>;
+  bindInverse: THREE.Matrix4[];
+}
 
 const basis = (f: BoneFrame, m: THREE.Matrix4) =>
   m.set(f.x[0], f.y[0], f.z[0], f.o[0], f.x[1], f.y[1], f.z[1], f.o[1], f.x[2], f.y[2], f.z[2], f.o[2], 0, 0, 0, 1);
 
 let pending: Promise<BodyMesh> | null = null;
 
-function install(b: BodyMesh) {
-  body = b;
-  for (const f of b.bind) bindInverse.push(basis(f, new THREE.Matrix4()).invert());
-  shared = {
-    position: new THREE.BufferAttribute(b.position, 3),
-    normal: new THREE.BufferAttribute(b.normal, 3),
-    skinIndex: new THREE.Uint16BufferAttribute(b.skinIndex, 4),
-    skinWeight: new THREE.BufferAttribute(b.skinWeight, 4),
-    flexChannel: new THREE.Uint8BufferAttribute(b.flexChannel, 2),
-    flexA: new THREE.BufferAttribute(b.flexA, 4),
-    flexB: new THREE.BufferAttribute(b.flexB, 4),
+// Fitted meshes for the bodies in use; the reference body's is the built one.
+const installed = new WeakMap<Body, Installed>();
+
+function meshFor(who: Body): Installed {
+  let it = installed.get(who);
+  if (it) return it;
+  const b = bodyMesh();
+  const mesh = who === BODY ? b : fitBody(b, who);
+  // Topology, weights and flex channels are the reference mesh's own, shared by every body.
+  const ref = who === BODY ? null : meshFor(BODY).attributes;
+  it = {
+    mesh,
+    bindInverse: mesh.bind.map((f) => basis(f, new THREE.Matrix4()).invert()),
+    attributes: {
+      position: new THREE.BufferAttribute(mesh.position, 3),
+      normal: new THREE.BufferAttribute(mesh.normal, 3),
+      skinIndex: ref?.skinIndex ?? new THREE.Uint16BufferAttribute(mesh.skinIndex, 4),
+      skinWeight: ref?.skinWeight ?? new THREE.BufferAttribute(mesh.skinWeight, 4),
+      flexChannel: ref?.flexChannel ?? new THREE.Uint8BufferAttribute(mesh.flexChannel, 2),
+      flexA: new THREE.BufferAttribute(mesh.flexA, 4),
+      flexB: new THREE.BufferAttribute(mesh.flexB, 4),
+    },
   };
+  installed.set(who, it);
+  return it;
 }
 
 /** Builds the body mesh once; every figure shares it. Blocks for a few seconds the first time unless `preloadBody` ran. */
 export function bodyMesh(): BodyMesh {
-  if (!body) install(buildBody());
+  body ??= buildBody();
   return body!;
 }
 
@@ -236,7 +255,7 @@ export function preloadBody(): Promise<BodyMesh> {
     }
     worker.onmessage = (e: MessageEvent<BodyMesh>) => {
       worker.terminate();
-      if (!body) install(e.data);
+      body ??= e.data;
       resolve(body!);
     };
     worker.onerror = (e) => {
@@ -295,15 +314,16 @@ export interface Figure {
   dispose(): void;
 }
 
-export function buildFigure(highlight: Highlight): Figure {
-  const b = bodyMesh();
+/** A figure of `who` (the reference body by default): its mesh is fitted to the body's lengths and built on first use. */
+export function buildFigure(highlight: Highlight, who: Body = BODY): Figure {
+  const { mesh: b, attributes, bindInverse } = meshFor(who);
   const group = new THREE.Group();
   const pulse = { value: 0 };
   const act = { value: new Float32Array(FLEX_CHANNELS) };
   const mat = skinMaterial(pulse, act);
   const depth = depthMaterial(act);
   const geo = new THREE.BufferGeometry();
-  for (const [k, a] of Object.entries(shared!)) geo.setAttribute(k, a);
+  for (const [k, a] of Object.entries(attributes)) geo.setAttribute(k, a);
   const { col, glow } = paintColours(b, highlight);
   geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
   geo.setAttribute("glow", new THREE.BufferAttribute(glow, 1));

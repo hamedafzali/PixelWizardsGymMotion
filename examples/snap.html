@@ -18,12 +18,16 @@
 <script type="module">
   // A bare, paused viewer for scripts/snapshots.mjs: `await snap(t)` poses
   // the figure at `t` seconds and draws it, so a screenshot is repeatable.
-  import { cycleLength, DEVICE, EXERCISE_IDS, MOTIONS } from "../dist/index.js";
+  import { bodyOf, cycleLength, DEVICE, EXERCISE_IDS, MOTIONS } from "../dist/index.js";
   import { GymViewer } from "../dist/three/index.js";
 
-  const id = new URLSearchParams(location.search).get("id") ?? "e-legpress";
+  const params = new URLSearchParams(location.search);
+  const id = params.get("id") ?? "e-legpress";
+  // ?body=height=1.6,legs=1.1 → bodyOf({ height: 1.6, legs: 1.1 })
+  const body = params.get("body") ? bodyOf(Object.fromEntries(params.get("body").split(",").map((kv) => [kv.split("=")[0], Number(kv.split("=")[1])]))) : undefined;
   const viewer = new GymViewer(document.getElementById("stage"), {
     spec: { ...MOTIONS[id], device: DEVICE[id] },
+    body,
     playing: false,
     interactive: false,
   });

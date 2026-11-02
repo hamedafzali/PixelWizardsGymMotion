@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import * as THREE from "three";
-import { anchorPoint, cycleLength, EXERCISE_IDS, MOTIONS, solve } from "../dist/index.js";
+import { anchorPoint, bodyOf, cycleLength, EXERCISE_IDS, MOTIONS, solve } from "../dist/index.js";
 import { bodyReady, buildPart, GymScene, preloadBody } from "../dist/three/index.js";
 import { readFileSync } from "node:fs";
 
@@ -169,6 +169,20 @@ describe("contacts", () => {
       scene.dispose();
     }
     assert.deepEqual(bad, []);
+  });
+
+  it("fits the figure, motion and devices to another body", () => {
+    const body = bodyOf({ height: 1.6 });
+    for (const id of ["e-squat", "e-legext", "e-bench"]) {
+      const scene = new GymScene({ spec: MOTIONS[id], body });
+      assert.equal(scene.skeleton.body, body);
+      const T = cycleLength(scene.motion);
+      for (let k = 0; k < 6; k++) {
+        scene.seek((k / 6) * T);
+        for (const c of scene.contacts()) assert.ok(c.ok, `${id} ${c.part} ${c.limb} gap ${c.gap.toFixed(3)}`);
+      }
+      scene.dispose();
+    }
   });
 
   it("marks held equipment", () => {

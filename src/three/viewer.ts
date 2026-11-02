@@ -3,6 +3,7 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import type { Body } from "../body.js";
 import { motionSpecFor } from "../catalog.js";
 import { highlightFor, type Highlight } from "../muscles.js";
 import { musclesFor } from "../targets.js";
@@ -28,6 +29,8 @@ export interface GymViewerOptions {
   exercise?: ExerciseWithMuscles;
   /** … or a motion spec directly. */
   spec?: MotionSpec;
+  /** Who does it (see `bodyOf`): the figure, the motion and any device are fitted to them. Default the reference figure. */
+  body?: Body;
   /** Muscles to colour. Defaults to the exercise's primary and secondary muscles. */
   highlight?: Highlight;
   /** Defaults to true, or false when the user prefers reduced motion. */
@@ -156,19 +159,21 @@ export class GymViewer {
   // ── Public controls ──────────────────────────────────────────────────────
 
   /** Show another exercise or spec. Keeps the play state and view. */
-  setContent(content: Pick<GymViewerOptions, "exercise" | "spec" | "highlight" | "label">): void {
+  setContent(content: Pick<GymViewerOptions, "exercise" | "spec" | "body" | "highlight" | "label">): void {
     if (this.waiting) {
       // Still building the body: show this instead once it is ready.
       this.waiting = content.spec || content.exercise ? content : { ...content, spec: this.waiting.spec, exercise: this.waiting.exercise };
       return;
     }
     const { exercise, spec, highlight, label } = content;
+    // A body stays until another is given.
+    const body = content.body ?? this.scene?.body;
     const s = spec ?? (exercise ? motionSpecFor(exercise) : this.scene?.spec);
     if (!s) throw new Error("GymViewer: pass an `exercise` or a `spec`.");
     const t = exercise?.primaryMuscle ? { primary: exercise.primaryMuscle, secondary: exercise.secondaryMuscles ?? [] } : musclesFor(s);
     const h = highlight ?? highlightFor(t.primary, t.secondary);
     this.scene?.dispose();
-    this.scene = new GymScene({ spec: s, highlight: h });
+    this.scene = new GymScene({ spec: s, body, highlight: h });
     this.three.add(this.scene.root);
     const name = exercise?.name ?? "the exercise";
     this.canvas.setAttribute(

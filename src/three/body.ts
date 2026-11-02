@@ -1,5 +1,6 @@
 import { MUSCLES } from "../muscles.js";
-import { BODY, sideSign, solve, STAND, type Skeleton } from "../rig.js";
+import type { Body } from "../body.js";
+import { BODY, sideSign, solve, type Skeleton } from "../rig.js";
 import type { Muscle, Pose, V3 } from "../types.js";
 import { add, cross, dist, dot, len, mul, norm, sub } from "../vec.js";
 import { field, meshField, primDist, refine, type Prim } from "./sdf.js";
@@ -138,20 +139,21 @@ function handFrame(sk: Skeleton, i: 0 | 1, fore: BoneFrame): BoneFrame {
   return { o: sk.hand[i], x: lateral(y, z, s), y, z };
 }
 
-/** Relaxed A-pose the body is modelled in. */
-export function bindPose(): Pose {
-  const sy = STAND + 0.012 + BODY.torso - 0.03;
+/** Relaxed A-pose the body is modelled in, for any body: the reference figure's, scaled to its lengths. */
+export function bindPose(body: Body = BODY): Pose {
+  const sc = body.scale;
+  const hips = body.ankle + body.shin + body.thigh + 0.012 * sc;
+  const sy = hips + body.torso - 0.03 * sc;
   const a = (40 * Math.PI) / 180;
-  const reach = BODY.upperArm + BODY.forearm - 0.03;
-  const hand = (s: number): V3 => [s * (BODY.shoulderHalf + reach * Math.sin(a)), sy - reach * Math.cos(a), 0.06];
+  const reach = body.upperArm + body.forearm - 0.03 * sc;
+  const hand = (s: number): V3 => [s * (body.shoulderHalf + reach * Math.sin(a)), sy - reach * Math.cos(a), 0.06 * sc];
+  // Feet a little wider than the hip joints.
+  const foot = (s: number): V3 => [(s * 0.12 * body.hipHalf) / BODY.hipHalf, body.ankle, 0];
   return {
-    pelvis: [0, STAND + 0.012, 0],
+    pelvis: [0, hips, 0],
     torso: [0, 0, 0],
     hands: [hand(1), hand(-1)],
-    feet: [
-      [0.12, BODY.ankle, 0.0],
-      [-0.12, BODY.ankle, 0.0],
-    ],
+    feet: [foot(1), foot(-1)],
     toes: [
       [0.1, 0, 1],
       [-0.1, 0, 1],
@@ -894,6 +896,92 @@ function bakeFlex(
     });
   }
   return { flexChannel, flexA, flexB };
+}
+
+// ── Other bodies ─────────────────────────────────────────────────────────────
+
+/** The bones that carry the trunk's shapes; they share the torso's fit. */
+const TRUNK: number[] = [BONE.torso, BONE.pelvis, BONE.lumbar, ...BONE.scap];
+
+/**
+ * The reference mesh fitted to another body, in that body's own bind pose.
+ * Each vertex follows its bones from the reference bind to the body's:
+ * stretched along a bone by the ratio of the segment lengths and across it
+ * by the body's scale (the trunk widens from the hips' ratio to the
+ * shoulders'), so a long-legged or broad-shouldered body gets long legs or
+ * broad shoulders rather than a stretched figure. The topology, weights and
+ * paints are shared with `base`.
+ */
+export function fitBody(base: BodyMesh, body: Body): BodyMesh {
+  const bindSkeleton = solve(bindPose(body), body);
+  const bind = boneFrames(bindSkeleton);
+  const r = (k: "torso" | "neck" | "head" | "upperArm" | "forearm" | "thigh" | "shin" | "foot" | "ankle" | "hipHalf" | "shoulderHalf") => body[k] / BODY[k];
+  const g = body.scale;
+  // Per main bone: scale across (x), along (y) and front-to-back (z) its frame.
+  const across: V3[] = [];
+  across[BONE.torso] = [g, r("torso"), g];
+  across[BONE.neck] = [g, r("neck"), g];
+  across[BONE.head] = [r("head"), r("head"), r("head")];
+  for (const i of [0, 1]) {
+    across[BONE.upper[i]] = [g, r("upperArm"), g];
+    across[BONE.fore[i]] = [g, r("forearm"), g];
+    across[BONE.hand[i]] = [g, g, g];
+    across[BONE.thigh[i]] = [g, r("thigh"), g];
+    across[BONE.shin[i]] = [g, r("shin"), g];
+    // The foot's z points up its instep: the sole sits the ankle's height below.
+    across[BONE.foot[i]] = [g, r("foot"), r("ankle")];
+  }
+  const from = base.bind;
+  const trunk = from[BONE.torso];
+  const reach = BODY.torso;
+  const [hipW, shoulderW] = [r("hipHalf"), r("shoulderHalf")];
+  // Where bone `b` takes reference point `p` (and how it turns normal `n`).
+  const move = (b: number, p: V3, n: V3, out: { p: V3; n: V3 }) => {
+    const k = TRUNK.includes(b) ? BONE.torso : b;
+    const f = k === BONE.torso ? trunk : from[k];
+    const t = bind[k];
+    const l = toLocal(f, p);
+    const s: V3 = [...across[k]];
+    if (k === BONE.torso) s[0] = hipW + (shoulderW - hipW) * Math.min(1, Math.max(0, l[1] / reach));
+    const ln = [dot(n, f.x) / s[0], dot(n, f.y) / s[1], dot(n, f.z) / s[2]];
+    out.p = add(t.o, add(add(mul(t.x, l[0] * s[0]), mul(t.y, l[1] * s[1])), mul(t.z, l[2] * s[2])));
+    out.n = add(add(mul(t.x, ln[0]), mul(t.y, ln[1])), mul(t.z, ln[2]));
+  };
+  const nv = base.position.length / 3;
+  const position = new Float32Array(nv * 3);
+  const normal = new Float32Array(nv * 3);
+  const flexA = base.flexA.slice();
+  const flexB = base.flexB.slice();
+  const a = { p: [0, 0, 0] as V3, n: [0, 0, 0] as V3 };
+  const c = { p: [0, 0, 0] as V3, n: [0, 0, 0] as V3 };
+  for (let v = 0; v < nv; v++) {
+    const p: V3 = [base.position[v * 3], base.position[v * 3 + 1], base.position[v * 3 + 2]];
+    const n: V3 = [base.normal[v * 3], base.normal[v * 3 + 1], base.normal[v * 3 + 2]];
+    let q: V3 = [0, 0, 0];
+    let m: V3 = [0, 0, 0];
+    for (let j = 0; j < 4; j++) {
+      const w = base.skinWeight[v * 4 + j];
+      if (!w) continue;
+      const b = base.skinIndex[v * 4 + j];
+      if (b < MAIN_BONES) move(b, p, n, a);
+      else {
+        // A helper sits half-way between its two bones.
+        const h = HELPERS[b - MAIN_BONES];
+        move(h.parent, p, n, a);
+        move(h.child, p, n, c);
+        a.p = mul(add(a.p, c.p), 0.5);
+        a.n = add(norm(a.n), norm(c.n));
+      }
+      q = add(q, mul(a.p, w));
+      m = add(m, mul(norm(a.n), w));
+    }
+    position.set(q, v * 3);
+    normal.set(norm(m), v * 3);
+    // Flexed muscles bulge in proportion.
+    flexA[v * 4 + 3] *= g;
+    flexB[v * 4 + 3] *= g;
+  }
+  return { ...base, position, normal, flexA, flexB, bind, bindSkeleton };
 }
 
 function smooth(a: number, b: number, x: number) {

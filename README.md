@@ -177,8 +177,16 @@ motion, and the solver never folds a hinge (elbow, knee) past its limit.
 `siteOf(skeleton, "shinL")` and `sitesOf` give named places on the skin,
 for example the soles, shins, calves, knees, the seat and the back. Each
 comes with the direction out of the body there, so a device can meet any
-body. Poses are in world metres, so the 3D figure is still the reference
-figure.
+body.
+
+Pass a body to the viewer or a scene to show it. The figure's mesh is fitted
+to its lengths: long legs, broad shoulders or narrow hips, not a uniformly
+stretched figure. Devices are set up for it, and the motion is scaled to it.
+
+```ts
+const viewer = new GymViewer(stage, { exercise, body: bodyOf({ height: 1.62 }) });
+viewer.setContent({ exercise: next }); // keeps the body; pass `body` to change it
+```
 
 ## Devices
 
@@ -210,7 +218,7 @@ The leg extension and seated leg curl in the catalog are driven this way
 - Users who prefer reduced motion get a paused frame at the working end of the rep.
 - Horizontal drags orbit the camera; vertical drags still scroll the page.
 - The viewer renders only while it is on screen and something is moving.
-- The body mesh (about 200k vertices) is built once per page, in a Web Worker, so the page stays responsive. The viewer shows the empty studio until it is ready, and `viewer.ready` resolves when the figure is on screen. Call `preloadBody()` from `pixelwizards-gym-motion/three` early, for example on app start, to have the body ready before the first viewer. Where a worker cannot load (Node, a strict CSP, some bundler setups), the body builds on the main thread instead, which takes about 2 s.
+- The body mesh (about 200k vertices) is built once per page, and fitted to each other body in about 60 ms, in a Web Worker, so the page stays responsive. The viewer shows the empty studio until it is ready, and `viewer.ready` resolves when the figure is on screen. Call `preloadBody()` from `pixelwizards-gym-motion/three` early, for example on app start, to have the body ready before the first viewer. Where a worker cannot load (Node, a strict CSP, some bundler setups), the body builds on the main thread instead, which takes about 2 s.
 
 ## Demo
 

@@ -18,11 +18,14 @@
 <script type="module">
   // Close-ups of the figure for scripts/portraits.mjs: `await shot(name, yaw)`
   // frames the head or the whole body, standing, from a yaw in degrees.
-  import { MOTIONS } from "../dist/index.js";
+  import { bodyOf, MOTIONS } from "../dist/index.js";
   import { GymViewer } from "../dist/three/index.js";
   import * as THREE from "three";
 
-  const viewer = new GymViewer(document.getElementById("stage"), { spec: { ...MOTIONS["e-curl"], equipment: [], camera: { pitch: 4 } }, playing: false, interactive: false });
+  // ?body=height=1.6,legs=1.1 → bodyOf({ height: 1.6, legs: 1.1 })
+  const spec = new URLSearchParams(location.search).get("body");
+  const body = spec ? bodyOf(Object.fromEntries(spec.split(",").map((kv) => [kv.split("=")[0], Number(kv.split("=")[1])]))) : undefined;
+  const viewer = new GymViewer(document.getElementById("stage"), { spec: { ...MOTIONS["e-curl"], equipment: [], camera: { pitch: 4 } }, body, playing: false, interactive: false });
   window.ready = viewer.ready.then(() => viewer.seek(0));
   window.shot = async (name, yaw) => {
     const sc = viewer.scene;

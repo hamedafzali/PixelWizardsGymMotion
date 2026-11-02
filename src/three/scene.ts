@@ -1,7 +1,8 @@
 import * as THREE from "three";
+import type { Body } from "../body.js";
 import { resolveMotion } from "../catalog.js";
 import type { Highlight } from "../muscles.js";
-import { solve, type Skeleton } from "../rig.js";
+import { BODY, solve, type Skeleton } from "../rig.js";
 import { Spring, type SpringSpec } from "../spring.js";
 import { peakTime, sample, type Frame } from "../timeline.js";
 import type { Motion, MotionSpec, Part } from "../types.js";
@@ -15,6 +16,8 @@ import { buildFigure, type Figure } from "./figure.js";
 
 export interface GymSceneOptions {
   spec: MotionSpec;
+  /** Who does it (see `bodyOf`). Devices are fitted to them, the motion scaled to them and the mesh shaped to them. Default the reference figure. */
+  body?: Body;
   /** Muscles to colour on the figure. */
   highlight?: Highlight;
   /** How weight stacks follow the rep. A little underdamped so they settle. */
@@ -32,11 +35,11 @@ export interface Framing {
 const LOAD_SPRING: SpringSpec = { freq: 3.2, damping: 0.72 };
 
 /** Centre, radius and box that contain every key pose, for framing a camera. */
-export function framingOf(m: Motion): Framing {
+export function framingOf(m: Motion, body: Body = BODY): Framing {
   const box = new THREE.Box3();
   const p = new THREE.Vector3();
   for (const k of m.keys) {
-    const sk = solve(k);
+    const sk = solve(k, body);
     for (const q of [sk.head, sk.pelvis, ...sk.hand, ...sk.elbow, ...sk.knee, ...sk.toe, ...sk.ankle]) box.expandByPoint(p.set(q[0], q[1], q[2]));
   }
   box.expandByPoint(p.set(box.min.x, 0, box.min.z)); // keep the floor contact in view
@@ -66,6 +69,7 @@ function withEquipment(f: Framing, parts: Built[]): Framing {
 export class GymScene {
   readonly root = new THREE.Group();
   readonly spec: MotionSpec;
+  readonly body: Body;
   readonly motion: Motion;
   readonly equipment: Part[];
   framing: Framing;
@@ -79,13 +83,14 @@ export class GymScene {
   private parts: Built[];
   private load: Spring;
 
-  constructor({ spec, highlight = {}, loadSpring = LOAD_SPRING }: GymSceneOptions) {
+  constructor({ spec, body = BODY, highlight = {}, loadSpring = LOAD_SPRING }: GymSceneOptions) {
     this.spec = spec;
-    const { motion, equipment } = resolveMotion(spec);
+    this.body = body;
+    const { motion, equipment } = resolveMotion(spec, body);
     this.motion = motion;
     this.equipment = equipment;
-    this.framing = framingOf(motion);
-    this.figure = buildFigure(highlight);
+    this.framing = framingOf(motion, body);
+    this.figure = buildFigure(highlight, body);
     this.parts = equipment.map(buildPart);
     this.load = new Spring(loadSpring);
     this.root.add(this.figure.group, ...this.parts.map((p) => p.object));
@@ -115,7 +120,7 @@ export class GymScene {
 
   private pose(dt: number): Frame {
     const f = sample(this.motion, this.time);
-    const sk = solve(f.pose);
+    const sk = solve(f.pose, this.body);
     this.frame = f;
     this.skeleton = sk;
     this.figure.update(sk, f.pulse);

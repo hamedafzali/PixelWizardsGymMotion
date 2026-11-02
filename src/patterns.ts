@@ -1,6 +1,6 @@
 import type { Motion, Params, PatternId, Pose, V3 } from "./types.js";
 import { ARM, BODY, LEG, STAND, chestOf, frameOf, hipOf, local, shoulderOf, sideSign, type Frame } from "./rig.js";
-import { add, comb, lerp, mid, mix, mul, norm, rad, sub } from "./vec.js";
+import { add, comb, dot, lerp, mid, mix, mul, norm, rad, sub } from "./vec.js";
 import { loopPhases, standardPhases } from "./phases.js";
 import { DEVICES, deviceMotion, type DeviceName } from "./device.js";
 import type { Body } from "./body.js";
@@ -742,10 +742,11 @@ function pushUp(p: Params): Motion {
 function elbow(p: Params): Motion {
   const posture = str(p, "posture", "standing" as Posture);
   const ua = rad(num(p, "upperArm", 0));
-  const out = rad(num(p, "out", 6));
+  const together = bool(p, "together", false);
+  // Both hands on one handle draw the elbows in, beside the head.
+  const out = rad(num(p, "out", together ? -8 : 6));
   const from = num(p, "from", 8);
   const to = num(p, "to", 135);
-  const together = bool(p, "together", false);
   // Carrying angle: the extended forearm angles out from the upper arm and
   // folds back into line as the elbow bends.
   const carry = rad(num(p, "carry", together ? 0 : 13));
@@ -763,10 +764,15 @@ function elbow(p: Params): Motion {
       const uaDir = norm(comb([inPlane, Math.cos(out)], [f.left, s * Math.sin(out)]));
       const el = add(sh, mul(uaDir, BODY.upperArm));
       const flare = Math.sin(carry) * Math.max(0, Math.cos(fl));
-      let hand = add(el, mul(norm(comb([inPlane, Math.cos(fl)], [perp, Math.sin(fl)], [f.left, s * flare])), BODY.forearm));
-      if (together) hand = add(hand, mul(f.left, -s * (Math.abs(sub(hand, el)[0]) * 0 + BODY.shoulderHalf - 0.05)));
+      let fore = norm(comb([inPlane, Math.cos(fl)], [perp, Math.sin(fl)], [f.left, s * flare]));
+      // Both hands on one handle: the forearms angle in from where the upper arms hold the elbows.
+      if (together) {
+        const inward = Math.asin(Math.min(1, (s * dot(sub(el, chestOf(b.pelvis, b.torso)), f.left) - 0.05) / BODY.forearm));
+        fore = norm(comb([fore, Math.cos(inward)], [f.left, -s * Math.sin(inward)]));
+      }
+      const hand = add(el, mul(fore, BODY.forearm));
       hands.push(hand);
-      poles.push(together ? comb([sub(el, mid(sh, hand)), 1], [f.left, s * 0.3]) : through(el, sh, hand));
+      poles.push(through(el, sh, hand));
     }
     return { ...b, hands: hands as [V3, V3], elbowPole: poles as [V3, V3] };
   });

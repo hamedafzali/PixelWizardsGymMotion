@@ -836,14 +836,14 @@
   "slipped": "foot01"
  },
  "e-ohcableext": {
-  "reach": 0.0022,
-  "joints": 14.6241,
+  "reach": 0.0021,
+  "joints": 0,
   "balance": 0,
   "slip": 0,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0999,
-  "joint": "shoulderFlexL",
+  "jolt": 0.0899,
+  "joint": "",
   "slipped": "foot00"
  },
  "e-skullcrusher": {
@@ -858,14 +858,14 @@
   "slipped": "foot01"
  },
  "e-dbohext": {
-  "reach": 0.002,
-  "joints": 14.1785,
+  "reach": 0,
+  "joints": 0,
   "balance": 0,
   "slip": 0.0012,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0932,
-  "joint": "shoulderFlexL",
+  "jolt": 0.0841,
+  "joint": "",
   "slipped": "foot11"
  },
  "e-trim": {

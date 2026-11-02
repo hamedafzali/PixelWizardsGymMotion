@@ -14,7 +14,6 @@ const dbs: Part[] = [
 ];
 const db1: Part[] = [{ kind: "dumbbell", to: "hands" }];
 const flatBench = (at: V3 = [0, 0.46, 0.08]): Part => ({ kind: "bench", at, incline: 0, length: 0.95 });
-const inclineBench: Part = { kind: "bench", at: [0, 0.46, -0.02], incline: 35, length: 0.85 };
 // The backrest stands behind the seated glutes: the pelvis sits at z = 0.
 const uprightBench: Part = { kind: "bench", at: [0, 0.43, -0.13], incline: 82, length: 0.72 };
 const seat = (back?: number, at: V3 = [0, 0.43, 0]): Part => ({ kind: "seat", at, back });
@@ -32,7 +31,6 @@ const handles = (pivotL: V3, end: "handle" | "roller" | "pad" = "handle"): Part[
   { kind: "lever", pivot: [-pivotL[0], pivotL[1], pivotL[2]], to: "handR", end },
 ];
 const rack: Part = { kind: "rack", height: 1.38, width: 1.2, z: -0.12 };
-const benchRack = (height = 1.08, z = -0.62): Part => ({ kind: "rack", height, width: 1.15, z });
 const thrustBench: Part = { kind: "benchBox", at: [0, 0.22, -0.72], size: [0.9, 0.44, 0.36] };
 
 // ── The library ────────────────────────────────────────────────────────────
@@ -93,10 +91,10 @@ export const MOTIONS: Record<string, MotionSpec> = {
   "e-chestpress": { pattern: "machine", params: { device: "chestPress" } },
   "e-inclinepressm": { pattern: "machine", params: { device: "inclinePress" } },
   "e-pecdeck": { pattern: "machine", params: { device: "pecDeck" }, camera: { yaw: 30, pitch: 40 } },
-  "e-bench": { pattern: "press", params: { grip: 0.4 }, equipment: [flatBench(), benchRack(), bar()] },
-  "e-inclinebench": { pattern: "press", params: { posture: "incline", grip: 0.38 }, equipment: [inclineBench, benchRack(1.5, -0.6), bar()] },
-  "e-dbbench": { pattern: "press", params: { grip: 0.3, tucked: true }, equipment: [flatBench(), ...dbs] },
-  "e-dbincline": { pattern: "press", params: { posture: "incline", grip: 0.3, tucked: true }, equipment: [inclineBench, ...dbs] },
+  "e-bench": { pattern: "machine", params: { device: "benchPress" } },
+  "e-inclinebench": { pattern: "machine", params: { device: "inclineBench" } },
+  "e-dbbench": { pattern: "machine", params: { device: "dumbbellBench" } },
+  "e-dbincline": { pattern: "machine", params: { device: "dumbbellIncline" } },
   "e-dbfly": {
     pattern: "armArc",
     params: { plane: "transverse", posture: "lying", from: 78, to: 6, bend: 22, elevFrom: 12, elevTo: 0, cues: "Squeeze|Open" },
@@ -109,7 +107,7 @@ export const MOTIONS: Record<string, MotionSpec> = {
     equipment: [tower([1.15, 2.05, -0.1], "single", "handL"), tower([-1.15, 2.05, -0.1], "single", "handR"), { kind: "crossover", from: [1.15, 2.05, -0.1] }],
     camera: { yaw: 25 },
   },
-  "e-smithbench": { pattern: "press", params: { grip: 0.4 }, equipment: [flatBench(), { kind: "smith", z: -0.43 }, bar("straight", 1.9)] },
+  "e-smithbench": { pattern: "machine", params: { device: "smithBench" } },
   "e-pushup": { pattern: "pushUp", equipment: [mat] },
   "e-dip": { pattern: "dip", equipment: [{ kind: "dipBars", height: 1.3 }] },
   "e-weighteddip": { pattern: "dip", equipment: [{ kind: "dipBars", height: 1.3 }, { kind: "kettlebell", to: "pelvis", offset: [0, -0.32, 0.06] }] },
@@ -217,7 +215,7 @@ export const MOTIONS: Record<string, MotionSpec> = {
   },
   "e-trim": { pattern: "machine", params: { device: "tricepsMachine" } },
   "e-dipm": { pattern: "machine", params: { device: "dipMachine" } },
-  "e-closebench": { pattern: "press", params: { grip: 0.2, tucked: true }, equipment: [flatBench(), benchRack(), bar()] },
+  "e-closebench": { pattern: "machine", params: { device: "closeBench" } },
   "e-benchdip": { pattern: "dip", params: { style: "bench" }, equipment: [{ kind: "benchBox", at: [0, 0.22, -0.435], size: [0.9, 0.44, 0.36] }] },
   "e-wristcurl": { pattern: "elbow", params: { posture: "seated", upperArm: 35, lean: 25, from: 85, to: 110 }, equipment: [flatBench([0, 0.43, 0.2]), ...dbs] },
   "e-farmer": { pattern: "carry", equipment: dbs },
@@ -258,7 +256,7 @@ export const MOTIONS: Record<string, MotionSpec> = {
   "m-smithdeadlift": { pattern: "hinge", params: { from: "floor" }, equipment: [{ kind: "smith", z: 0.04 }, bar("straight", 1.9)] },
   "m-smithsplit": { pattern: "lunge", params: { style: "split", hold: "back" }, equipment: [{ kind: "smith", z: -0.1 }, bar("straight", 1.9)], camera: { yaw: 70 } },
   "m-smithshrug": { pattern: "shrug", equipment: [{ kind: "smith", z: 0.05 }, bar("straight", 1.9)] },
-  "m-smithclose": { pattern: "press", params: { grip: 0.2, tucked: true }, equipment: [flatBench(), { kind: "smith", z: -0.43 }, bar("straight", 1.9)] },
+  "m-smithclose": { pattern: "machine", params: { device: "smithClose" } },
   "m-cablefront": { pattern: "armArc", params: { plane: "sagittal", from: 6, to: 88, bend: 10 }, equipment: [tower([0, 0.1, -0.35], "bar")], camera: { yaw: 60 } },
 
   // Cardio

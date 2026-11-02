@@ -138,6 +138,8 @@ export interface Fit {
   holds: { site: SiteName; at: V3; ride: boolean }[];
   /** The body at the start of the task. */
   pose: Pose;
+  /** The lever angle it was set up at: the start of the range, unless the handles start out of reach. */
+  angle: number;
 }
 
 /** Minimum-jerk profile: the smoothest start and stop, as people move a load. */
@@ -173,9 +175,11 @@ function seedFor(p: Pose, d: Device, body: Body): Pose {
   const under = d.surfaces.filter((s) => s.plant && /^(sole|ball)/.test(s.site)).map((s) => s.at[1]);
   const ground = under.length ? Math.min(...under) : 0;
   const edge = d.surfaces.some((s) => s.site.startsWith("ball"));
+  // Planted feet, seated or lying, sit as far ahead of the hips as the legs are long, as standing ones do.
+  const planted = d.stand || d.surfaces.some((s) => s.plant && s.site.startsWith("sole"));
   const from = edge ? (p.feet[0][2] + p.feet[1][2]) / 2 : p.pelvis[2];
   const tall = (v: V3, y: number): V3 => (d.stand ? [v[0], ground + (v[1] - ground) * y, v[2]] : v);
-  const ahead = (v: V3): V3 => (d.stand ? [v[0], v[1], from + (v[2] - from) * by] : v);
+  const ahead = (v: V3): V3 => (planted ? [v[0], v[1], from + (v[2] - from) * by] : v);
   const foot = (v: V3) => ahead(tall(wide(v), body.ankle / BODY.ankle));
   const hand = (v: V3) => ahead(tall(wide(v), body.scale));
   return { ...p, pelvis: ahead(tall(p.pelvis, by)), hands: d.grips ?? [hand(p.hands[0]), hand(p.hands[1])], feet: [foot(p.feet[0]), foot(p.feet[1])] };
@@ -277,15 +281,40 @@ function leverMisfit(sk: Skeleton, pose: Pose, d: Device, angle: number, fit?: F
 }
 
 /**
+ * Where in the range a device is set up for a body: at its start, or, when
+ * the handles start beyond the seed's reach (a bar or cable taken where the
+ * arms straighten), at the first angle where they come within it. Fitted out
+ * of reach, the body would twist and slide to bend its straight elbows. A
+ * ride measures from the start of the range, so a riding device fits there.
+ */
+function fitAngle(d: Device, body: Body): number {
+  const [from, to] = d.range;
+  if (!d.lever?.hands || d.surfaces.some((s) => s.ride)) return from;
+  const seed = seedAt(d, body, 0);
+  const sk = solve(seed, body);
+  const arm = 0.99 * (body.upperArm + body.forearm);
+  const at = placer(d, body.scale, seed.pelvis);
+  const ok = (a: number) => handlesAt(d, a, at)!.every((h, i) => Math.hypot(...sub(h, sk.shoulder[i])) <= arm);
+  if (ok(from) || !ok(to)) return from;
+  let [bad, good] = [from, to];
+  for (let k = 0; k < 20; k++) {
+    const mid = (bad + good) / 2;
+    if (ok(mid)) good = mid;
+    else bad = mid;
+  }
+  return good;
+}
+
+/**
  * Sets a device up for a body at the start of its task: adjustable surfaces
  * move to meet it and each lever pad finds its place along the arm. Then
  * they stay put through the rep.
  */
 export function fitDevice(device: Device, body: Body = BODY): Fit {
-  const angle = device.range[0];
+  const angle = fitAngle(device, body);
   const pose = solveBody({
     body,
-    seed: seedAt(device, body, 0),
+    seed: seedAt(device, body, progress(device, angle)),
     goals: goalsAt(device, angle),
     place: placeAt(device, body, angle),
     more: (sk, p) => leverMisfit(sk, p, device, angle),
@@ -300,7 +329,7 @@ export function fitDevice(device: Device, body: Body = BODY): Fit {
     return dot(sub(add(s.at, mul(s.normal, l!.radius ?? 0.05)), m(pivot!)), m(turn(l!.zero ?? DOWN, l!.axis ?? AXIS, angle)));
   });
   const holds = surfaces.filter((s) => s.ride || s.plant).map((s) => ({ site: s.site, at: siteOf(sk, s.site).at, ride: !!s.ride }));
-  return { device, body, surfaces, reach, holds, pose };
+  return { device, body, surfaces, reach, holds, pose, angle };
 }
 
 /**
@@ -422,7 +451,7 @@ export function deviceMotion(device: Device, body: Body = BODY, keys = 7): Motio
   const fit = fitDevice(device, body);
   const [from, to] = reachable(fit);
   const poses: Pose[] = [];
-  for (let k = 0; k < keys; k++) poses.push(k === 0 && from === device.range[0] ? fit.pose : poseIn(fit, lerp(from, to, ease(k / (keys - 1))), poses[k - 1] ?? fit.pose));
+  for (let k = 0; k < keys; k++) poses.push(k === 0 && from === fit.angle ? fit.pose : poseIn(fit, lerp(from, to, ease(k / (keys - 1))), poses[k - 1] ?? fit.pose));
   // The load rests at the start of the range, or at its far end when the effort is the return.
   return { keys: poses, kind: "rep", rest: device.effort === "second" ? 1 : 0, phases: standardPhases(device.effort ?? "first", device.cues, device.tempo), defaultEquipment: deviceParts(fit), fit };
 }
@@ -842,6 +871,58 @@ const seatedCalf = (): Device => {
   };
 };
 
+// Bench presses: the back on a flat or inclined bench, the feet planted on
+// the floor, the hands lowering a bar or dumbbells from where the arms
+// straighten over the shoulders to the chest, then pressing them back. The
+// path starts beyond any arms' reach and is sized to the body about its hips,
+// so each body locks out at its own height and lowers to its own chest. A
+// Smith machine's bar runs straight down its rails instead, and the body
+// lies along the bench so the bar meets its chest.
+const benchPad = (incline: number): V3 => [0, Math.cos(rad(incline)), Math.sin(rad(incline))];
+const benchPress = (o: { name: string; incline?: number; top: V3; bottom: V3; elbow: V3; tucked?: boolean; smith?: number; parts: Part[] }): Device => {
+  const path = sub(o.bottom, o.top);
+  const length = Math.hypot(...path);
+  const flat = !o.incline;
+  const back = benchPad(o.incline ?? 0);
+  return {
+    name: o.name,
+    muscles: o.tucked ? ["triceps", "chest", "shoulders"] : ["chest", "triceps", "shoulders"],
+    posture: {
+      ...(flat
+        ? { pelvis: [0, 0.57, 0], torso: [-90, 0, 0], head: 0, feet: pair([0.3, 0.08, 0.5]), kneePole: pair([0.3, 1, 0.2]) }
+        : { pelvis: [0, 0.56, 0], torso: [-(90 - o.incline!), 0, 0], head: 16, feet: pair([0.24, 0.08, 0.48]) }),
+      hands: pair(o.top),
+      elbowPole: pair(o.elbow),
+    },
+    surfaces: [
+      // The upper back sinks a centimetre into the pad; flat, the lower back arches just clear of it.
+      ...(flat
+        ? [
+            { site: "upperBack", at: [0, 0.45, -0.38], normal: back, plant: true } satisfies Surface,
+            { site: "lowerBack", at: [0, 0.475, -0.16], normal: back } satisfies Surface,
+          ]
+        : [{ site: "seat", at: [0, 0.47, 0], normal: [0, 1, 0], plant: true } satisfies Surface, { site: "upperBack", at: sub([0, 0.46, -0.02], mul(back, 0.01)), normal: back, plant: true } satisfies Surface]),
+      ...(o.smith !== undefined ? [{ site: "chest", at: [0, 0, o.smith], normal: [0, 0, 1] } satisfies Surface] : []),
+      ...floor.map((s) => ({ ...s, plant: true })),
+    ],
+    lever: { pivot: [0, 0, 0], hands: o.top, track: mul(path, 1 / length), follow: true, pads: [], to: "hands" },
+    goals: [{ kind: "limits" }],
+    range: [0, length],
+    cues: ["Lower", "Press"],
+    effort: "second",
+    tempo: [2, 0.2, 1.1, 0.4],
+    parts: o.parts,
+  };
+};
+const flatBench: Part = { kind: "bench", at: [0, 0.46, 0.08], incline: 0, length: 0.95 };
+const inclineBench: Part = { kind: "bench", at: [0, 0.46, -0.02], incline: 35, length: 0.85 };
+const dumbbells: Part[] = [
+  { kind: "dumbbell", to: "handL" },
+  { kind: "dumbbell", to: "handR" },
+];
+const WIDE: V3 = [0.8, -1, 0.4];
+const TUCKED: V3 = [0.35, -1, 0.8];
+
 /** Devices the catalog uses, by name. */
 export const DEVICES = {
   legExtension: {
@@ -1233,6 +1314,56 @@ export const DEVICES = {
   },
   calfRaise: calfRaise(),
   seatedCalf: seatedCalf(),
+  benchPress: benchPress({
+    name: "Bench press",
+    top: [0.4, 1.25, -0.44],
+    bottom: [0.4, 0.68, -0.36],
+    elbow: WIDE,
+    parts: [flatBench, { kind: "rack", height: 1.08, width: 1.15, z: -0.62 }, { kind: "barbell", style: "straight" }],
+  }),
+  closeBench: benchPress({
+    name: "Close-grip bench press",
+    top: [0.2, 1.25, -0.42],
+    bottom: [0.2, 0.69, -0.25],
+    elbow: TUCKED,
+    tucked: true,
+    parts: [flatBench, { kind: "rack", height: 1.08, width: 1.15, z: -0.62 }, { kind: "barbell", style: "straight" }],
+  }),
+  dumbbellBench: benchPress({ name: "Dumbbell bench press", top: [0.2, 1.25, -0.44], bottom: [0.3, 0.66, -0.3], elbow: TUCKED, tucked: true, parts: [flatBench, ...dumbbells] }),
+  inclineBench: benchPress({
+    name: "Incline bench press",
+    incline: 35,
+    top: [0.38, 1.35, -0.06],
+    bottom: [0.38, 0.86, -0.25],
+    elbow: [0.8, -1, 0],
+    parts: [inclineBench, { kind: "rack", height: 1.5, width: 1.15, z: -0.6 }, { kind: "barbell", style: "straight" }],
+  }),
+  dumbbellIncline: benchPress({
+    name: "Incline dumbbell press",
+    incline: 35,
+    top: [0.2, 1.35, -0.06],
+    bottom: [0.3, 0.86, -0.22],
+    elbow: [0.35, -1, 0.1],
+    tucked: true,
+    parts: [inclineBench, ...dumbbells],
+  }),
+  smithBench: benchPress({
+    name: "Smith machine bench press",
+    top: [0.4, 1.25, -0.43],
+    bottom: [0.4, 0.69, -0.43],
+    elbow: WIDE,
+    smith: -0.38,
+    parts: [flatBench, { kind: "smith", z: -0.43 }, { kind: "barbell", style: "straight", length: 1.9 }],
+  }),
+  smithClose: benchPress({
+    name: "Smith machine close-grip bench press",
+    top: [0.2, 1.25, -0.33],
+    bottom: [0.2, 0.71, -0.33],
+    elbow: TUCKED,
+    tucked: true,
+    smith: -0.38,
+    parts: [flatBench, { kind: "smith", z: -0.33 }, { kind: "barbell", style: "straight", length: 1.9 }],
+  }),
 } satisfies Record<string, Device>;
 
 export type DeviceName = keyof typeof DEVICES;

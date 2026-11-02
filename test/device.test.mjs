@@ -7,6 +7,7 @@ import { buildPart } from "../dist/three/index.js";
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dist = (a, b) => Math.hypot(...sub(a, b));
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
 // A short, a reference and a tall body, and one with long legs for its height.
 const BODIES = [
@@ -410,6 +411,25 @@ describe("calf machines fitted to a body", () => {
       });
 });
 
+// The bench presses: the bar or dumbbells lowered from where the arms
+// straighten over the shoulders to the chest, the back and feet still.
+describe("bench presses fitted to a body", () => {
+  for (const [label, body] of BODIES)
+    for (const name of ["benchPress", "closeBench", "dumbbellBench", "inclineBench", "dumbbellIncline", "smithBench", "smithClose"])
+      it(`lower to a ${label} body's chest from straight arms (${DEVICES[name].name})`, () => {
+        const m = deviceMotion(DEVICES[name], body);
+        assert.equal(m.rest, 1, "the rep starts at lockout and the press is the effort");
+        const sks = heldThrough(m, body, label);
+        const elbow = sks.map((sk) => jointAngles(sk).elbow[0]);
+        assert.ok(elbow[0] < 25 && elbow.at(-1) > 115 && elbow.at(-1) < 142, `${label}: the elbow bends ${elbow[0]}° → ${elbow.at(-1)}°`);
+        const chest = siteOf(sks.at(-1), "chest");
+        const above = dot(sub(mix(sks.at(-1).hand[0], sks.at(-1).hand[1], 0.5), chest.at), chest.normal);
+        assert.ok(Math.abs(above) < 0.05, `${label}: the hands end ${above} m off the chest`);
+        const torso = m.keys.map((p) => p.torso[0]);
+        assert.ok(Math.max(...torso) - Math.min(...torso) < 1.5, `${label}: the trunk moves ${torso}`);
+      });
+});
+
 describe("devices", () => {
   it("pose a body at any lever angle", () => {
     const fit = fitDevice(DEVICES.legExtension);
@@ -427,7 +447,7 @@ describe("devices", () => {
       if (id !== "e-lycurl") assert.ok(equipment.some((p) => p.kind === "padStand"), `${id} has its back pad`);
       assert.equal(motion.keys.length, 7);
     }
-    const machines = ["e-chestpress", "e-shpressm", "e-inclinepressm", "e-pulldown", "e-closepulldown", "e-row", "e-cablerow", "e-legpress", "e-preacher", "e-curlm", "e-trim", "e-pecdeck", "e-reversefly", "e-dipm", "e-hacksquat", "e-tbarrow", "e-abs", "e-assistdip", "e-rotary", "e-calfraise", "e-seatcalf"];
+    const machines = ["e-chestpress", "e-shpressm", "e-inclinepressm", "e-pulldown", "e-closepulldown", "e-row", "e-cablerow", "e-legpress", "e-preacher", "e-curlm", "e-trim", "e-pecdeck", "e-reversefly", "e-dipm", "e-hacksquat", "e-tbarrow", "e-abs", "e-assistdip", "e-rotary", "e-calfraise", "e-seatcalf", "e-bench", "e-closebench", "e-dbbench", "e-inclinebench", "e-dbincline", "e-smithbench", "m-smithclose"];
     const cables = ["e-pulldown", "e-closepulldown", "e-cablerow", "e-pushdown", "e-cablecurl", "e-straightpd", "e-facepull"];
     for (const id of [...machines, ...cables]) assert.equal(MOTIONS[id].pattern, "machine");
     assert.deepEqual(MOTIONS["e-facepull"].camera, { yaw: 55, pitch: 18 });

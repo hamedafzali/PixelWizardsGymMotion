@@ -132,6 +132,24 @@ describe("phases", () => {
     assert.equal(sample(thruster, 2.2).working, true);
   });
 
+  it("times no two reps quite alike, keeping the beat", () => {
+    const { motion } = resolveMotion(MOTIONS["e-squat"]);
+    const c = cycleLength(motion);
+    const turn = (rep) => {
+      // When the rep reaches its turnaround: the first frame in the second half of the path.
+      for (let t = 0; t < c; t += 0.005) if (sample(motion, rep * c + t, undefined, still).phaseIndex > 0) return t;
+    };
+    const times = [0, 1, 2, 3].map(turn);
+    assert.ok(new Set(times.map((t) => t.toFixed(3))).size > 2, `turnarounds ${times}`);
+    for (const t of times) assert.ok(Math.abs(t - times[0]) < 0.08 * c, `${t} vs ${times[0]}`);
+    // Every rep still starts at the cycle's start, where the first one did.
+    const start = sample(motion, 0, undefined, still).pose;
+    for (const rep of [1, 2, 3]) assert.ok(dist(sample(motion, rep * c, undefined, still).pose.pelvis, start.pelvis) < 1e-9);
+    // And the pace changes smoothly: the hips move no faster from one rep's frames to the next.
+    const v = (t) => dist(sample(motion, t + 0.001, undefined, still).pose.pelvis, sample(motion, t, undefined, still).pose.pelvis);
+    for (const rep of [1, 2]) assert.ok(v(rep * c + 0.3) < 2 * v(0.3) + 1e-6);
+  });
+
   it("every catalog motion passes its own checks", () => {
     for (const [id, spec] of Object.entries(MOTIONS)) assert.deepEqual(checkPhases(resolveMotion(spec).motion), [], id);
   });

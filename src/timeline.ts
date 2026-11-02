@@ -277,12 +277,46 @@ function resolved(m: Motion, tempo?: Motion["tempo"]) {
   return cache;
 }
 
+/** How far a rep's phases may run long or short: no two reps are timed quite alike. */
+const VARY = 0.06;
+/** A fixed number in [-1, 1] for each rep and phase. */
+const jitter = (rep: number, i: number) => {
+  const x = Math.sin(rep * 12.9898 + i * 78.233) * 43758.5453;
+  return 2 * (x - Math.floor(x)) - 1;
+};
+let varied: { phases: ResolvedPhase[]; rep: number; out: ResolvedPhase[]; slopes: [number, number][] } | null = null;
+
+/**
+ * The phases as rep `rep` plays them. The first rep plays as authored; after
+ * it each phase runs up to VARY long or short, the cycle keeping its length
+ * so reps still start on the beat, and the handovers matched afresh so the
+ * change of pace doesn't jolt. Loops keep a steady cadence: their phases run
+ * on into the next lap's, which would have to vary alike.
+ */
+function repPhases(m: Motion, phases: ResolvedPhase[], slopes: [number, number][], rep: number) {
+  if (rep === 0 || m.kind === "loop") return { phases, slopes };
+  if (varied?.phases === phases && varied.rep === rep) return { phases: varied.out, slopes: varied.slopes };
+  const cycle = phases.reduce((s, p) => s + p.time, 0);
+  const times = phases.map((p, i) => p.time * (1 + VARY * jitter(rep, i)));
+  const k = cycle / times.reduce((s, x) => s + x, 0);
+  let start = 0;
+  const out = phases.map((p, i) => {
+    const q = { ...p, time: times[i] * k, start };
+    start += q.time;
+    return q;
+  });
+  varied = { phases, rep, out, slopes: handover(out, false) };
+  return { phases: out, slopes: varied.slopes };
+}
+
 export function sample(m: Motion, time: number, tempo?: Motion["tempo"], opts: SampleOptions = {}): Frame {
   const live = opts.alive ?? true;
-  const { phases, breath: breathAt, slopes } = resolved(m, tempo);
-  const cycle = phases.reduce((s, p) => s + p.time, 0);
+  const base = resolved(m, tempo);
+  const breathAt = base.breath;
+  const cycle = base.phases.reduce((s, p) => s + p.time, 0);
   const rep = Math.floor(time / cycle);
   const t = time - rep * cycle;
+  const { phases, slopes } = repPhases(m, base.phases, base.slopes, rep);
   // The phase holding t; zero-length phases are passed over.
   let i = phases.length - 1;
   for (let j = 0; j < phases.length; j++)

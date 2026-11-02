@@ -150,6 +150,19 @@ describe("phases", () => {
     for (const rep of [1, 2]) assert.ok(v(rep * c + 0.3) < 2 * v(0.3) + 1e-6);
   });
 
+  it("drives out of the start of an effort and grinds past its middle", () => {
+    const rep = (effort) => ({ keys, kind: "rep", phases: [{ to: 1, time: 1, effort }, { to: 0, time: 1 }] });
+    const [easy, hard] = [rep(0), rep(1)];
+    const y = (m, t) => sample(m, t, undefined, still).pose.pelvis[1];
+    const speed = (m, t) => Math.abs(y(m, t + 0.001) - y(m, t)) / 0.001;
+    assert.ok(y(hard, 0.5) < y(easy, 0.5) - 0.005, "further along by half time");
+    assert.ok(speed(hard, 0.25) > 1.1 * speed(easy, 0.25));
+    assert.ok(speed(hard, 0.75) < 0.9 * speed(easy, 0.75));
+    // Both arrive on time, and the way back is untouched.
+    assert.ok(Math.abs(y(hard, 1) - y(easy, 1)) < 1e-9);
+    assert.ok(Math.abs(y(hard, 1.5) - y(easy, 1.5)) < 1e-9);
+  });
+
   it("every catalog motion passes its own checks", () => {
     for (const [id, spec] of Object.entries(MOTIONS)) assert.deepEqual(checkPhases(resolveMotion(spec).motion), [], id);
   });

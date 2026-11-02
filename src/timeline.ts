@@ -252,9 +252,24 @@ function handover(phases: ResolvedPhase[], loop: boolean): [number, number][] {
 }
 
 /** A phase's ease with its end slopes bent to `[s0, s1]`, keeping its shape between. */
-function eased(p: ResolvedPhase, [s0, s1]: [number, number], x: number): number {
+function eased(p: ResolvedPhase, [s0, s1]: [number, number], x: number, loop: boolean): number {
   const [b0, b1] = EASE_SLOPES[p.ease];
-  return easePhase(p.ease, x) + (s0 - b0) * (x * x * x - 2 * x * x + x) + (s1 - b1) * (x * x * x - x * x);
+  return easePhase(p.ease, loop ? x : stuck(p, x)) + (s0 - b0) * (x * x * x - 2 * x * x + x) + (s1 - b1) * (x * x * x - x * x);
+}
+
+/** How much a full-effort phase slows late in its course: the sticking point. */
+const STICK = 0.15;
+
+/**
+ * Working against a load, the body drives hard out of the start and then
+ * grinds where leverage is worst, past the middle. Bends progress so its
+ * speed is `1 ± STICK·effort` a quarter and three quarters of the way,
+ * leaving both ends, their speeds and the phase's length as they were.
+ * Explosive phases blast through.
+ */
+function stuck(p: ResolvedPhase, x: number): number {
+  if (p.effort <= 0 || p.hold || p.ease === "explosive") return x;
+  return x + (STICK * p.effort * (1 - Math.cos(2 * Math.PI * x))) / (2 * Math.PI);
 }
 
 // Resolving phases is cheap but runs every frame; remember the last motion's.
@@ -326,9 +341,9 @@ export function sample(m: Motion, time: number, tempo?: Motion["tempo"], opts: S
     }
   const ph = phases[i];
   const phase = ph.time > 0 ? Math.min(1, Math.max(0, (t - ph.start) / ph.time)) : 1;
-  const e = eased(ph, slopes[i], phase);
-  const u = lerp(ph.from, ph.to, e);
   const loop = m.kind === "loop";
+  const e = eased(ph, slopes[i], phase, loop);
+  const u = lerp(ph.from, ph.to, e);
   const pose = ph.keys ? along(ph.keys, e, false) : along(m.keys, u, loop);
   // Load: how far the path is from where the weight rests.
   const load = loop ? 0 : Math.min(1, Math.abs(u - restOf(m)));

@@ -214,7 +214,8 @@ export function auditMotion(m: Motion, equipment: Part[] = [], opts: { rate?: nu
   // only feet on the floor itself must stay put.
   const held = equipment.some((p) => HOLDS.has(p.kind));
   const sks = frames.map((f) => f.sk);
-  const contacts = floorContacts(sks, held);
+  // Walking, the floor passes back under the body: contacts are where they are on it.
+  const contacts = floorContacts(sks, held).map((c, k) => (m.travel ? c.map((p) => ({ ...p, at: [p.at[0], p.at[1], p.at[2] + (m.travel! * k) / n] as V3 })) : c));
   if (!held && m.kind === "rep") r.balance = balance(sks, contacts);
   if (!equipment.some((p) => p.kind === "treadmill")) [r.slip, r.slipped] = slip(contacts, 0.1 / dt);
   return r;

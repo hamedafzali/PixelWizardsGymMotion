@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { AUDIT_KEYS, AUDIT_NOTICE, auditMotion, bodyOf, centreOfMass, EXERCISE_IDS, jointAngles, MOTIONS, peakTime, resolveMotion, retarget, sample, solve, supportOf } from "../dist/index.js";
+import { AUDIT_KEYS, AUDIT_NOTICE, auditMotion, bodyOf, centreOfMass, cycleLength, EXERCISE_IDS, jointAngles, MOTIONS, peakTime, resolveMotion, retarget, sample, solve, supportOf } from "../dist/index.js";
 
 // The naturalness audit (src/audit.ts) against test/audit-baseline.json: no
 // exercise may get noticeably less human than it was. When a change makes
@@ -70,6 +70,22 @@ describe("any body", () => {
       }
     }
     assert.deepEqual(worse, []);
+  });
+
+  it("walks a carry over the floor, a planted foot staying where it was set down on any body", () => {
+    for (const spec of [{}, { height: 1.55 }, { legs: 1.1 }]) {
+      const body = bodyOf(spec);
+      const { motion } = resolveMotion(MOTIONS["e-farmer"], body);
+      const c = cycleLength(motion);
+      assert.ok(motion.travel > 0.5 * body.scale, `${JSON.stringify(spec)} travels ${motion.travel}`);
+      // The left foot is down for the first half of the cycle and more.
+      const ground = [0.05, 0.2, 0.35, 0.5].map((u) => {
+        const f = sample(motion, u * c);
+        assert.ok(Math.abs(f.travelled - motion.travel * u) < 1e-9);
+        return solve(f.pose, body).toe[0][2] + f.travelled;
+      });
+      assert.ok(Math.max(...ground) - Math.min(...ground) < AUDIT_NOTICE.slip / 2, `${JSON.stringify(spec)} ${ground.map((z) => z.toFixed(4))}`);
+    }
   });
 
   it("scales a motion about where the body bears its weight", () => {

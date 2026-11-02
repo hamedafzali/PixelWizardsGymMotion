@@ -1,5 +1,5 @@
 import type { Motion, Params, PatternId, Pose, V3 } from "./types.js";
-import { ARM, BODY, LEG, STAND, chestOf, frameOf, hipOf, local, shoulderOf, sideSign, type Frame } from "./rig.js";
+import { ARM, BODY, LEG, STAND, chestOf, frameOf, hipOf, local, shoulderOf, sideSign, solve, type Frame } from "./rig.js";
 import { add, comb, dot, lerp, mid, mix, mul, norm, rad, sub } from "./vec.js";
 import { loopPhases, standardPhases } from "./phases.js";
 import { DEVICES, deviceMotion, type DeviceName } from "./device.js";
@@ -37,6 +37,10 @@ function sweep(n: number, at: (t: number) => Pose): Pose[] {
 /** Minimum-jerk profile: the smoothest start and stop, as people move a load. */
 const ease = (t: number) => t * t * t * (10 - 15 * t + 6 * t * t);
 const pair = (f: (i: 0 | 1, s: number) => V3): [V3, V3] => [f(0, 1), f(1, -1)];
+const smoothstep = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
 
 // ── Shared body helpers ────────────────────────────────────────────────────
 const stance = (w = 0.12, z = 0, y = A): [V3, V3] => [
@@ -1273,32 +1277,109 @@ function thruster(p: Params): Motion {
   };
 }
 
-/** Walking / running cycle, used for carries and the treadmill. */
-function gait(opts: { y0?: number; stride: number; lift: number; run?: boolean; arms?: "swing" | "carry" }): Pose[] {
+/**
+ * Walking / running cycle, used for carries and the treadmill: keys on the
+ * spot, and how far the body goes forwards each cycle. Each foot stands for
+ * a share of the cycle (most of it walking, under half running, with a
+ * float between), sliding back at an even pace as the floor would carry it,
+ * its heel rising about the toes to push off. The hips rise over the
+ * standing leg walking and sink onto it running, sway towards it, and turn
+ * against the chest.
+ */
+function gait(opts: { y0?: number; stride: number; lift: number; run?: boolean; arms?: "swing" | "carry" }): { keys: Pose[]; travel: number } {
   const y0 = opts.y0 ?? 0;
-  return Array.from({ length: 10 }, (_, k) => {
-    const th = (k / 10) * Math.PI * 2;
-    const pelvis: V3 = [0, y0 + STAND - (opts.run ? 0.06 : 0.025) + Math.abs(Math.cos(th)) * (opts.run ? 0.04 : 0.015), 0];
-    const torso: V3 = [opts.run ? 8 : 3, 0, 0];
+  const run = !!opts.run;
+  const n = 40;
+  const duty = run ? 0.4 : 0.6;
+  const L = 2 * opts.stride;
+  // The ankle's place on the floor at the middle of a stance: the foot under the hip.
+  const centre = -0.04;
+  const push = rad(run ? 40 : 45);
+  const out = rad(5);
+  /** Toes `pitch` radians down, turned out a little. */
+  const toes = (s: number, pitch: number): V3 => [s * Math.sin(out) * Math.cos(pitch), -Math.sin(pitch), Math.cos(out) * Math.cos(pitch)];
+  const foot = (i: 0 | 1, s: number, u: number): { at: V3; toe: V3; swing?: number } => {
+    const x = s * 0.1;
+    const flat = toes(s, 0);
+    if (u < duty) {
+      // The toes slide back with the floor; late in the stance the heel lifts about them.
+      const ankle: V3 = [x, y0 + A, centre + L / 2 - (L * u) / duty];
+      const tip = add(ankle, mul(flat, BODY.foot));
+      const p = smoothstep(0.55, 1, u / duty) * push;
+      const toe = toes(s, p);
+      return { at: sub(tip, mul(toe, BODY.foot)), toe };
+    }
+    // Swung forwards over the floor passing back under the body: still on it
+    // as it leaves, and done travelling over it before it is set down.
+    const w = (u - duty) / (1 - duty);
+    const from = foot(i, s, duty - 1e-9).at;
+    const to: V3 = [x, y0 + A, centre + L / 2];
+    const v = -(L / duty) * (1 - duty);
+    const z = from[2] + v * w + (to[2] - from[2] - v) * ease(Math.min(1, w / 0.75));
+    const e = w * w * (3 - 2 * w);
+    // Lifted early, as the knee folds, and lowered slowly to land.
+    const y = from[1] + (to[1] - from[1]) * e + opts.lift * Math.sin(Math.PI * w ** 0.7) ** 2;
+    return { at: [x, y, z], toe: toes(s, push), swing: w };
+  };
+  const keys = Array.from({ length: n }, (_, k): Pose => {
+    const u = k / n;
+    // Phase of the left leg's stance middle, where the hips are over it.
+    const c = 2 * Math.PI * (u - duty / 2);
+    const bob = run ? -0.02 * Math.cos(2 * c) : 0.016 * Math.cos(2 * c);
+    const pelvis: V3 = [(run ? 0.008 : 0.018) * Math.cos(c), y0 + STAND - (run ? 0.045 : 0.012) + bob, 0];
+    // The left hip leads as the left foot lands, the chest the other way.
+    const hips = (run ? 7 : 5) * Math.cos(2 * Math.PI * u);
+    const chest = -(run ? 0.6 : 0.4) * hips;
+    const torso: V3 = [run ? 8 : 3, chest, 0];
     const f = frameOf(torso);
-    const feet = pair((i, s): V3 => {
-      const ph = th + (i === 0 ? 0 : Math.PI);
-      return [s * 0.1, y0 + A + Math.max(0, Math.cos(ph)) * opts.lift, opts.stride * Math.sin(ph)];
-    });
+    const feet = SIDES.map((i) => foot(i, sideSign(i), (u + 0.5 * i) % 1));
     const hands = pair((i, s): V3 => {
       if (opts.arms === "carry") return hang(pelvis, torso, i, 0.26);
-      const sw = rad((opts.run ? 32 : 20) * Math.sin(th + (i === 0 ? Math.PI : 0)));
+      // Each arm swings against its leg: back as that foot lands.
+      const sw = rad((run ? 32 : 20) * Math.cos(2 * Math.PI * u) * (i === 0 ? -1 : 1));
       const sh = shoulderOf(pelvis, torso, i);
-      return opts.run
+      return run
         ? add(sh, comb([f.up, -0.3], [f.fwd, 0.12 + Math.sin(sw) * 0.3], [f.left, s * 0.03]))
         : add(sh, mul([s * 0.06, -Math.cos(sw), Math.sin(sw)], ARM * 0.96));
     });
-    return { pelvis, torso, hands, feet, elbowPole: pair((_, s) => [s * 0.2, -0.3, -1]), toes: pair(() => [0, 0, 1]) };
+    const pose: Pose = {
+      pelvis,
+      torso,
+      twist: chest - hips,
+      hands,
+      feet: [feet[0].at, feet[1].at],
+      elbowPole: pair((_, s) => [s * 0.2, -0.3, -1]),
+      toes: [feet[0].toe, feet[1].toe],
+    };
+    // A swinging foot hangs from its shin: pointed a little as it leaves the
+    // floor, square to the shin by mid-swing, then set level to land.
+    const sk = solve(pose);
+    const toesNow = SIDES.map((i): V3 => {
+      const { toe, swing: w } = feet[i];
+      if (w === undefined) return toe;
+      const shin = norm(sub(sk.knee[i], sk.ankle[i]));
+      const facing = sub(sk.knee[i], mid(sk.hip[i], sk.ankle[i]));
+      const square = norm(sub(facing, mul(shin, dot(facing, shin))));
+      const a = rad(10) * (1 - smoothstep(0, 0.5, w));
+      const hung = sub(mul(square, Math.cos(a)), mul(shin, Math.sin(a)));
+      const left = norm(mix(toe, hung, smoothstep(0.1, 0.4, w)));
+      return norm(mix(left, toes(sideSign(i), 0), smoothstep(0.5, 0.8, w)));
+    });
+    // The toes clear the floor they left.
+    const lifted = SIDES.map((i): V3 => {
+      const { at, swing: w } = feet[i];
+      if (w === undefined) return at;
+      const short = y0 + A + 0.012 * Math.sin(Math.PI * w) - (at[1] + toesNow[i]![1] * BODY.foot);
+      return short > 0 ? [at[0], at[1] + short, at[2]] : at;
+    });
+    return { ...pose, feet: [lifted[0]!, lifted[1]!], toes: [toesNow[0]!, toesNow[1]!] };
   });
+  return { keys, travel: L / duty };
 }
 
 function carry(): Motion {
-  return loop(gait({ stride: 0.26, lift: 0.08, arms: "carry" }), 1.15, ["Walk tall", "Walk tall"]);
+  const { keys, travel } = gait({ stride: 0.26, lift: 0.08, arms: "carry" });
+  return loop(keys, 1.15, ["Walk tall", "Walk tall"], { travel, sampled: true });
 }
 
 function cardio(p: Params): Motion {
@@ -1374,7 +1455,7 @@ function cardio(p: Params): Motion {
     }
     default: {
       const run = bool(p, "run", false);
-      return loop(gait({ y0: 0.17, stride: run ? 0.36 : 0.28, lift: run ? 0.2 : 0.08, run }), run ? 0.72 : 1.1, run ? ["Quick, light steps", "Quick, light steps"] : ["Walk tall", "Walk tall"]);
+      return loop(gait({ y0: 0.17, stride: run ? 0.36 : 0.26, lift: run ? 0.2 : 0.08, run }).keys, run ? 0.72 : 1.1, run ? ["Quick, light steps", "Quick, light steps"] : ["Walk tall", "Walk tall"], { sampled: true });
     }
   }
 }

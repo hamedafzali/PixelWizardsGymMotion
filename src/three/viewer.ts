@@ -100,6 +100,7 @@ export class GymViewer {
   private fill!: THREE.DirectionalLight;
   private fit = { key: "", d: 0 };
   private fog!: THREE.Fog;
+  private floor!: THREE.Texture;
   private composer: EffectComposer | null = null;
   private ao: GTAOPass | null = null;
   private waiting: Parameters<GymViewer["setContent"]>[0] | null = null;
@@ -242,6 +243,8 @@ export class GymViewer {
   /** Draw one frame now, whether or not the loop is running. */
   render(): void {
     this.placeCamera();
+    // A walk goes forwards on the spot; the floor passes back under it.
+    if (this.scene) this.floor.offset.y = -(this.scene.frame.travelled % 1);
     if (this.composer) this.composer.render();
     else this.renderer.render(this.three, this.camera);
   }
@@ -282,7 +285,9 @@ export class GymViewer {
 
     // Rubber tile floor that fades into the background instead of ending.
     const tex = floorTexture();
+    // A metre to a tile.
     tex.repeat.set(16, 16);
+    this.floor = tex;
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(16, 16),
       new THREE.MeshStandardMaterial({ map: tex, roughness: 0.88, metalness: 0, envMapIntensity: 0.4 }),

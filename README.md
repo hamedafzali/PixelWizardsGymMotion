@@ -119,6 +119,11 @@ Each `Frame` reports `phaseIndex`, `phaseName`, `phase` (0 → 1 through it),
 `effort`, `pulse` and `rep` (completed reps). `working` is false during a
 hold unless the hold has effort of its own.
 
+A walk (the farmer's carry) steps on the spot while the floor passes back under
+its planted feet: `motion.travel` is the distance covered per cycle, and
+`Frame.travelled` the total so far. Use it to move the body or scroll the
+floor; `GymViewer` scrolls its floor.
+
 Parts follow body anchors, such as hands, feet or the pelvis, so a lever arm or
 a cable always meets the hand. A weight stack rises with `Frame.load`, which
 goes from 0 to 1 as the weight is lifted, eased by a spring.

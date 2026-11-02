@@ -218,6 +218,15 @@ export interface Motion {
   positions?: Record<string, number>;
   /** Path position where the load rests (weight stacks sit down here). Default 0, or 1 for `effort: "second"`. */
   rest?: number;
+  /**
+   * Metres the body goes forwards over the floor each cycle (a walk). The
+   * keys walk on the spot, the floor passing back under the planted feet at
+   * this pace; `Frame.travelled` is how far it has gone, for moving the body
+   * or scrolling the floor.
+   */
+  travel?: number;
+  /** The keys sample a smooth curve evenly (a gait): the path runs through them at their own pace rather than easing at each. */
+  sampled?: boolean;
   /** Old format: seconds of [go, hold, return, rest]. */
   tempo?: [number, number, number, number];
   /** Old format: seconds per loop. */

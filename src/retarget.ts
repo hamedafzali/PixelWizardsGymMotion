@@ -129,13 +129,21 @@ export function retarget(m: Motion, body: Body, equipment: Part[] = []): Motion 
     }
     return n > 0 ? mul(sum, 1 / n) : [0, 0, 0];
   });
+  // A walk scales from the hips down as one by the legs' length, its stride
+  // with them, so the knees bend as before and a planted foot stays put.
+  const k = (body.thigh + body.shin) / (BODY.thigh + BODY.shin);
+  const stride = (v: V3): V3 => [a[0] + (v[0] - a[0]) * k, a[1] + (v[1] - BODY.ankle - a[1]) * k + body.ankle, a[2] + (v[2] - a[2]) * k];
   const pose = (p: Pose): Pose => {
     let pelvis = at(p.pelvis);
     let hands: V3[] = [at(p.hands[0]), at(p.hands[1])];
     let feet: V3[] = [add1(at(p.feet[0]), lift[0]), add1(at(p.feet[1]), lift[1])];
     let trunk = p.torso;
     const f = fits.get(p);
-    if (f) {
+    if (m.travel) {
+      const move = sub(stride(p.pelvis), pelvis);
+      [pelvis, feet] = [stride(p.pelvis), [stride(p.feet[0]), stride(p.feet[1])]];
+      if (f) hands = ([0, 1] as const).map((i) => add(hands[i], plus(move, f.shoulder[i], f.arm[i])));
+    } else if (f) {
       const { sk, leg, reach, limb, arm, shoulder, kneel, down, planted } = f;
       const move = held(f);
       pelvis = add(pelvis, move);
@@ -201,7 +209,7 @@ export function retarget(m: Motion, body: Body, equipment: Part[] = []): Motion 
     };
   };
   if (bridge) heels = pose(m.keys[0]).feet;
-  return { ...m, keys: m.keys.map(pose), ...(m.phases && { phases: m.phases.map((ph) => (ph.keys ? { ...ph, keys: ph.keys.map(pose) } : ph)) }) };
+  return { ...m, keys: m.keys.map(pose), ...(m.travel && { travel: m.travel * k }), ...(m.phases && { phases: m.phases.map((ph) => (ph.keys ? { ...ph, keys: ph.keys.map(pose) } : ph)) }) };
 }
 
 const add1 = (v: V3, dy: number): V3 => [v[0], v[1] + dy, v[2]];

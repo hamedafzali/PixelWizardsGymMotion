@@ -31,6 +31,8 @@ export interface Frame {
    * the working half), 1 at the far end. Drives weight stacks; 0 for loops.
    */
   load: number;
+  /** Metres walked forwards over the floor so far: the motion's `travel` per cycle. 0 for a motion on the spot. */
+  travelled: number;
 }
 
 type Pair = [V3, V3];
@@ -113,21 +115,22 @@ function blendPoses(ps: Pose[], ws: number[]): Pose {
 
 /**
  * Cardinal-spline weights for the four keys around a segment. Tension below
- * Catmull-Rom's 0.5 keeps unevenly spaced keys from overshooting.
+ * Catmull-Rom's 0.5 keeps unevenly spaced keys from overshooting; keys
+ * sampled evenly off a curve take 0.5, which keeps their pace.
  */
 const TENSION = 0.4;
-function splineWeights(t: number): number[] {
+function splineWeights(t: number, tension = TENSION): number[] {
   const t2 = t * t;
   const t3 = t2 * t;
   const h00 = 2 * t3 - 3 * t2 + 1;
   const h10 = t3 - 2 * t2 + t;
   const h01 = -2 * t3 + 3 * t2;
   const h11 = t3 - t2;
-  return [-TENSION * h10, h00 - TENSION * h11, h01 + TENSION * h10, TENSION * h11];
+  return [-tension * h10, h00 - tension * h11, h01 + tension * h10, tension * h11];
 }
 
 /** Pose at position u ∈ [0, 1] along the keys (cyclic for loops). */
-function along(keys: Pose[], u: number, cyclic: boolean): Pose {
+function along(keys: Pose[], u: number, cyclic: boolean, tension?: number): Pose {
   const n = keys.length;
   if (n === 1) return keys[0];
   const x = cyclic ? (((u % 1) + 1) % 1) * n : Math.min(1, Math.max(0, u)) * (n - 1);
@@ -138,7 +141,7 @@ function along(keys: Pose[], u: number, cyclic: boolean): Pose {
   // turnaround with zero velocity and the hold that follows is seamless.
   const at = (j: number) => keys[cyclic ? ((j % n) + n) % n : j < 0 ? Math.min(1, n - 1) : j >= n ? Math.max(0, n - 2) : j];
   const ps = [at(i - 1), at(i), at(i + 1), at(i + 2)];
-  const ws = splineWeights(t);
+  const ws = splineWeights(t, tension);
   const blended = blendPoses(ps, ws);
   const pose: Pose = {
     ...blended,
@@ -344,7 +347,7 @@ export function sample(m: Motion, time: number, tempo?: Motion["tempo"], opts: S
   const loop = m.kind === "loop";
   const e = eased(ph, slopes[i], phase, loop);
   const u = lerp(ph.from, ph.to, e);
-  const pose = ph.keys ? along(ph.keys, e, false) : along(m.keys, u, loop);
+  const pose = ph.keys ? along(ph.keys, e, false) : along(m.keys, u, loop, m.sampled ? 0.5 : undefined);
   // Load: how far the path is from where the weight rests.
   const load = loop ? 0 : Math.min(1, Math.abs(u - restOf(m)));
   const pulse = ph.effort * Math.sin(Math.PI * phase);
@@ -366,5 +369,6 @@ export function sample(m: Motion, time: number, tempo?: Motion["tempo"], opts: S
     pulse,
     rep,
     load,
+    travelled: ((m.travel ?? 0) * time) / cycle,
   };
 }

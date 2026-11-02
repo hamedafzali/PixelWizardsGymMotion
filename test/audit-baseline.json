@@ -811,7 +811,7 @@
   "collide": 0,
   "jolt": 0.0416,
   "joint": "",
-  "slipped": "foot00"
+  "slipped": "foot01"
  },
  "e-curlm": {
   "reach": 0,
@@ -822,7 +822,7 @@
   "collide": 0,
   "jolt": 0.0424,
   "joint": "",
-  "slipped": "foot11"
+  "slipped": "foot01"
  },
  "e-pushdown": {
   "reach": 0.001,
@@ -924,15 +924,15 @@
   "slipped": "foot01"
  },
  "e-farmer": {
-  "reach": 0.0006,
+  "reach": 0.0004,
   "joints": 0,
   "balance": 0,
-  "slip": 0.4982,
+  "slip": 0.0058,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0968,
+  "jolt": 0.1893,
   "joint": "",
-  "slipped": "foot01"
+  "slipped": "foot11"
  },
  "e-abs": {
   "reach": 0,
@@ -1199,13 +1199,13 @@
   "slipped": "foot00"
  },
  "e-treadmill": {
-  "reach": 0.0038,
+  "reach": 0.0004,
   "joints": 0,
   "balance": 0,
   "slip": 0,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.128,
+  "jolt": 0.2082,
   "joint": "",
   "slipped": ""
  },

@@ -188,13 +188,13 @@
  },
  "e-lunge": {
   "reach": 0.0016,
-  "joints": 8.5904,
-  "balance": 0,
+  "joints": 0,
+  "balance": 0.0041,
   "slip": 0.0007,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0194,
-  "joint": "ankleR",
+  "jolt": 0.0203,
+  "joint": "",
   "slipped": "foot00"
  },
  "e-splitsquat": {
@@ -210,14 +210,14 @@
  },
  "e-stepup": {
   "reach": 0,
-  "joints": 5.2662,
+  "joints": 0,
   "balance": 0,
-  "slip": 0.0016,
+  "slip": 0.0013,
   "floor": 0,
   "collide": 0,
   "jolt": 0.081,
-  "joint": "ankleR",
-  "slipped": "foot11"
+  "joint": "",
+  "slipped": "foot10"
  },
  "e-hipthrust": {
   "reach": 0,
@@ -1031,7 +1031,7 @@
   "collide": 0,
   "jolt": 0.0002,
   "joint": "",
-  "slipped": "foot10"
+  "slipped": "foot11"
  },
  "e-sideplank": {
   "reach": 0.0057,
@@ -1070,34 +1070,34 @@
   "reach": 0,
   "joints": 0,
   "balance": 0,
-  "slip": 0.0428,
+  "slip": 0.0379,
   "floor": 0,
   "collide": 0,
   "jolt": 0.0223,
   "joint": "",
-  "slipped": "foot00"
+  "slipped": "foot10"
  },
  "e-mountain": {
   "reach": 0.0024,
   "joints": 0,
   "balance": 0,
-  "slip": 0.1732,
+  "slip": 0,
   "floor": 0,
   "collide": 0,
   "jolt": 0.8311,
   "joint": "",
-  "slipped": "foot10"
+  "slipped": "hand0"
  },
  "e-burpee": {
   "reach": 0.0065,
   "joints": 2.1389,
   "balance": 0,
-  "slip": 0.0538,
+  "slip": 0.0419,
   "floor": 0,
   "collide": 0,
   "jolt": 0.6098,
   "joint": "shoulderFlexR",
-  "slipped": "foot01"
+  "slipped": "foot11"
  },
  "e-thruster": {
   "reach": 0.0244,
@@ -1156,13 +1156,13 @@
  },
  "m-smithsplit": {
   "reach": 0.0016,
-  "joints": 8.5904,
-  "balance": 0,
+  "joints": 0,
+  "balance": 0.007,
   "slip": 0.0007,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0194,
-  "joint": "ankleR",
+  "jolt": 0.0203,
+  "joint": "",
   "slipped": "foot00"
  },
  "m-smithshrug": {

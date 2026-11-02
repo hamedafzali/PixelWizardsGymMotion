@@ -387,7 +387,11 @@ function lunge(p: Params): Motion {
         torso,
         hands: pair((i) => hang(pelvis, torso, i, 0.25)),
         feet: [[0.12, box + A, 0.32], rear],
-        toes: pair(() => [0, 0, 1]),
+        // The trailing foot pushes off and hangs toes-down as it swings up, landing flat on the box.
+        toes: [
+          [0, 0, 1],
+          [0, -Math.sin(rad(30 * Math.sin(Math.PI * t))), Math.cos(rad(30 * Math.sin(Math.PI * t)))],
+        ],
       };
     });
     return rep(keys, "first", cues(p, ["Step up", "Step down"]), [1.2, 0.4, 1.6, 0.3]);
@@ -395,9 +399,12 @@ function lunge(p: Params): Motion {
   const bulgarian = style === "bulgarian";
   const onBack = str(p, "hold", "sides" as "sides" | "back") === "back";
   const front: V3 = [0.12, A, bulgarian ? 0.26 : 0.34];
-  const rear: V3 = bulgarian ? [-0.12, 0.5, -0.62] : [-0.12, 0.14, -0.44];
+  // On the floor, the rear foot turns about its toes as the knee drops, the heel rising until the foot stands nearly upright.
+  const tip: V3 = [-0.12, 0, -0.31];
+  const toe = (e: number): V3 => [0, -Math.sin(rad(lerp(48, 72, e))), Math.cos(rad(lerp(48, 72, e)))];
   const keys = sweep(7, (t) => {
     const e = ease(t);
+    const rear: V3 = bulgarian ? [-0.12, 0.5, -0.62] : sub(tip, mul(toe(e), BODY.foot));
     const pelvis: V3 = [0, lerp(0.88, bulgarian ? 0.52 : 0.55, e), lerp(-0.04, -0.07, e)];
     const torso: V3 = [lerp(2, bulgarian ? 12 : 6, e), 0, 0];
     const f = frameOf(torso);
@@ -413,7 +420,7 @@ function lunge(p: Params): Motion {
       ],
       toes: [
         [0, 0, 1],
-        bulgarian ? [0, -0.6, -0.8] : [0, -0.75, 0.66],
+        bulgarian ? [0, -0.6, -0.8] : toe(e),
       ],
     };
   });

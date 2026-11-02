@@ -216,33 +216,47 @@ export function auditMotion(m: Motion, equipment: Part[] = [], opts: { rate?: nu
   const sks = frames.map((f) => f.sk);
   const contacts = floorContacts(sks, held);
   if (!held && m.kind === "rep") r.balance = balance(sks, contacts);
-  if (!equipment.some((p) => p.kind === "treadmill")) [r.slip, r.slipped] = slip(contacts);
+  if (!equipment.some((p) => p.kind === "treadmill")) [r.slip, r.slipped] = slip(contacts, 0.1 / dt);
   return r;
 }
 
 /** Points that rest on the floor (or a step) this frame: feet, hands, knees, the pelvis lying down. */
 type Contact = { key: string; at: V3 }[];
 
-/** Heel and ball of a foot, on the sole. */
-function footPoints(sk: Skeleton, i: 0 | 1): V3[] {
-  const along = norm(sub(sk.toe[i], sk.ankle[i]));
+/** The heel of a foot, on the sole: under the ankle when the foot is flat, off the floor when it stands on its toes. */
+function heelOf(sk: Skeleton, i: 0 | 1): V3 {
+  const toe = sub(sk.toe[i], sk.ankle[i]);
+  // A flat foot's toes sit level with the ankle; the sole tips by as much as they drop below it.
+  const tip = Math.max(0, Math.min(1, (sk.ankle[i][1] - sk.toe[i][1]) / len(toe)));
   const back = 0.05 * sk.body.scale;
-  const heel: V3 = [sk.ankle[i][0] - along[0] * back, sk.ankle[i][1] - sk.body.ankle, sk.ankle[i][2] - along[2] * back];
-  return [heel, sk.toe[i]];
+  const along = norm([toe[0], 0, toe[2]]);
+  const [c, s] = [Math.cos(Math.asin(tip)), tip];
+  return [sk.ankle[i][0] - along[0] * back * c, sk.ankle[i][1] - sk.body.ankle * c + back * s, sk.ankle[i][2] - along[2] * back * c];
 }
 
 function floorContacts(sks: Skeleton[], held: boolean): Contact[] {
-  // A foot is down when it is near the lowest it gets in the cycle and that
-  // is near the ground (a step or a box counts, a leg kept in the air not).
+  // A heel is down when the ankle is near the lowest it gets in the cycle and
+  // that is near the ground (a step or a box counts, a leg kept in the air
+  // not); the toes likewise, so a foot risen onto its toes still stands.
   // With equipment holding the body, only the floor itself counts.
-  const low = [0, 1].map((i) => Math.min(...sks.map((sk) => sk.ankle[i][1])));
-  const ground = Math.min(...low);
   const body = sks[0].body;
-  const down = (i: 0 | 1, y: number) => (held ? y < body.ankle + 0.03 : low[i] < ground + 0.5 && y < low[i] + 0.03);
+  const downOf = (at: (sk: Skeleton, i: 0 | 1) => number, near: number) => {
+    const low = [0, 1].map((i) => Math.min(...sks.map((sk) => at(sk, i as 0 | 1))));
+    const ground = Math.min(...low);
+    return (sk: Skeleton, i: 0 | 1) => (held ? at(sk, i) < near : low[i] < ground + 0.5 && at(sk, i) < low[i] + near);
+  };
+  // A heel bears weight only under a foot about flat: one pointing more than 30° down stands on its toes.
+  const flat = (sk: Skeleton, i: 0 | 1) => sk.ankle[i][1] - sk.toe[i][1] < 0.5 * sk.body.foot;
+  const heelOn = downOf((sk, i) => heelOf(sk, i)[1], 0.03);
+  const heelDown = (sk: Skeleton, i: 0 | 1) => flat(sk, i) && heelOn(sk, i);
+  // The tip is a point on the toes, so it must come closer.
+  const toeDown = downOf((sk, i) => sk.toe[i][1], 0.015);
   return sks.map((sk) => {
     const c: Contact = [];
     for (const i of [0, 1] as const) {
-      if (down(i, sk.ankle[i][1])) footPoints(sk, i).forEach((p, k) => c.push({ key: `foot${i}${k}`, at: p }));
+      const heel = heelDown(sk, i);
+      if (heel) c.push({ key: `foot${i}0`, at: heelOf(sk, i) });
+      if (heel || toeDown(sk, i)) c.push({ key: `foot${i}1`, at: sk.toe[i] });
       if (sk.hand[i][1] < FLOOR_RADIUS.hand * body.scale + 0.03) c.push({ key: `hand${i}`, at: sk.hand[i] });
       if (sk.knee[i][1] < KNEE_FLOOR * body.scale + 0.02) c.push({ key: `knee${i}`, at: sk.knee[i] });
     }
@@ -271,23 +285,26 @@ function balance(sks: Skeleton[], contacts: Contact[]): number {
   return worst;
 }
 
-/** Worst slide of a contact point while it stays down. */
-function slip(contacts: Contact[]): [number, string] {
+/** Worst slide of a contact point while it stays down. A brush shorter than `brief` frames (toes skimming the floor in a hop) is not a stance. */
+function slip(contacts: Contact[], brief: number): [number, string] {
   let worst = 0;
   let which = "";
-  const since = new Map<string, V3>();
-  contacts.forEach((c) => {
+  const since = new Map<string, { at: V3; k: number; most: number }>();
+  const end = (key: string, k: number) => {
+    const s = since.get(key)!;
+    if (k - s.k >= brief && s.most > worst) [worst, which] = [s.most, key];
+    since.delete(key);
+  };
+  contacts.forEach((c, k) => {
     const now = new Set(c.map((p) => p.key));
-    for (const key of [...since.keys()]) if (!now.has(key)) since.delete(key);
+    for (const key of [...since.keys()]) if (!now.has(key)) end(key, k);
     for (const p of c) {
-      const from = since.get(p.key);
-      if (!from) since.set(p.key, p.at);
-      else {
-        const d = Math.hypot(p.at[0] - from[0], p.at[2] - from[2]);
-        if (d > worst) [worst, which] = [d, p.key];
-      }
+      const s = since.get(p.key);
+      if (!s) since.set(p.key, { at: p.at, k, most: 0 });
+      else s.most = Math.max(s.most, Math.hypot(p.at[0] - s.at[0], p.at[2] - s.at[2]));
     }
   });
+  for (const key of [...since.keys()]) end(key, contacts.length);
   return [worst, which];
 }
 

@@ -1,6 +1,8 @@
 import type { ExerciseInput, Motion, MotionSpec, Part, V3 } from "./types.js";
 import { buildMotion } from "./patterns.js";
 import { checkPhases, withTempo } from "./phases.js";
+import { retarget } from "./retarget.js";
+import type { Body } from "./body.js";
 
 // The exercise library as data: exercise id → MotionSpec. Equipment is built
 // from a small set of standard presets, so a new exercise is a few lines here
@@ -543,16 +545,19 @@ export function motionSpecFor(ex: ExerciseInput): MotionSpec {
 /**
  * A spec turned into a playable motion. Spec equipment, phases and tempo win
  * over the pattern's own; phases that cannot play throw, with every problem
- * listed.
+ * listed. `body` is who plays it: a device is fitted to it, and any other
+ * motion scaled to it about where it bears its weight (`retarget`).
  */
-export function resolveMotion(spec: MotionSpec): { motion: Motion; equipment: Part[] } {
-  let motion = buildMotion(spec.pattern, spec.params);
+export function resolveMotion(spec: MotionSpec, body?: Body): { motion: Motion; equipment: Part[] } {
+  let motion = buildMotion(spec.pattern, spec.params, body);
   if (spec.phases || spec.positions)
     motion = { ...motion, phases: spec.phases ?? motion.phases, positions: { ...motion.positions, ...spec.positions } };
   else if (spec.tempo) motion = withTempo(motion, spec.tempo);
   const errors = checkPhases(motion);
   if (errors.length) throw new Error(`${spec.pattern}: ${errors.join("; ")}`);
-  return { motion, equipment: spec.equipment ?? motion.defaultEquipment ?? [] };
+  const equipment = spec.equipment ?? motion.defaultEquipment ?? [];
+  if (body && spec.pattern !== "machine") motion = retarget(motion, body, equipment);
+  return { motion, equipment };
 }
 
 /** Every exercise id with its own catalog entry. */

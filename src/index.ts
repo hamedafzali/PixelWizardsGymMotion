@@ -7,6 +7,7 @@ export { MUSCLES, highlightFor, type Highlight, type Level } from "./muscles.js"
 export { musclesFor, type Targets } from "./targets.js";
 export { MOTIONS, MACHINE, DEVICE, EXERCISE_IDS, motionSpecFor, resolveMotion } from "./catalog.js";
 export { buildMotion, PATTERN_IDS } from "./patterns.js";
+export { retarget, supportOf } from "./retarget.js";
 export { solve, anchorPoint, BODY, frameOf, KNEE_FLOOR, type Skeleton } from "./rig.js";
 export { bodyOf, JOINTS, REFERENCE_HEIGHT, type Body, type BodySpec, type Joint, type JointAxis, type JointName, type Segments } from "./body.js";
 export { DEVICES, deviceMotion, deviceParts, fitDevice, poseIn, type Device, type DeviceName, type Fit, type Lever, type Surface } from "./device.js";

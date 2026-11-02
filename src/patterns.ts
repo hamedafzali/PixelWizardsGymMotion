@@ -3,6 +3,7 @@ import { ARM, BODY, LEG, STAND, chestOf, frameOf, hipOf, local, shoulderOf, side
 import { add, comb, lerp, mid, mix, mul, norm, rad, sub } from "./vec.js";
 import { loopPhases, standardPhases } from "./phases.js";
 import { DEVICES, deviceMotion, type DeviceName } from "./device.js";
+import type { Body } from "./body.js";
 
 // Movement patterns. Each one turns a handful of settings into a Motion.
 // ~30 patterns cover the whole library: a new exercise is a new set of
@@ -1328,15 +1329,16 @@ function cardio(p: Params): Motion {
   }
 }
 
-/** A rep in one of the DEVICES, fitted to the reference body: the machine leads and the body follows. */
+/** A rep in one of the DEVICES, fitted to the body (the reference one's kept): the machine leads and the body follows. */
 const fitted = new Map<DeviceName, Motion>();
-function machine(p: Params): Motion {
+function machine(p: Params, body: Body = BODY): Motion {
   const name = str(p, "device", "legExtension" as DeviceName);
   const device = DEVICES[name] ?? DEVICES.legExtension;
-  let m = fitted.get(name);
+  let m = body === BODY ? fitted.get(name) : undefined;
   if (!m) {
-    const { fit: _, ...motion } = deviceMotion(device);
-    fitted.set(name, (m = motion));
+    const { fit: _, ...motion } = deviceMotion(device, body);
+    m = motion;
+    if (body === BODY) fitted.set(name, m);
   }
   return { ...m, phases: standardPhases("first", cues(p, device.cues), device.tempo) };
 }
@@ -1380,6 +1382,7 @@ const PATTERNS: Record<PatternId, (p: Params) => Motion> = {
 
 export const PATTERN_IDS = Object.keys(PATTERNS) as PatternId[];
 
-export function buildMotion(pattern: PatternId, params: Params = {}): Motion {
-  return (PATTERNS[pattern] ?? PATTERNS.squat)(params);
+/** A pattern's motion. Patterns are authored for the reference body; a device fits itself to `body`. */
+export function buildMotion(pattern: PatternId, params: Params = {}, body: Body = BODY): Motion {
+  return pattern === "machine" ? machine(params, body) : (PATTERNS[pattern] ?? PATTERNS.squat)(params);
 }

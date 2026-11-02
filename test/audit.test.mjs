@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { AUDIT_KEYS, AUDIT_NOTICE, auditMotion, centreOfMass, EXERCISE_IDS, jointAngles, MOTIONS, peakTime, resolveMotion, sample, solve } from "../dist/index.js";
+import { AUDIT_KEYS, AUDIT_NOTICE, auditMotion, bodyOf, centreOfMass, EXERCISE_IDS, jointAngles, MOTIONS, peakTime, resolveMotion, retarget, sample, solve, supportOf } from "../dist/index.js";
 
 // The naturalness audit (src/audit.ts) against test/audit-baseline.json: no
 // exercise may get noticeably less human than it was. When a change makes
@@ -50,5 +50,39 @@ describe("naturalness audit", () => {
       for (const k of AUDIT_KEYS) if (r[k] > b[k] + AUDIT_NOTICE[k] / 4) worse.push(`${id} ${k} ${b[k]} → ${+r[k].toFixed(4)}`);
     }
     assert.deepEqual(worse, []);
+  });
+});
+
+describe("any body", () => {
+  // Hands on a fixed bar or box and feet on the floor: a short body can't reach both until these are devices.
+  const known = new Set(["e-invrow", "e-benchdip"]);
+
+  it("plays every exercise on a short and a tall body as well as on the reference one", () => {
+    const worse = [];
+    for (const id of EXERCISE_IDS) {
+      if (known.has(id)) continue;
+      const ref = resolveMotion(MOTIONS[id]);
+      const r0 = auditMotion(ref.motion, ref.equipment, { rate: 60 });
+      for (const height of [1.55, 1.95]) {
+        const body = bodyOf({ height });
+        const { motion, equipment } = resolveMotion(MOTIONS[id], body);
+        const r = auditMotion(motion, equipment, { rate: 60, body });
+        for (const k of ["reach", "joints", "floor"]) if (r[k] > Math.max(r0[k], AUDIT_NOTICE[k]) + AUDIT_NOTICE[k] / 2) worse.push(`${id} ${height} ${k} ${+r0[k].toFixed(3)} → ${+r[k].toFixed(3)}`);
+      }
+    }
+    assert.deepEqual(worse, []);
+  });
+
+  it("scales a motion about where the body bears its weight", () => {
+    const short = bodyOf({ height: 1.55 });
+    const hang = resolveMotion(MOTIONS["e-pullup"]);
+    assert.deepEqual(supportOf(hang.motion, hang.equipment).map((v) => +v.toFixed(2)), [0, 2.25, 0.04], "the bar");
+    const k = retarget(hang.motion, short, hang.equipment).keys[0];
+    assert.ok(Math.abs(k.hands[0][1] - hang.motion.keys[0].hands[0][1]) < 1e-9, "hands stay on the bar");
+    const curl = resolveMotion(MOTIONS["e-curl"]);
+    assert.deepEqual(supportOf(curl.motion, curl.equipment), [0, 0, 0], "the floor");
+    const f = retarget(curl.motion, short, curl.equipment).keys[0].feet[0];
+    assert.ok(Math.abs(f[1] - short.ankle - (curl.motion.keys[0].feet[0][1] - bodyOf().ankle)) < 1e-9, "feet stay on the floor");
+    assert.equal(retarget(curl.motion, bodyOf(), curl.equipment), curl.motion, "the reference body plays it as authored");
   });
 });

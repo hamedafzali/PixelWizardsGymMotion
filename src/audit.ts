@@ -140,7 +140,7 @@ export const AUDIT_KEYS = ["reach", "joints", "balance", "slip", "floor", "colli
 export const AUDIT_NOTICE: Record<(typeof AUDIT_KEYS)[number], number> = { reach: 0.01, joints: 3, balance: 0.03, slip: 0.01, floor: 0.005, collide: 0.005, jolt: 0.6 };
 
 /** Equipment that bears the body's weight, so it balances on more than the floor. */
-const HOLDS = new Set<Part["kind"]>(["bench", "seat", "benchBox", "station", "sled", "padStand", "pullupBar", "dipBars", "treadmill", "bike", "rower", "elliptical", "stairs", "lever"]);
+export const HOLDS = new Set<Part["kind"]>(["bench", "seat", "benchBox", "station", "sled", "padStand", "pullupBar", "dipBars", "treadmill", "bike", "rower", "elliptical", "stairs", "lever"]);
 
 /** Radii of the reference figure's parts that can meet the floor, metres. */
 const FLOOR_RADIUS = { head: BODY.head * 0.95, pelvis: 0.09, hand: 0.025 };

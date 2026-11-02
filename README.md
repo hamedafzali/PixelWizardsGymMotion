@@ -181,7 +181,10 @@ body.
 
 Pass a body to the viewer or a scene to show it. The figure's mesh is fitted
 to its lengths: long legs, broad shoulders or narrow hips, not a uniformly
-stretched figure. Devices are set up for it, and the motion is scaled to it.
+stretched figure. Devices are set up for it, and the motion is fitted to it:
+scaled about where it bears its weight, then each key adjusted so the hips
+ride on its own legs, the hands keep their hold on a bar or the floor, and
+the arms keep their bend.
 
 ```ts
 const viewer = new GymViewer(stage, { exercise, body: bodyOf({ height: 1.62 }) });

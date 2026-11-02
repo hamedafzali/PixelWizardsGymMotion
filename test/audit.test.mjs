@@ -54,20 +54,19 @@ describe("naturalness audit", () => {
 });
 
 describe("any body", () => {
-  // Hands on a fixed bar or box and feet on the floor: a short body can't reach both until these are devices.
-  const known = new Set(["e-invrow", "e-benchdip"]);
+  const bodies = [{ height: 1.55 }, { height: 1.95 }, { legs: 1.1 }, { legs: 0.9 }, { arms: 1.1 }, { arms: 0.95 }, { shoulders: 1.2, hips: 0.9 }];
 
-  it("plays every exercise on a short and a tall body as well as on the reference one", () => {
+  it("plays every exercise on short, tall and differently built bodies as well as on the reference one", () => {
     const worse = [];
     for (const id of EXERCISE_IDS) {
-      if (known.has(id)) continue;
       const ref = resolveMotion(MOTIONS[id]);
       const r0 = auditMotion(ref.motion, ref.equipment, { rate: 60 });
-      for (const height of [1.55, 1.95]) {
-        const body = bodyOf({ height });
+      for (const spec of bodies) {
+        const body = bodyOf(spec);
         const { motion, equipment } = resolveMotion(MOTIONS[id], body);
         const r = auditMotion(motion, equipment, { rate: 60, body });
-        for (const k of ["reach", "joints", "floor"]) if (r[k] > Math.max(r0[k], AUDIT_NOTICE[k]) + AUDIT_NOTICE[k] / 2) worse.push(`${id} ${height} ${k} ${+r0[k].toFixed(3)} → ${+r[k].toFixed(3)}`);
+        for (const k of ["reach", "joints", "floor", "collide"])
+          if (r[k] > Math.max(r0[k], AUDIT_NOTICE[k]) + AUDIT_NOTICE[k] / 2) worse.push(`${id} ${JSON.stringify(spec)} ${k} ${+r0[k].toFixed(3)} → ${+r[k].toFixed(3)}`);
       }
     }
     assert.deepEqual(worse, []);

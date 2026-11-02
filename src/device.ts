@@ -1,11 +1,11 @@
 import type { Anchor, Motion, Muscle, Part, Pose, V3 } from "./types.js";
 import type { Body } from "./body.js";
-import { BODY, solve, type Skeleton } from "./rig.js";
+import { BODY, shoulderOf, solve, type Skeleton } from "./rig.js";
 import { siteOf, type SiteName } from "./sites.js";
 import { standardPhases } from "./phases.js";
 import { lerpPose } from "./timeline.js";
 import { solveBody, type Goal } from "./solver.js";
-import { add, cross, dot, lerp, mul, norm, rad, sub } from "./vec.js";
+import { add, cross, dot, lerp, mid, mul, norm, rad, sub } from "./vec.js";
 
 // Devices: machines as data the body is fitted into. A device says where the
 // body rests (surfaces), what it holds, and what moves (a lever turning about
@@ -194,12 +194,31 @@ function seedAt(d: Device, body: Body, u: number): Pose {
 /** How far `angle` is through the device's range, 0 → 1. */
 const progress = (d: Device, angle: number) => Math.min(1, Math.max(0, (angle - d.range[0]) / (d.range[1] - d.range[0] || 1)));
 
-/** Places a lever's points for a body this `scale` with its hips at `pelvis`: a `follow` lever's are scaled about the hips. */
-function placer(d: Device, scale: number, pelvis: V3): (p: V3) => V3 {
+/**
+ * Places a lever's points for `body` with its hips at `pelvis`: a `follow`
+ * lever's are scaled about the hips, and one held in the hands is then sized
+ * to the arms about the shoulders, so a handle taken at arm's length stays
+ * there for longer or shorter arms.
+ */
+function placer(d: Device, body: Body, pelvis: V3): (p: V3) => V3 {
   if (!d.lever?.follow) return same;
   const hips = (p: V3): V3 => [0, p[1], p[2]];
   const o = hips(d.posture.pelvis);
-  return (p) => add(hips(pelvis), mul(sub(p, o), scale));
+  const at = (p: V3) => add(hips(pelvis), mul(sub(p, o), body.scale));
+  if (!d.lever.hands) return at;
+  const { pelvis: p0, torso } = d.posture;
+  const refs = ([0, 1] as const).map((i) => at(shoulderOf(p0, torso, i)));
+  const owns = ([0, 1] as const).map((i) => shoulderOf(at(p0), torso, i, 0, body));
+  const [ref, own] = [mid(refs[0]!, refs[1]!), mid(owns[0]!, owns[1]!)];
+  const r = (body.upperArm + body.forearm) / ((BODY.upperArm + BODY.forearm) * body.scale);
+  // Across, the shoulders map onto the body's own and what lies outside them
+  // goes with the arms, so each handle keeps its reach from its own shoulder.
+  const [w, v] = [Math.abs(refs[0]![0] - ref[0]), Math.abs(owns[0]![0] - own[0])];
+  const across = (x: number) => Math.sign(x) * (Math.min(Math.abs(x), w) * (v / w) + Math.max(Math.abs(x) - w, 0) * r);
+  return (p) => {
+    const q = sub(at(p), ref);
+    return add(own, [across(q[0]), q[1] * r, q[2] * r]);
+  };
 }
 
 /** A point carried by the lever from the start of the range to `angle`: along its track, or turned about its axis. */
@@ -231,7 +250,7 @@ function handsOn(on: NonNullable<Device["handsOn"]>, sk: Skeleton): [V3, V3] {
 const placeAt = (d: Device, body: Body, angle: number, fit?: Fit) => (pose: Pose): Pose => {
   const l = d.lever;
   const toes = l?.toes && (l.track ? l.toes : turn(l.toes, l.axis ?? AXIS, angle));
-  const hands = d.handsOn ? handsOn(d.handsOn, solve(pose, body)) : handlesAt(d, angle, placer(d, body.scale, hipsFor(d, pose, fit)));
+  const hands = d.handsOn ? handsOn(d.handsOn, solve(pose, body)) : handlesAt(d, angle, placer(d, body, hipsFor(d, pose, fit)));
   return { ...pose, ...(toes && { toes: [toes, sideOf(l, true)(toes)] }), ...(hands && { hands }) };
 };
 
@@ -258,7 +277,7 @@ function leverMisfit(sk: Skeleton, pose: Pose, d: Device, angle: number, fit?: F
   const r: number[] = [];
   const l = d.lever;
   if (!l) return r;
-  const at = placer(d, sk.body.scale, hipsFor(d, pose, fit));
+  const at = placer(d, sk.body, hipsFor(d, pose, fit));
   const pivot = at(l.pivot);
   const axis = l.axis ?? AXIS;
   const dir = turn(l.zero ?? DOWN, axis, angle);
@@ -293,7 +312,7 @@ function fitAngle(d: Device, body: Body): number {
   const seed = seedAt(d, body, 0);
   const sk = solve(seed, body);
   const arm = 0.99 * (body.upperArm + body.forearm);
-  const at = placer(d, body.scale, seed.pelvis);
+  const at = placer(d, body, seed.pelvis);
   const ok = (a: number) => handlesAt(d, a, at)!.every((h, i) => Math.hypot(...sub(h, sub(sk.shoulder[i], sk.stretch[i]))) <= arm);
   if (ok(from) || !ok(to)) return from;
   let [bad, good] = [from, to];
@@ -322,7 +341,7 @@ export function fitDevice(device: Device, body: Body = BODY): Fit {
   const sk = solve(pose, body);
   const surfaces = device.surfaces.map((s) => (s.adjust ? { ...s, at: add(s.at, mul(s.normal, dot(sub(siteOf(sk, s.site).at, s.at), s.normal))) } : s));
   const l = device.lever;
-  const pivot = l && placer(device, body.scale, pose.pelvis)(l.pivot);
+  const pivot = l && placer(device, body, pose.pelvis)(l.pivot);
   const reach = (l?.pads ?? []).map((name) => {
     const m = sideOf(l!, name.endsWith("R"));
     const s = siteOf(sk, name);
@@ -403,7 +422,7 @@ function reachable(fit: Fit): [number, number] {
   const { body, pose } = fit;
   const arm = 0.99 * (body.upperArm + body.forearm);
   const leg = 0.97 * (body.thigh + body.shin);
-  const at = placer(d, body.scale, pose.pelvis);
+  const at = placer(d, body, pose.pelvis);
   /** Whether the limbs reach at an angle, measured from a body solved at `p` (its shoulders and hips). */
   const reaches = (a: number, p: Pose) => {
     const sk = solve(p, body);

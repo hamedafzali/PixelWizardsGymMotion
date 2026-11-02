@@ -2,7 +2,7 @@ import type { Motion, Part, Pose, V3 } from "./types.js";
 import type { Body, Segments } from "./body.js";
 import { BODY, frameOf, sideSign, solve, type Frame, type Skeleton } from "./rig.js";
 import { siteOf } from "./sites.js";
-import { add, cross, dot, len, mix, mul, rad, sub } from "./vec.js";
+import { add, comb, cross, dot, len, mix, mul, norm, rad, sub } from "./vec.js";
 import { HOLDS } from "./audit.js";
 
 // Motions authored for the reference figure, played by another body. A
@@ -70,6 +70,8 @@ export function retarget(m: Motion, body: Body, equipment: Part[] = []): Motion 
   // How high each foot is off the floor, flat or up on its toes.
   const above = (sk: Skeleton, i: 0 | 1) => Math.min(sk.ankle[i][1] - BODY.ankle, sk.toe[i][1]);
   const stands = !hang && a[1] === 0 && m.keys[0].pelvis[1] > 0.2 && (shaped ? all.some((p) => [0, 1].some((i) => above(solve(p), i as 0 | 1) < 0.03)) : false);
+  // A standing body's foot that never moves stands on something (a box), floor or not.
+  const still = ([0, 1] as const).map((i) => stands && all.every((p) => len(sub(p.feet[i], m.keys[0].feet[i])) < 0.005));
   // What each key's proportions change: how far each hip moves from its
   // ankle and each hand from its shoulder, and where the hips go.
   const fit = (p: Pose) => {
@@ -89,7 +91,7 @@ export function retarget(m: Motion, body: Body, equipment: Part[] = []): Motion 
     const shoulder = ([0, 1] as const).map((i) => plus(d(sk.pelvis, sk.chest, q("torso")), mul(sk.frame.left, sideSign(i) * s * BODY.shoulderHalf * (q("shoulderHalf") - 1))));
     // Each leg bears on its knee when kneeling, else on its foot as far as the foot is on the floor this moment.
     const kneel = ([0, 1] as const).map((i) => sk.knee[i][1] < 0.1);
-    const down = ([0, 1] as const).map((i) => (kneel[i] || bridge ? 0 : 1 - smoothstep(0.02, 0.06, above(sk, i))));
+    const down = ([0, 1] as const).map((i) => (kneel[i] || bridge ? 0 : still[i] ? 1 : 1 - smoothstep(0.02, 0.06, above(sk, i))));
     // A hand on the floor bears weight there, for a body up on its legs; lying down, it rests beside it.
     const planted = ([0, 1] as const).map((i) => (stands ? 1 - smoothstep(0.06, 0.15, p.hands[i][1]) : 0));
     let move: V3 = [0, 0, 0];
@@ -209,7 +211,38 @@ export function retarget(m: Motion, body: Body, equipment: Part[] = []): Motion 
     };
   };
   if (bridge) heels = pose(m.keys[0]).feet;
-  return { ...m, keys: m.keys.map(pose), ...(m.travel && { travel: m.travel * k }), ...(m.phases && { phases: m.phases.map((ph) => (ph.keys ? { ...ph, keys: ph.keys.map(pose) } : ph)) }) };
+  // A foot that hangs clear of the floor keeps as clear as it was, up to
+  // 4 cm: longer legs turn it up about the knee (a captain's chair folds
+  // them, a leg extension starts a little higher), each the way its shin
+  // leans while it is low.
+  const clear = ([0, 1] as const).map((i) => body.ankle + Math.min(0.04, Math.min(...all.map((p) => p.feet[i][1])) - BODY.ankle) * s);
+  const shaped0 = new Map(all.map((p) => [p, pose(p)]));
+  const shin = (k: Pose, sk: Skeleton, i: 0 | 1) => {
+    const back = norm([-sk.pelvisFrame.fwd[0], 0, -sk.pelvisFrame.fwd[2]]);
+    const r = sub(k.feet[i], sk.knee[i]);
+    return { r, back, down: -r[1], lean: dot(r, back) };
+  };
+  const solved = new Map([...shaped0.values()].map((k) => [k, solve(k, body)]));
+  const way = ([0, 1] as const).map((i) => {
+    let sum = 0;
+    for (const [k, sk] of solved) if (k.feet[i][1] < clear[i]) sum += Math.atan2(shin(k, sk, i).lean, shin(k, sk, i).down) * (clear[i] - k.feet[i][1]);
+    return sum < 0 ? -1 : 1;
+  });
+  const lifted = (p: Pose): Pose => {
+    const k = shaped0.get(p)!;
+    if (floored[0] && floored[1]) return k;
+    const sk = solved.get(k)!;
+    const feet = ([0, 1] as const).map((i): V3 => {
+      if (floored[i] || k.feet[i][1] >= clear[i]) return k.feet[i];
+      const { r, back, down, lean } = shin(k, sk, i);
+      const reach = Math.hypot(down, lean);
+      const turn = way[i] * Math.acos(Math.min(1, (sk.knee[i][1] - clear[i]) / reach));
+      const aside = sub(r, comb([back, lean], [[0, 1, 0], -down]));
+      return add(sk.knee[i], comb([aside, 1], [back, reach * Math.sin(turn)], [[0, 1, 0], -reach * Math.cos(turn)]));
+    });
+    return { ...k, feet: [feet[0]!, feet[1]!] };
+  };
+  return { ...m, keys: m.keys.map(lifted), ...(m.travel && { travel: m.travel * k }), ...(m.phases && { phases: m.phases.map((ph) => (ph.keys ? { ...ph, keys: ph.keys.map(lifted) } : ph)) }) };
 }
 
 const add1 = (v: V3, dy: number): V3 => [v[0], v[1] + dy, v[2]];

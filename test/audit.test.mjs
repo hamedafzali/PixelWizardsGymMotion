@@ -88,6 +88,15 @@ describe("any body", () => {
     }
   });
 
+  it("keeps a foot on a box where it stands on any body", () => {
+    for (const spec of [{ legs: 1.1 }, { legs: 0.9 }, { height: 1.9, legs: 1.06, arms: 0.95 }]) {
+      const body = bodyOf(spec);
+      const { motion } = resolveMotion(MOTIONS["e-stepup"], body);
+      const feet = [0, 0.25, 0.5, 0.75].map((u) => sample(motion, u * cycleLength(motion)).pose.feet[0]);
+      for (const f of feet) assert.ok(Math.hypot(...f.map((v, j) => v - feet[0][j])) < 1e-3, `${JSON.stringify(spec)} ${feet.map((f) => f.map((v) => v.toFixed(3)))}`);
+    }
+  });
+
   it("scales a motion about where the body bears its weight", () => {
     const short = bodyOf({ height: 1.55 });
     const hang = resolveMotion(MOTIONS["e-pullup"]);

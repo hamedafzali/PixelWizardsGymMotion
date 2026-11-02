@@ -272,18 +272,23 @@ function clearArm(shoulder: V3, target: V3, pole: V3, pelvis: V3, f: Frame, pf: 
   // elbow's travel: a graze by the hand, which stays put, is no reason to
   // throw the elbow round, and swinging away from it would snap back the
   // moment it clears.
+  // A point's depth counts cubically for its first few millimetres: the
+  // swing then starts from rest as the arm meets the trunk, where a linear
+  // count would set the elbow moving at once — a jolt at the touch.
+  const m = 0.004 * sc;
+  const soft = (x: number) => (x < m ? (x * x * x) / (3 * m * m) : x - (2 * m) / 3);
   const depthOf = (arm: { joint: V3; end: V3 }) => {
     let d = 0;
     for (const [t, r] of ARM_SAMPLES) {
       const p = t <= 1 ? comb([shoulder, 1 - t], [arm.joint, t]) : comb([arm.joint, 2 - t], [arm.end, t - 1]);
-      d += trunkDepth(p, r * sc, pelvis, f, pf, sc) * (t <= 1 ? t : 2 - t);
+      d += soft(trunkDepth(p, r * sc, pelvis, f, pf, sc)) * (t <= 1 ? t : 2 - t);
     }
     return d;
   };
   const arm = (pole: V3) => twoBone(shoulder, target, body.upperArm, body.forearm, pole, -Infinity, hingeLimit("elbowL"));
   const first = arm(pole);
   const d0 = depthOf(first);
-  if (d0 < 1e-4 * sc) return first;
+  if (d0 <= 0) return first;
   const axis = norm(sub(first.end, shoulder));
   const swing = (deg: number) => arm(rotateAbout(pole, axis, rad(deg)));
   // Swinging costs more the further it goes (0.2 mm of depth per degree at

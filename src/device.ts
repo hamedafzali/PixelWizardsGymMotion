@@ -412,14 +412,22 @@ export function deviceParts(fit: Fit): Part[] {
 /**
  * The part of the range the body can take the lever through: a press ends,
  * and a pulldown starts, where the arms straighten, and a leg press where the
- * legs do, sooner for a short body than the machine's stop.
+ * legs do, sooner for a short body than the machine's stop; and a leg
+ * extension starts where long legs' feet still clear the floor.
  */
 function reachable(fit: Fit): [number, number] {
   const d = fit.device;
   const [from, to] = d.range;
   const rides = fit.holds.filter((h) => h.ride);
-  if (!d.lever?.hands && !rides.length) return [from, to];
+  // Feet the posture holds off the floor (sat on a leg extension) keep clear
+  // of it, so on long legs the lever starts higher, as its stop would be set.
+  const hanging = ([0, 1] as const).filter((i) => d.posture.feet[i][1] - BODY.ankle > 0.04);
+  if (!d.lever?.hands && !rides.length && !hanging.length) return [from, to];
   const { body, pose } = fit;
+  const clear = (p: Pose) => {
+    const sk = solve(p, body);
+    return hanging.every((i) => sk.ankle[i][1] >= body.ankle + 0.04 * body.scale);
+  };
   const arm = 0.99 * (body.upperArm + body.forearm);
   const leg = 0.97 * (body.thigh + body.shin);
   const at = placer(d, body, pose.pelvis);
@@ -453,7 +461,10 @@ function reachable(fit: Fit): [number, number] {
   // First on the fitted body, which is quick; then on the body solved at each
   // end, since the shoulder blades glide and the pelvis rolls as it goes.
   const quick = (a: number) => reaches(a, pose);
-  const solved = (a: number) => reaches(a, poseIn(fit, a));
+  const solved = (a: number) => {
+    const p = poseIn(fit, a);
+    return reaches(a, p) && clear(p);
+  };
   const end = (e: number, other: number) => {
     const q = quick(e) ? e : edge(other, e, quick, 30);
     if (solved(q)) return q === e ? e : edge(q, e, solved, 6);

@@ -78,9 +78,10 @@ function base(posture: Posture, lean = 0): { pelvis: V3; torso: V3; feet: [V3, V
       return {
         pelvis: [0, 0.52, 0],
         torso: [lean, 0, 0],
-        feet: stance(0.12, -0.43, 0.07),
+        // Toes tucked under: the foot stands on its tips behind the knees, the ankle near neutral.
+        feet: stance(0.12, -0.41, 0.175),
         kneePole: pair(() => [0, -0.5, 1]),
-        toes: pair(() => [0, -0.2, -1]),
+        toes: pair(() => [0, -0.92, -0.38]),
       };
     default:
       return { pelvis: [0, UPRIGHT, 0], torso: [lean, 0, 0], feet: stance(0.13), toes: toesOut(8) };
@@ -871,7 +872,9 @@ function trunkFlex(p: Params): Motion {
         };
       }
       case "cable": {
-        const pelvis: V3 = [0, 0.52, lerp(0, -0.08, e)];
+        // The hips swing back about the knees, which stay put on the mat.
+        const z = lerp(0, -0.08, e);
+        const pelvis: V3 = [0, 0.06 + Math.sqrt(0.46 ** 2 - z * z), z];
         const torso: V3 = [lerp(22, 74, e), 0, 0];
         const f = frameOf(torso);
         const chest = chestOf(pelvis, torso);

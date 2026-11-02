@@ -947,13 +947,13 @@
  },
  "e-cablecrunch": {
   "reach": 0,
-  "joints": 24.0085,
-  "balance": 0.1012,
-  "slip": 0.001,
+  "joints": 0,
+  "balance": 0.0988,
+  "slip": 0.0018,
   "floor": 0,
   "collide": 0,
-  "jolt": 0.0468,
-  "joint": "ankleL",
+  "jolt": 0.0475,
+  "joint": "",
   "slipped": "knee0"
  },
  "e-rotary": {

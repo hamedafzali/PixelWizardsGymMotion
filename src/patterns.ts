@@ -975,6 +975,8 @@ function twist(p: Params): Motion {
     return {
       pelvis,
       torso,
+      // The turn is in the spine: the seat stays square on the mat.
+      twist: torso[1],
       head: 15,
       hands: pair((_, s) => local(chest, f, [s * 0.05, -0.15, 0.32])),
       feet: stance(0.1, 0.5, 0.22),

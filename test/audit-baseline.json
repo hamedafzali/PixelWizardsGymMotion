@@ -1014,8 +1014,8 @@
  "e-russiantwist": {
   "reach": 0,
   "joints": 0,
-  "balance": 0.0128,
-  "slip": 0.11,
+  "balance": 0,
+  "slip": 0.0006,
   "floor": 0,
   "collide": 0,
   "jolt": 0.055,

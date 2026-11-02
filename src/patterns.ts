@@ -1221,8 +1221,9 @@ function burpee(): Motion {
 }
 
 function thruster(p: Params): Motion {
-  const stand = base("standing", -2);
-  const rack = (pelvis: V3, torso: V3) => pair((_, s) => local(chestOf(pelvis, torso), frameOf(torso), [s * 0.27, 0.07, 0.11]));
+  // Feet set for the squat from the start: they don't shuffle between reps.
+  const stand = { ...base("standing", -2), feet: stance(0.15), toes: toesOut(14) };
+  const rack = (pelvis: V3, torso: V3) => pair((_, s) => local(chestOf(pelvis, torso), frameOf(torso), [s * 0.27, 0.07, 0.13]));
   const overhead: Pose = {
     ...stand,
     hands: pair((_, s) => local(chestOf(stand.pelvis, stand.torso), frameOf(stand.torso), [s * 0.2, 0.58, 0.03])),

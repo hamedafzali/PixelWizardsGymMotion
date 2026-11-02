@@ -142,6 +142,8 @@ function along(keys: Pose[], u: number, cyclic: boolean): Pose {
   const blended = blendPoses(ps, ws);
   const pose: Pose = {
     ...blended,
+    // Hips that stay put from one key to the next stay put between them too, rather than bowing up past standing.
+    pelvis: planted(ps.map((p): Pair => [p.pelvis, p.pelvis]), ws)[0],
     hands: planted(ps.map((p) => p.hands), ws),
     feet: planted(ps.map((p) => p.feet), ws),
     toes: blended.toes && planted(ps.map(toesOf), ws),

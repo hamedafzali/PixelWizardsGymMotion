@@ -995,6 +995,8 @@ function woodchop(p: Params): Motion {
     return {
       pelvis,
       torso,
+      // The hips turn half as far as the chest; the spine takes the rest.
+      twist: torso[1] / 2,
       hands: pair((_, s) => add(h, [s * 0.035, 0, 0])),
       feet: stance(0.22, 0),
       toes: toesOut(10),

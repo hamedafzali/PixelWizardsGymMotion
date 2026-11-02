@@ -221,7 +221,8 @@ export function auditMotion(m: Motion, equipment: Part[] = [], opts: { rate?: nu
 }
 
 /** Points that rest on the floor (or a step) this frame: feet, hands, knees, the pelvis lying down. */
-type Contact = { key: string; at: V3 }[];
+/** `rolls`: a contact that rolls along the body (the back curling off the floor), so its moving is no slip. */
+type Contact = { key: string; at: V3; rolls?: boolean }[];
 
 /** The heel of a foot, on the sole: under the ankle when the foot is flat, off the floor when it stands on its toes. */
 function heelOf(sk: Skeleton, i: 0 | 1): V3 {
@@ -243,7 +244,8 @@ function floorContacts(sks: Skeleton[], held: boolean): Contact[] {
   const downOf = (at: (sk: Skeleton, i: 0 | 1) => number, near: number) => {
     const low = [0, 1].map((i) => Math.min(...sks.map((sk) => at(sk, i as 0 | 1))));
     const ground = Math.min(...low);
-    return (sk: Skeleton, i: 0 | 1) => (held ? at(sk, i) < near : low[i] < ground + 0.5 && at(sk, i) < low[i] + near);
+    // Lying on the floor, the feet can only stand on the floor too: legs held up in the air don't.
+    return (sk: Skeleton, i: 0 | 1) => (held || sk.pelvis[1] < 0.2 ? at(sk, i) < near : low[i] < ground + 0.5 && at(sk, i) < low[i] + near);
   };
   // A heel bears weight only under a foot about flat: one pointing more than 30° down stands on its toes.
   const flat = (sk: Skeleton, i: 0 | 1) => sk.ankle[i][1] - sk.toe[i][1] < 0.5 * sk.body.foot;
@@ -261,14 +263,22 @@ function floorContacts(sks: Skeleton[], held: boolean): Contact[] {
       if (sk.knee[i][1] < KNEE_FLOOR * body.scale + 0.02) c.push({ key: `knee${i}`, at: sk.knee[i] });
     }
     // Lying or sitting on the floor: the seat, the lower back and the shoulder
-    // blades are patches, not points.
-    const patch = (key: string, at: V3, w: number, d: number) => {
-      for (const [x, z] of [[-w, -d], [w, -d], [-w, d], [w, d]]) c.push({ key: `${key}${x}${z}`, at: local(at, sk.pelvisFrame, [x, 0, z]) });
+    // blades are patches, not points. They lie flat on the floor, across the
+    // body and along it, however the frame above them tilts.
+    const patch = (key: string, at: V3, f: typeof sk.frame, w: number, d: number, rolls = false) => {
+      const across = norm([f.left[0], 0, f.left[2]]);
+      const along: V3 = [across[2], 0, -across[0]];
+      for (const [x, z] of [[-w, -d], [w, -d], [-w, d], [w, d]]) c.push({ key: `${key}${x}${z}`, at: [at[0] + across[0] * x + along[0] * z, at[1], at[2] + across[2] * x + along[2] * z], rolls });
     };
-    if (sk.pelvis[1] < 0.2) patch("pelvis", sk.pelvis, 0.08, 0.06);
-    const back = mix(sk.pelvis, sk.chest, 0.45);
-    if (back[1] < 0.2) c.push({ key: "back", at: back });
-    if (sk.chest[1] < 0.22) patch("chest", sk.chest, 0.12, 0.05);
+    if (sk.pelvis[1] < 0.2) patch("pelvis", sk.pelvis, sk.pelvisFrame, 0.08, 0.06);
+    // The lower back stays down as far up the trunk as it is near the floor,
+    // and rolls off it as the trunk curls; a trunk sat up steeper than 35° is off it.
+    const rise = sk.chest[1] - sk.pelvis[1];
+    const flatish = rise < 0.7 * Math.hypot(sk.chest[0] - sk.pelvis[0], sk.chest[2] - sk.pelvis[2]);
+    const t = rise > 1e-6 ? Math.min(0.45, (0.2 - sk.pelvis[1]) / rise) : 0.45;
+    if (flatish && t > 0.15) c.push({ key: "back", at: mix(sk.pelvis, sk.chest, t), rolls: true });
+    // The shoulder blades roll on the floor as the chest curls up or the hips bridge.
+    if (sk.chest[1] < 0.22) patch("chest", sk.chest, sk.frame, 0.12, 0.05, true);
     return c;
   });
 }
@@ -299,6 +309,7 @@ function slip(contacts: Contact[], brief: number): [number, string] {
     const now = new Set(c.map((p) => p.key));
     for (const key of [...since.keys()]) if (!now.has(key)) end(key, k);
     for (const p of c) {
+      if (p.rolls) continue;
       const s = since.get(p.key);
       if (!s) since.set(p.key, { at: p.at, k, most: 0 });
       else s.most = Math.max(s.most, Math.hypot(p.at[0] - s.at[0], p.at[2] - s.at[2]));

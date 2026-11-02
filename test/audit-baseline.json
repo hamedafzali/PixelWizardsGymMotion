@@ -256,12 +256,12 @@
   "reach": 0,
   "joints": 0,
   "balance": 0,
-  "slip": 0.0234,
+  "slip": 0.0044,
   "floor": 0,
   "collide": 0,
   "jolt": 0.0183,
   "joint": "",
-  "slipped": "chest0.120.05"
+  "slipped": "pelvis0.080.06"
  },
  "e-chestpress": {
   "reach": 0,
@@ -586,12 +586,12 @@
   "reach": 0,
   "joints": 0,
   "balance": 0,
-  "slip": 0.0461,
+  "slip": 0,
   "floor": 0,
   "collide": 0,
   "jolt": 0.0426,
   "joint": "",
-  "slipped": "foot01"
+  "slipped": "foot00"
  },
  "e-hyperext": {
   "reach": 0.0062,
@@ -976,18 +976,18 @@
   "collide": 0,
   "jolt": 0.9459,
   "joint": "",
-  "slipped": "foot11"
+  "slipped": "foot01"
  },
  "e-crunch": {
   "reach": 0,
   "joints": 0,
-  "balance": 0.1102,
-  "slip": 0.0188,
+  "balance": 0,
+  "slip": 0.0006,
   "floor": 0,
   "collide": 0,
   "jolt": 0.0295,
   "joint": "",
-  "slipped": "back"
+  "slipped": "pelvis0.08-0.06"
  },
  "e-legraise": {
   "reach": 0.0039,
@@ -1015,12 +1015,12 @@
   "reach": 0,
   "joints": 0,
   "balance": 0,
-  "slip": 0.0006,
+  "slip": 0.0005,
   "floor": 0,
   "collide": 0,
   "jolt": 0.055,
   "joint": "",
-  "slipped": "pelvis0.08-0.06"
+  "slipped": "pelvis-0.08-0.06"
  },
  "e-plank": {
   "reach": 0.0007,
@@ -1048,12 +1048,12 @@
   "reach": 0,
   "joints": 0,
   "balance": 0,
-  "slip": 0.0067,
+  "slip": 0.0006,
   "floor": 0,
   "collide": 0,
   "jolt": 0.0003,
   "joint": "",
-  "slipped": "foot01"
+  "slipped": "pelvis0.08-0.06"
  },
  "e-deadhang": {
   "reach": 0,
@@ -1070,12 +1070,12 @@
   "reach": 0,
   "joints": 0,
   "balance": 0,
-  "slip": 0.0379,
+  "slip": 0.0006,
   "floor": 0,
   "collide": 0,
   "jolt": 0.0223,
   "joint": "",
-  "slipped": "foot10"
+  "slipped": "pelvis0.08-0.06"
  },
  "e-mountain": {
   "reach": 0.0024,

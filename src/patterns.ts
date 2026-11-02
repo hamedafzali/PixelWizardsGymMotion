@@ -855,6 +855,8 @@ function trunkFlex(p: Params): Motion {
           elbowPole: pair((_, s) => pole(f, s, 0.3, 0, 1)),
           feet: stance(0.13, 0.44),
           kneePole: pair(() => [0, 1, 0.2]),
+          // Knees up, the feet stand flat rather than following the shins up onto the heels.
+          toes: pair(() => [0, 0, 1]),
         };
       }
       case "machine": {
@@ -904,6 +906,9 @@ function trunkFlex(p: Params): Motion {
           hands: crossed(chestOf(pelvis, torso), f),
           elbowPole: crossedElbows(f),
           feet: seatedFeet(pelvis),
+          // The legs stay put while the trunk rocks, so the knees and toes mustn't follow the hips' tilt.
+          kneePole: pair(() => [0, 0.3, 1]),
+          toes: pair(() => [0, -0.2, 1]),
         };
       }
       default: {

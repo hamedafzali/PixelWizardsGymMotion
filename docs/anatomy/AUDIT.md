@@ -266,8 +266,11 @@ Proposed budgets for the new body:
 - under 150k vertices drawn in total;
 - per-frame deformation under 3 ms CPU for muscles and skin correctives together, measured on the curl, squat and press.
 
-## 8. Decisions needed
+## 8. Decisions (taken 2026-11-07)
 
-1. **Skin approach:** a fitted template (recommended; MakeHuman CC0 assets would be bundled, a few MB) or an improved voxel envelope.
-2. **BodyParts3D / Z-Anatomy:** reference only (recommended), or ship meshes as a separate CC-BY-SA data package.
-3. **Performance budgets** in §7, including whether phones are a target.
+1. **Skin:** a fitted template, using MakeHuman hm08 topology, verified CC0, fitted to our own anatomy with vertex correspondence kept.
+2. **Reference data:** reference only; no third-party meshes are redistributed; there is a source registry for every number.
+3. **Performance:** desktop and mobile, with high, medium and low tiers. The §7 budgets are initial desktop objectives, and mobile is benchmarked first.
+4. **Added requirements:** genuine per-muscle architecture, with particular care for the deltoid, pectoralis major, latissimus and quadriceps; an explicit landmark system; and anatomy, hypertrophy, adiposity, skin and deformation as separate systems.
+
+These decisions supersede §5–6. The architecture that follows from them is in [DESIGN.md](DESIGN.md).

@@ -6,6 +6,7 @@
 //   node scripts/portraits.mjs --label after --compare before
 //   node scripts/portraits.mjs --label wip --only head
 //   node scripts/portraits.mjs --label tall --body height=1.95,legs=1.08   # another body (bodyOf)
+//   node scripts/portraits.mjs --label bones --page anatomy [--pose bind] [--layers skeleton]   # the anatomy layers alone
 
 import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -23,6 +24,9 @@ const label = flag("--label") ?? "portrait";
 const compare = flag("--compare");
 const only = flag("--only");
 const body = flag("--body");
+const pose = flag("--pose");
+const layers = flag("--layers");
+const anatomy = flag("--page") === "anatomy";
 const out = `${root}snapshots/${label}`;
 const { chromium } = await import(process.env.PLAYWRIGHT ?? "playwright");
 
@@ -42,7 +46,24 @@ const ALL = [
   ["body-34", "body", 40],
   ["body-side", "body", 90],
 ];
-const SHOTS = only ? ALL.filter(([, what]) => what === only) : ALL;
+const ANATOMY = [
+  ["body-front", "body", 0],
+  ["body-side", "body", 90],
+  ["body-back", "body", 180],
+  ["body-34", "body", 35],
+  ["torso-front", "torso", 0],
+  ["torso-side", "torso", 90],
+  ["torso-back", "torso", 180],
+  ["pelvis-front", "pelvis", 0],
+  ["pelvis-side", "pelvis", 90],
+  ["head-front", "head", 0],
+  ["head-side", "head", 90],
+  ["arm-front", "arm", 0],
+  ["knee-side", "knee", 90],
+  ["foot-side", "foot", 90],
+  ["foot-top", "foot", 20],
+];
+const SHOTS = (anatomy ? ANATOMY : ALL).filter(([, what]) => !only || what === only);
 
 const port = await new Promise((ok) => {
   const s = createServer().listen(0, () => {
@@ -59,7 +80,8 @@ const browser = await chromium.launch({ args: ["--use-angle=metal", "--enable-gp
 try {
   const page = await browser.newPage({ viewport: { width: 640, height: 640 } });
   page.on("pageerror", (e) => console.error(`\n${e.message}`));
-  await page.goto(`http://localhost:${port}/examples/portrait.html${body ? `?body=${encodeURIComponent(body)}` : ""}`);
+  const query = new URLSearchParams(Object.entries({ body, pose, layers }).filter(([, v]) => v));
+  await page.goto(`http://localhost:${port}/examples/${anatomy ? "anatomy" : "portrait"}.html?${query}`);
   await page.evaluate(() => window.ready);
   await mkdir(out, { recursive: true });
   for (const [file, what, yaw] of SHOTS) {

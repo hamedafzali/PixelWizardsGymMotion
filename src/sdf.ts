@@ -1,4 +1,4 @@
-import type { V3 } from "../types.js";
+import type { V3 } from "./types.js";
 
 // A small signed-distance modeller: ellipsoids, round cones and rounded boxes
 // joined with smooth unions, turned into a mesh with sparse naive surface
@@ -39,10 +39,20 @@ export interface RoundBox extends Base {
   round: number;
 }
 
-export type Prim = Ellipsoid | RoundCone | RoundBox;
+/** Triangle thickened to `t` (per corner) on each side: a piece of a sheet of bone or muscle. */
+export interface Slab extends Base {
+  kind: 3;
+  a: V3;
+  b: V3;
+  c: V3;
+  t: V3;
+}
+
+export type Prim = Ellipsoid | RoundCone | RoundBox | Slab;
 
 /** Distance from `p` to one shape (approximate for ellipsoids). */
 export function primDist(s: Prim, x: number, y: number, z: number): number {
+  if (s.kind === 3) return slabDist(s, x, y, z);
   if (s.kind === 1) {
     // Inigo Quilez's round cone.
     const bx = s.b[0] - s.a[0];
@@ -96,6 +106,36 @@ export function primDist(s: Prim, x: number, y: number, z: number): number {
   return out + Math.min(Math.max(qx, qy, qz), 0) - s.round;
 }
 
+/** Distance to a thickened triangle, its thickness blended across it from the corners. */
+function slabDist(s: Slab, x: number, y: number, z: number): number {
+  // Written out in scalars: this is the meshers' innermost call.
+  const { a, b, c, t } = s;
+  const abx = b[0] - a[0], aby = b[1] - a[1], abz = b[2] - a[2];
+  const acx = c[0] - a[0], acy = c[1] - a[1], acz = c[2] - a[2];
+  const apx = x - a[0], apy = y - a[1], apz = z - a[2];
+  const nx = aby * acz - abz * acy, ny = abz * acx - abx * acz, nz = abx * acy - aby * acx;
+  const nn = nx * nx + ny * ny + nz * nz;
+  // Barycentric weights of the point's projection onto the plane.
+  const wc = ((aby * apz - abz * apy) * nx + (abz * apx - abx * apz) * ny + (abx * apy - aby * apx) * nz) / nn;
+  const wb = ((apy * acz - apz * acy) * nx + (apz * acx - apx * acz) * ny + (apx * acy - apy * acx) * nz) / nn;
+  const wa = 1 - wb - wc;
+  if (wa >= 0 && wb >= 0 && wc >= 0) {
+    const h = (apx * nx + apy * ny + apz * nz) / Math.sqrt(nn);
+    return Math.abs(h) - (wa * t[0] + wb * t[1] + wc * t[2]);
+  }
+  // Outside: the nearest of the three edges, its thickness blended along it.
+  return Math.min(edgeDist(a, b, t[0], t[1], x, y, z), edgeDist(b, c, t[1], t[2], x, y, z), edgeDist(c, a, t[2], t[0], x, y, z));
+}
+
+/** Distance to the segment p–q thickened from `tp` to `tq`. */
+function edgeDist(p: V3, q: V3, tp: number, tq: number, x: number, y: number, z: number): number {
+  const ex = q[0] - p[0], ey = q[1] - p[1], ez = q[2] - p[2];
+  const px = x - p[0], py = y - p[1], pz = z - p[2];
+  const u = Math.min(1, Math.max(0, (px * ex + py * ey + pz * ez) / (ex * ex + ey * ey + ez * ez)));
+  const dx = px - ex * u, dy = py - ey * u, dz = pz - ez * u;
+  return Math.sqrt(dx * dx + dy * dy + dz * dz) - (tp + (tq - tp) * u);
+}
+
 /**
  * A lower bound on the distance to `s`, for deciding which shapes can be
  * skipped. The ellipsoid estimate above can overshoot on flat ellipsoids, and
@@ -133,7 +173,15 @@ export function field(prims: readonly Prim[], list: readonly number[], x: number
 }
 
 /** Conservative axis-aligned bounds of one shape. */
-function bounds(s: Prim): [V3, V3] {
+export function bounds(s: Prim): [V3, V3] {
+  if (s.kind === 3) {
+    const r = Math.max(...s.t);
+    const pts = [s.a, s.b, s.c];
+    return [
+      [0, 1, 2].map((i) => Math.min(...pts.map((p) => p[i])) - r) as V3,
+      [0, 1, 2].map((i) => Math.max(...pts.map((p) => p[i])) + r) as V3,
+    ];
+  }
   if (s.kind === 1) {
     const r = Math.max(s.ra, s.rb);
     return [
@@ -166,9 +214,24 @@ const BLOCK = 6;
 export function meshField(prims: readonly Prim[], h: number): SurfaceMesh {
   const lo: V3 = [Infinity, Infinity, Infinity];
   const hi: V3 = [-Infinity, -Infinity, -Infinity];
-  const reach = prims.map((s) => {
-    const [a, b] = bounds(s);
-    const pad = s.k + 2 * h;
+  const box = prims.map(bounds);
+  // A shape's reach is its own blend or the widest blend of any later shape
+  // near it: smooth unions don't commute, so a later wide blend still feels
+  // an earlier shape out past that shape's own radius, and two blocks that
+  // disagree about including it crack along their seam.
+  const kk = prims.map((s) => s.k);
+  for (let j = prims.length - 1; j > 0; j--) {
+    const [a, b] = box[j];
+    const k = prims[j].k;
+    for (let i = 0; i < j; i++) {
+      if (kk[i] >= k) continue;
+      const [c, d] = box[i];
+      if (c[0] < b[0] + k && d[0] > a[0] - k && c[1] < b[1] + k && d[1] > a[1] - k && c[2] < b[2] + k && d[2] > a[2] - k) kk[i] = k;
+    }
+  }
+  const reach = prims.map((s, i) => {
+    const [a, b] = box[i];
+    const pad = kk[i] + 2 * h;
     if (!s.sub)
       for (let i = 0; i < 3; i++) {
         lo[i] = Math.min(lo[i], a[i]);
@@ -205,6 +268,7 @@ export function meshField(prims: readonly Prim[], h: number): SurfaceMesh {
   const pos: number[] = [];
   const vBlock: number[] = [];
   const active: { id: number; b: [number, number, number]; vals: Float32Array; list: number[] }[] = [];
+  const shared = new Map<number, number>();
 
   // Pass 1: one vertex per cell that the surface crosses.
   const cornerOff = [0, 1, S, S + 1, S * S, S * S + 1, S * S + S, S * S + S + 1];
@@ -229,14 +293,26 @@ export function meshField(prims: readonly Prim[], h: number): SurfaceMesh {
     const list = all.filter((i) => {
       const s = prims[i];
       const di = primBound(s, cx, cy, cz) - R;
-      return s.sub ? di < s.k + Math.abs(dc) + R : di < dc + R + s.k;
+      return s.sub ? di < kk[i] + Math.abs(dc) + R : di < dc + R + kk[i];
     });
     lists.set(id, list);
 
     const vals = new Float32Array(S * S * S);
     for (let k = 0; k < S; k++)
       for (let j = 0; j < S; j++)
-        for (let i = 0; i < S; i++) vals[i + S * (j + S * k)] = field(prims, list, x0 + i * h, y0 + j * h, z0 + k * h);
+        for (let i = 0; i < S; i++) {
+          const x = x0 + i * h;
+          const y = y0 + j * h;
+          const z = z0 + k * h;
+          // Corners on a block's faces are shared with its neighbours: compute them once, so both sides agree.
+          if (i && j && k && i < BLOCK && j < BLOCK && k < BLOCK) vals[i + S * (j + S * k)] = field(prims, list, x, y, z);
+          else {
+            const key = bx * BLOCK + i + (n[0] + BLOCK) * (by * BLOCK + j + (n[1] + BLOCK) * (bz * BLOCK + k));
+            let v = shared.get(key);
+            if (v === undefined) shared.set(key, (v = field(prims, list, x, y, z)));
+            vals[i + S * (j + S * k)] = v;
+          }
+        }
     active.push({ id, b: [bx, by, bz], vals, list });
 
     for (let k = 0; k < BLOCK; k++)
@@ -320,6 +396,57 @@ export function meshField(prims: readonly Prim[], h: number): SurfaceMesh {
     index: new Uint32Array(index),
     near: (v) => lists.get(vBlock[v])!,
   };
+}
+
+/**
+ * How open the surface is around each vertex of `mesh`, 0 (shut in) to 1: the
+ * shapes' distance sampled at a few steps out along the normal, out to `reach` metres,
+ * falls short of the step where other surface is close. Darkens sockets,
+ * grooves and the insides of joints the way ambient light would.
+ */
+export function occlusion(prims: readonly Prim[], mesh: SurfaceMesh, reach = 0.02): Float32Array {
+  const { position: p, normal: n } = mesh;
+  const out = new Float32Array(p.length / 3);
+  const STEPS = 5;
+  // The mesher's per-block lists only cover shapes that touch the block; the
+  // samples reach further, so widen each block's list by `reach`.
+  const box = new Map<readonly number[], { lo: V3; hi: V3; list?: number[] }>();
+  for (let v = 0; v < out.length; v++) {
+    const own = mesh.near(v);
+    let b = box.get(own);
+    if (!b) box.set(own, (b = { lo: [Infinity, Infinity, Infinity], hi: [-Infinity, -Infinity, -Infinity] }));
+    for (let i = 0; i < 3; i++) {
+      b.lo[i] = Math.min(b.lo[i], p[v * 3 + i]);
+      b.hi[i] = Math.max(b.hi[i], p[v * 3 + i]);
+    }
+  }
+  const widen = (v: number): number[] => {
+    const b = box.get(mesh.near(v))!;
+    if (!b.list) {
+      const [x, y, z] = [0, 1, 2].map((i) => (b.lo[i] + b.hi[i]) / 2);
+      const R = Math.hypot(b.hi[0] - b.lo[0], b.hi[1] - b.lo[1], b.hi[2] - b.lo[2]) / 2 + reach;
+      b.list = prims.flatMap((s, i) => (primBound(s, x, y, z) < R + s.k ? [i] : []));
+    }
+    return b.list;
+  };
+  for (let v = 0; v < out.length; v++) {
+    const list = widen(v);
+    let shut = 0;
+    let w = 1;
+    let total = 0;
+    for (let s = 1; s <= STEPS; s++) {
+      const t = (reach * s) / STEPS;
+      const [x, y, z] = [p[v * 3] + n[v * 3] * t, p[v * 3 + 1] + n[v * 3 + 1] * t, p[v * 3 + 2] + n[v * 3 + 2] * t];
+      // The hard union: inside a wide smooth blend the blended field reads short of the true distance and would shade open surface.
+      let d = 1e9;
+      for (const i of list) d = prims[i].sub ? Math.max(d, -primDist(prims[i], x, y, z)) : Math.min(d, primDist(prims[i], x, y, z));
+      shut += (w * Math.max(0, t - d)) / t;
+      total += w;
+      w *= 0.7;
+    }
+    out[v] = 1 - Math.min(1, shut / total);
+  }
+  return out;
 }
 
 /**

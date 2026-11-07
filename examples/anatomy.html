@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gym Motion anatomy</title>
+<script type="importmap">
+{ "imports": {
+  "three": "/node_modules/three/build/three.module.js",
+  "three/examples/jsm/": "/node_modules/three/examples/jsm/"
+} }
+</script>
+<style>
+  :root { --bg: #0A1119; --panel: #111A25; --ink: #E8EDF5; --muted: #8A97AB; --accent: #C3E201; }
+  * { box-sizing: border-box; }
+  html, body, #stage { margin: 0; width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
+  body { color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
+  #panel { position: absolute; top: 12px; left: 12px; width: 260px; max-height: calc(100% - 24px); overflow: auto; padding: 14px; border-radius: 16px; background: #111A25e6; display: grid; gap: 10px; }
+  #panel h1 { font-size: 17px; margin: 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  select, button { background: var(--bg); color: var(--ink); border: 1px solid #243042; border-radius: 999px; padding: 6px 12px; font: inherit; min-height: 34px; }
+  select { width: 100%; }
+  button[aria-pressed="true"] { background: var(--accent); color: #0A1119; border-color: var(--accent); }
+  label { color: var(--muted); display: grid; grid-template-columns: 70px 1fr 40px; gap: 6px; align-items: center; }
+  label.check { display: flex; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  output { color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+  #status { color: var(--muted); margin: 0; min-height: 1.4em; }
+  #hover { position: absolute; padding: 4px 10px; border-radius: 999px; background: #0A1119d9; color: var(--accent); pointer-events: none; font-size: 13px; }
+  .shooting #panel, .shooting #hover { display: none; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<aside id="panel">
+  <h1>Anatomy</h1>
+  <select id="motion" aria-label="Pose"></select>
+  <div class="row">
+    <button id="play" aria-pressed="false">Play</button>
+    <input id="time" type="range" min="0" max="1" step="0.001" value="0" aria-label="Through the rep" style="flex:1" />
+  </div>
+  <label>Height <input id="height" type="range" min="1.5" max="2.0" step="0.01" /><output></output></label>
+  <label>Arms <input id="arms" type="range" min="0.9" max="1.2" step="0.01" /><output></output></label>
+  <label>Legs <input id="legs" type="range" min="0.9" max="1.1" step="0.01" /><output></output></label>
+  <label>Shoulders <input id="shoulders" type="range" min="0.85" max="1.15" step="0.01" /><output></output></label>
+  <label>Hips <input id="hips" type="range" min="0.85" max="1.15" step="0.01" /><output></output></label>
+  <div class="row">
+    <label class="check"><input id="skeletonOn" type="checkbox" checked /> Bones</label>
+    <label class="check"><input id="musclesOn" type="checkbox" checked /> Muscles</label>
+    <label class="check"><input id="skinOn" type="checkbox" /> Skin</label>
+  </div>
+  <label>Fat <input id="fat" type="range" min="0.3" max="2.5" step="0.05" value="1" /><output></output></label>
+  <label class="check"><input id="female" type="checkbox" /> A woman's fat pattern</label>
+  <div class="row">
+    <label class="check"><input id="marks" type="checkbox" checked /> Landmarks</label>
+    <label class="check"><input id="guides" type="checkbox" checked /> Head heights</label>
+  </div>
+  <div class="row" id="views">
+    <button data-yaw="0">Front</button><button data-yaw="35">3/4</button><button data-yaw="90">Side</button><button data-yaw="180">Back</button>
+  </div>
+  <select id="region" aria-label="Frame">
+    <option value="body">Whole body</option><option value="torso">Torso</option><option value="pelvis">Pelvis</option>
+    <option value="head">Head</option><option value="arm">Arm</option><option value="hand">Hand</option><option value="knee">Knee</option><option value="foot">Foot</option>
+  </select>
+  <p id="status"></p>
+</aside>
+<p id="hover" hidden></p>
+<script type="module">
+  // The body's anatomy layers on their own: drag to orbit, scroll to zoom,
+  // hover a red dot for its landmark or a muscle for its name. Each bone is
+  // meshed once for the body and then moved rigidly with its rig bone; each
+  // muscle is meshed once and skinned to the bones it hangs from, so motions
+  // play in real time; changing the body re-meshes.
+  //
+  // scripts/portraits.mjs drives it too: `await shot(region, yaw)` frames a
+  // region with the orthographic camera (heights read true) and hides the panel.
+  //
+  //   ?body=height=1.6,arms=1.1   another body (bodyOf)
+  //   ?pose=bind                  the A-pose the skin is modelled in
+  //   ?id=e-squat                 an exercise, at the start of its rep
+  //   ?layers=skeleton            the layers shown (skeleton,muscles,skin)
+  //   ?fat=1.5&female=1           more fat than average, laid on as a woman's
+  //   ?marks=0                    hide the landmarks
+  import { bodyOf, cycleLength, DEVICE, EXERCISE_IDS, FAT, landmarksOf, layerOf, MOTIONS, resolveMotion, sample, solve } from "../dist/index.js";
+  import { bindPose, boneFrames } from "../dist/frames.js";
+  import * as THREE from "three";
+  import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+
+  const $ = (id) => document.getElementById(id);
+  const q = new URLSearchParams(location.search);
+  const spec = Object.fromEntries((q.get("body") ?? "").split(",").filter(Boolean).map((kv) => [kv.split("=")[0], Number(kv.split("=")[1])]));
+  const DEFAULTS = { height: bodyOf({}).height, arms: 1, legs: 1, shoulders: 1, hips: 1 };
+  const SLIDERS = Object.keys(DEFAULTS);
+  for (const k of SLIDERS) $(k).value = spec[k] ?? DEFAULTS[k];
+
+  const nice = (id) => id.replace(/^e-/, "").replace(/-/g, " ");
+  $("motion").innerHTML = `<option value="bind">Bind pose (A-pose)</option>` + EXERCISE_IDS.map((id) => `<option value="${id}">${nice(id)}${DEVICE[id] ? ` — ${DEVICE[id]}` : ""}</option>`).join("");
+  $("motion").value = q.get("pose") === "bind" ? "bind" : q.get("id") && MOTIONS[q.get("id")] ? q.get("id") : "e-curl";
+  $("marks").checked = q.get("marks") !== "0";
+  const shown = (q.get("layers") ?? "skeleton,muscles").split(",");
+  for (const name of ["skeleton", "muscles", "skin"]) $(`${name}On`).checked = shown.includes(name);
+  $("fat").value = q.get("fat") ?? 1;
+  $("female").checked = q.get("female") === "1";
+
+  // ── Scene ──
+  const stage = $("stage");
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(devicePixelRatio);
+  stage.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a1119);
+  scene.add(new THREE.HemisphereLight(0xdfe8f5, 0x2a2420, 1.4));
+  const key = new THREE.DirectionalLight(0xffffff, 2.2);
+  const fill = new THREE.DirectionalLight(0xbfd0ff, 0.7);
+  scene.add(key, fill);
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -10, 10);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  let half = 1;
+  function resize() {
+    const w = stage.clientWidth;
+    const h = stage.clientHeight;
+    renderer.setSize(w, h);
+    const a = w / h;
+    Object.assign(camera, { left: -half * a, right: half * a, top: half, bottom: -half });
+    camera.updateProjectionMatrix();
+  }
+  addEventListener("resize", resize);
+
+  // The tissues' colours are set in anatomy-worker.js.
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0 });
+  // Muscle shows its grain: fascicles a few millimetres across, streaked along the way its fibres run
+  // (fibresOf), in the pose it was meshed in so the grain stays put as it moves; a little relief, a little sheen.
+  // Where it turns to tendon (sinewOf) it is pearly, glossier and finely striated.
+  const fleshMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.48, metalness: 0 });
+  fleshMaterial.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nattribute vec3 fibre;\nattribute vec3 rest;\nattribute float sinew;\nvarying vec3 vRest;\nvarying vec3 vFibre;\nvarying float vSinew;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRest = rest;\nvFibre = fibre;\nvSinew = sinew;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+        varying vec3 vRest;
+        varying vec3 vFibre;
+        varying float vSinew;
+        float hash3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+        float noise3(vec3 p) {
+          vec3 i = floor(p), f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(mix(hash3(i), hash3(i + vec3(1, 0, 0)), f.x), mix(hash3(i + vec3(0, 1, 0)), hash3(i + vec3(1, 1, 0)), f.x), f.y),
+                     mix(mix(hash3(i + vec3(0, 0, 1)), hash3(i + vec3(1, 0, 1)), f.x), mix(hash3(i + vec3(0, 1, 1)), hash3(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+        }`,
+      )
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+        vec3 along = normalize(vFibre + vec3(1e-5));
+        vec3 q = vRest - dot(vRest, along) * along * 0.94; // stretched along the fibres
+        float grain = mix(0.55 * noise3(q * 220.0) + 0.45 * noise3(q * 80.0), noise3(q * 700.0), vSinew);
+        diffuseColor.rgb *= mix(0.8 + 0.38 * grain, 0.93 + 0.12 * grain, vSinew);`,
+      )
+      .replace(
+        "#include <normal_fragment_maps>",
+        `#include <normal_fragment_maps>
+        {
+          // Bump from the grain (as three's bump map does it), the fascicles ~0.5 mm proud.
+          vec3 dx = dFdx(-vViewPosition), dy = dFdy(-vViewPosition);
+          float h = grain * mix(0.0003, 0.00008, vSinew);
+          vec3 r1 = cross(dy, normal), r2 = cross(normal, dx);
+          float det = dot(dx, r1);
+          normal = normalize(abs(det) * normal - sign(det) * (dFdx(h) * r1 + dFdy(h) * r2));
+        }`,
+      )
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.3, vSinew);");
+  };
+  // Skin: warm, a little glossy, and lit through at the edges as light scatters in it.
+  const skinMaterial = new THREE.MeshPhysicalMaterial({ color: 0xc98f74, roughness: 0.52, metalness: 0, sheen: 0.35, sheenColor: 0xff9a7a, sheenRoughness: 0.6 });
+  const skeleton = new THREE.Group();
+  const muscles = new THREE.Group();
+  const skinned = new THREE.Group();
+  scene.add(skeleton, muscles, skinned);
+  const rig = new THREE.Group();
+  scene.add(rig);
+  let skin = null; // the muscles' skeleton: bound in the pose they were meshed in
+  let skinBind = null; // the skin's: the same bones, bound in the bind pose
+  const guides = new THREE.Group();
+  scene.add(guides);
+  const marks = new THREE.Group();
+  scene.add(marks);
+  const dot = new THREE.SphereGeometry(0.006, 12, 8);
+  const red = new THREE.MeshBasicMaterial({ color: 0xff5a4a, depthTest: false });
+
+  // ── State ──
+  let body;
+  let motion = null;
+  let cycle = 1;
+  let time = 0;
+  let sk;
+  let lm;
+  let bones = []; // { mesh, inv: the bone frame it was meshed in, inverted, frame index }
+
+  const frameMatrix = (f) => new THREE.Matrix4().makeBasis(new THREE.Vector3(...f.x), new THREE.Vector3(...f.y), new THREE.Vector3(...f.z)).setPosition(...f.o);
+  const poseAt = (t) => (motion ? sample(motion, t).pose : bindPose(body));
+
+  // ── Meshing ──
+  // Each bone and each muscle is meshed in a pool of workers (anatomy-worker.js) and shown as it
+  // arrives; the meshes are kept in the browser (IndexedDB), so the same body in the same pose
+  // comes back at once.
+  const pool = Array.from({ length: Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)) }, () => new Worker(new URL("./anatomy-worker.js", import.meta.url), { type: "module" }));
+  const idle = [...pool];
+  let queue = []; // { job, resolve }, waiting for a worker
+  const running = new Map(); // job id → resolve
+  let jobs = 0;
+  for (const w of pool) {
+    w.onmessage = ({ data }) => {
+      running.get(data.id)(data);
+      running.delete(data.id);
+      idle.push(w);
+      next();
+    };
+    w.onerror = (e) => ($("status").textContent = `Meshing failed: ${e.message}`);
+  }
+  function next() {
+    while (idle.length && queue.length) {
+      const { job, resolve } = queue.shift();
+      running.set(job.id, resolve);
+      idle.pop().postMessage(job);
+    }
+  }
+  const meshed = (job) => new Promise((resolve) => (queue.push({ job: { ...job, id: jobs++ }, resolve }), next()));
+  /** Drops the parts not yet started (they resolve empty); those running finish and are ignored. */
+  function cancel() {
+    for (const { resolve } of queue) resolve(null);
+    queue = [];
+  }
+
+  // Meshes are stored under a hash of the layer's shapes and the code that meshes and colours them.
+  const store = (() => {
+    const req = (r) => new Promise((res, rej) => ((r.onsuccess = () => res(r.result)), (r.onerror = () => rej(r.error))));
+    const db = (async () => {
+      const r = indexedDB.open("anatomy-meshes", 1);
+      r.onupgradeneeded = () => (r.result.createObjectStore("parts"), r.result.createObjectStore("builds"));
+      return req(r);
+    })();
+    const code = Promise.all(["../dist/sdf.js", "../dist/anatomy/layer.js", "../dist/anatomy/envelope.js", "./anatomy-worker.js"].map((p) => fetch(new URL(p, import.meta.url), { cache: "no-store" }).then((r) => r.text())));
+    const range = (key) => IDBKeyRange.bound(`${key}|`, `${key}|￿`);
+    const KEEP = 6; // layers, about three bodies' worth
+    return {
+      async key(name, layer, h) {
+        try {
+          const text = [...(await code), name, h, JSON.stringify(layer)].join("\n");
+          const sum = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(text));
+          return [...new Uint8Array(sum)].map((b) => b.toString(16).padStart(2, "0")).join("");
+        } catch {
+          return null;
+        }
+      },
+      /** The parts kept for a key, by group. */
+      async get(key) {
+        try {
+          if (!key) return new Map();
+          const parts = await req((await db).transaction("parts").objectStore("parts").getAll(range(key)));
+          return new Map(parts.map((p) => [p.group, p]));
+        } catch {
+          return new Map();
+        }
+      },
+      async put(key, part) {
+        try {
+          if (key) (await db).transaction("parts", "readwrite").objectStore("parts").put(part, `${key}|${part.group}`);
+        } catch {}
+      },
+      /** Marks a key used, and forgets the parts of all but the last few. */
+      async touch(key) {
+        try {
+          if (!key) return;
+          const t = (await db).transaction(["builds", "parts"], "readwrite");
+          const builds = t.objectStore("builds");
+          builds.put(Date.now(), key);
+          const [keys, times] = await Promise.all([req(builds.getAllKeys()), req(builds.getAll())]);
+          const old = keys.map((k, i) => [k, k === key ? Infinity : times[i]]).sort((a, b) => b[1] - a[1]).slice(KEEP);
+          for (const [k] of old) builds.delete(k), t.objectStore("parts").delete(range(k));
+        } catch {}
+      },
+    };
+  })();
+
+  // ── Build ──
+  let generation = 0; // the current build; parts of an older one are dropped as they arrive
+  let made = { build: -1, sk: null, frames: [], bind: null, layers: new Set() }; // what the current meshes were made in
+  let frames = []; // the bone frames now
+  let progress = { done: 0, total: 0, cached: 0, t0: 0 };
+
+  function report() {
+    const { done, total, cached, t0 } = progress;
+    const verts = [...bones.map((b) => b.mesh), ...muscles.children, ...skinned.children].reduce((n, m) => n + m.geometry.attributes.position.count, 0);
+    $("status").textContent =
+      done < total ? `Building ${done} of ${total} parts…` : `${verts.toLocaleString()} vertices, built in ${Math.round(performance.now() - t0)} ms${cached === total ? " (kept from last time)" : cached ? ` (${cached} parts kept)` : ""}`;
+  }
+
+  /** Puts a bone where the current pose has it. */
+  const place = (b) => b.mesh.matrix.multiplyMatrices(frameMatrix(frames[b.frame]), b.inv);
+
+  /** Adds one meshed part to the scene. */
+  function add(name, part) {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(part.position, 3));
+    geo.setAttribute("normal", new THREE.BufferAttribute(part.normal, 3));
+    if (part.colour) geo.setAttribute("color", new THREE.BufferAttribute(part.colour, 3));
+    geo.setIndex(new THREE.BufferAttribute(part.index, 1));
+    if (name === "skin") {
+      geo.setAttribute("skinIndex", new THREE.BufferAttribute(part.skinIndex, 4));
+      geo.setAttribute("skinWeight", new THREE.BufferAttribute(part.skinWeight, 4));
+      const mesh = new THREE.SkinnedMesh(geo, skinMaterial);
+      mesh.bindMode = THREE.DetachedBindMode;
+      mesh.bind(skinBind, new THREE.Matrix4());
+      mesh.frustumCulled = false;
+      mesh.name = "skin";
+      skinned.add(mesh);
+      return;
+    }
+    if (name === "skeleton") {
+      const mesh = new THREE.Mesh(geo, material);
+      mesh.matrixAutoUpdate = false;
+      skeleton.add(mesh);
+      const b = { mesh, frame: part.group, inv: frameMatrix(made.frames[part.group]).invert() };
+      bones.push(b);
+      place(b);
+      return;
+    }
+    geo.setAttribute("skinIndex", new THREE.BufferAttribute(part.skinIndex, 4));
+    geo.setAttribute("skinWeight", new THREE.BufferAttribute(part.skinWeight, 4));
+    geo.setAttribute("sinew", new THREE.BufferAttribute(part.sinew, 1));
+    geo.setAttribute("fibre", new THREE.BufferAttribute(part.fibre, 3));
+    geo.setAttribute("rest", new THREE.BufferAttribute(part.rest, 3));
+    const mesh = new THREE.SkinnedMesh(geo, fleshMaterial);
+    mesh.bindMode = THREE.DetachedBindMode;
+    mesh.bind(skin, new THREE.Matrix4());
+    mesh.frustumCulled = false;
+    mesh.name = part.name;
+    muscles.add(mesh);
+  }
+
+  /** Works out a layer's parts (largest first) and which are kept from before. */
+  async function plan(name) {
+    if (name === "skin") {
+      // One piece, meshed in the bind pose with the fat asked for.
+      const extra = { fat: Number($("fat").value), female: $("female").checked ? 1 : 0 };
+      const key = await store.key(name, { sk: made.bind, ...extra, FAT }, 0.005);
+      return { name, h: 0.005, key, groups: [0], have: await store.get(key), extra };
+    }
+    const layer = layerOf(name, made.sk);
+    const by = name === "skeleton" ? layer.bone : layer.part;
+    const h = name === "skeleton" ? 0.003 : 0.005;
+    const size = new Map();
+    for (const g of by) size.set(g, (size.get(g) ?? 0) + 1);
+    const key = await store.key(name, layer, h);
+    return { name, h, key, groups: [...size.keys()].sort((a, b) => size.get(b) - size.get(a)), have: await store.get(key) };
+  }
+
+  /** Meshes (or takes from the store) every part of a planned layer, adding each as it comes. */
+  function run({ name, h, key, groups, have, extra }, gen) {
+    progress.total += groups.length;
+    report();
+    return Promise.all(
+      groups.map(async (group) => {
+        const kept = have.get(group);
+        const part = kept ?? (await meshed({ build: gen, sk: name === "skin" ? made.bind : made.sk, layer: name, group, h, ...extra }));
+        if (!part || gen !== generation) return;
+        if (kept) progress.cached++;
+        else store.put(key, part);
+        add(name, part);
+        progress.done++;
+        report();
+      }),
+    ).then(() => gen === generation && store.touch(key));
+  }
+
+  /** Meshes a layer for the current build (the muscles and skin are left out until shown). */
+  async function buildLayer(name) {
+    if (made.layers.has(name)) return;
+    made.layers.add(name);
+    const gen = generation;
+    const p = await plan(name);
+    if (gen === generation) await run(p, gen);
+  }
+
+  /** Meshes each bone (and muscle, if shown) for the current body, in the current pose. */
+  async function build() {
+    const gen = ++generation;
+    cancel();
+    for (const m of [...skeleton.children, ...muscles.children, ...skinned.children]) m.geometry.dispose();
+    skeleton.clear();
+    muscles.clear();
+    skinned.clear();
+    bones = [];
+    made = { build: gen, sk, frames: boneFrames(sk), bind: solve(bindPose(body), body), layers: new Set(["skeleton"]) };
+    progress = { done: 0, total: 0, cached: 0, t0: performance.now() };
+    // One bone per rig frame, placed straight in the world; the muscles are skinned to them.
+    rig.clear();
+    const joints = made.frames.map(() => {
+      const b = new THREE.Bone();
+      b.matrixAutoUpdate = false;
+      rig.add(b);
+      return b;
+    });
+    skin = new THREE.Skeleton(joints, made.frames.map((f) => frameMatrix(f).invert()));
+    skinBind = new THREE.Skeleton(joints, boneFrames(made.bind).map((f) => frameMatrix(f).invert()));
+
+    // Head heights: a line every stature / 8 from the floor, numbered.
+    guides.clear();
+    const H = body.height;
+    const lineMat = new THREE.LineBasicMaterial({ color: 0x3a5068 });
+    for (let k = 0; k <= 8; k++) {
+      const y = (H * k) / 8;
+      guides.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-0.6, y, 0), new THREE.Vector3(0.6, y, 0)]), lineMat));
+      const cv = document.createElement("canvas");
+      cv.width = 64;
+      cv.height = 32;
+      const g = cv.getContext("2d");
+      g.fillStyle = "#6f8aa6";
+      g.font = "22px system-ui";
+      g.fillText(String(8 - k), 4, 24);
+      const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false }));
+      label.scale.set(0.06, 0.03, 1);
+      label.position.set(-0.56, y + 0.016, 0);
+      guides.add(label);
+    }
+    marks.clear();
+    for (const name of Object.keys(landmarksOf(sk))) {
+      const m = new THREE.Mesh(dot, red);
+      m.name = name;
+      m.renderOrder = 2;
+      marks.add(m);
+    }
+    pose();
+
+    // The bones are queued first, so the skeleton stands up before the muscles fill in.
+    const names = ["skeleton", ...["muscles", "skin"].filter((n) => $(`${n}On`).checked)];
+    for (const n of names) made.layers.add(n);
+    const plans = [];
+    for (const n of names) plans.push(await plan(n));
+    if (gen !== generation) return;
+    await Promise.all(plans.map((p) => run(p, gen)));
+  }
+
+  /** Moves every bone and landmark to the skeleton solved for the current time. */
+  function pose() {
+    sk = solve(poseAt(time), body);
+    lm = landmarksOf(sk);
+    frames = boneFrames(sk);
+    for (const b of bones) place(b);
+    if (skin) skin.bones.forEach((b, i) => (b.matrix.copy(frameMatrix(frames[i])), b.matrixWorld.copy(b.matrix)));
+    for (const m of marks.children) m.position.set(...lm[m.name]);
+    $("time").value = motion ? (time % cycle) / cycle : 0;
+  }
+
+  function setBody() {
+    const s = Object.fromEntries(SLIDERS.map((k) => [k, Number($(k).value)]));
+    for (const k of SLIDERS) $(k).nextElementSibling.textContent = k === "height" ? `${s[k].toFixed(2)}m` : `${Math.round(s[k] * 100)}%`;
+    $("fat").nextElementSibling.textContent = `${Math.round($("fat").value * 100)}%`;
+    body = bodyOf({ ...s, height: s.height });
+    const id = $("motion").value;
+    motion = id === "bind" ? null : resolveMotion(MOTIONS[id], body).motion;
+    cycle = motion ? cycleLength(motion) : 1;
+    $("play").disabled = !motion;
+    $("time").disabled = !motion;
+    sk = solve(poseAt(time), body);
+    return build();
+  }
+
+  /** Re-meshes once the panel settles. */
+  let pending;
+  function rebuild() {
+    clearTimeout(pending);
+    pending = setTimeout(setBody, 30);
+  }
+
+  // ── Framing ──
+  const REGIONS = {
+    body: () => [[...lm.toeTipL.slice(0, 2), 0], [0, 0, 0], [0, body.height + 0.02, 0], sk.hand[0], sk.hand[1], [0.32, 0.9, 0], [-0.32, 0.9, 0]],
+    torso: () => [lm.acromionL, lm.acromionR, lm.sternalNotch, [0, sk.chest[1] + 0.1, sk.chest[2]], lm.ischialTuberosityL, lm.greaterTrochanterL, lm.greaterTrochanterR],
+    pelvis: () => [lm.iliacCrestL, lm.iliacCrestR, lm.ischialTuberosityL, lm.greaterTrochanterL, lm.greaterTrochanterR, [0, lm.ischialTuberosityL[1] - 0.04, 0]],
+    head: () => [lm.vertex, lm.menton, lm.tragionL, lm.tragionR, lm.cervicale, [0, lm.menton[1] - 0.05, 0]],
+    arm: () => [lm.acromionL, sk.elbow[0], sk.hand[0], [sk.hand[0][0], sk.hand[0][1] - 0.08, sk.hand[0][2]]],
+    hand: () => [[lm.radialStyloidL[0], lm.radialStyloidL[1] + 0.03, lm.radialStyloidL[2]], sk.hand[0], [sk.hand[0][0], sk.hand[0][1] - 0.03, sk.hand[0][2]]],
+    knee: () => [sk.knee[0], [sk.knee[0][0], sk.knee[0][1] + 0.08, sk.knee[0][2]], [sk.knee[0][0], sk.knee[0][1] - 0.08, sk.knee[0][2]]],
+    foot: () => [lm.heelL, lm.toeTipL, lm.lateralMalleolusL, [lm.heelL[0], 0, lm.heelL[2]], lm.firstMetatarsalHeadL],
+  };
+  /** Frames a named region, or "x,y,z,r": a ball round a point. */
+  function frame(region, yaw) {
+    const [x, y, z, r] = region.split(",").map(Number);
+    const points = REGIONS[region]?.() ?? [[x - r, y - r, z - r], [x + r, y + r, z + r]];
+    const box = new THREE.Box3().setFromPoints(points.map((p) => new THREE.Vector3(...p)));
+    const centre = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    half = Math.max(size.x, size.y, size.z) / 2 + 0.03;
+    const a = (yaw * Math.PI) / 180;
+    controls.target.copy(centre);
+    camera.position.copy(centre).add(new THREE.Vector3(Math.sin(a) * 3, 0, Math.cos(a) * 3));
+    camera.zoom = 1;
+    resize();
+    controls.update();
+  }
+
+  function render() {
+    // Head-height lines face the camera; light from over the viewer's shoulder.
+    const a = controls.getAzimuthalAngle();
+    const dir = new THREE.Vector3(Math.sin(a), 0, Math.cos(a));
+    guides.rotation.y = a;
+    guides.position.set(controls.target.x, 0, controls.target.z).addScaledVector(dir, -0.4);
+    guides.visible = $("guides").checked;
+    marks.visible = $("marks").checked;
+    skeleton.visible = $("skeletonOn").checked;
+    muscles.visible = $("musclesOn").checked;
+    skinned.visible = $("skinOn").checked;
+    key.position.copy(controls.target).add(new THREE.Vector3(Math.sin(a + 0.6) * 2, 2.2, Math.cos(a + 0.6) * 2));
+    fill.position.copy(controls.target).add(new THREE.Vector3(Math.sin(a - 1.4) * 2, 0.5, Math.cos(a - 1.4) * 2));
+    renderer.render(scene, camera);
+  }
+
+  // ── Panel ──
+  let playing = false;
+  $("play").onclick = () => {
+    playing = !playing;
+    $("play").setAttribute("aria-pressed", String(playing));
+    $("play").textContent = playing ? "Pause" : "Play";
+  };
+  $("time").oninput = () => {
+    time = Number($("time").value) * cycle;
+    pose();
+  };
+  $("motion").onchange = () => {
+    time = 0;
+    rebuild();
+  };
+  for (const k of SLIDERS) $(k).oninput = rebuild;
+  for (const b of $("views").children) b.onclick = () => frame($("region").value, Number(b.dataset.yaw));
+  $("region").onchange = () => frame($("region").value, 0);
+  $("musclesOn").onchange = () => $("musclesOn").checked && buildLayer("muscles");
+  $("skinOn").onchange = () => $("skinOn").checked && buildLayer("skin");
+  // Only the skin changes with the fat; the rest comes back from the store.
+  $("fat").oninput = $("female").onchange = rebuild;
+
+  const ray = new THREE.Raycaster();
+  let still;
+  renderer.domElement.addEventListener("pointermove", (e) => {
+    const r = renderer.domElement.getBoundingClientRect();
+    ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+    // Skinned muscles are slow to hit-test, so only once the pointer rests.
+    clearTimeout(still);
+    if (muscles.visible) still = setTimeout(() => show(ray.intersectObjects(muscles.children)[0], e), 150);
+    show(marks.visible && ray.intersectObjects(marks.children)[0], e);
+  });
+  function show(hit, e) {
+    $("hover").hidden = !hit;
+    if (!hit) return;
+    $("hover").textContent = hit.object.name;
+    Object.assign($("hover").style, { left: `${e.clientX + 12}px`, top: `${e.clientY - 28}px` });
+  }
+
+  // Resolves once the first body is fully meshed (scripts/portraits.mjs waits on it).
+  window.ready = setBody();
+  frame("body", 0);
+  let last = performance.now();
+  renderer.setAnimationLoop((now) => {
+    if (playing && motion) {
+      time += (now - last) / 1000;
+      pose();
+    }
+    last = now;
+    controls.update();
+    render();
+  });
+
+  window.shot = async (region, yaw) => {
+    document.body.classList.add("shooting");
+    frame(region, yaw);
+    render();
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  };
+</script>
+</body>
+</html>

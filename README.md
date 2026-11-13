@@ -246,4 +246,4 @@ npm run posters -- legpress   # re-render an exercise's still after changing it
 
 ## License
 
-Free for personal and other noncommercial use, under the [PolyForm Noncommercial License 1.0.0](LICENSE). Commercial use is not allowed without permission; to ask for it, open an [issue](https://github.com/hamedafzali/PixelWizardsGymMotion/issues).
+Free for personal and other noncommercial use, under the [PolyForm Noncommercial License 1.0.0](LICENSE). Commercial use is not allowed without permission; to ask for it, open an [issue](https://github.com/hamedafzali/PixelWizardsGymMotion/issues). Data and assets from others keep their own licences, listed in [NOTICE.md](NOTICE.md).

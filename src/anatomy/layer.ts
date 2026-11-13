@@ -124,6 +124,17 @@ export interface Placed {
   parts: { name: string; side: 0 | 1 | null; group?: Muscle }[];
 }
 
+/** How far down the forearm's frame the wrist is on the reference figure (the radial styloid's level): bone above it, hand below. */
+const WRIST = 0.222;
+
+/** A point written in a bone's frame on the reference figure, stretched to `body` (still in the bone's frame, before any side flip). */
+function stretched(bone: BoneName, body: Body, p: V3): V3 {
+  const { s: k } = stretch(bone, body);
+  // Past the wrist the forearm's frame holds hand: it moves with the stretched bones but keeps the hand's size.
+  const y = bone === "fore" && p[1] > WRIST ? WRIST * k[1] + (p[1] - WRIST) * body.scale : p[1] * k[1];
+  return [p[0] * k[0], y, p[2] * k[2]];
+}
+
 /** How a bone's shapes stretch on `body`: [x, y, z] against the reference, and the girth scale for radii. */
 function stretch(bone: BoneName, body: Body): { s: V3; r: number } {
   const g = body.scale;
@@ -144,11 +155,10 @@ function stretch(bone: BoneName, body: Body): { s: V3; r: number } {
     case "upper":
       return { s: long("upperArm"), r: g };
     case "fore":
-      return { s: long("forearm"), r: g };
-    case "hand": {
-      const h = body.forearm / R.forearm;
-      return { s: [h, h, h], r: h };
-    }
+      // The radius and ulna take the forearm's change in length; the hand beyond the wrist keeps its own size (see stretched).
+      return { s: [g, (body.forearm - (R.forearm - WRIST) * g) / WRIST, g], r: g };
+    case "hand":
+      return { s: [g, g, g], r: g };
     case "thigh":
       return { s: long("thigh"), r: g };
     case "shin":
@@ -158,7 +168,8 @@ function stretch(bone: BoneName, body: Body): { s: V3; r: number } {
   }
 }
 
-function boneIndex(bone: BoneName, i: 0 | 1): number {
+/** Index of a bone's frame in `boneFrames`; sided bones by side (0 the figure's left). */
+export function boneIndex(bone: BoneName, i: 0 | 1): number {
   const b = BONE[bone];
   return typeof b === "number" ? b : b[i];
 }
@@ -221,8 +232,8 @@ export function place(parts: readonly Part[], sk: Skeleton, body: Body = sk.body
           const boneOf = (q: Pt) => boneIndex(Array.isArray(q) ? part.bone : q.bone, i);
           const at = (q: Pt): V3 => {
             const [bone, p] = Array.isArray(q) ? [part.bone, q] : [q.bone, q.p];
-            const { s: k } = stretch(bone, body);
-            return world(frames[boneIndex(bone, i)], [p[0] * k[0] * flipOf(bone), p[1] * k[1], p[2] * k[2]]);
+            const l = stretched(bone, body, p);
+            return world(frames[boneIndex(bone, i)], [l[0] * flipOf(bone), l[1], l[2]]);
           };
           const k = s.k ?? 0.006;
           const whole = s.tissue === "tendon" ? 1 : 0;
@@ -397,18 +408,31 @@ export function sinewOf(layer: Placed, prims: readonly Prim[], mesh: SurfaceMesh
 
 const world = (f: BoneFrame, p: V3): V3 => add(f.o, add(add(mul(f.x, p[0]), mul(f.y, p[1])), mul(f.z, p[2])));
 
+/** Whether a bone exists once per side. */
+export const isSidedBone = (bone: BoneName): boolean => SIDED.has(bone);
+
+/** Central bones and the shoulder blade share one frame per side, so their right-side points mirror x. */
+const flipOf = (bone: BoneName, side: 0 | 1): number => ((bone === "scap" || !SIDED.has(bone)) && side === 1 ? -1 : 1);
+
+/** A point written in a bone's frame on the reference figure, in world space on `body` (stretched with the bone). */
+export function onBone(frames: readonly BoneFrame[], bone: BoneName, side: 0 | 1, p: V3, body: Body): V3 {
+  const q = stretched(bone, body, p);
+  return world(frames[boneIndex(bone, side)], [q[0] * flipOf(bone, side), q[1], q[2]]);
+}
+
+/** A direction written in a bone's frame, in world space (unit; not stretched). */
+export function alongBone(frames: readonly BoneFrame[], bone: BoneName, side: 0 | 1, d: V3): V3 {
+  const f = frames[boneIndex(bone, side)];
+  return norm(add(add(mul(f.x, d[0] * flipOf(bone, side)), mul(f.y, d[1])), mul(f.z, d[2])));
+}
+
 /** Where each landmark is on a solved skeleton, by name (sided ones as `<name>L` / `<name>R`, L the figure's left). */
 export function landmarks(marks: Readonly<Record<string, Landmark>>, sk: Skeleton, body: Body = sk.body): Record<string, V3> {
   const frames = boneFrames(sk);
   const out: Record<string, V3> = {};
   for (const [name, m] of Object.entries(marks)) {
     const sides = SIDED.has(m.bone) || m.sided ? ([0, 1] as const) : ([0] as const);
-    for (const i of sides) {
-      const flip = (m.bone === "scap" || !SIDED.has(m.bone)) && i === 1 ? -1 : 1;
-      const { s: k } = stretch(m.bone, body);
-      const p = world(frames[boneIndex(m.bone, i)], [m.p[0] * k[0] * flip, m.p[1] * k[1], m.p[2] * k[2]]);
-      out[sides.length > 1 ? `${name}${i === 0 ? "L" : "R"}` : name] = p;
-    }
+    for (const i of sides) out[sides.length > 1 ? `${name}${i === 0 ? "L" : "R"}` : name] = onBone(frames, m.bone, i, m.p, body);
   }
   return out;
 }

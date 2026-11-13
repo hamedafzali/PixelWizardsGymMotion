@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Anatomy benchmark</title>
+<style>
+  :root { --bg: #0A1119; --panel: #111A25; --ink: #E8EDF5; --muted: #8A97AB; --accent: #C3E201; --bad: #FF6B5B; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+  h1 { font-size: 20px; margin: 0; }
+  h2 { font-size: 15px; margin: 10px 0 4px; color: var(--muted); font-weight: 600; }
+  p { margin: 0; color: var(--muted); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button { font: inherit; padding: 6px 14px; border-radius: 10px; border: 1px solid #2A3A4D; background: var(--panel); color: var(--ink); cursor: pointer; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  button.go { background: var(--accent); color: #0A1119; border-color: var(--accent); font-weight: 600; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { padding: 4px 8px; border-bottom: 1px solid #1E2A38; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 600; }
+  td.worse { color: var(--bad); font-weight: 600; }
+  td small { color: var(--muted); }
+  #frame { width: 640px; height: 480px; max-width: 100%; border: 0; border-radius: 12px; background: #000; }
+  pre { margin: 0; padding: 10px; border-radius: 10px; background: var(--panel); max-height: 260px; overflow: auto; font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Anatomy benchmark</h1>
+  <p>
+    Every row of DESIGN.md §10.1 for the whole rendered anatomy, per view, through examples/anatomy.html in the frame below
+    (640 × 480 CSS pixels). The build is timed cold (store cleared) and cached; frames are timed on the curl, squat and press.
+    Against a baseline, a row more than 20% worse is marked (§10.4) and fails the gate.
+  </p>
+  <div class="row">
+    <button id="run" class="go">Run</button>
+    <button id="copy" disabled>Copy results (JSON)</button>
+    <span id="status"></span>
+  </div>
+  <iframe id="frame" title="The page being measured"></iframe>
+  <div id="out"></div>
+</main>
+<script type="module">
+  // Runs examples/anatomy.html once per case and reads its window.bench: the build (total and per
+  // layer, cold and cached) and, over `n` frames of each exercise, per view:
+  //
+  //   geometry    vertices and triangles drawn, per layer and in total
+  //   draw calls  three.js's count, materials (switches) and shader programs
+  //   CPU         ms per frame by stage: skeleton (solve and landmarks), rig (bone placement),
+  //               overlays (the mode's), render (three.js, skinning matrices included)
+  //   GPU         ms per frame from timer queries (where the browser has them), and frame rate
+  //   uploads     bytes per frame: vertex buffers, bone textures, uniforms
+  //   memory      JS heap (Chrome), GPU buffers (geometry), the mesh store's size
+  //   collision   none yet: the stage arrives with Phases 3 (muscles) and 6 (deformation)
+  //
+  //   ?n=120                      frames per case
+  //   ?quick=1                    the curl only
+  //   ?baseline=<url>             compare (default ../docs/anatomy/bench/baseline.json, if present)
+  //   ?auto=1                     run on load; the results are on window.results when window.done resolves
+  const $ = (id) => document.getElementById(id);
+  const q = new URLSearchParams(location.search);
+  const N = Number(q.get("n") ?? 120);
+  const EXERCISES = q.get("quick") === "1" ? ["e-curl"] : ["e-curl", "e-squat", "e-dbpress"];
+  // The views of §10.1. The skin is opaque for now: "skin over muscles" draws both.
+  const VIEWS = { skin: "skin", "skin over muscles": "muscles,skin", muscles: "muscles", skeleton: "skeleton", all: "skeleton,muscles,skin" };
+  const ALL_LAYERS = "skeleton,muscles,skin";
+
+  const frame = $("frame");
+  /** Loads the anatomy page with `params` and waits for its first build. */
+  async function open(params) {
+    const url = `anatomy.html?marks=0&${params}`;
+    await new Promise((r) => ((frame.onload = r), (frame.src = url)));
+    const w = frame.contentWindow;
+    while (!w.ready || !w.bench) await new Promise((r) => setTimeout(r, 20));
+    await w.ready;
+    w.document.getElementById("guides").checked = false;
+    return w;
+  }
+  /** Empties the page's mesh store (with no page holding it open). */
+  async function clearStore() {
+    frame.src = "about:blank";
+    await new Promise((r) => setTimeout(r, 50));
+    await new Promise((r) => {
+      const req = indexedDB.deleteDatabase("anatomy-meshes");
+      req.onsuccess = req.onerror = req.onblocked = r;
+    });
+  }
+  const storeSize = async () => (await navigator.storage?.estimate?.())?.usage ?? null;
+
+  async function run() {
+    const status = (t) => ($("status").textContent = t);
+    const results = {
+      when: new Date().toISOString(),
+      agent: navigator.userAgent,
+      cores: navigator.hardwareConcurrency ?? null,
+      pixelRatio: devicePixelRatio,
+      viewport: [640, 480],
+      n: N,
+      tier: "pre-tier (Phase 1 procedural anatomy)",
+      build: {},
+      views: {},
+    };
+    status("Build, cold…");
+    await clearStore();
+    let w = await open(`layers=${ALL_LAYERS}&id=e-curl`);
+    results.build.cold = w.bench.build();
+    status("Build, cached…");
+    w = await open(`layers=${ALL_LAYERS}&id=e-curl`);
+    results.build.cached = w.bench.build();
+    results.build.store = await storeSize();
+    for (const [view, layers] of Object.entries(VIEWS)) {
+      results.views[view] = {};
+      for (const id of EXERCISES) {
+        status(`${view}, ${id.replace(/^e-/, "")}…`);
+        w = await open(`layers=${layers}&id=${id}`);
+        await w.bench.frames(10); // warm: shaders compiled, buffers up
+        results.views[view][id] = await w.bench.frames(N);
+      }
+    }
+    frame.src = "about:blank";
+    status("Done.");
+    return results;
+  }
+
+  // ── Report ──
+  const fmt = (v, d = 2) => (v === null || v === undefined ? "–" : typeof v === "number" ? (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString() : v.toFixed(d)) : v);
+  const kb = (b) => (b === null || b === undefined ? "–" : b >= 1 << 20 ? `${(b / (1 << 20)).toFixed(1)} MB` : `${(b / 1024).toFixed(1)} kB`);
+  /** A cell, marked when worse than the baseline by more than 20% (higher is worse, unless `higherBetter`). */
+  function cell(v, base, show = fmt, higherBetter = false) {
+    if (typeof v !== "number") return `<td>${show(v)}</td>`;
+    if (typeof base !== "number" || base === 0) return `<td>${show(v)}</td>`;
+    const change = (v - base) / Math.abs(base);
+    const worse = higherBetter ? change < -0.2 : change > 0.2;
+    return `<td class="${worse ? "worse" : ""}">${show(v)} <small>${change >= 0 ? "+" : ""}${Math.round(change * 100)}%</small></td>`;
+  }
+  /** The rows marked worse than the baseline, by path. */
+  function regressions(r, b) {
+    const out = [];
+    const walk = (x, y, path, higherBetter) => {
+      if (typeof x === "number" && typeof y === "number" && y !== 0) {
+        const c = (x - y) / Math.abs(y);
+        if (higherBetter ? c < -0.2 : c > 0.2) out.push(`${path}: ${fmt(y)} → ${fmt(x)} (${c >= 0 ? "+" : ""}${Math.round(c * 100)}%)`);
+      } else if (x && y && typeof x === "object") for (const k of Object.keys(x)) if (!["when", "agent", "drawn", "heap"].includes(k)) walk(x[k], y[k], `${path}.${k}`, k === "fps" || k === "cached");
+    };
+    walk({ build: r.build, views: r.views }, { build: b.build, views: b.views }, "", false);
+    return out;
+  }
+
+  function render(r, b) {
+    const ms = (v) => fmt(v, 1);
+    let html = `<h2>Build (ms from the start, per layer complete)</h2><div class="scroll"><table><tr><th></th><th>total</th><th>parts</th><th>from store</th>${["skeleton", "muscles", "skin"].map((l) => `<th>${l}</th>`).join("")}</tr>`;
+    for (const k of ["cold", "cached"]) {
+      const x = r.build[k], y = b?.build?.[k];
+      html += `<tr><td>${k}</td>${cell(x.ms, y?.ms, ms)}<td>${x.parts}</td><td>${x.cached}</td>${["skeleton", "muscles", "skin"].map((l) => cell(x.layers[l]?.ms, y?.layers?.[l]?.ms, ms)).join("")}</tr>`;
+    }
+    html += `</table></div><p>Mesh store: ${kb(r.build.store)} for this origin.</p>`;
+
+    html += `<h2>Per view and exercise: geometry, draws, frame</h2><div class="scroll"><table><tr><th>view · exercise</th><th>vertices</th><th>triangles</th><th>draw calls</th><th>materials</th><th>programs</th><th>CPU ms/frame</th><th>GPU ms/frame</th><th>fps</th></tr>`;
+    for (const [view, byId] of Object.entries(r.views))
+      for (const [id, x] of Object.entries(byId)) {
+        const y = b?.views?.[view]?.[id];
+        const verts = (o) => o && Object.values(o.layers).reduce((s, l) => s + l.vertices, 0);
+        const tris = (o) => o && Object.values(o.layers).reduce((s, l) => s + l.triangles, 0);
+        const cpu = (o) => o && Object.values(o.cpu).reduce((s, v) => s + v, 0);
+        html += `<tr><td>${view} · ${id.replace(/^e-/, "")}</td>${cell(verts(x), verts(y))}${cell(tris(x), tris(y))}${cell(x.calls, y?.calls, (v) => fmt(v, 0))}<td>${x.materials}</td><td>${x.programs}</td>${cell(cpu(x), cpu(y), ms)}${cell(x.gpu, y?.gpu, ms)}${cell(x.fps, y?.fps, (v) => fmt(v, 0), true)}</tr>`;
+      }
+    html += `</table></div>`;
+
+    const first = r.views.all?.[EXERCISES[0]] ?? Object.values(Object.values(r.views)[0])[0];
+    html += `<h2>Per layer (all layers, ${EXERCISES[0].replace(/^e-/, "")})</h2><div class="scroll"><table><tr><th>layer</th><th>meshes (draw calls)</th><th>vertices</th><th>triangles</th></tr>`;
+    for (const [l, x] of Object.entries(first.layers)) html += `<tr><td>${l}</td><td>${x.meshes}</td><td>${fmt(x.vertices)}</td><td>${fmt(x.triangles)}</td></tr>`;
+    html += `</table></div>`;
+
+    html += `<h2>Deformation CPU by stage (ms/frame, all layers)</h2><div class="scroll"><table><tr><th>exercise</th>${Object.keys(first.cpu).map((k) => `<th>${k}</th>`).join("")}<th>collision</th></tr>`;
+    for (const [id, x] of Object.entries(r.views.all ?? {})) {
+      const y = b?.views?.all?.[id];
+      html += `<tr><td>${id.replace(/^e-/, "")}</td>${Object.keys(x.cpu).map((k) => cell(x.cpu[k], y?.cpu?.[k], (v) => fmt(v, 3))).join("")}<td>not yet (Phases 3, 6)</td></tr>`;
+    }
+    html += `</table></div><p>Tendons, muscles, compartments, fat and skin constraints have no stage of their own yet: the muscles and skin are skinned by three.js on the GPU (render).</p>`;
+
+    html += `<h2>Uploads and memory (all layers, ${EXERCISES[0].replace(/^e-/, "")})</h2><div class="scroll"><table><tr><th>vertex buffers / frame</th><th>bone textures / frame</th><th>uniforms / frame</th><th>GPU buffers</th><th>JS heap</th></tr><tr>`;
+    html += `<td>${kb(first.uploads.vertexBuffers)}</td><td>${kb(first.uploads.boneTextures)}</td><td>${kb(first.uploads.uniforms)}</td><td>${kb(first.gpuBuffers)}</td><td>${first.heap === null ? "– (Chrome only)" : kb(first.heap)}</td></tr></table></div>`;
+
+    if (b) {
+      const bad = regressions(r, b);
+      html += `<h2>Against the baseline (${b.when ?? "?"})</h2><p>${bad.length ? `${bad.length} row(s) more than 20% worse:` : "No row more than 20% worse."}</p>${bad.length ? `<pre>${bad.join("\n")}</pre>` : ""}`;
+      r.regressions = bad;
+    }
+    html += `<h2>Results</h2><pre>${JSON.stringify(r, null, 1).replace(/</g, "&lt;")}</pre>`;
+    $("out").innerHTML = html;
+  }
+
+  async function baseline() {
+    try {
+      const res = await fetch(q.get("baseline") ?? "../docs/anatomy/bench/baseline.json", { cache: "no-store" });
+      return res.ok ? await res.json() : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function go() {
+    $("run").disabled = $("copy").disabled = true;
+    const r = await run();
+    render(r, await baseline());
+    window.results = r;
+    $("copy").disabled = false;
+    $("copy").onclick = () => navigator.clipboard.writeText(JSON.stringify(r, null, 1));
+    $("run").disabled = false;
+    return r;
+  }
+  $("run").onclick = go;
+  if (q.get("auto") === "1") window.done = go();
+</script>
+</body>
+</html>

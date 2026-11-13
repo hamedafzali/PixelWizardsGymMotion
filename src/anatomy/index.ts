@@ -27,3 +27,18 @@ export { CLOSE, envelopeOf, FAT, SHARP, SOFT, type Envelope, type EnvelopeOption
 export { MUSCULATURE } from "./muscles.js";
 export { SKELETAL_LANDMARKS, SKELETON } from "./skeleton.js";
 export { F, K, S, fibresOf, sinewOf, skinOf, TISSUES, type BoneName, type Landmark, type Part, type Placed, type Shape, type Tissue } from "./layer.js";
+
+// Reference data (DESIGN.md §5, §8, §9): sources, populations and landmarks.
+export { depthOf, LANDMARKS, landmarkPositions, namesOf, type BonyLandmark, type ConstructedLandmark, type Construction, type DepthModel, type LandmarkDef, type LandmarkType, type SoftTissue, type SurfaceLandmark } from "./reference/landmarks.js";
+export { ANSUR2 } from "./reference/populations/ansur2.js";
+export { MEASURE_IDS, MEASURES, type Measure, type MeasureId, type MeasureKind } from "./reference/populations/measures.js";
+export { resolve as resolveMeasures, type Conditional, type Population, type PopulationId } from "./reference/populations/population.js";
+export { REGIONS, SCHEMA_VERSION, type Cite, type Q, type Region, type Sex, type StructureKind, type StructureRecord, type Unit } from "./reference/schema.js";
+export { citeProblems, coverage, REGISTRY, registryProblems, SOURCES, type Source, type SourceId, type SourceUse } from "./reference/sources.js";
+// Muscle records and compartments (DESIGN.md §3, §4.4), as data: no geometry yet.
+export { MUSCLE_LIST, MUSCLES as MUSCLE_RECORDS, type Action, type Architecture, type ArchitectureNumbers, type At, type Attachment, type CompartmentId, type Dof, type JointId, type MuscleId, type MusclePart, type MuscleRecord, type Relation, type Tendon } from "./reference/muscles/index.js";
+export { COMPARTMENT_LIST, COMPARTMENTS, type CompartmentRecord } from "./reference/compartments.js";
+export { atProblems, attachmentPoints, attachmentsOf, refPoint } from "./muscle/attachments.js";
+export { anthropometricPose, FITTED, fitSkeleton, MEASURED_AS, measuresOf, type FitSpec, type SkeletonFit } from "./fit.js";
+export { encodeTemplate, parseTemplate, quadNeighbours, quadNormals, quadTriangles, TEMPLATE_FORMAT, vertexAt, type Template, type TemplateHeader } from "./template.js";
+export * from "./validate/index.js";

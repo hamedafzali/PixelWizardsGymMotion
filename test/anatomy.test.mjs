@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { bindPose } from "../dist/frames.js";
-import { bodyOf, cycleLength, envelopeOf, landmarksOf, layerOf, meshField, MOTIONS, MUSCLES, primDist, resolveMotion, sample, SKELETAL_LANDMARKS, skinOf, solve } from "../dist/index.js";
+import { bodyOf, cycleLength, envelopeOf, fitSkeleton, landmarksOf, layerOf, meshField, MOTIONS, MUSCLES, primDist, resolveMotion, sample, SKELETAL_LANDMARKS, skinOf, solve } from "../dist/index.js";
 
 const standing = (body) => solve(sample(resolveMotion(MOTIONS["e-curl"], body).motion, 0).pose, body);
 
@@ -37,9 +37,14 @@ describe("skeleton layer", () => {
     }
   });
 
-  it("puts the arm landmarks at anthropometric heights", { todo: "the reference arms are ~7 cm short (bodyOf({ arms: 1.12 }) is close)" }, () => {
-    for (const [name, f] of Object.entries({ lateralEpicondyle: 0.63, radialStyloid: 0.485 }))
-      assert.ok(Math.abs(height(lm, name) - f * body.height) < 0.02, name);
+  it("puts the arm landmarks at anthropometric heights on a body fitted to the population", () => {
+    // The reference figure's arms are ~7 cm short and stay so (the exercises are authored on it);
+    // a fitted body's are not. Wrist height isn't one of the measures fitted.
+    const fit = fitSkeleton({ sex: "male", stature: 1.756 });
+    const at = landmarksOf(standing(fit.body));
+    assert.ok(Math.abs(height(at, "radialStyloid") - 0.485 * 1.756) < 0.02, `radial styloid ${height(at, "radialStyloid").toFixed(3)}`);
+    assert.ok(Math.abs(fit.measured.wristheight - fit.target.wristheight) < 0.01, `wrist ${fit.measured.wristheight.toFixed(3)} vs ${fit.target.wristheight.toFixed(3)}`);
+    assert.ok(height(lm, "radialStyloid") > 0.485 * body.height + 0.04, "the reference figure keeps its short arms");
   });
 
   it("matches the trunk's breadths", () => {

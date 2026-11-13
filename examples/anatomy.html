@@ -26,6 +26,9 @@
   input[type="range"] { width: 100%; accent-color: var(--accent); }
   output { color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
   #status { color: var(--muted); margin: 0; min-height: 1.4em; }
+  .key { color: var(--muted); margin: 0; font-size: 12px; }
+  #modeSection, #modeTemplate { display: grid; gap: 6px; }
+  #modeSection[hidden], #modeTemplate[hidden] { display: none; }
   #hover { position: absolute; padding: 4px 10px; border-radius: 999px; background: #0A1119d9; color: var(--accent); pointer-events: none; font-size: 13px; }
   .shooting #panel, .shooting #hover { display: none; }
 </style>
@@ -34,6 +37,33 @@
 <div id="stage"></div>
 <aside id="panel">
   <h1>Anatomy</h1>
+  <select id="mode" aria-label="View mode">
+    <option value="layers">Layers</option>
+    <option value="attachments">6 · Attachments</option>
+    <option value="landmarks">9 · Landmarks and soft-tissue depths</option>
+    <option value="section">10 · Cross-section</option>
+    <option value="template">Template map (hm08, for review)</option>
+  </select>
+  <div id="modeAttachments" class="row" hidden>
+    <select id="attachOnly" aria-label="Muscle"><option value="">Every muscle</option></select>
+    <p class="key"><span style="color:#ff6b5a">●</span> origin <span style="color:#4aa8ff">●</span> insertion</p>
+  </div>
+  <div id="modeLandmarks" class="row" hidden>
+    <p class="key"><span style="color:#ff5a4a">●</span> bony <span style="color:#ffd84a">●</span> on the skin, at its depth <span style="color:#5ad18a">●</span> constructed</p>
+  </div>
+  <div id="modeSection" hidden>
+    <select id="sectionAxis" aria-label="Section plane">
+      <option value="transverse">Transverse (seen from above)</option><option value="coronal">Coronal (seen from the front)</option><option value="sagittal">Sagittal (seen from the left)</option>
+    </select>
+    <label>At <input id="sectionAt" type="range" min="0" max="1" step="0.001" value="0.56" /><output></output></label>
+    <button id="faceCut">Face the cut</button>
+    <p class="key"><span style="color:#e6dcc4">■</span> bone <span style="color:#b8433c">■</span> muscle <span style="color:#f0c27a">■</span> inside the skin but not muscle or bone (with Skin on): fat, and for now the body's cavities too</p>
+  </div>
+  <div id="modeTemplate" hidden>
+    <select id="templateOverlay" aria-label="Overlay"><option value="masks">Region masks</option><option value="contacts">Contact pairs</option><option value="none">No overlay</option></select>
+    <label class="check"><input id="templateLoops" type="checkbox" checked /> Girth loops</label>
+    <p class="key"><span style="color:#ff5a4a">●</span> carried from our landmarks <span style="color:#ffa64a">●</span> from the template's profile <span style="color:#4ae0ff">●</span> template feature <span style="color:#ff4af0">●</span> over 12 mm off its line</p>
+  </div>
   <select id="motion" aria-label="Pose"></select>
   <div class="row">
     <button id="play" aria-pressed="false">Play</button>
@@ -81,7 +111,11 @@
   //   ?layers=skeleton            the layers shown (skeleton,muscles,skin)
   //   ?fat=1.5&female=1           more fat than average, laid on as a woman's
   //   ?marks=0                    hide the landmarks
+  //   ?mode=attachments           a view mode (DESIGN.md §11.6): attachments (6), landmarks (9),
+  //                               section (10, with &axis=transverse|coronal|sagittal&at=0..1), template
+  //                               (the hm08 map, with &overlay=masks|contacts|none)
   import { bodyOf, cycleLength, DEVICE, EXERCISE_IDS, FAT, landmarksOf, layerOf, MOTIONS, resolveMotion, sample, solve } from "../dist/index.js";
+  import { attachmentPoints, attachmentsOf, LANDMARKS, landmarkPositions, MUSCLE_LIST, parseTemplate, quadNormals, quadTriangles } from "../dist/anatomy/index.js";
   import { bindPose, boneFrames } from "../dist/frames.js";
   import * as THREE from "three";
   import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -104,7 +138,8 @@
 
   // ── Scene ──
   const stage = $("stage");
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true });
+  renderer.localClippingEnabled = true;
   renderer.setPixelRatio(devicePixelRatio);
   stage.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
@@ -190,6 +225,180 @@
   scene.add(marks);
   const dot = new THREE.SphereGeometry(0.006, 12, 8);
   const red = new THREE.MeshBasicMaterial({ color: 0xff5a4a, depthTest: false });
+
+  // ── View modes (DESIGN.md §11.6) ──
+  let mode = ["attachments", "landmarks", "section", "template"].includes(q.get("mode")) ? q.get("mode") : "layers";
+  $("mode").value = mode;
+  // 6 and 9 show the bones as a ghost, so what's on and in them shows through.
+  const ghost = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, transparent: true, opacity: 0.35, depthWrite: false });
+  const attach = new THREE.Group(); // 6: one group per attachment and side, its points and the line or outline through them
+  const depths = new THREE.Group(); // 9: landmarks, bony to skin
+  const caps = new THREE.Group(); // 10: the cut faces
+  const template = new THREE.Group(); // the hm08 map
+  scene.add(attach, depths, caps, template);
+  const small = new THREE.SphereGeometry(0.0035, 10, 6);
+  const END = { origin: 0xff6b5a, insertion: 0x4aa8ff };
+  const endMat = Object.fromEntries(Object.entries(END).map(([k, c]) => [k, { dot: new THREE.MeshBasicMaterial({ color: c }), line: new THREE.LineBasicMaterial({ color: c }) }]));
+  const KIND = { bony: 0xff5a4a, surface: 0xffd84a, constructed: 0x5ad18a };
+  const kindMat = Object.fromEntries(Object.entries(KIND).map(([k, c]) => [k, new THREE.MeshBasicMaterial({ color: c, depthTest: false })]));
+  const depthLine = new THREE.LineBasicMaterial({ color: 0xffd84a, depthTest: false, transparent: true, opacity: 0.8 });
+  for (const r of MUSCLE_LIST) $("attachOnly").insertAdjacentHTML("beforeend", `<option value="${r.id}">${r.name}</option>`);
+
+  // 10: a plane cuts every layer, and each layer's cut face is filled in its own colour. The faces are found with the
+  // stencil buffer: a layer's back faces beyond the plane count up and its front faces count down, so where the count
+  // isn't zero the plane is inside that layer. Layers are filled outermost first (skin, muscles, bones), each over the last.
+  const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1);
+  const clipping = [clip];
+  const SECTION_LAYERS = { skin: { order: 1, colour: 0xf0c27a }, muscles: { order: 3, colour: 0xb8433c }, skeleton: { order: 5, colour: 0xe6dcc4 } };
+  const counting = (side, op) =>
+    new THREE.MeshBasicMaterial({ side, colorWrite: false, depthWrite: false, depthTest: false, clippingPlanes: clipping, stencilWrite: true, stencilFunc: THREE.AlwaysStencilFunc, stencilFail: op, stencilZFail: op, stencilZPass: op });
+  const countBack = counting(THREE.BackSide, THREE.IncrementWrapStencilOp);
+  const countFront = counting(THREE.FrontSide, THREE.DecrementWrapStencilOp);
+  for (const [name, { order, colour }] of Object.entries(SECTION_LAYERS)) {
+    const cap = new THREE.Mesh(
+      new THREE.PlaneGeometry(4, 4),
+      new THREE.MeshBasicMaterial({ color: colour, depthTest: false, stencilWrite: true, stencilRef: 0, stencilFunc: THREE.NotEqualStencilFunc, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.ZeroStencilOp, stencilZPass: THREE.ZeroStencilOp }),
+    );
+    cap.name = name;
+    cap.renderOrder = order + 1;
+    cap.frustumCulled = false;
+    caps.add(cap);
+  }
+  /** The stencil-counting twins of a mesh, as its children: they move with it (bones) or share its skeleton (skinned). */
+  function countWith(mesh, layer, skeleton) {
+    for (const mat of [countBack, countFront]) {
+      const twin = skeleton ? new THREE.SkinnedMesh(mesh.geometry, mat) : new THREE.Mesh(mesh.geometry, mat);
+      if (skeleton) {
+        twin.bindMode = THREE.DetachedBindMode;
+        twin.bind(skeleton, new THREE.Matrix4());
+      }
+      twin.renderOrder = SECTION_LAYERS[layer].order;
+      twin.frustumCulled = false;
+      twin.userData.counting = true;
+      twin.visible = mode === "section";
+      mesh.add(twin);
+    }
+  }
+  const SECTION_AXES = {
+    transverse: { n: [0, -1, 0], range: (H) => [0.02, H - 0.02], eye: [0, 1, 0.12] },
+    coronal: { n: [0, 0, -1], range: () => [-0.15, 0.15], eye: [0, 0.12, 1] },
+    sagittal: { n: [-1, 0, 0], range: () => [-0.3, 0.3], eye: [1, 0.12, 0] },
+  };
+  /** Puts the plane where the panel says: kept is the side the normal points to; the cut is seen from the other. */
+  function placeSection() {
+    const { n, range } = SECTION_AXES[$("sectionAxis").value];
+    const [a, b] = range(body.height);
+    const at = a + (b - a) * Number($("sectionAt").value);
+    const normal = new THREE.Vector3(...n);
+    clip.normal.copy(normal);
+    // Points p are kept where normal · p + constant ≥ 0: below the cut (transverse), behind it (coronal), on the figure's right (sagittal).
+    const point = new THREE.Vector3(...n.map((c) => Math.abs(c) * at));
+    clip.constant = -normal.dot(point);
+    $("sectionAt").nextElementSibling.textContent = `${Math.round(at * 1000)} mm`;
+    for (const cap of caps.children) {
+      cap.position.copy(point);
+      cap.lookAt(point.clone().sub(normal));
+    }
+  }
+  function faceCut() {
+    const { eye } = SECTION_AXES[$("sectionAxis").value];
+    placeSection();
+    const at = clip.coplanarPoint(new THREE.Vector3());
+    const centre = new THREE.Vector3(...[0, body.height * 0.5, 0].map((c, i) => (Math.abs(clip.normal.getComponent(i)) > 0.5 ? at.getComponent(i) : c)));
+    // Centre the trunk in the view for a transverse cut, the whole body for the others.
+    if ($("sectionAxis").value === "transverse") centre.set(0, at.y, 0);
+    half = $("sectionAxis").value === "transverse" ? 0.45 : body.height / 2 + 0.05;
+    controls.target.copy(centre);
+    camera.position.copy(centre).add(new THREE.Vector3(...eye).normalize().multiplyScalar(3));
+    camera.zoom = 1;
+    resize();
+    controls.update();
+  }
+
+  // The template map: hm08 with its proposed landmark vertices, girth loops, masks and contact pairs, to review.
+  let templateLoaded = null;
+  const MASK_COLOUR = { face: 0xf2c14e, hand: 0x7bc8f6, palm: 0x2f86c9, foot: 0x9be29b, sole: 0x3f9f4f, genital: 0xc58af9, areola: 0xff9fbf, nipple: 0xff3f7f, crease: 0xff9f43 };
+  function loadTemplate() {
+    templateLoaded ??= (async () => {
+      const [bin, map] = await Promise.all([fetch("../assets/anatomy/hm08-body.bin").then((r) => r.arrayBuffer()), fetch("../assets/anatomy/hm08-map.json", { cache: "no-store" }).then((r) => r.json())]);
+      const T = parseTemplate(new Uint8Array(bin));
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(T.positions, 3));
+      geo.setAttribute("normal", new THREE.BufferAttribute(quadNormals(T.positions, T.quads), 3));
+      geo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(T.positions.length), 3));
+      geo.setIndex(new THREE.BufferAttribute(quadTriangles(T.quads), 1));
+      const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
+      mesh.name = "hm08";
+      template.add(mesh);
+      const wire = new THREE.LineSegments(new THREE.WireframeGeometry(geo), new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.08 }));
+      template.add(wire);
+      const loops = new THREE.Group();
+      loops.name = "loops";
+      const loopMat = new THREE.LineBasicMaterial({ color: 0xfff35a });
+      for (const [name, ring] of Object.entries(map.loops)) {
+        const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ring.map((i) => new THREE.Vector3(T.positions[3 * i], T.positions[3 * i + 1], T.positions[3 * i + 2]))), loopMat);
+        l.name = `${name} girth ${(map.girth[name] * 1000).toFixed(0)} mm`;
+        loops.add(l);
+      }
+      template.add(loops);
+      const pins = new THREE.Group();
+      pins.name = "pins";
+      const HOW = { cast: 0xff5a4a, rule: 0xffd84a, shape: 0xffa64a, feature: 0x4ae0ff, far: 0xff4af0 };
+      const howMat = Object.fromEntries(Object.entries(HOW).map(([k, c]) => [k, new THREE.MeshBasicMaterial({ color: c })]));
+      for (const [name, v] of Object.entries(map.landmarks)) {
+        const r = map.residual[name];
+        const m = new THREE.Mesh(small, howMat[r > 0.012 && !map.spacing?.includes(name) ? "far" : map.how[name]]);
+        m.position.set(T.positions[3 * v], T.positions[3 * v + 1], T.positions[3 * v + 2]);
+        m.scale.setScalar(1.3);
+        m.name = `${name} · vertex ${v} · ${map.how[name]}${r !== undefined ? ` · ${(r * 1000).toFixed(0)} mm off its line` : ""}`;
+        pins.add(m);
+      }
+      template.add(pins);
+      return { T, map, geo };
+    })();
+    return templateLoaded;
+  }
+  async function paintTemplate() {
+    const { T, map, geo } = await loadTemplate();
+    const colour = geo.attributes.color;
+    const c = new THREE.Color();
+    const base = new THREE.Color(0xb8bcc4);
+    for (let i = 0; i < T.header.vertices; i++) colour.setXYZ(i, base.r, base.g, base.b);
+    const paint = (ids, hex) => {
+      c.set(hex);
+      for (const i of ids) colour.setXYZ(i, c.r, c.g, c.b);
+    };
+    const overlay = $("templateOverlay").value;
+    if (overlay === "masks") {
+      // Larger regions first, so the palm shows on the hand and the nipple on the areola.
+      for (const name of Object.keys(map.masks).sort((a, b) => map.masks[b].length - map.masks[a].length)) paint(map.masks[name], MASK_COLOUR[name.replace(/[LR]$/, "").replace(/^crease.*/, "crease")]);
+    } else if (overlay === "contacts") {
+      for (const { a, b } of Object.values(map.contacts)) paint(a, 0xff5a4a), paint(b, 0x4aa8ff);
+    }
+    colour.needsUpdate = true;
+    template.getObjectByName("loops").visible = $("templateLoops").checked;
+    const z = map.ansur.z.female;
+    $("status").textContent = `hm08 ${map.ansur.stature} m · ${Object.keys(map.landmarks).length} landmarks · ANSUR II women at its stature: ${Object.entries(z).map(([g, v]) => `${g.replace(/L$/, "")} ${v > 0 ? "+" : ""}${v}`).join(", ")} SD`;
+  }
+
+  /** Shows what the mode asks for, and meshes what it needs. */
+  function applyMode() {
+    mode = $("mode").value;
+    for (const [id, m] of [["modeAttachments", "attachments"], ["modeLandmarks", "landmarks"], ["modeSection", "section"], ["modeTemplate", "template"]]) $(id).hidden = mode !== m;
+    const ghosted = mode === "attachments" || mode === "landmarks";
+    for (const b of bones) b.mesh.material = ghosted ? ghost : material;
+    for (const m of [material, fleshMaterial, skinMaterial, ghost]) {
+      m.clippingPlanes = mode === "section" ? clipping : null;
+      m.needsUpdate = true;
+    }
+    scene.traverse((o) => o.userData.counting && (o.visible = mode === "section"));
+    if (mode === "section") {
+      placeSection();
+      for (const n of ["muscles", "skin"]) if ($(`${n}On`).checked) buildLayer(n);
+    }
+    if (mode === "template") paintTemplate();
+    else report();
+  }
 
   // ── State ──
   let body;
@@ -290,10 +499,11 @@
   let generation = 0; // the current build; parts of an older one are dropped as they arrive
   let made = { build: -1, sk: null, frames: [], bind: null, layers: new Set() }; // what the current meshes were made in
   let frames = []; // the bone frames now
-  let progress = { done: 0, total: 0, cached: 0, t0: 0 };
+  let progress = { done: 0, total: 0, cached: 0, t0: 0, ms: 0, layers: {} };
 
   function report() {
     const { done, total, cached, t0 } = progress;
+    if (total && done === total) progress.ms = performance.now() - t0;
     const verts = [...bones.map((b) => b.mesh), ...muscles.children, ...skinned.children].reduce((n, m) => n + m.geometry.attributes.position.count, 0);
     $("status").textContent =
       done < total ? `Building ${done} of ${total} parts…` : `${verts.toLocaleString()} vertices, built in ${Math.round(performance.now() - t0)} ms${cached === total ? " (kept from last time)" : cached ? ` (${cached} parts kept)` : ""}`;
@@ -317,12 +527,14 @@
       mesh.bind(skinBind, new THREE.Matrix4());
       mesh.frustumCulled = false;
       mesh.name = "skin";
+      countWith(mesh, "skin", skinBind);
       skinned.add(mesh);
       return;
     }
     if (name === "skeleton") {
-      const mesh = new THREE.Mesh(geo, material);
+      const mesh = new THREE.Mesh(geo, mode === "attachments" || mode === "landmarks" ? ghost : material);
       mesh.matrixAutoUpdate = false;
+      countWith(mesh, "skeleton");
       skeleton.add(mesh);
       const b = { mesh, frame: part.group, inv: frameMatrix(made.frames[part.group]).invert() };
       bones.push(b);
@@ -339,6 +551,7 @@
     mesh.bind(skin, new THREE.Matrix4());
     mesh.frustumCulled = false;
     mesh.name = part.name;
+    countWith(mesh, "muscles", skin);
     muscles.add(mesh);
   }
 
@@ -374,7 +587,12 @@
         progress.done++;
         report();
       }),
-    ).then(() => gen === generation && store.touch(key));
+    ).then(() => {
+      if (gen !== generation) return;
+      // When the layer was complete, from the build's start (examples/bench.html reads it).
+      progress.layers[name] = { ms: performance.now() - progress.t0, parts: groups.length, cached: groups.filter((g) => have.has(g)).length };
+      return store.touch(key);
+    });
   }
 
   /** Meshes a layer for the current build (the muscles and skin are left out until shown). */
@@ -396,7 +614,7 @@
     skinned.clear();
     bones = [];
     made = { build: gen, sk, frames: boneFrames(sk), bind: solve(bindPose(body), body), layers: new Set(["skeleton"]) };
-    progress = { done: 0, total: 0, cached: 0, t0: performance.now() };
+    progress = { done: 0, total: 0, cached: 0, t0: performance.now(), ms: 0, layers: {} };
     // One bone per rig frame, placed straight in the world; the muscles are skinned to them.
     rig.clear();
     const joints = made.frames.map(() => {
@@ -434,6 +652,41 @@
       m.renderOrder = 2;
       marks.add(m);
     }
+    // 6: every attachment of every muscle record, each side.
+    attach.clear();
+    for (const r of MUSCLE_LIST)
+      for (const { label, a } of attachmentsOf(r))
+        for (const side of [0, 1]) {
+          const g = new THREE.Group();
+          const end = label.includes(".origin[") ? "origin" : "insertion";
+          g.name = `${r.name} (${side ? "right" : "left"}) · ${end} on the ${a.bone}, ${a.kind}, ${a.tissue}${a.note ? ` · ${a.note}` : ""}`;
+          g.userData = { a, side, muscle: r.id };
+          for (let i = 0; i < a.at.length; i++) {
+            const m = new THREE.Mesh(small, endMat[end].dot);
+            m.name = g.name;
+            g.add(m);
+          }
+          if (a.kind !== "point") g.add(new (a.kind === "area" ? THREE.LineLoop : THREE.Line)(new THREE.BufferGeometry(), endMat[end].line));
+          attach.add(g);
+        }
+    // 9: the landmarks, with each surface one joined to the bony one it lies over.
+    depths.clear();
+    for (const l of Object.values(LANDMARKS))
+      for (const name of l.sided ? [`${l.id}L`, `${l.id}R`] : [l.id]) {
+        if (l.type === "surface" && l.template) continue; // placed on the skin template, once fitted (§6.2)
+        const m = new THREE.Mesh(small, kindMat[l.type]);
+        m.scale.setScalar(l.type === "bony" ? 1.4 : 1.2);
+        m.renderOrder = 3;
+        m.userData = { name, def: l };
+        m.name = `${name} · ${l.type} · ${l.definition}`;
+        depths.add(m);
+        if (l.type === "surface") {
+          const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), depthLine);
+          line.renderOrder = 3;
+          line.userData = { name, of: l.sided && LANDMARKS[l.of].sided ? `${l.of}${name.slice(-1)}` : l.of };
+          depths.add(line);
+        }
+      }
     pose();
 
     // The bones are queued first, so the skeleton stands up before the muscles fill in.
@@ -445,15 +698,55 @@
     await Promise.all(plans.map((p) => run(p, gen)));
   }
 
+  // CPU per frame by stage (DESIGN.md §10.1), summed until examples/bench.html resets it: solving the
+  // skeleton, placing the rig (bones and the muscles' and skin's skeletons), the mode's overlays, and
+  // render (which includes three.js's skinning matrices and their upload).
+  const cost = { skeleton: 0, rig: 0, overlays: 0, render: 0 };
+
   /** Moves every bone and landmark to the skeleton solved for the current time. */
   function pose() {
+    const t0 = performance.now();
     sk = solve(poseAt(time), body);
     lm = landmarksOf(sk);
+    const t1 = performance.now();
     frames = boneFrames(sk);
     for (const b of bones) place(b);
     if (skin) skin.bones.forEach((b, i) => (b.matrix.copy(frameMatrix(frames[i])), b.matrixWorld.copy(b.matrix)));
     for (const m of marks.children) m.position.set(...lm[m.name]);
+    const t2 = performance.now();
+    placeOverlays();
+    cost.skeleton += t1 - t0;
+    cost.rig += t2 - t1;
+    cost.overlays += performance.now() - t2;
     $("time").value = motion ? (time % cycle) / cycle : 0;
+  }
+
+  /** Moves the attachments (6) and the landmarks (9) to the current skeleton; only the mode's own, as they cost. */
+  function placeOverlays() {
+    if (mode === "attachments") {
+      const only = $("attachOnly").value;
+      for (const g of attach.children) {
+        g.visible = !only || g.userData.muscle === only;
+        if (!g.visible) continue;
+        const pts = attachmentPoints(g.userData.a, sk, g.userData.side, body).map((p) => new THREE.Vector3(...p));
+        pts.forEach((p, i) => g.children[i].position.copy(p));
+        const line = g.children[pts.length];
+        if (line) line.geometry.setFromPoints(pts);
+      }
+    }
+    if (mode === "landmarks") {
+      const at = landmarkPositions(sk, body);
+      for (const o of depths.children) {
+        if (o.isMesh) o.position.set(...at[o.userData.name]);
+        else o.geometry.setFromPoints([new THREE.Vector3(...at[o.userData.of]), new THREE.Vector3(...at[o.userData.name])]);
+      }
+      // The surface landmarks' depths, in their names.
+      for (const o of depths.children)
+        if (o.isMesh && o.userData.def.type === "surface") {
+          const d = new THREE.Vector3(...at[o.userData.name]).distanceTo(new THREE.Vector3(...at[depths.children.find((l) => l.userData.name === o.userData.name && !l.isMesh).userData.of]));
+          o.name = `${o.userData.name} · surface, ${(d * 1000).toFixed(1)} mm over ${o.userData.def.of} · ${o.userData.def.definition}`;
+        }
+    }
   }
 
   function setBody() {
@@ -510,14 +803,23 @@
     const dir = new THREE.Vector3(Math.sin(a), 0, Math.cos(a));
     guides.rotation.y = a;
     guides.position.set(controls.target.x, 0, controls.target.z).addScaledVector(dir, -0.4);
-    guides.visible = $("guides").checked;
-    marks.visible = $("marks").checked;
-    skeleton.visible = $("skeletonOn").checked;
-    muscles.visible = $("musclesOn").checked;
-    skinned.visible = $("skinOn").checked;
+    const body3d = mode !== "template";
+    guides.visible = body3d && mode !== "section" && $("guides").checked;
+    marks.visible = mode === "layers" && $("marks").checked;
+    skeleton.visible = body3d && $("skeletonOn").checked;
+    muscles.visible = body3d && mode !== "attachments" && mode !== "landmarks" && $("musclesOn").checked;
+    skinned.visible = body3d && mode !== "attachments" && $("skinOn").checked;
+    attach.visible = mode === "attachments";
+    depths.visible = mode === "landmarks";
+    // A layer's cut face shows only with the layer.
+    caps.visible = mode === "section";
+    for (const cap of caps.children) cap.visible = $(`${cap.name}On`).checked;
+    template.visible = mode === "template";
     key.position.copy(controls.target).add(new THREE.Vector3(Math.sin(a + 0.6) * 2, 2.2, Math.cos(a + 0.6) * 2));
     fill.position.copy(controls.target).add(new THREE.Vector3(Math.sin(a - 1.4) * 2, 0.5, Math.cos(a - 1.4) * 2));
+    const t = performance.now();
     renderer.render(scene, camera);
+    cost.render += performance.now() - t;
   }
 
   // ── Panel ──
@@ -542,6 +844,33 @@
   $("skinOn").onchange = () => $("skinOn").checked && buildLayer("skin");
   // Only the skin changes with the fat; the rest comes back from the store.
   $("fat").oninput = $("female").onchange = rebuild;
+  $("mode").onchange = () => {
+    applyMode();
+    pose();
+    if (mode === "template") frameTemplate(0);
+  };
+  $("attachOnly").onchange = () => placeOverlays();
+  $("sectionAxis").onchange = () => {
+    $("sectionAt").value = $("sectionAxis").value === "transverse" ? 0.56 : 0.5;
+    placeSection();
+  };
+  $("sectionAt").oninput = placeSection;
+  $("faceCut").onclick = faceCut;
+  $("templateOverlay").onchange = $("templateLoops").onchange = paintTemplate;
+  if (q.get("axis") in SECTION_AXES) $("sectionAxis").value = q.get("axis");
+  if (q.get("at")) $("sectionAt").value = q.get("at");
+  if (["masks", "contacts", "none"].includes(q.get("overlay"))) $("templateOverlay").value = q.get("overlay");
+  /** Frames the template: whole, or round a point. */
+  function frameTemplate(yaw, region = "body") {
+    const [x, y, z, r] = region === "body" ? [0, 0.84, 0, 0.86] : region.split(",").map(Number);
+    half = r + 0.02;
+    const a = (yaw * Math.PI) / 180;
+    controls.target.set(x, y, z);
+    camera.position.set(x, y, z).add(new THREE.Vector3(Math.sin(a) * 3, 0, Math.cos(a) * 3));
+    camera.zoom = 1;
+    resize();
+    controls.update();
+  }
 
   const ray = new THREE.Raycaster();
   let still;
@@ -550,6 +879,9 @@
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
     // Skinned muscles are slow to hit-test, so only once the pointer rests.
     clearTimeout(still);
+    if (mode === "attachments") return show(ray.intersectObjects(attach.children.filter((g) => g.visible).flatMap((g) => g.children.filter((c) => c.isMesh)))[0], e);
+    if (mode === "landmarks") return show(ray.intersectObjects(depths.children.filter((c) => c.isMesh))[0], e);
+    if (mode === "template") return show(ray.intersectObjects(template.getObjectByName("pins")?.children ?? [])[0], e);
     if (muscles.visible) still = setTimeout(() => show(ray.intersectObjects(muscles.children)[0], e), 150);
     show(marks.visible && ray.intersectObjects(marks.children)[0], e);
   });
@@ -561,10 +893,16 @@
   }
 
   // Resolves once the first body is fully meshed (scripts/portraits.mjs waits on it).
-  window.ready = setBody();
+  window.ready = setBody().then(async () => {
+    if (mode !== "layers") applyMode();
+    pose();
+    if (mode === "template") await loadTemplate().then(paintTemplate);
+  });
   frame("body", 0);
   let last = performance.now();
+  let benching = false;
   renderer.setAnimationLoop((now) => {
+    if (benching) return;
     if (playing && motion) {
       time += (now - last) / 1000;
       pose();
@@ -576,9 +914,95 @@
 
   window.shot = async (region, yaw) => {
     document.body.classList.add("shooting");
-    frame(region, yaw);
+    if (mode === "template") frameTemplate(yaw, region);
+    else if (mode === "section" && region === "cut") faceCut();
+    else frame(region, yaw);
     render();
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  };
+  /** Template mode, for labelled shots (scripts/anatomy/shots.mjs): each landmark vertex in view, its place on the page (px), and whether the skin hides it. */
+  window.pins = () => {
+    const pins = template.getObjectByName("pins"), hm = template.getObjectByName("hm08");
+    if (mode !== "template" || !pins) return [];
+    const r = renderer.domElement.getBoundingClientRect(), out = [];
+    for (const m of pins.children) {
+      const p = m.getWorldPosition(new THREE.Vector3()), s = p.clone().project(camera);
+      if (Math.abs(s.x) > 1 || Math.abs(s.y) > 1) continue;
+      ray.setFromCamera(new THREE.Vector2(s.x, s.y), camera);
+      const hit = ray.intersectObject(hm)[0];
+      out.push({ name: m.name.split(" · ")[0], x: r.left + ((s.x + 1) / 2) * r.width, y: r.top + ((1 - s.y) / 2) * r.height, hidden: !!hit && hit.distance < ray.ray.origin.distanceTo(p) - 0.004 });
+    }
+    return out;
+  };
+
+  // examples/bench.html measures the page through this (DESIGN.md §10.1).
+  window.bench = {
+    /** The last build: total and per layer (ms from the build's start), parts and how many came from the store. */
+    build: () => ({ ms: Math.max(progress.ms, ...Object.values(progress.layers).map((l) => l.ms)), parts: progress.total, cached: progress.cached, layers: progress.layers }),
+    /** Plays `n` frames of the motion as fast as the display allows, and measures each. */
+    async frames(n = 120) {
+      benching = true;
+      const gl = renderer.getContext();
+      const timer = gl.getExtension("EXT_disjoint_timer_query_webgl2");
+      const queries = [];
+      for (const k in cost) cost[k] = 0;
+      renderer.info.autoReset = false;
+      renderer.info.reset();
+      const intervals = [];
+      let prev = performance.now();
+      for (let i = 0; i < n; i++) {
+        await new Promise((r) => requestAnimationFrame(r));
+        const now = performance.now();
+        if (i) intervals.push(now - prev);
+        prev = now;
+        time = motion ? (i / n) * cycle : 0;
+        pose();
+        const q = timer && gl.createQuery();
+        if (q) gl.beginQuery(timer.TIME_ELAPSED_EXT, q);
+        render();
+        if (q) gl.endQuery(timer.TIME_ELAPSED_EXT), queries.push(q);
+      }
+      const info = { calls: renderer.info.render.calls / n, triangles: renderer.info.render.triangles / n, programs: renderer.info.programs.length };
+      renderer.info.autoReset = true;
+      // The GPU's times come back a few frames later; a disjoint frame (clock change) is dropped.
+      let gpu = null;
+      if (timer) {
+        for (let k = 0; k < 30 && !queries.every((q) => gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)); k++) await new Promise((r) => requestAnimationFrame(r));
+        const ok = !gl.getParameter(timer.GPU_DISJOINT_EXT);
+        const ms = queries.filter((q) => gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)).map((q) => gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6);
+        if (ok && ms.length) gpu = ms.reduce((a, b) => a + b, 0) / ms.length;
+        queries.forEach((q) => gl.deleteQuery(q));
+      }
+      benching = false;
+      const mean = intervals.reduce((a, b) => a + b, 0) / Math.max(1, intervals.length);
+      return { n, cpu: Object.fromEntries(Object.entries(cost).map(([k, v]) => [k, v / n])), fps: 1000 / mean, gpu, ...info, ...this.scene() };
+    },
+    /** What is drawn, per layer, and what goes up to the GPU each frame. */
+    scene() {
+      const layers = {};
+      const materials = new Set();
+      const skeletons = new Set();
+      let gpuBytes = 0;
+      const bytes = (g) => Object.values(g.attributes).reduce((s, a) => s + a.array.byteLength, 0) + (g.index?.array.byteLength ?? 0);
+      for (const [name, group] of [["skeleton", skeleton], ["muscles", muscles], ["skin", skinned]]) {
+        const l = (layers[name] = { meshes: 0, vertices: 0, triangles: 0, drawn: group.visible });
+        for (const m of group.children) {
+          if (!m.isMesh) continue;
+          gpuBytes += bytes(m.geometry);
+          if (!group.visible || !m.visible) continue;
+          l.meshes++;
+          l.vertices += m.geometry.attributes.position.count;
+          l.triangles += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3;
+          materials.add(m.material);
+          if (m.isSkinnedMesh) skeletons.add(m.skeleton);
+        }
+      }
+      // Per frame: no vertex buffer is rewritten (skinning runs on the GPU); each skeleton's bone
+      // texture is, and each rigid bone's matrices (model and normal, as uniforms).
+      const boneTextures = [...skeletons].reduce((s, k) => s + (k.boneTexture?.image.data.byteLength ?? k.bones.length * 64), 0);
+      const uniforms = layers.skeleton.drawn ? layers.skeleton.meshes * (64 + 36) : 0;
+      return { layers, materials: materials.size, uploads: { vertexBuffers: 0, boneTextures, uniforms }, gpuBuffers: gpuBytes, heap: performance.memory?.usedJSHeapSize ?? null };
+    },
   };
 </script>
 </body>

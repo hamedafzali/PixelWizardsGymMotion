@@ -1,0 +1,35 @@
+runs: baseline 32, candidate 32; logs without results (crash before write): 0 []
+| measure (collided stage, per run) | baseline worst | p90 | median | candidate worst | p90 | median |
+|---|---|---|---|---|---|---|
+| folded muscles | 57 | 57 | 57 | 57 | 57 | 57 |
+| self-intersections | 9.64e+04 | 9.51e+04 | 8.8e+04 | 6.62e+04 | 6.34e+04 | 5.42e+04 |
+| twist > 45° | 35 | 34 | 31.5 | 28 | 26 | 23 |
+| muscles > 0.5 mm in bone | 51 | 50 | 49 | 50 | 49 | 48 |
+| worst bone depth, mm | 21.2 | 19.2 | 19.1 | 21.4 | 21.3 | 21 |
+| muscles off volume > 3 % | 1 | 0 | 0 | 1 | 0 | 0 |
+| worst volume deviation | 0.11 | 0.0229 | 0.0155 | 0.073 | 0.023 | 0.0135 |
+| continuity failures | 54 | 54 | 53 | 55 | 54 | 53.5 |
+| attachments missed > 1 mm | 0 | 0 | 0 | 0 | 0 | 0 |
+| overlap pairs > 1 mm | 63 | 50 | 39 | 55 | 50 | 43.5 |
+| worst overlap, mm | 12.9 | 7.39 | 5.81 | 8.62 | 7.81 | 5.75 |
+| CPU s | 61.4 | 59.7 | 56.8 | 52 | 49.8 | 46.4 |
+
+baseline: crashes 0; hard violations:
+   ref s8  vol [('adductor-magnus/ischiocondylar', 0.93)] reach []
+   varied s7  vol [('adductor-magnus/ischiocondylar', 0.89)] reach []
+
+sections: crashes 0; hard violations:
+   ref s6  vol [('vastus-medialis/obliquus', 1.073)] reach []
+
+paired (same body, same seed): candidate better / equal / worse
+  folded muscles: 0 / 32 / 0
+  self-intersections: 32 / 0 / 0
+  twist > 45°: 32 / 0 / 0
+  muscles > 0.5 mm in bone: 20 / 7 / 5
+  worst bone depth, mm: 1 / 0 / 31
+  muscles off volume > 3 %: 2 / 29 / 1
+  worst volume deviation: 16 / 0 / 16
+  continuity failures: 7 / 10 / 15
+  attachments missed > 1 mm: 0 / 32 / 0
+  overlap pairs > 1 mm: 15 / 1 / 16
+  worst overlap, mm: 15 / 0 / 17

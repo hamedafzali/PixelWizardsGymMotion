@@ -1,0 +1,111 @@
+{
+ "measured": "2026-11-16",
+ "definition": "Height above the floor of each Phase 2 skin landmark: hm08 (vertex from assets/anatomy/hm08-map.json, floor = hm08 lowest vertex) against fitSkeleton({sex, stature: 1.6659}) bind pose (landmarkPositions, floor = lowest landmark). Positive diff: higher on hm08. mm.",
+ "requestFigures": "The gate request states knee 61–66 mm, ankle 105–110 mm, neck 37–41 mm high at 1.666 m; that measurement’s definition is not in the repository and was not reproduced.",
+ "bodies": {
+  "male": {
+   "cervicaleSkin": {
+    "hm08": 1411,
+    "ours": 1391,
+    "diff": 20
+   },
+   "acromionSkinL": {
+    "hm08": 1381,
+    "ours": 1351,
+    "diff": 30
+   },
+   "iliacCrestSkinL": {
+    "hm08": 1000,
+    "ours": 1002,
+    "diff": -2
+   },
+   "greaterTrochanterSkinL": {
+    "hm08": 849,
+    "ours": 851,
+    "diff": -2
+   },
+   "tibialeMedialeSkinL": {
+    "hm08": 424,
+    "ours": 426,
+    "diff": -2
+   },
+   "patellaSkinL": {
+    "hm08": 440,
+    "ours": 488,
+    "diff": -48
+   },
+   "fibularHeadSkinL": {
+    "hm08": 422,
+    "ours": 422,
+    "diff": 0
+   },
+   "medialMalleolusSkinL": {
+    "hm08": 68,
+    "ours": 68,
+    "diff": 0
+   },
+   "lateralMalleolusSkinL": {
+    "hm08": 69,
+    "ours": 58,
+    "diff": 11
+   },
+   "vertexSkin": {
+    "hm08": 1666,
+    "ours": 1655,
+    "diff": 11
+   }
+  },
+  "female": {
+   "cervicaleSkin": {
+    "hm08": 1411,
+    "ours": 1395,
+    "diff": 16
+   },
+   "acromionSkinL": {
+    "hm08": 1381,
+    "ours": 1356,
+    "diff": 26
+   },
+   "iliacCrestSkinL": {
+    "hm08": 1000,
+    "ours": 1024,
+    "diff": -24
+   },
+   "greaterTrochanterSkinL": {
+    "hm08": 849,
+    "ours": 872,
+    "diff": -23
+   },
+   "tibialeMedialeSkinL": {
+    "hm08": 424,
+    "ours": 439,
+    "diff": -15
+   },
+   "patellaSkinL": {
+    "hm08": 440,
+    "ours": 501,
+    "diff": -62
+   },
+   "fibularHeadSkinL": {
+    "hm08": 422,
+    "ours": 434,
+    "diff": -11
+   },
+   "medialMalleolusSkinL": {
+    "hm08": 68,
+    "ours": 64,
+    "diff": 3
+   },
+   "lateralMalleolusSkinL": {
+    "hm08": 69,
+    "ours": 54,
+    "diff": 15
+   },
+   "vertexSkin": {
+    "hm08": 1666,
+    "ours": 1655,
+    "diff": 11
+   }
+  }
+ }
+}

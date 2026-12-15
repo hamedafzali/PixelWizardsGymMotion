@@ -1,0 +1,6508 @@
+{
+ "generated": "2026-11-16",
+ "note": "Decision D: every Phase 2 attachment point > 0.5 mm inside the drawn bone on any gate body. Measured, nothing changed. Distances mm; 'outward' is the unit direction from the point to the nearest drawn-bone surface, world axes of the rig (y up). Visual evidence: discrepancies-N.png.",
+ "records": [
+  {
+   "key": "deltoid.acromial.origin[0].1",
+   "muscle": "deltoid",
+   "bone": "scap",
+   "kind": "line",
+   "tissue": "tendon",
+   "note": "lateral margin and upper surface of the acromion, by four tendinous septa",
+   "placedAs": "landmark",
+   "at": {
+    "lm": "acromion"
+   },
+   "landmarks": [
+    {
+     "id": "acromion",
+     "bone": "scap",
+     "definition": "Acromiale: the most superior point of the lateral border of the acromion.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "isak"
+    }
+   ],
+   "sharedWith": [
+    "deltoid.spinal.origin[0]",
+    "supraspinatus.supraspinatus.origin[0]",
+    "trapezius.transverse.insertion[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 46, shoulder girdle and arm"
+   ],
+   "worstDepth": 2.1,
+   "landmarkWorstDepth": 2.1,
+   "bodies": {
+    "ref": {
+     "depth": 0.9,
+     "outward": [
+      0.93,
+      0.33,
+      0.16
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      0.9
+     ]
+    },
+    "male": {
+     "depth": 1.3,
+     "outward": [
+      0.91,
+      0.37,
+      0.17
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      1.3
+     ]
+    },
+    "female": {
+     "depth": 2.1,
+     "outward": [
+      0.96,
+      0.17,
+      0.23
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      2.1
+     ]
+    },
+    "varied": {
+     "depth": 1.5,
+     "outward": [
+      0.96,
+      0.12,
+      0.27
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      1.5
+     ]
+    }
+   },
+   "classification": "landmark inside the simplified bone, within the landmark's stated tolerance: simplified bone geometry (likely)",
+   "recommended": "Phase 2: review the landmark against the bone drawing (visual sheet); if the landmark is right, refine the drawn bone's primitive there; if not, move the landmark. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-01",
+   "cap": 2.7,
+   "cause": "landmark-within-tolerance"
+  },
+  {
+   "key": "supraspinatus.supraspinatus.origin[0].0",
+   "muscle": "supraspinatus",
+   "bone": "scap",
+   "kind": "area",
+   "tissue": "fleshy",
+   "note": "medial two-thirds of the supraspinous fossa",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "superiorAngle",
+    "off": [
+     0.006,
+     -0.004,
+     0
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "superiorAngle",
+     "bone": "scap",
+     "definition": "The superior angle of the scapula.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    }
+   ],
+   "sharedWith": [
+    "subscapularis.subscapularis.origin[0]",
+    "serratus-anterior.superior.insertion[0]",
+    "serratus-anterior.intermediate.insertion[0]",
+    "levator-scapulae.levator-scapulae.insertion[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 46, shoulder girdle and arm"
+   ],
+   "worstDepth": 1.9,
+   "landmarkWorstDepth": 0.4,
+   "bodies": {
+    "ref": {
+     "depth": 1.6,
+     "outward": [
+      0.74,
+      0.29,
+      -0.61
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0
+     ]
+    },
+    "male": {
+     "depth": 1.7,
+     "outward": [
+      0.75,
+      0.32,
+      -0.59
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0
+     ]
+    },
+    "female": {
+     "depth": 1.9,
+     "outward": [
+      0.69,
+      0.35,
+      -0.64
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.3
+     ]
+    },
+    "varied": {
+     "depth": 1.8,
+     "outward": [
+      0.72,
+      0.33,
+      -0.61
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.4
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-02",
+   "cap": 2.5,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "supraspinatus.supraspinatus.insertion[0].0",
+   "muscle": "supraspinatus",
+   "bone": "upper",
+   "kind": "point",
+   "tissue": "tendon",
+   "note": "superior facet of the greater tubercle",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "greaterTubercle",
+    "off": [
+     -0.006,
+     -0.008,
+     0.004
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "greaterTubercle",
+     "bone": "upper",
+     "definition": "Most lateral point of the greater tubercle of the humerus.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    }
+   ],
+   "sharedWith": [
+    "infraspinatus.infraspinatus.insertion[0]",
+    "teres-minor.teres-minor.insertion[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 46, shoulder girdle and arm"
+   ],
+   "worstDepth": 4.9,
+   "landmarkWorstDepth": 0.1,
+   "bodies": {
+    "ref": {
+     "depth": 4.9,
+     "outward": [
+      0.06,
+      0.48,
+      0.87
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      0
+     ]
+    },
+    "male": {
+     "depth": 4.7,
+     "outward": [
+      0.02,
+      0.47,
+      0.88
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      0
+     ]
+    },
+    "female": {
+     "depth": 4.4,
+     "outward": [
+      0.05,
+      0.48,
+      0.88
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      0.1
+     ]
+    },
+    "varied": {
+     "depth": 4.5,
+     "outward": [
+      -0.01,
+      0.47,
+      0.88
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      0
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by > 2 mm: attachment placement or bone shape, needs visual review",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-03",
+   "cap": 5.5,
+   "cause": "placement-deep"
+  },
+  {
+   "key": "infraspinatus.infraspinatus.origin[0].2",
+   "muscle": "infraspinatus",
+   "bone": "scap",
+   "kind": "area",
+   "tissue": "fleshy",
+   "note": "medial two-thirds of the infraspinous fossa",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "between": [
+     "infraglenoidTubercle",
+     "scapulaInferiorAngle"
+    ],
+    "t": 0.45,
+    "off": [
+     -0.012,
+     0,
+     -0.006
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "infraglenoidTubercle",
+     "bone": "scap",
+     "definition": "The infraglenoid tubercle below the glenoid, origin of the triceps' long head.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    },
+    {
+     "id": "scapulaInferiorAngle",
+     "bone": "scap",
+     "definition": "Subscapulare: the lowest point of the inferior angle of the scapula.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "isak"
+    }
+   ],
+   "sharedWith": [
+    "teres-minor.teres-minor.origin[0]",
+    "teres-major.teres-major.origin[0]",
+    "subscapularis.subscapularis.origin[0]",
+    "triceps-brachii.long-head.origin[0]",
+    "serratus-anterior.inferior.insertion[0]",
+    "latissimus-dorsi.latissimus-dorsi.origin[4]",
+    "rhomboids.major.insertion[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 46, shoulder girdle and arm"
+   ],
+   "worstDepth": 2.9,
+   "landmarkWorstDepth": 0.4,
+   "bodies": {
+    "ref": {
+     "depth": 1.1,
+     "outward": [
+      -0.88,
+      0.48,
+      0.04
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0,
+      0.1
+     ]
+    },
+    "male": {
+     "depth": 1.8,
+     "outward": [
+      -0.92,
+      0.36,
+      -0.12
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      -0.1,
+      0.1
+     ]
+    },
+    "female": {
+     "depth": 2.9,
+     "outward": [
+      -0.81,
+      -0.59,
+      0.08
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.2,
+      0.3
+     ]
+    },
+    "varied": {
+     "depth": 2.4,
+     "outward": [
+      -0.99,
+      -0.12,
+      -0.06
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.3,
+      0.4
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by > 2 mm: attachment placement or bone shape, needs visual review",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-04",
+   "cap": 3.5,
+   "cause": "placement-deep"
+  },
+  {
+   "key": "teres-minor.teres-minor.origin[0].0",
+   "muscle": "teres-minor",
+   "bone": "scap",
+   "kind": "line",
+   "tissue": "fleshy",
+   "note": "upper two-thirds of the dorsal surface by the scapula's lateral border",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "between": [
+     "infraglenoidTubercle",
+     "scapulaInferiorAngle"
+    ],
+    "t": 0.15,
+    "off": [
+     0,
+     0,
+     -0.006
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "infraglenoidTubercle",
+     "bone": "scap",
+     "definition": "The infraglenoid tubercle below the glenoid, origin of the triceps' long head.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    },
+    {
+     "id": "scapulaInferiorAngle",
+     "bone": "scap",
+     "definition": "Subscapulare: the lowest point of the inferior angle of the scapula.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "isak"
+    }
+   ],
+   "sharedWith": [
+    "infraspinatus.infraspinatus.origin[0]",
+    "teres-major.teres-major.origin[0]",
+    "subscapularis.subscapularis.origin[0]",
+    "triceps-brachii.long-head.origin[0]",
+    "serratus-anterior.inferior.insertion[0]",
+    "latissimus-dorsi.latissimus-dorsi.origin[4]",
+    "rhomboids.major.insertion[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 46, shoulder girdle and arm"
+   ],
+   "worstDepth": 1.9,
+   "landmarkWorstDepth": 0.4,
+   "bodies": {
+    "ref": {
+     "depth": 1.7,
+     "outward": [
+      0.83,
+      -0.55,
+      -0.08
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0,
+      0.1
+     ]
+    },
+    "male": {
+     "depth": 1.7,
+     "outward": [
+      0.83,
+      -0.55,
+      -0.02
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      -0.1,
+      0.1
+     ]
+    },
+    "female": {
+     "depth": 1.8,
+     "outward": [
+      0.84,
+      -0.53,
+      -0.08
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.2,
+      0.3
+     ]
+    },
+    "varied": {
+     "depth": 1.9,
+     "outward": [
+      0.83,
+      -0.53,
+      -0.18
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.3,
+      0.4
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-05",
+   "cap": 2.5,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "teres-minor.teres-minor.origin[0].1",
+   "muscle": "teres-minor",
+   "bone": "scap",
+   "kind": "line",
+   "tissue": "fleshy",
+   "note": "upper two-thirds of the dorsal surface by the scapula's lateral border",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "between": [
+     "infraglenoidTubercle",
+     "scapulaInferiorAngle"
+    ],
+    "t": 0.6,
+    "off": [
+     0,
+     0,
+     -0.006
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "infraglenoidTubercle",
+     "bone": "scap",
+     "definition": "The infraglenoid tubercle below the glenoid, origin of the triceps' long head.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    },
+    {
+     "id": "scapulaInferiorAngle",
+     "bone": "scap",
+     "definition": "Subscapulare: the lowest point of the inferior angle of the scapula.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "isak"
+    }
+   ],
+   "sharedWith": [
+    "infraspinatus.infraspinatus.origin[0]",
+    "teres-major.teres-major.origin[0]",
+    "subscapularis.subscapularis.origin[0]",
+    "triceps-brachii.long-head.origin[0]",
+    "serratus-anterior.inferior.insertion[0]",
+    "latissimus-dorsi.latissimus-dorsi.origin[4]",
+    "rhomboids.major.insertion[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 46, shoulder girdle and arm"
+   ],
+   "worstDepth": 1.3,
+   "landmarkWorstDepth": 0.4,
+   "bodies": {
+    "ref": {
+     "depth": 1.2,
+     "outward": [
+      0.82,
+      -0.07,
+      -0.56
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0,
+      0.1
+     ]
+    },
+    "male": {
+     "depth": 1.2,
+     "outward": [
+      0.79,
+      -0.07,
+      -0.6
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      -0.1,
+      0.1
+     ]
+    },
+    "female": {
+     "depth": 1.3,
+     "outward": [
+      0.82,
+      -0.01,
+      -0.57
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.2,
+      0.3
+     ]
+    },
+    "varied": {
+     "depth": 1.2,
+     "outward": [
+      0.82,
+      -0.04,
+      -0.58
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.3,
+      0.4
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-06",
+   "cap": 1.9,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "teres-major.teres-major.origin[0].1",
+   "muscle": "teres-major",
+   "bone": "scap",
+   "kind": "area",
+   "tissue": "fleshy",
+   "note": "oval area on the dorsal surface at the inferior angle",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "between": [
+     "scapulaInferiorAngle",
+     "infraglenoidTubercle"
+    ],
+    "t": 0.3,
+    "off": [
+     0,
+     0,
+     -0.006
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "scapulaInferiorAngle",
+     "bone": "scap",
+     "definition": "Subscapulare: the lowest point of the inferior angle of the scapula.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "isak"
+    },
+    {
+     "id": "infraglenoidTubercle",
+     "bone": "scap",
+     "definition": "The infraglenoid tubercle below the glenoid, origin of the triceps' long head.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    }
+   ],
+   "sharedWith": [
+    "infraspinatus.infraspinatus.origin[0]",
+    "teres-minor.teres-minor.origin[0]",
+    "subscapularis.subscapularis.origin[0]",
+    "serratus-anterior.inferior.insertion[0]",
+    "latissimus-dorsi.latissimus-dorsi.origin[4]",
+    "rhomboids.major.insertion[0]",
+    "triceps-brachii.long-head.origin[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 46, shoulder girdle and arm"
+   ],
+   "worstDepth": 1,
+   "landmarkWorstDepth": 0.4,
+   "bodies": {
+    "ref": {
+     "depth": 0.8,
+     "outward": [
+      0.76,
+      -0.02,
+      -0.65
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.1,
+      0
+     ]
+    },
+    "male": {
+     "depth": 0.9,
+     "outward": [
+      0.75,
+      -0.02,
+      -0.66
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.1,
+      -0.1
+     ]
+    },
+    "female": {
+     "depth": 1,
+     "outward": [
+      0.76,
+      0.06,
+      -0.64
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.3,
+      0.2
+     ]
+    },
+    "varied": {
+     "depth": 0.9,
+     "outward": [
+      0.77,
+      0.06,
+      -0.64
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.4,
+      0.3
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-07",
+   "cap": 1.6,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "teres-major.teres-major.insertion[0].0",
+   "muscle": "teres-major",
+   "bone": "upper",
+   "kind": "line",
+   "tissue": "tendon",
+   "note": "medial lip of the intertubercular sulcus (crest of the lesser tubercle)",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "bicipitalGroove",
+    "off": [
+     -0.009,
+     0.015,
+     -0.002
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "bicipitalGroove",
+     "bone": "upper",
+     "definition": "The intertubercular groove, between the tubercles, where the biceps' long tendon runs.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    }
+   ],
+   "sharedWith": [
+    "pectoralis-major.abdominal.insertion[0]",
+    "latissimus-dorsi.latissimus-dorsi.insertion[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 46, shoulder girdle and arm"
+   ],
+   "worstDepth": 1.3,
+   "landmarkWorstDepth": 0.1,
+   "bodies": {
+    "ref": {
+     "depth": 1.2,
+     "outward": [
+      -0.44,
+      -0.82,
+      0.37
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0
+     ]
+    },
+    "male": {
+     "depth": 1.2,
+     "outward": [
+      -0.44,
+      -0.83,
+      0.35
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0
+     ]
+    },
+    "female": {
+     "depth": 1.3,
+     "outward": [
+      -0.44,
+      -0.82,
+      0.37
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.1
+     ]
+    },
+    "varied": {
+     "depth": 1.2,
+     "outward": [
+      -0.46,
+      -0.82,
+      0.36
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.1
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-08",
+   "cap": 1.9,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "subscapularis.subscapularis.origin[0].1",
+   "muscle": "subscapularis",
+   "bone": "scap",
+   "kind": "area",
+   "tissue": "fleshy",
+   "note": "medial two-thirds of the subscapular fossa, on the scapula's costal surface",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "scapulaInferiorAngle",
+    "off": [
+     0.004,
+     0.01,
+     0.01
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "scapulaInferiorAngle",
+     "bone": "scap",
+     "definition": "Subscapulare: the lowest point of the inferior angle of the scapula.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "isak"
+    }
+   ],
+   "sharedWith": [
+    "infraspinatus.infraspinatus.origin[0]",
+    "teres-minor.teres-minor.origin[0]",
+    "teres-major.teres-major.origin[0]",
+    "serratus-anterior.inferior.insertion[0]",
+    "latissimus-dorsi.latissimus-dorsi.origin[4]",
+    "rhomboids.major.insertion[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 46, shoulder girdle and arm"
+   ],
+   "worstDepth": 4.5,
+   "landmarkWorstDepth": 0.4,
+   "bodies": {
+    "ref": {
+     "depth": 4.5,
+     "outward": [
+      -0.38,
+      -0.86,
+      0.33
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.1
+     ]
+    },
+    "male": {
+     "depth": 4.5,
+     "outward": [
+      -0.32,
+      -0.92,
+      0.22
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.1
+     ]
+    },
+    "female": {
+     "depth": 4.2,
+     "outward": [
+      0.19,
+      -0.91,
+      0.36
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.3
+     ]
+    },
+    "varied": {
+     "depth": 4.4,
+     "outward": [
+      -0.41,
+      -0.91,
+      -0.01
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.4
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by > 2 mm: attachment placement or bone shape, needs visual review",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-09",
+   "cap": 5.1,
+   "cause": "placement-deep"
+  },
+  {
+   "key": "subscapularis.subscapularis.origin[0].3",
+   "muscle": "subscapularis",
+   "bone": "scap",
+   "kind": "area",
+   "tissue": "fleshy",
+   "note": "medial two-thirds of the subscapular fossa, on the scapula's costal surface",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0.13,
+     0.47,
+     -0.05
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 46, shoulder girdle and arm"
+   ],
+   "worstDepth": 1.9,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 1.9,
+     "outward": [
+      -0.83,
+      -0.31,
+      0.46
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 1.9,
+     "outward": [
+      -0.83,
+      -0.27,
+      0.49
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 1.9,
+     "outward": [
+      -0.82,
+      -0.35,
+      0.44
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 1.9,
+     "outward": [
+      -0.85,
+      -0.27,
+      0.45
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-10",
+   "cap": 2.5,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "pectoralis-major.sternocostal.origin[0].2",
+   "muscle": "pectoralis-major",
+   "bone": "torso",
+   "kind": "line",
+   "tissue": "fleshy",
+   "note": "anterior surface of the sternum, half its width, down to the sixth costal cartilage",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0.0033,
+     0.3226,
+     0.089
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 46, pectoral region; ch. 52, chest wall"
+   ],
+   "worstDepth": 0.9,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 0.2,
+     "outward": [
+      0.76,
+      -0.49,
+      0.44
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": -0.3,
+     "outward": [
+      0.68,
+      -0.53,
+      0.51
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 0.4,
+     "outward": [
+      0.71,
+      -0.42,
+      0.56
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 0.9,
+     "outward": [
+      0.51,
+      -0.27,
+      0.82
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-11",
+   "cap": 1.5,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "pectoralis-major.sternocostal.origin[1].0",
+   "muscle": "pectoralis-major",
+   "bone": "torso",
+   "kind": "line",
+   "tissue": "fleshy",
+   "note": "the first six costal cartilages",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0.0567,
+     0.4499,
+     0.0464
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 46, pectoral region; ch. 52, chest wall"
+   ],
+   "worstDepth": 2.1,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 2,
+     "outward": [
+      -0.03,
+      0.97,
+      0.23
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 1.9,
+     "outward": [
+      -0.08,
+      0.96,
+      0.28
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 1.9,
+     "outward": [
+      0,
+      0.96,
+      0.28
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 2.1,
+     "outward": [
+      0.02,
+      0.98,
+      0.21
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by > 2 mm: attachment placement or bone shape, needs visual review",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-12",
+   "cap": 2.7,
+   "cause": "placement-deep"
+  },
+  {
+   "key": "pectoralis-major.sternocostal.origin[1].1",
+   "muscle": "pectoralis-major",
+   "bone": "torso",
+   "kind": "line",
+   "tissue": "fleshy",
+   "note": "the first six costal cartilages",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0.068,
+     0.4114,
+     0.0502
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 46, pectoral region; ch. 52, chest wall"
+   ],
+   "worstDepth": 4,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 4,
+     "outward": [
+      -0.79,
+      0.49,
+      -0.35
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 4,
+     "outward": [
+      -0.82,
+      0.57,
+      -0.08
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 3.7,
+     "outward": [
+      -0.5,
+      0.83,
+      0.24
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 3.9,
+     "outward": [
+      -0.5,
+      0.84,
+      0.21
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by > 2 mm: attachment placement or bone shape, needs visual review",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-13",
+   "cap": 4.6,
+   "cause": "placement-deep"
+  },
+  {
+   "key": "pectoralis-major.abdominal.origin[0].0",
+   "muscle": "pectoralis-major",
+   "bone": "torso",
+   "kind": "line",
+   "tissue": "aponeurosis",
+   "note": "aponeurosis of the external oblique (anterior rectus sheath)",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0.03,
+     0.31,
+     0.09
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 46, pectoral region; ch. 52, chest wall"
+   ],
+   "worstDepth": 1.4,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 1.4,
+     "outward": [
+      -0.14,
+      -0.75,
+      0.65
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 1.3,
+     "outward": [
+      -0.13,
+      -0.75,
+      0.65
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 1.3,
+     "outward": [
+      -0.04,
+      -0.73,
+      0.68
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 1.4,
+     "outward": [
+      -0.09,
+      -0.81,
+      0.58
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-14",
+   "cap": 2,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "pectoralis-major.abdominal.origin[0].1",
+   "muscle": "pectoralis-major",
+   "bone": "torso",
+   "kind": "line",
+   "tissue": "aponeurosis",
+   "note": "aponeurosis of the external oblique (anterior rectus sheath)",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0.1026,
+     0.285,
+     0.0662
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 46, pectoral region; ch. 52, chest wall"
+   ],
+   "worstDepth": 2.8,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 2.8,
+     "outward": [
+      0.09,
+      -0.11,
+      0.99
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 2.8,
+     "outward": [
+      -0.06,
+      0.18,
+      0.98
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 2.7,
+     "outward": [
+      0.03,
+      0.14,
+      0.99
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 2.8,
+     "outward": [
+      0.01,
+      0.19,
+      0.98
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by > 2 mm: attachment placement or bone shape, needs visual review",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-15",
+   "cap": 3.4,
+   "cause": "placement-deep"
+  },
+  {
+   "key": "pectoralis-minor.pectoralis-minor.insertion[0].0",
+   "muscle": "pectoralis-minor",
+   "bone": "scap",
+   "kind": "point",
+   "tissue": "tendon",
+   "note": "medial border and upper surface of the coracoid process",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "coracoid",
+    "off": [
+     -0.006,
+     0.002,
+     -0.004
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "coracoid",
+     "bone": "scap",
+     "definition": "Tip of the coracoid process, palpable below the clavicle's lateral third.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    }
+   ],
+   "sharedWith": [
+    "biceps-brachii.short-head.origin[0]",
+    "coracobrachialis.coracobrachialis.origin[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 46, pectoral region; ch. 52, chest wall"
+   ],
+   "worstDepth": 1.2,
+   "landmarkWorstDepth": 0.1,
+   "bodies": {
+    "ref": {
+     "depth": 1.1,
+     "outward": [
+      -0.83,
+      0.18,
+      0.53
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0
+     ]
+    },
+    "male": {
+     "depth": 1.1,
+     "outward": [
+      -0.85,
+      0.15,
+      0.51
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0
+     ]
+    },
+    "female": {
+     "depth": 1.2,
+     "outward": [
+      -0.84,
+      0.08,
+      0.54
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.1
+     ]
+    },
+    "varied": {
+     "depth": 1.1,
+     "outward": [
+      -0.85,
+      0.06,
+      0.52
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-16",
+   "cap": 1.8,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "subclavius.subclavius.origin[0].0",
+   "muscle": "subclavius",
+   "bone": "torso",
+   "kind": "point",
+   "tissue": "tendon",
+   "note": "first rib at its junction with the costal cartilage",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0.0297,
+     0.4871,
+     0.0488
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 46, pectoral region; ch. 52, chest wall"
+   ],
+   "worstDepth": 2.3,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 2,
+     "outward": [
+      0.14,
+      -0.55,
+      0.82
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 1.9,
+     "outward": [
+      0.17,
+      -0.6,
+      0.78
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 2.1,
+     "outward": [
+      0.19,
+      -0.62,
+      0.76
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 2.3,
+     "outward": [
+      0.22,
+      -0.65,
+      0.73
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by > 2 mm: attachment placement or bone shape, needs visual review",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-17",
+   "cap": 2.9,
+   "cause": "placement-deep"
+  },
+  {
+   "key": "subclavius.subclavius.insertion[0].1",
+   "muscle": "subclavius",
+   "bone": "scap",
+   "kind": "line",
+   "tissue": "fleshy",
+   "note": "subclavian groove on the underside of the clavicle's middle third",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "clavicleMid",
+    "off": [
+     0.02,
+     -0.01,
+     -0.008
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "clavicleMid",
+     "bone": "scap",
+     "definition": "Top of the clavicle at its midpoint.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    }
+   ],
+   "sharedWith": [
+    "deltoid.clavicular.origin[0]",
+    "pectoralis-major.clavicular.origin[0]",
+    "trapezius.descending.insertion[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 46, pectoral region; ch. 52, chest wall"
+   ],
+   "worstDepth": 1.3,
+   "landmarkWorstDepth": 0.5,
+   "bodies": {
+    "ref": {
+     "depth": 1,
+     "outward": [
+      0.43,
+      -0.57,
+      0.7
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0
+     ]
+    },
+    "male": {
+     "depth": 1.1,
+     "outward": [
+      0.44,
+      -0.58,
+      0.68
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0
+     ]
+    },
+    "female": {
+     "depth": 1.3,
+     "outward": [
+      0.46,
+      -0.64,
+      0.62
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.3
+     ]
+    },
+    "varied": {
+     "depth": 1.3,
+     "outward": [
+      0.46,
+      -0.6,
+      0.66
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.5
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-18",
+   "cap": 1.9,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "serratus-anterior.superior.insertion[0].0",
+   "muscle": "serratus-anterior",
+   "bone": "scap",
+   "kind": "point",
+   "tissue": "fleshy",
+   "note": "costal surface of the superior angle",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "superiorAngle",
+    "off": [
+     0.004,
+     -0.004,
+     0.008
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "superiorAngle",
+     "bone": "scap",
+     "definition": "The superior angle of the scapula.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    }
+   ],
+   "sharedWith": [
+    "supraspinatus.supraspinatus.origin[0]",
+    "subscapularis.subscapularis.origin[0]",
+    "serratus-anterior.intermediate.insertion[0]",
+    "levator-scapulae.levator-scapulae.insertion[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 46, pectoral region; ch. 52, chest wall"
+   ],
+   "worstDepth": 1.1,
+   "landmarkWorstDepth": 0.4,
+   "bodies": {
+    "ref": {
+     "depth": 1,
+     "outward": [
+      -0.09,
+      0.39,
+      0.92
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0
+     ]
+    },
+    "male": {
+     "depth": 1,
+     "outward": [
+      -0.04,
+      0.39,
+      0.92
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0
+     ]
+    },
+    "female": {
+     "depth": 1.1,
+     "outward": [
+      -0.01,
+      0.38,
+      0.92
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.3
+     ]
+    },
+    "varied": {
+     "depth": 1.1,
+     "outward": [
+      -0.03,
+      0.37,
+      0.93
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.4
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-19",
+   "cap": 1.7,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "serratus-anterior.intermediate.insertion[0].0",
+   "muscle": "serratus-anterior",
+   "bone": "scap",
+   "kind": "line",
+   "tissue": "fleshy",
+   "note": "costal surface of the medial border",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "superiorAngle",
+    "off": [
+     0.004,
+     -0.012,
+     0.008
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "superiorAngle",
+     "bone": "scap",
+     "definition": "The superior angle of the scapula.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    }
+   ],
+   "sharedWith": [
+    "supraspinatus.supraspinatus.origin[0]",
+    "subscapularis.subscapularis.origin[0]",
+    "serratus-anterior.superior.insertion[0]",
+    "levator-scapulae.levator-scapulae.insertion[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 46, pectoral region; ch. 52, chest wall"
+   ],
+   "worstDepth": 1.3,
+   "landmarkWorstDepth": 0.4,
+   "bodies": {
+    "ref": {
+     "depth": 1.1,
+     "outward": [
+      -0.5,
+      -0.29,
+      0.81
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      0
+     ]
+    },
+    "male": {
+     "depth": 1.1,
+     "outward": [
+      -0.51,
+      -0.28,
+      0.81
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      0
+     ]
+    },
+    "female": {
+     "depth": 1.3,
+     "outward": [
+      -0.48,
+      -0.31,
+      0.82
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      0.3
+     ]
+    },
+    "varied": {
+     "depth": 1.2,
+     "outward": [
+      -0.48,
+      -0.32,
+      0.82
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      0.4
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-20",
+   "cap": 1.9,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "serratus-anterior.intermediate.insertion[0].1",
+   "muscle": "serratus-anterior",
+   "bone": "scap",
+   "kind": "line",
+   "tissue": "fleshy",
+   "note": "costal surface of the medial border",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "scapularSpineRoot",
+    "off": [
+     0.006,
+     -0.02,
+     0.008
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "scapularSpineRoot",
+     "bone": "scap",
+     "definition": "Root of the scapular spine at the medial border, level with T3.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    }
+   ],
+   "sharedWith": [
+    "deltoid.spinal.origin[0]",
+    "supraspinatus.supraspinatus.origin[0]",
+    "infraspinatus.infraspinatus.origin[0]",
+    "teres-major.teres-major.origin[0]",
+    "serratus-anterior.inferior.insertion[0]",
+    "trapezius.ascending.insertion[0]",
+    "rhomboids.minor.insertion[0]",
+    "rhomboids.major.insertion[0]",
+    "levator-scapulae.levator-scapulae.insertion[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 46, pectoral region; ch. 52, chest wall"
+   ],
+   "worstDepth": 2.3,
+   "landmarkWorstDepth": 0.1,
+   "bodies": {
+    "ref": {
+     "depth": 2.3,
+     "outward": [
+      0.94,
+      -0.04,
+      -0.34
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0
+     ]
+    },
+    "male": {
+     "depth": 2.3,
+     "outward": [
+      0.96,
+      -0.05,
+      -0.29
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0
+     ]
+    },
+    "female": {
+     "depth": 2.3,
+     "outward": [
+      0.96,
+      -0.27,
+      0.04
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.1
+     ]
+    },
+    "varied": {
+     "depth": 2.3,
+     "outward": [
+      0.96,
+      -0.21,
+      -0.16
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by > 2 mm: attachment placement or bone shape, needs visual review",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-21",
+   "cap": 2.9,
+   "cause": "placement-deep"
+  },
+  {
+   "key": "serratus-anterior.inferior.insertion[0].0",
+   "muscle": "serratus-anterior",
+   "bone": "scap",
+   "kind": "line",
+   "tissue": "fleshy",
+   "note": "costal surface of the inferior angle",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "scapulaInferiorAngle",
+    "off": [
+     0.004,
+     0.006,
+     0.008
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "scapulaInferiorAngle",
+     "bone": "scap",
+     "definition": "Subscapulare: the lowest point of the inferior angle of the scapula.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "isak"
+    }
+   ],
+   "sharedWith": [
+    "infraspinatus.infraspinatus.origin[0]",
+    "teres-minor.teres-minor.origin[0]",
+    "teres-major.teres-major.origin[0]",
+    "subscapularis.subscapularis.origin[0]",
+    "latissimus-dorsi.latissimus-dorsi.origin[4]",
+    "rhomboids.major.insertion[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 46, pectoral region; ch. 52, chest wall"
+   ],
+   "worstDepth": 2.7,
+   "landmarkWorstDepth": 0.4,
+   "bodies": {
+    "ref": {
+     "depth": 2.7,
+     "outward": [
+      0.55,
+      -0.76,
+      0.35
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.1
+     ]
+    },
+    "male": {
+     "depth": 2.6,
+     "outward": [
+      0.54,
+      -0.68,
+      0.49
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.1
+     ]
+    },
+    "female": {
+     "depth": 2.6,
+     "outward": [
+      0.58,
+      -0.66,
+      0.48
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.3
+     ]
+    },
+    "varied": {
+     "depth": 2.7,
+     "outward": [
+      0.53,
+      -0.73,
+      0.43
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.4
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by > 2 mm: attachment placement or bone shape, needs visual review",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-22",
+   "cap": 3.3,
+   "cause": "placement-deep"
+  },
+  {
+   "key": "serratus-anterior.inferior.insertion[0].1",
+   "muscle": "serratus-anterior",
+   "bone": "scap",
+   "kind": "line",
+   "tissue": "fleshy",
+   "note": "costal surface of the inferior angle",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "between": [
+     "scapulaInferiorAngle",
+     "scapularSpineRoot"
+    ],
+    "t": 0.35,
+    "off": [
+     0.004,
+     0,
+     0.008
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "scapulaInferiorAngle",
+     "bone": "scap",
+     "definition": "Subscapulare: the lowest point of the inferior angle of the scapula.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "isak"
+    },
+    {
+     "id": "scapularSpineRoot",
+     "bone": "scap",
+     "definition": "Root of the scapular spine at the medial border, level with T3.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    }
+   ],
+   "sharedWith": [
+    "infraspinatus.infraspinatus.origin[0]",
+    "teres-minor.teres-minor.origin[0]",
+    "teres-major.teres-major.origin[0]",
+    "subscapularis.subscapularis.origin[0]",
+    "latissimus-dorsi.latissimus-dorsi.origin[4]",
+    "rhomboids.major.insertion[0]",
+    "deltoid.spinal.origin[0]",
+    "supraspinatus.supraspinatus.origin[0]",
+    "serratus-anterior.intermediate.insertion[0]",
+    "trapezius.ascending.insertion[0]",
+    "rhomboids.minor.insertion[0]",
+    "levator-scapulae.levator-scapulae.insertion[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 46, pectoral region; ch. 52, chest wall"
+   ],
+   "worstDepth": 2.5,
+   "landmarkWorstDepth": 0.4,
+   "bodies": {
+    "ref": {
+     "depth": 2.5,
+     "outward": [
+      0.55,
+      -0.79,
+      0.25
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      0.1,
+      0
+     ]
+    },
+    "male": {
+     "depth": 2.5,
+     "outward": [
+      0.61,
+      -0.69,
+      -0.39
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      0.1,
+      0
+     ]
+    },
+    "female": {
+     "depth": 2.3,
+     "outward": [
+      0.25,
+      -0.95,
+      -0.18
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      0.3,
+      0.1
+     ]
+    },
+    "varied": {
+     "depth": 2.5,
+     "outward": [
+      0.63,
+      -0.7,
+      -0.35
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      0.4,
+      0
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by > 2 mm: attachment placement or bone shape, needs visual review",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-23",
+   "cap": 3.1,
+   "cause": "placement-deep"
+  },
+  {
+   "key": "trapezius.descending.origin[0].0",
+   "muscle": "trapezius",
+   "bone": "head",
+   "kind": "line",
+   "tissue": "fleshy",
+   "note": "medial third of the superior nuchal line and the external occipital protuberance",
+   "placedAs": "landmark",
+   "at": {
+    "lm": "inion"
+   },
+   "landmarks": [
+    {
+     "id": "inion",
+     "bone": "head",
+     "definition": "The external occipital protuberance, in the midline.",
+     "tolerance": 5,
+     "approx": "about 5 mm inside the bone surface",
+     "source": "grays-anatomy"
+    }
+   ],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 46, superficial back"
+   ],
+   "worstDepth": 5.5,
+   "landmarkWorstDepth": 5.5,
+   "bodies": {
+    "ref": {
+     "depth": 5.4,
+     "outward": [
+      0,
+      -0.09,
+      -1
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      5.4
+     ]
+    },
+    "male": {
+     "depth": 5.4,
+     "outward": [
+      0,
+      -0.09,
+      -1
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      5.4
+     ]
+    },
+    "female": {
+     "depth": 5.5,
+     "outward": [
+      0,
+      -0.11,
+      -0.99
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      5.5
+     ]
+    },
+    "varied": {
+     "depth": 5.4,
+     "outward": [
+      0,
+      -0.11,
+      -0.99
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      5.4
+     ]
+    }
+   },
+   "classification": "landmark inside the simplified bone beyond its stated tolerance: landmark coordinate or bone shape, needs visual review",
+   "recommended": "Phase 2: review the landmark against the bone drawing (visual sheet); if the landmark is right, refine the drawn bone's primitive there; if not, move the landmark. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-24",
+   "cap": 6.1,
+   "cause": "landmark-beyond-tolerance"
+  },
+  {
+   "key": "trapezius.descending.origin[0].1",
+   "muscle": "trapezius",
+   "bone": "head",
+   "kind": "line",
+   "tissue": "fleshy",
+   "note": "medial third of the superior nuchal line and the external occipital protuberance",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "inion",
+    "off": [
+     0.025,
+     -0.002,
+     0.008
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "inion",
+     "bone": "head",
+     "definition": "The external occipital protuberance, in the midline.",
+     "tolerance": 5,
+     "approx": "about 5 mm inside the bone surface",
+     "source": "grays-anatomy"
+    }
+   ],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 46, superficial back"
+   ],
+   "worstDepth": 7.6,
+   "landmarkWorstDepth": 5.5,
+   "bodies": {
+    "ref": {
+     "depth": 7.6,
+     "outward": [
+      0.41,
+      -0.09,
+      -0.91
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      5.4
+     ]
+    },
+    "male": {
+     "depth": 7.6,
+     "outward": [
+      0.41,
+      -0.09,
+      -0.91
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      5.4
+     ]
+    },
+    "female": {
+     "depth": 7.5,
+     "outward": [
+      0.4,
+      -0.1,
+      -0.91
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      5.5
+     ]
+    },
+    "varied": {
+     "depth": 7.6,
+     "outward": [
+      0.41,
+      -0.1,
+      -0.91
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      5.4
+     ]
+    }
+   },
+   "classification": "landmark inside the simplified bone beyond its stated tolerance: landmark coordinate or bone shape, needs visual review",
+   "recommended": "Phase 2: review the landmark against the bone drawing (visual sheet); if the landmark is right, refine the drawn bone's primitive there; if not, move the landmark. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-25",
+   "cap": 8.2,
+   "cause": "landmark-beyond-tolerance"
+  },
+  {
+   "key": "trapezius.descending.origin[1].0",
+   "muscle": "trapezius",
+   "bone": "neck",
+   "kind": "line",
+   "tissue": "aponeurosis",
+   "note": "ligamentum nuchae, down to the spinous process of C7",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0,
+     0.15,
+     -0.045
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 46, superficial back"
+   ],
+   "worstDepth": 5.6,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 4.6,
+     "outward": [
+      0.01,
+      -0.92,
+      -0.39
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 4.7,
+     "outward": [
+      -0.01,
+      -0.92,
+      -0.38
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 4.7,
+     "outward": [
+      0.01,
+      -0.92,
+      -0.4
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 5.6,
+     "outward": [
+      0.02,
+      -0.95,
+      -0.31
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by > 2 mm: attachment placement or bone shape, needs visual review",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-26",
+   "cap": 6.2,
+   "cause": "placement-deep"
+  },
+  {
+   "key": "trapezius.transverse.insertion[0].0",
+   "muscle": "trapezius",
+   "bone": "scap",
+   "kind": "line",
+   "tissue": "fleshy",
+   "note": "medial margin of the acromion and upper lip of the scapular spine",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "acromion",
+    "off": [
+     -0.012,
+     0.004,
+     -0.008
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "acromion",
+     "bone": "scap",
+     "definition": "Acromiale: the most superior point of the lateral border of the acromion.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "isak"
+    }
+   ],
+   "sharedWith": [
+    "deltoid.acromial.origin[0]",
+    "deltoid.spinal.origin[0]",
+    "supraspinatus.supraspinatus.origin[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 46, superficial back"
+   ],
+   "worstDepth": 0.8,
+   "landmarkWorstDepth": 2.1,
+   "bodies": {
+    "ref": {
+     "depth": 0.6,
+     "outward": [
+      0.09,
+      0.98,
+      -0.15
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      0.9
+     ]
+    },
+    "male": {
+     "depth": 0.5,
+     "outward": [
+      0.09,
+      0.98,
+      -0.16
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      1.3
+     ]
+    },
+    "female": {
+     "depth": 0.6,
+     "outward": [
+      0.11,
+      0.98,
+      -0.18
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      2.1
+     ]
+    },
+    "varied": {
+     "depth": 0.8,
+     "outward": [
+      0.11,
+      0.98,
+      -0.19
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      1.5
+     ]
+    }
+   },
+   "classification": "landmark inside the simplified bone, within the landmark's stated tolerance: simplified bone geometry (likely)",
+   "recommended": "Phase 2: review the landmark against the bone drawing (visual sheet); if the landmark is right, refine the drawn bone's primitive there; if not, move the landmark. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-27",
+   "cap": 1.4,
+   "cause": "landmark-within-tolerance"
+  },
+  {
+   "key": "trapezius.transverse.insertion[0].1",
+   "muscle": "trapezius",
+   "bone": "scap",
+   "kind": "line",
+   "tissue": "fleshy",
+   "note": "medial margin of the acromion and upper lip of the scapular spine",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0.14,
+     0.494,
+     -0.093
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 46, superficial back"
+   ],
+   "worstDepth": 1,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 0.9,
+     "outward": [
+      -0.62,
+      0.63,
+      0.46
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 0.9,
+     "outward": [
+      -0.59,
+      0.64,
+      0.49
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 0.9,
+     "outward": [
+      -0.64,
+      0.6,
+      0.49
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 1,
+     "outward": [
+      -0.65,
+      0.58,
+      0.49
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-28",
+   "cap": 1.6,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "latissimus-dorsi.latissimus-dorsi.origin[1].0",
+   "muscle": "latissimus-dorsi",
+   "bone": "lumbar",
+   "kind": "line",
+   "tissue": "aponeurosis",
+   "note": "the thoracolumbar fascia over the lumbar spinous processes and sacrum",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0,
+     0.2,
+     -0.097
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 46, superficial back"
+   ],
+   "worstDepth": 0.6,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 0.4,
+     "outward": [
+      0.04,
+      0.58,
+      -0.82
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 0.3,
+     "outward": [
+      0.04,
+      0.57,
+      -0.82
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 0.4,
+     "outward": [
+      0.04,
+      0.58,
+      -0.81
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 0.6,
+     "outward": [
+      0.04,
+      0.52,
+      -0.85
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-29",
+   "cap": 1.2,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "latissimus-dorsi.latissimus-dorsi.origin[1].2",
+   "muscle": "latissimus-dorsi",
+   "bone": "lumbar",
+   "kind": "line",
+   "tissue": "aponeurosis",
+   "note": "the thoracolumbar fascia over the lumbar spinous processes and sacrum",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0,
+     0.079,
+     -0.0811
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 46, superficial back"
+   ],
+   "worstDepth": 0.7,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 0,
+     "outward": [
+      0,
+      -1,
+      0.05
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": -0.2,
+     "outward": [
+      0,
+      -1,
+      0.08
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 0.1,
+     "outward": [
+      0,
+      -1,
+      0.07
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 0.7,
+     "outward": [
+      0,
+      -1,
+      0.04
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-30",
+   "cap": 1.3,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "latissimus-dorsi.latissimus-dorsi.insertion[0].0",
+   "muscle": "latissimus-dorsi",
+   "bone": "upper",
+   "kind": "line",
+   "tissue": "tendon",
+   "note": "floor of the intertubercular sulcus",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "bicipitalGroove",
+    "off": [
+     0,
+     0.012,
+     -0.004
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "bicipitalGroove",
+     "bone": "upper",
+     "definition": "The intertubercular groove, between the tubercles, where the biceps' long tendon runs.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    }
+   ],
+   "sharedWith": [
+    "teres-major.teres-major.insertion[0]",
+    "pectoralis-major.abdominal.insertion[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 46, superficial back"
+   ],
+   "worstDepth": 2.7,
+   "landmarkWorstDepth": 0.1,
+   "bodies": {
+    "ref": {
+     "depth": 2.7,
+     "outward": [
+      -0.08,
+      -0.37,
+      0.92
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0
+     ]
+    },
+    "male": {
+     "depth": 2.7,
+     "outward": [
+      -0.09,
+      -0.41,
+      0.91
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0
+     ]
+    },
+    "female": {
+     "depth": 2.6,
+     "outward": [
+      -0.09,
+      -0.4,
+      0.91
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.1
+     ]
+    },
+    "varied": {
+     "depth": 2.7,
+     "outward": [
+      -0.09,
+      -0.4,
+      0.91
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.1
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by > 2 mm: attachment placement or bone shape, needs visual review",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-31",
+   "cap": 3.3,
+   "cause": "placement-deep"
+  },
+  {
+   "key": "rhomboids.major.insertion[0].1",
+   "muscle": "rhomboids",
+   "bone": "scap",
+   "kind": "line",
+   "tissue": "fleshy",
+   "note": "medial border from the spine's root to the inferior angle",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "scapulaInferiorAngle",
+    "off": [
+     -0.004,
+     0.004,
+     0
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "scapulaInferiorAngle",
+     "bone": "scap",
+     "definition": "Subscapulare: the lowest point of the inferior angle of the scapula.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "isak"
+    }
+   ],
+   "sharedWith": [
+    "infraspinatus.infraspinatus.origin[0]",
+    "teres-minor.teres-minor.origin[0]",
+    "teres-major.teres-major.origin[0]",
+    "subscapularis.subscapularis.origin[0]",
+    "serratus-anterior.inferior.insertion[0]",
+    "latissimus-dorsi.latissimus-dorsi.origin[4]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 46, superficial back"
+   ],
+   "worstDepth": 1,
+   "landmarkWorstDepth": 0.4,
+   "bodies": {
+    "ref": {
+     "depth": 0.8,
+     "outward": [
+      -0.7,
+      -0.18,
+      -0.69
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.1
+     ]
+    },
+    "male": {
+     "depth": 0.9,
+     "outward": [
+      -0.65,
+      -0.21,
+      -0.73
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.1
+     ]
+    },
+    "female": {
+     "depth": 1,
+     "outward": [
+      -0.65,
+      -0.2,
+      -0.73
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.3
+     ]
+    },
+    "varied": {
+     "depth": 0.9,
+     "outward": [
+      -0.64,
+      -0.24,
+      -0.73
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.4
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-32",
+   "cap": 1.6,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "levator-scapulae.levator-scapulae.origin[0].0",
+   "muscle": "levator-scapulae",
+   "bone": "neck",
+   "kind": "line",
+   "tissue": "tendon",
+   "note": "posterior tubercles of the transverse processes of C1–C4",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0.025,
+     0.15,
+     -0.02
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 46, superficial back"
+   ],
+   "worstDepth": 0.6,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": -0.2,
+     "outward": [
+      0.68,
+      -0.63,
+      -0.39
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": -0.1,
+     "outward": [
+      0.66,
+      -0.66,
+      -0.35
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 0.3,
+     "outward": [
+      0.7,
+      -0.64,
+      -0.32
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 0.6,
+     "outward": [
+      0.65,
+      -0.72,
+      -0.24
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-33",
+   "cap": 1.2,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "levator-scapulae.levator-scapulae.origin[0].1",
+   "muscle": "levator-scapulae",
+   "bone": "neck",
+   "kind": "line",
+   "tissue": "tendon",
+   "note": "posterior tubercles of the transverse processes of C1–C4",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0.025,
+     0.1,
+     -0.025
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 46, superficial back"
+   ],
+   "worstDepth": 1.6,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 1.6,
+     "outward": [
+      0.73,
+      0.53,
+      0.43
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 1.6,
+     "outward": [
+      0.66,
+      0.69,
+      0.3
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 1.5,
+     "outward": [
+      0.3,
+      0.28,
+      0.91
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 1.6,
+     "outward": [
+      0.78,
+      0.33,
+      0.53
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-34",
+   "cap": 2.2,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "erector-spinae.longissimus.origin[1].0",
+   "muscle": "erector-spinae",
+   "bone": "lumbar",
+   "kind": "line",
+   "tissue": "tendon",
+   "note": "transverse processes of the lumbar vertebrae",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0.03,
+     0.2,
+     -0.067
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 43, back: the intrinsic muscles"
+   ],
+   "worstDepth": 0.7,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 0.6,
+     "outward": [
+      -0.07,
+      0.54,
+      -0.84
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 0.6,
+     "outward": [
+      -0.12,
+      0.47,
+      -0.87
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 0.6,
+     "outward": [
+      -0.05,
+      0.55,
+      -0.83
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 0.7,
+     "outward": [
+      -0.08,
+      0.42,
+      -0.91
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-35",
+   "cap": 1.3,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "erector-spinae.spinalis.origin[0].0",
+   "muscle": "erector-spinae",
+   "bone": "lumbar",
+   "kind": "point",
+   "tissue": "tendon",
+   "note": "spinous processes of L1–L2",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0,
+     0.2,
+     -0.097
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 43, back: the intrinsic muscles"
+   ],
+   "worstDepth": 0.6,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 0.4,
+     "outward": [
+      0.04,
+      0.58,
+      -0.82
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 0.3,
+     "outward": [
+      0.04,
+      0.57,
+      -0.82
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 0.4,
+     "outward": [
+      0.04,
+      0.58,
+      -0.81
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 0.6,
+     "outward": [
+      0.04,
+      0.52,
+      -0.85
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-36",
+   "cap": 1.2,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "multifidus.lumbar.origin[1].1",
+   "muscle": "multifidus",
+   "bone": "lumbar",
+   "kind": "line",
+   "tissue": "tendon",
+   "note": "mamillary processes of the lumbar vertebrae",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0.02,
+     0.2,
+     -0.065
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 43, back: the intrinsic muscles"
+   ],
+   "worstDepth": 1,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 0.9,
+     "outward": [
+      0.52,
+      0.45,
+      -0.73
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 0.9,
+     "outward": [
+      0.56,
+      0.24,
+      -0.79
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 1,
+     "outward": [
+      0.57,
+      0.51,
+      -0.64
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 1,
+     "outward": [
+      0.62,
+      0.38,
+      -0.69
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-37",
+   "cap": 1.6,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "multifidus.lumbar.insertion[0].1",
+   "muscle": "multifidus",
+   "bone": "lumbar",
+   "kind": "line",
+   "tissue": "tendon",
+   "note": "spinous processes two to four levels above each origin",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0,
+     0.2,
+     -0.097
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 43, back: the intrinsic muscles"
+   ],
+   "worstDepth": 0.6,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 0.4,
+     "outward": [
+      0.04,
+      0.58,
+      -0.82
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 0.3,
+     "outward": [
+      0.04,
+      0.57,
+      -0.82
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 0.4,
+     "outward": [
+      0.04,
+      0.58,
+      -0.81
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 0.6,
+     "outward": [
+      0.04,
+      0.52,
+      -0.85
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-38",
+   "cap": 1.2,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "biceps-brachii.long-head.origin[0].0",
+   "muscle": "biceps-brachii",
+   "bone": "scap",
+   "kind": "point",
+   "tissue": "tendon",
+   "note": "supraglenoid tubercle, the tendon arching over the humeral head inside the joint and down the intertubercular sulcus",
+   "placedAs": "landmark",
+   "at": {
+    "lm": "supraglenoidTubercle"
+   },
+   "landmarks": [
+    {
+     "id": "supraglenoidTubercle",
+     "bone": "scap",
+     "definition": "The supraglenoid tubercle above the glenoid, origin of the biceps' long head.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    }
+   ],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 46, arm"
+   ],
+   "worstDepth": 1.1,
+   "landmarkWorstDepth": 1.1,
+   "bodies": {
+    "ref": {
+     "depth": 0,
+     "outward": [
+      0.22,
+      0.97,
+      -0.06
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      0
+     ]
+    },
+    "male": {
+     "depth": -0.3,
+     "outward": [
+      0.12,
+      0.99,
+      -0.04
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      -0.3
+     ]
+    },
+    "female": {
+     "depth": 0.2,
+     "outward": [
+      0.05,
+      1,
+      0
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      0.2
+     ]
+    },
+    "varied": {
+     "depth": 1.1,
+     "outward": [
+      -0.04,
+      0.99,
+      0.13
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      1.1
+     ]
+    }
+   },
+   "classification": "landmark inside the simplified bone, within the landmark's stated tolerance: simplified bone geometry (likely)",
+   "recommended": "Phase 2: review the landmark against the bone drawing (visual sheet); if the landmark is right, refine the drawn bone's primitive there; if not, move the landmark. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-39",
+   "cap": 1.7,
+   "cause": "landmark-within-tolerance"
+  },
+  {
+   "key": "biceps-brachii.long-head.insertion[0].0",
+   "muscle": "biceps-brachii",
+   "bone": "fore",
+   "kind": "point",
+   "tissue": "tendon",
+   "note": "posterior part of the radial tuberosity, by the common tendon; the bicipital aponeurosis to the forearm's deep fascia",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "radialTuberosity",
+    "off": [
+     0,
+     0.004,
+     -0.002
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "radialTuberosity",
+     "bone": "fore",
+     "definition": "The radial tuberosity, where biceps brachii inserts.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    }
+   ],
+   "sharedWith": [
+    "biceps-brachii.short-head.insertion[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 46, arm"
+   ],
+   "worstDepth": 1.9,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 1.9,
+     "outward": [
+      -0.88,
+      -0.47,
+      -0.08
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0
+     ]
+    },
+    "male": {
+     "depth": 1.8,
+     "outward": [
+      -0.86,
+      -0.5,
+      -0.11
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0
+     ]
+    },
+    "female": {
+     "depth": 1.7,
+     "outward": [
+      -0.85,
+      -0.51,
+      -0.17
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0
+     ]
+    },
+    "varied": {
+     "depth": 1.8,
+     "outward": [
+      -0.86,
+      -0.51,
+      -0.02
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-40",
+   "cap": 2.5,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "triceps-brachii.lateral-head.origin[0].0",
+   "muscle": "triceps-brachii",
+   "bone": "upper",
+   "kind": "line",
+   "tissue": "fleshy",
+   "note": "posterior surface of the humerus above the radial groove, and the lateral intermuscular septum",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0.006,
+     0.03,
+     -0.012
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 46, arm"
+   ],
+   "worstDepth": 2.6,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 2.6,
+     "outward": [
+      0.6,
+      0.58,
+      -0.56
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 2.6,
+     "outward": [
+      0.59,
+      0.6,
+      -0.54
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 2.4,
+     "outward": [
+      0.59,
+      0.61,
+      -0.53
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 2.5,
+     "outward": [
+      0.59,
+      0.61,
+      -0.53
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by > 2 mm: attachment placement or bone shape, needs visual review",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-41",
+   "cap": 3.2,
+   "cause": "placement-deep"
+  },
+  {
+   "key": "triceps-brachii.medial-head.origin[0].3",
+   "muscle": "triceps-brachii",
+   "bone": "upper",
+   "kind": "area",
+   "tissue": "fleshy",
+   "note": "posterior surface of the humerus below the radial groove, and both intermuscular septa",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     -0.025,
+     0.24,
+     -0.008
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 46, arm"
+   ],
+   "worstDepth": 2.1,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 2.1,
+     "outward": [
+      -0.17,
+      0.33,
+      -0.93
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 2.1,
+     "outward": [
+      -0.15,
+      0.37,
+      -0.92
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 2,
+     "outward": [
+      -0.12,
+      0.39,
+      -0.91
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 2,
+     "outward": [
+      -0.12,
+      0.33,
+      -0.94
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by > 2 mm: attachment placement or bone shape, needs visual review",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-42",
+   "cap": 2.7,
+   "cause": "placement-deep"
+  },
+  {
+   "key": "gluteus-maximus.superior.origin[0].1",
+   "muscle": "gluteus-maximus",
+   "bone": "pelvis",
+   "kind": "line",
+   "tissue": "fleshy",
+   "note": "ilium behind the posterior gluteal line and the iliac crest above it",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "psis",
+    "off": [
+     0.006,
+     0.006,
+     0
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "psis",
+     "bone": "pelvis",
+     "definition": "The posterior superior iliac spine, beneath the sacral dimple.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    }
+   ],
+   "sharedWith": [
+    "latissimus-dorsi.latissimus-dorsi.origin[2]",
+    "erector-spinae.iliocostalis.origin[0]",
+    "erector-spinae.longissimus.origin[0]",
+    "gluteus-maximus.middle.origin[0]",
+    "gluteus-medius.posterior.origin[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 80, gluteal region"
+   ],
+   "worstDepth": 0.6,
+   "landmarkWorstDepth": 1.5,
+   "bodies": {
+    "ref": {
+     "depth": 0.6,
+     "outward": [
+      0.2,
+      0,
+      -0.98
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      1.5
+     ]
+    },
+    "male": {
+     "depth": 0.6,
+     "outward": [
+      0.22,
+      0.02,
+      -0.97
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      1.5
+     ]
+    },
+    "female": {
+     "depth": 0.5,
+     "outward": [
+      0.21,
+      -0.01,
+      -0.98
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      1.4
+     ]
+    },
+    "varied": {
+     "depth": 0.6,
+     "outward": [
+      0.17,
+      -0.02,
+      -0.99
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      1.5
+     ]
+    }
+   },
+   "classification": "landmark inside the simplified bone, within the landmark's stated tolerance: simplified bone geometry (likely)",
+   "recommended": "Phase 2: review the landmark against the bone drawing (visual sheet); if the landmark is right, refine the drawn bone's primitive there; if not, move the landmark. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-43",
+   "cap": 1.2,
+   "cause": "landmark-within-tolerance"
+  },
+  {
+   "key": "gluteus-maximus.middle.origin[0].1",
+   "muscle": "gluteus-maximus",
+   "bone": "pelvis",
+   "kind": "line",
+   "tissue": "fleshy",
+   "note": "the thoracolumbar fascia and the back of the sacrum",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0.02,
+     0.03,
+     -0.078
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 80, gluteal region"
+   ],
+   "worstDepth": 0.8,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 0.7,
+     "outward": [
+      0.24,
+      0.44,
+      -0.86
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 0.8,
+     "outward": [
+      0.24,
+      0.44,
+      -0.87
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 0.6,
+     "outward": [
+      0.24,
+      0.44,
+      -0.86
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 0.6,
+     "outward": [
+      0.24,
+      0.45,
+      -0.86
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-44",
+   "cap": 1.4,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "gluteus-medius.anterior.origin[0].2",
+   "muscle": "gluteus-medius",
+   "bone": "pelvis",
+   "kind": "area",
+   "tissue": "fleshy",
+   "note": "outer ilium below the crest's front, above the anterior gluteal line",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0.137,
+     0.07,
+     0.02
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 80, gluteal region"
+   ],
+   "worstDepth": 0.7,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 0.6,
+     "outward": [
+      0.93,
+      -0.36,
+      -0.08
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 0.7,
+     "outward": [
+      0.93,
+      -0.34,
+      -0.1
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 0.5,
+     "outward": [
+      0.93,
+      -0.36,
+      -0.1
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 0.6,
+     "outward": [
+      0.93,
+      -0.36,
+      -0.08
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-45",
+   "cap": 1.3,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "gluteus-medius.middle.origin[0].0",
+   "muscle": "gluteus-medius",
+   "bone": "pelvis",
+   "kind": "area",
+   "tissue": "fleshy",
+   "note": "outer ilium between the gluteal lines, below the crest",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "iliacCrest",
+    "off": [
+     0,
+     -0.01,
+     0
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "iliacCrest",
+     "bone": "pelvis",
+     "definition": "Iliocristale: the top of the iliac crest in the mid-axillary line.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "isak"
+    }
+   ],
+   "sharedWith": [
+    "latissimus-dorsi.latissimus-dorsi.origin[2]",
+    "erector-spinae.iliocostalis.origin[0]",
+    "gluteus-maximus.superior.origin[0]",
+    "gluteus-medius.anterior.origin[0]",
+    "gluteus-medius.posterior.origin[0]",
+    "tensor-fasciae-latae.tensor-fasciae-latae.origin[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 80, gluteal region"
+   ],
+   "worstDepth": 4.9,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 4.9,
+     "outward": [
+      0.94,
+      0.18,
+      -0.3
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      -2.1
+     ]
+    },
+    "male": {
+     "depth": 4.9,
+     "outward": [
+      0.95,
+      0.17,
+      -0.27
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      -2.1
+     ]
+    },
+    "female": {
+     "depth": 4.6,
+     "outward": [
+      0.96,
+      0.15,
+      -0.25
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      -1.9
+     ]
+    },
+    "varied": {
+     "depth": 4.8,
+     "outward": [
+      0.92,
+      0.21,
+      -0.34
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      -2
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by > 2 mm: attachment placement or bone shape, needs visual review",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-46",
+   "cap": 5.5,
+   "cause": "placement-deep"
+  },
+  {
+   "key": "gluteus-minimus.anterior.origin[0].0",
+   "muscle": "gluteus-minimus",
+   "bone": "pelvis",
+   "kind": "line",
+   "tissue": "fleshy",
+   "note": "outer ilium between the anterior and inferior gluteal lines, front",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0.124,
+     0.04,
+     0.02
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 80, gluteal region"
+   ],
+   "worstDepth": 0.7,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 0.6,
+     "outward": [
+      0.88,
+      -0.47,
+      -0.09
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 0.7,
+     "outward": [
+      0.89,
+      -0.46,
+      -0.08
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 0.5,
+     "outward": [
+      0.88,
+      -0.46,
+      -0.1
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 0.6,
+     "outward": [
+      0.88,
+      -0.47,
+      -0.07
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-47",
+   "cap": 1.3,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "gluteus-minimus.anterior.origin[0].1",
+   "muscle": "gluteus-minimus",
+   "bone": "pelvis",
+   "kind": "line",
+   "tissue": "fleshy",
+   "note": "outer ilium between the anterior and inferior gluteal lines, front",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0.111,
+     0.01,
+     0.02
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 80, gluteal region"
+   ],
+   "worstDepth": 1,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 0.8,
+     "outward": [
+      0.85,
+      -0.53,
+      0.05
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 1,
+     "outward": [
+      0.84,
+      -0.53,
+      0.09
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 0.6,
+     "outward": [
+      0.85,
+      -0.53,
+      0.07
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 0.7,
+     "outward": [
+      0.84,
+      -0.54,
+      0.04
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-48",
+   "cap": 1.6,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "gluteus-minimus.middle.origin[0].0",
+   "muscle": "gluteus-minimus",
+   "bone": "pelvis",
+   "kind": "line",
+   "tissue": "fleshy",
+   "note": "outer ilium between the anterior and inferior gluteal lines",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0.115,
+     0.04,
+     -0.02
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 80, gluteal region"
+   ],
+   "worstDepth": 0.7,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 0.7,
+     "outward": [
+      0.86,
+      -0.4,
+      -0.3
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 0.7,
+     "outward": [
+      0.82,
+      -0.41,
+      -0.4
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 0.6,
+     "outward": [
+      0.85,
+      -0.41,
+      -0.33
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 0.6,
+     "outward": [
+      0.85,
+      -0.38,
+      -0.35
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-49",
+   "cap": 1.3,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "gluteus-minimus.middle.insertion[0].0",
+   "muscle": "gluteus-minimus",
+   "bone": "thigh",
+   "kind": "point",
+   "tissue": "tendon",
+   "note": "anterolateral ridge of the greater trochanter",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "greaterTrochanter",
+    "off": [
+     -0.01,
+     -0.006,
+     0.014
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "greaterTrochanter",
+     "bone": "thigh",
+     "definition": "Most lateral point of the greater trochanter of the femur (trochanterion is its top).",
+     "tolerance": 5,
+     "approx": null,
+     "source": "isak"
+    }
+   ],
+   "sharedWith": [
+    "gluteus-medius.anterior.insertion[0]",
+    "gluteus-medius.middle.insertion[0]",
+    "gluteus-medius.posterior.insertion[0]",
+    "gluteus-minimus.anterior.insertion[0]",
+    "gluteus-minimus.posterior.insertion[0]",
+    "piriformis.piriformis.insertion[0]",
+    "short-rotators.superior-gemellus.insertion[0]",
+    "short-rotators.inferior-gemellus.insertion[0]",
+    "vastus-lateralis.vastus-lateralis.origin[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 80, gluteal region"
+   ],
+   "worstDepth": 1.3,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 1.3,
+     "outward": [
+      0.62,
+      0.46,
+      0.63
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      -0.7
+     ]
+    },
+    "male": {
+     "depth": 1.1,
+     "outward": [
+      0.61,
+      0.49,
+      0.62
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      -0.7
+     ]
+    },
+    "female": {
+     "depth": 1,
+     "outward": [
+      0.61,
+      0.48,
+      0.63
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      -0.6
+     ]
+    },
+    "varied": {
+     "depth": 0.8,
+     "outward": [
+      0.6,
+      0.5,
+      0.62
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      -0.7
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-50",
+   "cap": 1.9,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "gluteus-minimus.posterior.origin[0].0",
+   "muscle": "gluteus-minimus",
+   "bone": "pelvis",
+   "kind": "line",
+   "tissue": "fleshy",
+   "note": "outer ilium between the anterior and inferior gluteal lines, back, to the greater sciatic notch",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0.092,
+     0.04,
+     -0.06
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 80, gluteal region"
+   ],
+   "worstDepth": 0.6,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 0.6,
+     "outward": [
+      0.71,
+      -0.43,
+      -0.56
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 0.6,
+     "outward": [
+      0.76,
+      -0.38,
+      -0.53
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 0.5,
+     "outward": [
+      0.69,
+      -0.41,
+      -0.6
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 0.6,
+     "outward": [
+      0.7,
+      -0.38,
+      -0.6
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-51",
+   "cap": 1.2,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "gluteus-minimus.posterior.origin[0].1",
+   "muscle": "gluteus-minimus",
+   "bone": "pelvis",
+   "kind": "line",
+   "tissue": "fleshy",
+   "note": "outer ilium between the anterior and inferior gluteal lines, back, to the greater sciatic notch",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0.08,
+     0.01,
+     -0.06
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 80, gluteal region"
+   ],
+   "worstDepth": 0.6,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 0.5,
+     "outward": [
+      0.82,
+      -0.35,
+      -0.46
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 0.6,
+     "outward": [
+      0.83,
+      -0.34,
+      -0.44
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 0.3,
+     "outward": [
+      0.81,
+      -0.36,
+      -0.46
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 0.4,
+     "outward": [
+      0.83,
+      -0.33,
+      -0.46
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-52",
+   "cap": 1.2,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "gluteus-minimus.posterior.insertion[0].0",
+   "muscle": "gluteus-minimus",
+   "bone": "thigh",
+   "kind": "point",
+   "tissue": "tendon",
+   "note": "anterolateral ridge of the greater trochanter",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "greaterTrochanter",
+    "off": [
+     -0.01,
+     -0.006,
+     0.012
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "greaterTrochanter",
+     "bone": "thigh",
+     "definition": "Most lateral point of the greater trochanter of the femur (trochanterion is its top).",
+     "tolerance": 5,
+     "approx": null,
+     "source": "isak"
+    }
+   ],
+   "sharedWith": [
+    "gluteus-medius.anterior.insertion[0]",
+    "gluteus-medius.middle.insertion[0]",
+    "gluteus-medius.posterior.insertion[0]",
+    "gluteus-minimus.anterior.insertion[0]",
+    "gluteus-minimus.middle.insertion[0]",
+    "piriformis.piriformis.insertion[0]",
+    "short-rotators.superior-gemellus.insertion[0]",
+    "short-rotators.inferior-gemellus.insertion[0]",
+    "vastus-lateralis.vastus-lateralis.origin[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 80, gluteal region"
+   ],
+   "worstDepth": 2.8,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 2.8,
+     "outward": [
+      0.68,
+      0.47,
+      0.57
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      -0.7
+     ]
+    },
+    "male": {
+     "depth": 2.6,
+     "outward": [
+      0.68,
+      0.48,
+      0.56
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      -0.7
+     ]
+    },
+    "female": {
+     "depth": 2.3,
+     "outward": [
+      0.68,
+      0.48,
+      0.55
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      -0.6
+     ]
+    },
+    "varied": {
+     "depth": 2.3,
+     "outward": [
+      0.66,
+      0.5,
+      0.56
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      -0.7
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by > 2 mm: attachment placement or bone shape, needs visual review",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-53",
+   "cap": 3.4,
+   "cause": "placement-deep"
+  },
+  {
+   "key": "tensor-fasciae-latae.tensor-fasciae-latae.origin[0].0",
+   "muscle": "tensor-fasciae-latae",
+   "bone": "pelvis",
+   "kind": "line",
+   "tissue": "tendon",
+   "note": "outer lip of the iliac crest's front and the ASIS",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "asis",
+    "off": [
+     0.004,
+     0,
+     -0.004
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "asis",
+     "bone": "pelvis",
+     "definition": "Iliospinale: the tip of the anterior superior iliac spine.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "isak"
+    }
+   ],
+   "sharedWith": [
+    "gluteus-medius.anterior.origin[0]",
+    "sartorius.sartorius.origin[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 80, gluteal region"
+   ],
+   "worstDepth": 1.2,
+   "landmarkWorstDepth": 1.1,
+   "bodies": {
+    "ref": {
+     "depth": 1.1,
+     "outward": [
+      0.92,
+      -0.01,
+      0.38
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      1.1
+     ]
+    },
+    "male": {
+     "depth": 1.2,
+     "outward": [
+      0.9,
+      0.05,
+      0.43
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      1.1
+     ]
+    },
+    "female": {
+     "depth": 0.9,
+     "outward": [
+      0.9,
+      -0.04,
+      0.42
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      1.1
+     ]
+    },
+    "varied": {
+     "depth": 1,
+     "outward": [
+      0.91,
+      -0.01,
+      0.42
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      1.1
+     ]
+    }
+   },
+   "classification": "landmark inside the simplified bone, within the landmark's stated tolerance: simplified bone geometry (likely)",
+   "recommended": "Phase 2: review the landmark against the bone drawing (visual sheet); if the landmark is right, refine the drawn bone's primitive there; if not, move the landmark. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-54",
+   "cap": 1.8,
+   "cause": "landmark-within-tolerance"
+  },
+  {
+   "key": "tensor-fasciae-latae.tensor-fasciae-latae.origin[0].1",
+   "muscle": "tensor-fasciae-latae",
+   "bone": "pelvis",
+   "kind": "line",
+   "tissue": "tendon",
+   "note": "outer lip of the iliac crest's front and the ASIS",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "between": [
+     "asis",
+     "iliacCrest"
+    ],
+    "t": 0.3,
+    "off": [
+     0.004,
+     0,
+     0
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "asis",
+     "bone": "pelvis",
+     "definition": "Iliospinale: the tip of the anterior superior iliac spine.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "isak"
+    },
+    {
+     "id": "iliacCrest",
+     "bone": "pelvis",
+     "definition": "Iliocristale: the top of the iliac crest in the mid-axillary line.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "isak"
+    }
+   ],
+   "sharedWith": [
+    "gluteus-medius.anterior.origin[0]",
+    "sartorius.sartorius.origin[0]",
+    "latissimus-dorsi.latissimus-dorsi.origin[2]",
+    "erector-spinae.iliocostalis.origin[0]",
+    "gluteus-maximus.superior.origin[0]",
+    "gluteus-medius.middle.origin[0]",
+    "gluteus-medius.posterior.origin[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 80, gluteal region"
+   ],
+   "worstDepth": 4.1,
+   "landmarkWorstDepth": 1.1,
+   "bodies": {
+    "ref": {
+     "depth": 4.1,
+     "outward": [
+      0.93,
+      -0.38,
+      -0.01
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      1.1,
+      -2.1
+     ]
+    },
+    "male": {
+     "depth": 4,
+     "outward": [
+      0.91,
+      -0.29,
+      -0.28
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      1.1,
+      -2.1
+     ]
+    },
+    "female": {
+     "depth": 3.7,
+     "outward": [
+      0.92,
+      -0.32,
+      -0.25
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      1.1,
+      -1.9
+     ]
+    },
+    "varied": {
+     "depth": 3.9,
+     "outward": [
+      0.96,
+      -0.3,
+      0.01
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      1.1,
+      -2
+     ]
+    }
+   },
+   "classification": "landmark inside the simplified bone, within the landmark's stated tolerance: simplified bone geometry (likely)",
+   "recommended": "Phase 2: review the landmark against the bone drawing (visual sheet); if the landmark is right, refine the drawn bone's primitive there; if not, move the landmark. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-55",
+   "cap": 4.7,
+   "cause": "landmark-within-tolerance"
+  },
+  {
+   "key": "piriformis.piriformis.origin[0].1",
+   "muscle": "piriformis",
+   "bone": "pelvis",
+   "kind": "area",
+   "tissue": "fleshy",
+   "note": "front of the sacrum between the second to fourth sacral foramina",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0.02,
+     0,
+     -0.073
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 80, gluteal region"
+   ],
+   "worstDepth": 0.7,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 0.6,
+     "outward": [
+      0.34,
+      -0.4,
+      0.85
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 0.7,
+     "outward": [
+      0.34,
+      -0.41,
+      0.84
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 0.6,
+     "outward": [
+      0.35,
+      -0.42,
+      0.84
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 0.6,
+     "outward": [
+      0.35,
+      -0.42,
+      0.84
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-56",
+   "cap": 1.3,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "piriformis.piriformis.insertion[0].0",
+   "muscle": "piriformis",
+   "bone": "thigh",
+   "kind": "point",
+   "tissue": "tendon",
+   "note": "upper border of the greater trochanter",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "greaterTrochanter",
+    "off": [
+     -0.012,
+     -0.012,
+     -0.004
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "greaterTrochanter",
+     "bone": "thigh",
+     "definition": "Most lateral point of the greater trochanter of the femur (trochanterion is its top).",
+     "tolerance": 5,
+     "approx": null,
+     "source": "isak"
+    }
+   ],
+   "sharedWith": [
+    "gluteus-medius.anterior.insertion[0]",
+    "gluteus-medius.middle.insertion[0]",
+    "gluteus-medius.posterior.insertion[0]",
+    "gluteus-minimus.anterior.insertion[0]",
+    "gluteus-minimus.middle.insertion[0]",
+    "gluteus-minimus.posterior.insertion[0]",
+    "short-rotators.superior-gemellus.insertion[0]",
+    "short-rotators.inferior-gemellus.insertion[0]",
+    "vastus-lateralis.vastus-lateralis.origin[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 80, gluteal region"
+   ],
+   "worstDepth": 5.4,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 5.4,
+     "outward": [
+      0.56,
+      0.65,
+      -0.51
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      -0.7
+     ]
+    },
+    "male": {
+     "depth": 5,
+     "outward": [
+      0.5,
+      0.7,
+      -0.52
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      -0.7
+     ]
+    },
+    "female": {
+     "depth": 4.4,
+     "outward": [
+      0.5,
+      0.69,
+      -0.52
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      -0.6
+     ]
+    },
+    "varied": {
+     "depth": 4.1,
+     "outward": [
+      0.48,
+      0.72,
+      -0.5
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      -0.7
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by > 2 mm: attachment placement or bone shape, needs visual review",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-57",
+   "cap": 6,
+   "cause": "placement-deep"
+  },
+  {
+   "key": "short-rotators.superior-gemellus.insertion[0].0",
+   "muscle": "short-rotators",
+   "bone": "thigh",
+   "kind": "point",
+   "tissue": "tendon",
+   "note": "medial greater trochanter, with obturator internus",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "greaterTrochanter",
+    "off": [
+     -0.018,
+     -0.004,
+     -0.01
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "greaterTrochanter",
+     "bone": "thigh",
+     "definition": "Most lateral point of the greater trochanter of the femur (trochanterion is its top).",
+     "tolerance": 5,
+     "approx": null,
+     "source": "isak"
+    }
+   ],
+   "sharedWith": [
+    "gluteus-medius.anterior.insertion[0]",
+    "gluteus-medius.middle.insertion[0]",
+    "gluteus-medius.posterior.insertion[0]",
+    "gluteus-minimus.anterior.insertion[0]",
+    "gluteus-minimus.middle.insertion[0]",
+    "gluteus-minimus.posterior.insertion[0]",
+    "piriformis.piriformis.insertion[0]",
+    "short-rotators.inferior-gemellus.insertion[0]",
+    "vastus-lateralis.vastus-lateralis.origin[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 80, gluteal region"
+   ],
+   "worstDepth": 7.3,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 7.3,
+     "outward": [
+      -0.44,
+      0.21,
+      -0.87
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      -0.7
+     ]
+    },
+    "male": {
+     "depth": 7.1,
+     "outward": [
+      -0.48,
+      0.22,
+      -0.85
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      -0.7
+     ]
+    },
+    "female": {
+     "depth": 6.5,
+     "outward": [
+      -0.44,
+      0.23,
+      -0.87
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      -0.6
+     ]
+    },
+    "varied": {
+     "depth": 6.7,
+     "outward": [
+      -0.46,
+      0.24,
+      -0.86
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      -0.7
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by > 2 mm: attachment placement or bone shape, needs visual review",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-58",
+   "cap": 7.9,
+   "cause": "placement-deep"
+  },
+  {
+   "key": "short-rotators.obturator-internus.origin[0].0",
+   "muscle": "short-rotators",
+   "bone": "pelvis",
+   "kind": "area",
+   "tissue": "fleshy",
+   "note": "inner surface of the obturator membrane and the bone around it",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0.05,
+     -0.03,
+     0.011
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 80, gluteal region"
+   ],
+   "worstDepth": 3.1,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 3.1,
+     "outward": [
+      -0.85,
+      -0.49,
+      -0.21
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 3.1,
+     "outward": [
+      -0.96,
+      -0.19,
+      -0.19
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 2.9,
+     "outward": [
+      -0.93,
+      -0.34,
+      0.15
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 3,
+     "outward": [
+      -0.74,
+      -0.62,
+      -0.26
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by > 2 mm: attachment placement or bone shape, needs visual review",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-59",
+   "cap": 3.7,
+   "cause": "placement-deep"
+  },
+  {
+   "key": "short-rotators.obturator-internus.origin[0].2",
+   "muscle": "short-rotators",
+   "bone": "pelvis",
+   "kind": "area",
+   "tissue": "fleshy",
+   "note": "inner surface of the obturator membrane and the bone around it",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0.06,
+     -0.07,
+     -0.01
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 80, gluteal region"
+   ],
+   "worstDepth": 1.8,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 1.8,
+     "outward": [
+      -0.86,
+      0.35,
+      -0.36
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 1.8,
+     "outward": [
+      -0.88,
+      0.31,
+      -0.35
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 1.6,
+     "outward": [
+      -0.87,
+      0.39,
+      -0.3
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 1.7,
+     "outward": [
+      -0.88,
+      0.36,
+      -0.3
+     ],
+     "primitive": "slab",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-60",
+   "cap": 2.4,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "short-rotators.inferior-gemellus.origin[0].0",
+   "muscle": "short-rotators",
+   "bone": "pelvis",
+   "kind": "point",
+   "tissue": "fleshy",
+   "note": "upper part of the ischial tuberosity",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "ischialTuberosity",
+    "off": [
+     0,
+     0.02,
+     0.005
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "ischialTuberosity",
+     "bone": "pelvis",
+     "definition": "Lowest, most posterior point of the ischial tuberosity, which bears the seated body.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    }
+   ],
+   "sharedWith": [
+    "short-rotators.quadratus-femoris.origin[0]",
+    "adductor-magnus.adductor.origin[0]",
+    "adductor-magnus.ischiocondylar.origin[0]",
+    "biceps-femoris.long-head.origin[0]",
+    "semitendinosus.semitendinosus.origin[0]",
+    "semimembranosus.semimembranosus.origin[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 80, gluteal region"
+   ],
+   "worstDepth": 7.4,
+   "landmarkWorstDepth": 4.3,
+   "bodies": {
+    "ref": {
+     "depth": 7.4,
+     "outward": [
+      -0.37,
+      0.74,
+      0.57
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      4.3
+     ]
+    },
+    "male": {
+     "depth": 7.4,
+     "outward": [
+      -0.28,
+      0.77,
+      0.57
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      4.2
+     ]
+    },
+    "female": {
+     "depth": 6.9,
+     "outward": [
+      -0.42,
+      0.71,
+      0.56
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      3.9
+     ]
+    },
+    "varied": {
+     "depth": 7.2,
+     "outward": [
+      -0.38,
+      0.73,
+      0.57
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      4.1
+     ]
+    }
+   },
+   "classification": "authored offset from a landmark carries the point > its tolerance inside the simplified bone: attachment placement or bone shape, needs visual review",
+   "recommended": "Phase 2: review the landmark against the bone drawing (visual sheet); if the landmark is right, refine the drawn bone's primitive there; if not, move the landmark. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-61",
+   "cap": 8,
+   "cause": "placement-deep"
+  },
+  {
+   "key": "short-rotators.inferior-gemellus.insertion[0].0",
+   "muscle": "short-rotators",
+   "bone": "thigh",
+   "kind": "point",
+   "tissue": "tendon",
+   "note": "medial greater trochanter, with obturator internus",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "greaterTrochanter",
+    "off": [
+     -0.018,
+     -0.002,
+     -0.012
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "greaterTrochanter",
+     "bone": "thigh",
+     "definition": "Most lateral point of the greater trochanter of the femur (trochanterion is its top).",
+     "tolerance": 5,
+     "approx": null,
+     "source": "isak"
+    }
+   ],
+   "sharedWith": [
+    "gluteus-medius.anterior.insertion[0]",
+    "gluteus-medius.middle.insertion[0]",
+    "gluteus-medius.posterior.insertion[0]",
+    "gluteus-minimus.anterior.insertion[0]",
+    "gluteus-minimus.middle.insertion[0]",
+    "gluteus-minimus.posterior.insertion[0]",
+    "piriformis.piriformis.insertion[0]",
+    "short-rotators.superior-gemellus.insertion[0]",
+    "vastus-lateralis.vastus-lateralis.origin[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 80, gluteal region"
+   ],
+   "worstDepth": 6.2,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 6.2,
+     "outward": [
+      -0.41,
+      0.14,
+      -0.9
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      -0.7
+     ]
+    },
+    "male": {
+     "depth": 6,
+     "outward": [
+      -0.45,
+      0.12,
+      -0.88
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      -0.7
+     ]
+    },
+    "female": {
+     "depth": 5.5,
+     "outward": [
+      -0.4,
+      0.16,
+      -0.9
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      -0.6
+     ]
+    },
+    "varied": {
+     "depth": 5.7,
+     "outward": [
+      -0.43,
+      0.15,
+      -0.89
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      -0.7
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by > 2 mm: attachment placement or bone shape, needs visual review",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-62",
+   "cap": 6.8,
+   "cause": "placement-deep"
+  },
+  {
+   "key": "short-rotators.quadratus-femoris.origin[0].0",
+   "muscle": "short-rotators",
+   "bone": "pelvis",
+   "kind": "point",
+   "tissue": "fleshy",
+   "note": "lateral border of the ischial tuberosity",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "ischialTuberosity",
+    "off": [
+     0.012,
+     0.01,
+     0.01
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "ischialTuberosity",
+     "bone": "pelvis",
+     "definition": "Lowest, most posterior point of the ischial tuberosity, which bears the seated body.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    }
+   ],
+   "sharedWith": [
+    "short-rotators.inferior-gemellus.origin[0]",
+    "adductor-magnus.adductor.origin[0]",
+    "adductor-magnus.ischiocondylar.origin[0]",
+    "biceps-femoris.long-head.origin[0]",
+    "semitendinosus.semitendinosus.origin[0]",
+    "semimembranosus.semimembranosus.origin[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 80, gluteal region"
+   ],
+   "worstDepth": 2.1,
+   "landmarkWorstDepth": 4.3,
+   "bodies": {
+    "ref": {
+     "depth": 2.1,
+     "outward": [
+      0.54,
+      -0.43,
+      0.73
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      4.3
+     ]
+    },
+    "male": {
+     "depth": 2.1,
+     "outward": [
+      0.55,
+      -0.43,
+      0.72
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      4.2
+     ]
+    },
+    "female": {
+     "depth": 1.9,
+     "outward": [
+      0.53,
+      -0.44,
+      0.72
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      3.9
+     ]
+    },
+    "varied": {
+     "depth": 2,
+     "outward": [
+      0.54,
+      -0.45,
+      0.71
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      4.1
+     ]
+    }
+   },
+   "classification": "landmark inside the simplified bone, within the landmark's stated tolerance: simplified bone geometry (likely)",
+   "recommended": "Phase 2: review the landmark against the bone drawing (visual sheet); if the landmark is right, refine the drawn bone's primitive there; if not, move the landmark. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-63",
+   "cap": 2.7,
+   "cause": "landmark-within-tolerance"
+  },
+  {
+   "key": "short-rotators.quadratus-femoris.insertion[0].0",
+   "muscle": "short-rotators",
+   "bone": "thigh",
+   "kind": "point",
+   "tissue": "fleshy",
+   "note": "quadrate tubercle on the intertrochanteric crest",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0.045,
+     0.035,
+     -0.024
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 80, gluteal region"
+   ],
+   "worstDepth": 1.9,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 1.9,
+     "outward": [
+      -0.37,
+      -0.43,
+      -0.82
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 1.9,
+     "outward": [
+      -0.36,
+      -0.42,
+      -0.83
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 1.8,
+     "outward": [
+      -0.36,
+      -0.42,
+      -0.84
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 1.7,
+     "outward": [
+      -0.35,
+      -0.43,
+      -0.84
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-64",
+   "cap": 2.5,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "vastus-intermedius.vastus-intermedius.origin[0].0",
+   "muscle": "vastus-intermedius",
+   "bone": "thigh",
+   "kind": "area",
+   "tissue": "fleshy",
+   "note": "anterior and lateral surfaces of the femoral shaft's upper two-thirds",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0.041,
+     0.08,
+     0.012
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 80, thigh: anterior compartment"
+   ],
+   "worstDepth": 1.4,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 1.4,
+     "outward": [
+      0.16,
+      0.25,
+      0.96
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 1.4,
+     "outward": [
+      0.12,
+      0.23,
+      0.96
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 1.3,
+     "outward": [
+      0.17,
+      0.23,
+      0.96
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 1.3,
+     "outward": [
+      0.14,
+      0.23,
+      0.96
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-65",
+   "cap": 2,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "vastus-intermedius.vastus-intermedius.origin[0].2",
+   "muscle": "vastus-intermedius",
+   "bone": "thigh",
+   "kind": "area",
+   "tissue": "fleshy",
+   "note": "anterior and lateral surfaces of the femoral shaft's upper two-thirds",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     0.03,
+     0.28,
+     0.006
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 80, thigh: anterior compartment"
+   ],
+   "worstDepth": 1.1,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 1.1,
+     "outward": [
+      0.99,
+      -0.04,
+      -0.15
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 1.1,
+     "outward": [
+      0.99,
+      -0.05,
+      -0.1
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 1.1,
+     "outward": [
+      0.99,
+      -0.02,
+      -0.14
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 1.1,
+     "outward": [
+      0.99,
+      -0.05,
+      -0.12
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-66",
+   "cap": 1.7,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "sartorius.sartorius.origin[0].0",
+   "muscle": "sartorius",
+   "bone": "pelvis",
+   "kind": "point",
+   "tissue": "tendon",
+   "note": "the anterior superior iliac spine",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "asis",
+    "off": [
+     0,
+     -0.004,
+     0
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "asis",
+     "bone": "pelvis",
+     "definition": "Iliospinale: the tip of the anterior superior iliac spine.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "isak"
+    }
+   ],
+   "sharedWith": [
+    "gluteus-medius.anterior.origin[0]",
+    "tensor-fasciae-latae.tensor-fasciae-latae.origin[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 80, thigh: anterior compartment"
+   ],
+   "worstDepth": 0.7,
+   "landmarkWorstDepth": 1.1,
+   "bodies": {
+    "ref": {
+     "depth": 0.7,
+     "outward": [
+      0.45,
+      -0.39,
+      0.8
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      1.1
+     ]
+    },
+    "male": {
+     "depth": 0.7,
+     "outward": [
+      0.39,
+      -0.35,
+      0.85
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      1.1
+     ]
+    },
+    "female": {
+     "depth": 0.7,
+     "outward": [
+      0.42,
+      -0.36,
+      0.83
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      1.1
+     ]
+    },
+    "varied": {
+     "depth": 0.7,
+     "outward": [
+      0.42,
+      -0.37,
+      0.83
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      1.1
+     ]
+    }
+   },
+   "classification": "landmark inside the simplified bone, within the landmark's stated tolerance: simplified bone geometry (likely)",
+   "recommended": "Phase 2: review the landmark against the bone drawing (visual sheet); if the landmark is right, refine the drawn bone's primitive there; if not, move the landmark. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-67",
+   "cap": 1.3,
+   "cause": "landmark-within-tolerance"
+  },
+  {
+   "key": "sartorius.sartorius.insertion[0].0",
+   "muscle": "sartorius",
+   "bone": "shin",
+   "kind": "point",
+   "tissue": "aponeurosis",
+   "note": "upper medial tibia, the pes anserinus, most anterior of the three",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "pesAnserinus",
+    "off": [
+     0,
+     -0.006,
+     0
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "pesAnserinus",
+     "bone": "shin",
+     "definition": "The pes anserinus on the tibia's upper medial face, where sartorius, gracilis and semitendinosus insert.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    }
+   ],
+   "sharedWith": [
+    "gracilis.gracilis.insertion[0]",
+    "semitendinosus.semitendinosus.insertion[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 80, thigh: anterior compartment"
+   ],
+   "worstDepth": 1,
+   "landmarkWorstDepth": 0.4,
+   "bodies": {
+    "ref": {
+     "depth": 0.7,
+     "outward": [
+      -0.6,
+      -0.23,
+      0.76
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0
+     ]
+    },
+    "male": {
+     "depth": 0.8,
+     "outward": [
+      -0.6,
+      -0.23,
+      0.77
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.1
+     ]
+    },
+    "female": {
+     "depth": 1,
+     "outward": [
+      -0.62,
+      -0.23,
+      0.75
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.4
+     ]
+    },
+    "varied": {
+     "depth": 0.7,
+     "outward": [
+      -0.61,
+      -0.23,
+      0.76
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.1
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-68",
+   "cap": 1.6,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "adductor-magnus.adductor.origin[0].2",
+   "muscle": "adductor-magnus",
+   "bone": "pelvis",
+   "kind": "line",
+   "tissue": "fleshy",
+   "note": "inferior pubic ramus and the ischial ramus",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "ischialTuberosity",
+    "off": [
+     -0.006,
+     0.004,
+     0.02
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "ischialTuberosity",
+     "bone": "pelvis",
+     "definition": "Lowest, most posterior point of the ischial tuberosity, which bears the seated body.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    }
+   ],
+   "sharedWith": [
+    "short-rotators.inferior-gemellus.origin[0]",
+    "short-rotators.quadratus-femoris.origin[0]",
+    "adductor-magnus.ischiocondylar.origin[0]",
+    "biceps-femoris.long-head.origin[0]",
+    "semitendinosus.semitendinosus.origin[0]",
+    "semimembranosus.semimembranosus.origin[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 80, thigh: medial compartment"
+   ],
+   "worstDepth": 4.5,
+   "landmarkWorstDepth": 4.3,
+   "bodies": {
+    "ref": {
+     "depth": 4.5,
+     "outward": [
+      0.76,
+      0.12,
+      0.64
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      4.3
+     ]
+    },
+    "male": {
+     "depth": 4.4,
+     "outward": [
+      0.82,
+      0,
+      0.57
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      4.2
+     ]
+    },
+    "female": {
+     "depth": 4.1,
+     "outward": [
+      0.73,
+      0.13,
+      0.67
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      3.9
+     ]
+    },
+    "varied": {
+     "depth": 4.3,
+     "outward": [
+      0.82,
+      0.03,
+      0.57
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      4.1
+     ]
+    }
+   },
+   "classification": "landmark inside the simplified bone, within the landmark's stated tolerance: simplified bone geometry (likely)",
+   "recommended": "Phase 2: review the landmark against the bone drawing (visual sheet); if the landmark is right, refine the drawn bone's primitive there; if not, move the landmark. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-69",
+   "cap": 5.1,
+   "cause": "landmark-within-tolerance"
+  },
+  {
+   "key": "adductor-magnus.ischiocondylar.origin[0].0",
+   "muscle": "adductor-magnus",
+   "bone": "pelvis",
+   "kind": "point",
+   "tissue": "fleshy",
+   "note": "inferolateral part of the ischial tuberosity",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "ischialTuberosity",
+    "off": [
+     0,
+     -0.004,
+     0
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "ischialTuberosity",
+     "bone": "pelvis",
+     "definition": "Lowest, most posterior point of the ischial tuberosity, which bears the seated body.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    }
+   ],
+   "sharedWith": [
+    "short-rotators.inferior-gemellus.origin[0]",
+    "short-rotators.quadratus-femoris.origin[0]",
+    "adductor-magnus.adductor.origin[0]",
+    "biceps-femoris.long-head.origin[0]",
+    "semitendinosus.semitendinosus.origin[0]",
+    "semimembranosus.semimembranosus.origin[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 80, thigh: medial compartment"
+   ],
+   "worstDepth": 1.5,
+   "landmarkWorstDepth": 4.3,
+   "bodies": {
+    "ref": {
+     "depth": 1.5,
+     "outward": [
+      -0.22,
+      -0.77,
+      -0.59
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      4.3
+     ]
+    },
+    "male": {
+     "depth": 1.5,
+     "outward": [
+      -0.19,
+      -0.78,
+      -0.6
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      4.2
+     ]
+    },
+    "female": {
+     "depth": 1.4,
+     "outward": [
+      -0.23,
+      -0.77,
+      -0.59
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      3.9
+     ]
+    },
+    "varied": {
+     "depth": 1.5,
+     "outward": [
+      -0.24,
+      -0.77,
+      -0.59
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      4.1
+     ]
+    }
+   },
+   "classification": "landmark inside the simplified bone, within the landmark's stated tolerance: simplified bone geometry (likely)",
+   "recommended": "Phase 2: review the landmark against the bone drawing (visual sheet); if the landmark is right, refine the drawn bone's primitive there; if not, move the landmark. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-70",
+   "cap": 2.1,
+   "cause": "landmark-within-tolerance"
+  },
+  {
+   "key": "pectineus.pectineus.origin[0].0",
+   "muscle": "pectineus",
+   "bone": "pelvis",
+   "kind": "line",
+   "tissue": "fleshy",
+   "note": "the pectineal line of the superior pubic ramus",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "pubicTubercle",
+    "off": [
+     0.004,
+     0.006,
+     -0.006
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "pubicTubercle",
+     "bone": "pelvis",
+     "definition": "The pubic tubercle, where the inguinal ligament attaches.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    }
+   ],
+   "sharedWith": [
+    "adductor-longus.adductor-longus.origin[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 80, thigh: medial compartment"
+   ],
+   "worstDepth": 0.5,
+   "landmarkWorstDepth": 0.1,
+   "bodies": {
+    "ref": {
+     "depth": 0.5,
+     "outward": [
+      0.24,
+      0.78,
+      0.58
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      0
+     ]
+    },
+    "male": {
+     "depth": 0.5,
+     "outward": [
+      0.17,
+      0.79,
+      0.59
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      0.1
+     ]
+    },
+    "female": {
+     "depth": 0.5,
+     "outward": [
+      0.15,
+      0.78,
+      0.61
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      0
+     ]
+    },
+    "varied": {
+     "depth": 0.5,
+     "outward": [
+      0.19,
+      0.78,
+      0.6
+     ],
+     "primitive": "slab",
+     "landmarkDepth": [
+      0
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-71",
+   "cap": 1.1,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "biceps-femoris.long-head.origin[0].0",
+   "muscle": "biceps-femoris",
+   "bone": "pelvis",
+   "kind": "point",
+   "tissue": "tendon",
+   "note": "upper medial impression of the ischial tuberosity, with semitendinosus",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "ischialTuberosity",
+    "off": [
+     0.004,
+     0.006,
+     -0.004
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "ischialTuberosity",
+     "bone": "pelvis",
+     "definition": "Lowest, most posterior point of the ischial tuberosity, which bears the seated body.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    }
+   ],
+   "sharedWith": [
+    "short-rotators.inferior-gemellus.origin[0]",
+    "short-rotators.quadratus-femoris.origin[0]",
+    "adductor-magnus.adductor.origin[0]",
+    "adductor-magnus.ischiocondylar.origin[0]",
+    "semitendinosus.semitendinosus.origin[0]",
+    "semimembranosus.semimembranosus.origin[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 80, thigh: posterior compartment"
+   ],
+   "worstDepth": 4.7,
+   "landmarkWorstDepth": 4.3,
+   "bodies": {
+    "ref": {
+     "depth": 4.7,
+     "outward": [
+      0.44,
+      -0.7,
+      -0.56
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      4.3
+     ]
+    },
+    "male": {
+     "depth": 4.7,
+     "outward": [
+      0.42,
+      -0.72,
+      -0.56
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      4.2
+     ]
+    },
+    "female": {
+     "depth": 4.4,
+     "outward": [
+      0.43,
+      -0.69,
+      -0.58
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      3.9
+     ]
+    },
+    "varied": {
+     "depth": 4.6,
+     "outward": [
+      0.44,
+      -0.72,
+      -0.54
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      4.1
+     ]
+    }
+   },
+   "classification": "landmark inside the simplified bone, within the landmark's stated tolerance: simplified bone geometry (likely)",
+   "recommended": "Phase 2: review the landmark against the bone drawing (visual sheet); if the landmark is right, refine the drawn bone's primitive there; if not, move the landmark. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-72",
+   "cap": 5.3,
+   "cause": "landmark-within-tolerance"
+  },
+  {
+   "key": "semitendinosus.semitendinosus.origin[0].0",
+   "muscle": "semitendinosus",
+   "bone": "pelvis",
+   "kind": "point",
+   "tissue": "tendon",
+   "note": "upper medial impression of the ischial tuberosity, by a common tendon with biceps femoris' long head",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "ischialTuberosity",
+    "off": [
+     0,
+     0.006,
+     -0.004
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "ischialTuberosity",
+     "bone": "pelvis",
+     "definition": "Lowest, most posterior point of the ischial tuberosity, which bears the seated body.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    }
+   ],
+   "sharedWith": [
+    "short-rotators.inferior-gemellus.origin[0]",
+    "short-rotators.quadratus-femoris.origin[0]",
+    "adductor-magnus.adductor.origin[0]",
+    "adductor-magnus.ischiocondylar.origin[0]",
+    "biceps-femoris.long-head.origin[0]",
+    "semimembranosus.semimembranosus.origin[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 80, thigh: posterior compartment"
+   ],
+   "worstDepth": 5.4,
+   "landmarkWorstDepth": 4.3,
+   "bodies": {
+    "ref": {
+     "depth": 5.4,
+     "outward": [
+      -0.05,
+      -0.9,
+      -0.44
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      4.3
+     ]
+    },
+    "male": {
+     "depth": 5.4,
+     "outward": [
+      0.03,
+      -0.91,
+      -0.41
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      4.2
+     ]
+    },
+    "female": {
+     "depth": 5,
+     "outward": [
+      -0.13,
+      -0.88,
+      -0.46
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      3.9
+     ]
+    },
+    "varied": {
+     "depth": 5.3,
+     "outward": [
+      -0.07,
+      -0.91,
+      -0.4
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      4.1
+     ]
+    }
+   },
+   "classification": "authored offset from a landmark carries the point > its tolerance inside the simplified bone: attachment placement or bone shape, needs visual review",
+   "recommended": "Phase 2: review the landmark against the bone drawing (visual sheet); if the landmark is right, refine the drawn bone's primitive there; if not, move the landmark. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-73",
+   "cap": 6,
+   "cause": "placement-deep"
+  },
+  {
+   "key": "semitendinosus.semitendinosus.insertion[0].0",
+   "muscle": "semitendinosus",
+   "bone": "shin",
+   "kind": "point",
+   "tissue": "tendon",
+   "note": "upper medial tibia, the pes anserinus, most posterior of the three",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "pesAnserinus",
+    "off": [
+     0,
+     0.006,
+     -0.004
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "pesAnserinus",
+     "bone": "shin",
+     "definition": "The pes anserinus on the tibia's upper medial face, where sartorius, gracilis and semitendinosus insert.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    }
+   ],
+   "sharedWith": [
+    "sartorius.sartorius.insertion[0]",
+    "gracilis.gracilis.insertion[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 80, thigh: posterior compartment"
+   ],
+   "worstDepth": 1.5,
+   "landmarkWorstDepth": 0.4,
+   "bodies": {
+    "ref": {
+     "depth": 1.3,
+     "outward": [
+      -0.76,
+      -0.23,
+      0.61
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0
+     ]
+    },
+    "male": {
+     "depth": 1.4,
+     "outward": [
+      -0.75,
+      -0.24,
+      0.62
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.1
+     ]
+    },
+    "female": {
+     "depth": 1.5,
+     "outward": [
+      -0.76,
+      -0.24,
+      0.6
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.4
+     ]
+    },
+    "varied": {
+     "depth": 1.2,
+     "outward": [
+      -0.77,
+      -0.22,
+      0.6
+     ],
+     "primitive": "round cone",
+     "landmarkDepth": [
+      0.1
+     ]
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-74",
+   "cap": 2.1,
+   "cause": "placement-shallow"
+  },
+  {
+   "key": "semimembranosus.semimembranosus.origin[0].0",
+   "muscle": "semimembranosus",
+   "bone": "pelvis",
+   "kind": "point",
+   "tissue": "tendon",
+   "note": "upper lateral impression of the ischial tuberosity",
+   "placedAs": "landmark plus authored offset",
+   "at": {
+    "lm": "ischialTuberosity",
+    "off": [
+     0.006,
+     0.012,
+     0
+    ]
+   },
+   "landmarks": [
+    {
+     "id": "ischialTuberosity",
+     "bone": "pelvis",
+     "definition": "Lowest, most posterior point of the ischial tuberosity, which bears the seated body.",
+     "tolerance": 5,
+     "approx": null,
+     "source": "grays-anatomy"
+    }
+   ],
+   "sharedWith": [
+    "short-rotators.inferior-gemellus.origin[0]",
+    "short-rotators.quadratus-femoris.origin[0]",
+    "adductor-magnus.adductor.origin[0]",
+    "adductor-magnus.ischiocondylar.origin[0]",
+    "biceps-femoris.long-head.origin[0]",
+    "semitendinosus.semitendinosus.origin[0]"
+   ],
+   "cite": [
+    "grays-anatomy ch. 80, thigh: posterior compartment"
+   ],
+   "worstDepth": 7.2,
+   "landmarkWorstDepth": 4.3,
+   "bodies": {
+    "ref": {
+     "depth": 7.2,
+     "outward": [
+      0.78,
+      -0.28,
+      -0.56
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      4.3
+     ]
+    },
+    "male": {
+     "depth": 7.2,
+     "outward": [
+      0.76,
+      -0.3,
+      -0.58
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      4.2
+     ]
+    },
+    "female": {
+     "depth": 6.6,
+     "outward": [
+      0.76,
+      -0.26,
+      -0.6
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      3.9
+     ]
+    },
+    "varied": {
+     "depth": 7,
+     "outward": [
+      0.7,
+      -0.3,
+      -0.65
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": [
+      4.1
+     ]
+    }
+   },
+   "classification": "authored offset from a landmark carries the point > its tolerance inside the simplified bone: attachment placement or bone shape, needs visual review",
+   "recommended": "Phase 2: review the landmark against the bone drawing (visual sheet); if the landmark is right, refine the drawn bone's primitive there; if not, move the landmark. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-75",
+   "cap": 7.8,
+   "cause": "placement-deep"
+  },
+  {
+   "key": "semimembranosus.semimembranosus.insertion[0].0",
+   "muscle": "semimembranosus",
+   "bone": "shin",
+   "kind": "point",
+   "tissue": "tendon",
+   "note": "groove on the back of the medial tibial condyle",
+   "placedAs": "authored point in the bone frame",
+   "at": {
+    "p": [
+     -0.03,
+     0.025,
+     -0.022
+    ]
+   },
+   "landmarks": [],
+   "sharedWith": [],
+   "cite": [
+    "grays-anatomy ch. 80, thigh: posterior compartment"
+   ],
+   "worstDepth": 0.7,
+   "landmarkWorstDepth": 0,
+   "bodies": {
+    "ref": {
+     "depth": 0.5,
+     "outward": [
+      -0.64,
+      -0.49,
+      -0.6
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "male": {
+     "depth": 0.7,
+     "outward": [
+      -0.64,
+      -0.47,
+      -0.61
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "female": {
+     "depth": 0.7,
+     "outward": [
+      -0.65,
+      -0.46,
+      -0.6
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    },
+    "varied": {
+     "depth": 0.4,
+     "outward": [
+      -0.65,
+      -0.47,
+      -0.6
+     ],
+     "primitive": "ellipsoid",
+     "landmarkDepth": []
+    }
+   },
+   "classification": "authored placement inside the simplified bone by ≤ 2 mm: simplified bone geometry (likely; the drawn primitive has no tubercle/crest relief)",
+   "recommended": "Phase 2: review the attachment placement against the drawn bone; refine the primitive (relief) or move the authored point onto the surface. Approval required.",
+   "phase": "Phase 2 data (landmarks, attachment records or the drawn skeleton); Phase 3 only consumes it",
+   "id": "D-76",
+   "cap": 1.3,
+   "cause": "placement-shallow"
+  }
+ ]
+}

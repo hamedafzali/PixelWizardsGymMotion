@@ -1,0 +1,48 @@
+ref | one chart | bounds — | cpu 1.3 s
+   raw      selfX 470 (parts 2/38/900, on shared 0) cr 31 inv 0 twist 29 bk 8 reach 0 vol 0.999 bone 18.3 | interfaces — (p90 elsewhere 128°) | descending back 0 worst 87°; transverse back 1 worst 93°; ascending back 1 worst 101° | fails folds,bone,continuity
+   settled  selfX 483 (parts 8/52/906, on shared 0) cr 31 inv 0 twist 29 bk 8 reach 0 vol 0.967 bone 18.3 | interfaces — (p90 elsewhere 128°) | descending back 0 worst 87°; transverse back 1 worst 93°; ascending back 1 worst 101° | fails folds,bone,volume,continuity
+ref | per part, relaxed bounds | bounds 5,7 | cpu 1.4 s
+   raw      selfX 643 (parts 46/251/989, on shared 231) cr 18 inv 0 twist 25 bk 4 reach 0 vol 1 bone 18.3 | interfaces j5 67° j7 87° (p90 elsewhere 98°) | descending back 0 worst 89°; transverse back 0 worst 39°; ascending back 4 worst 100° | fails folds,bone,continuity
+   settled  selfX 685 (parts 70/305/995, on shared 298) cr 18 inv 0 twist 25 bk 4 reach 0 vol 0.997 bone 18.3 | interfaces j5 67° j7 87° (p90 elsewhere 98°) | descending back 0 worst 89°; transverse back 0 worst 39°; ascending back 4 worst 100° | fails folds,bone,continuity
+ref | per part, relaxed bounds, no drape | bounds 5,7 | cpu 0.2 s
+   raw      selfX 274 (parts 8/8/532, on shared 8) cr 18 inv 0 twist 27 bk 2 reach 0 vol 0.999 bone 18.9 | interfaces j5 38° j7 85° (p90 elsewhere 86°) | descending back 0 worst 79°; transverse back 0 worst 38°; ascending back 4 worst 101° | fails folds,bone
+   settled  selfX 377 (parts 33/78/643, on shared 85) cr 18 inv 0 twist 28 bk 3 reach 0 vol 0.97 bone 18.5 | interfaces j5 38° j7 97° (p90 elsewhere 87°) | descending back 0 worst 79°; transverse back 0 worst 80°; ascending back 4 worst 101° | fails folds,bone,volume,continuity
+ref | per part, straight bounds | bounds 5,7 | cpu 1.3 s
+   raw      selfX 375 (parts 17/177/556, on shared 135) cr 15 inv 1 twist 20 bk 2 reach 0 vol 1 bone 18.8 | interfaces j5 85° j7 158° (p90 elsewhere 106°) | descending back 2 worst 115°; transverse back 0 worst 59°; ascending back 6 worst 105° | fails folds,bone,continuity
+   settled  selfX 365 (parts 17/156/557, on shared 124) cr 14 inv 0 twist 20 bk 3 reach 0 vol 0.979 bone 18.4 | interfaces j5 85° j7 158° (p90 elsewhere 106°) | descending back 2 worst 115°; transverse back 0 worst 59°; ascending back 6 worst 105° | fails folds,bone,continuity
+male | one chart | bounds — | cpu 1.2 s
+   raw      selfX 584 (parts 2/13/1153, on shared 0) cr 32 inv 0 twist 30 bk 9 reach 0 vol 1.002 bone 18.2 | interfaces — (p90 elsewhere 119°) | descending back 0 worst 87°; transverse back 0 worst 88°; ascending back 1 worst 100° | fails folds,bone,continuity
+   settled  selfX 598 (parts 8/31/1157, on shared 0) cr 32 inv 0 twist 30 bk 9 reach 0 vol 0.969 bone 18.2 | interfaces — (p90 elsewhere 119°) | descending back 0 worst 87°; transverse back 0 worst 88°; ascending back 1 worst 100° | fails folds,bone,volume,continuity
+male | per part, relaxed bounds | bounds 5,7 | cpu 1.2 s
+   raw      selfX 608 (parts 28/312/876, on shared 290) cr 18 inv 0 twist 28 bk 2 reach 0 vol 1 bone 18.2 | interfaces j5 78° j7 80° (p90 elsewhere 96°) | descending back 1 worst 92°; transverse back 0 worst 39°; ascending back 6 worst 102° | fails folds,bone,continuity
+   settled  selfX 626 (parts 32/341/879, on shared 318) cr 18 inv 0 twist 28 bk 2 reach 0 vol 0.997 bone 18.2 | interfaces j5 78° j7 80° (p90 elsewhere 96°) | descending back 1 worst 92°; transverse back 0 worst 39°; ascending back 6 worst 102° | fails folds,bone,continuity
+male | per part, relaxed bounds, no drape | bounds 5,7 | cpu 0.2 s
+   raw      selfX 273 (parts 0/8/538, on shared 8) cr 18 inv 0 twist 28 bk 2 reach 0 vol 0.999 bone 18.8 | interfaces j5 39° j7 83° (p90 elsewhere 83°) | descending back 0 worst 79°; transverse back 0 worst 38°; ascending back 6 worst 103° | fails folds,bone,continuity
+   settled  selfX 378 (parts 33/70/653, on shared 78) cr 18 inv 0 twist 30 bk 4 reach 0 vol 0.969 bone 18.3 | interfaces j5 39° j7 101° (p90 elsewhere 86°) | descending back 0 worst 79°; transverse back 1 worst 102°; ascending back 6 worst 103° | fails folds,bone,volume,continuity
+male | per part, straight bounds | bounds 5,7 | cpu 1.3 s
+   raw      selfX 692 (parts 15/228/1141, on shared 163) cr 17 inv 0 twist 51 bk 6 reach 0 vol 1 bone 18.2 | interfaces j5 107° j7 145° (p90 elsewhere 114°) | descending back 1 worst 91°; transverse back 0 worst 78°; ascending back 6 worst 107° | fails folds,bone,continuity
+   settled  selfX 696 (parts 15/230/1147, on shared 165) cr 16 inv 0 twist 51 bk 6 reach 0 vol 0.998 bone 18.2 | interfaces j5 107° j7 145° (p90 elsewhere 114°) | descending back 1 worst 91°; transverse back 0 worst 78°; ascending back 6 worst 107° | fails folds,bone,continuity
+female | one chart | bounds — | cpu 1.3 s
+   raw      selfX 846 (parts 2/25/1665, on shared 0) cr 31 inv 0 twist 33 bk 9 reach 0 vol 0.998 bone 17.3 | interfaces — (p90 elsewhere 115°) | descending back 0 worst 79°; transverse back 1 worst 97°; ascending back 2 worst 106° | fails folds,bone,continuity
+   settled  selfX 904 (parts 14/42/1752, on shared 0) cr 31 inv 0 twist 33 bk 10 reach 0 vol 0.971 bone 17.2 | interfaces — (p90 elsewhere 115°) | descending back 0 worst 79°; transverse back 1 worst 97°; ascending back 2 worst 106° | fails folds,bone,continuity
+female | per part, relaxed bounds | bounds 5,7 | cpu 1.4 s
+   raw      selfX 890 (parts 32/609/1139, on shared 504) cr 19 inv 0 twist 17 bk 4 reach 0 vol 1.002 bone 17.2 | interfaces j5 60° j7 134° (p90 elsewhere 96°) | descending back 1 worst 90°; transverse back 1 worst 103°; ascending back 6 worst 103° | fails folds,bone,continuity
+   settled  selfX 878 (parts 36/578/1142, on shared 474) cr 19 inv 0 twist 17 bk 4 reach 0 vol 1 bone 17.2 | interfaces j5 65° j7 136° (p90 elsewhere 96°) | descending back 1 worst 90°; transverse back 1 worst 103°; ascending back 6 worst 103° | fails folds,bone,continuity
+female | per part, relaxed bounds, no drape | bounds 5,7 | cpu 0.2 s
+   raw      selfX 289 (parts 0/0/578, on shared 0) cr 18 inv 0 twist 28 bk 2 reach 0 vol 0.999 bone 17.8 | interfaces j5 40° j7 77° (p90 elsewhere 78°) | descending back 0 worst 79°; transverse back 0 worst 38°; ascending back 6 worst 103° | fails folds,bone,continuity
+   settled  selfX 381 (parts 33/49/680, on shared 58) cr 18 inv 0 twist 30 bk 3 reach 0 vol 0.97 bone 17.4 | interfaces j5 40° j7 102° (p90 elsewhere 84°) | descending back 0 worst 79°; transverse back 0 worst 70°; ascending back 6 worst 105° | fails folds,bone,continuity
+female | per part, straight bounds | bounds 5,7 | cpu 1.4 s
+   raw      selfX 861 (parts 28/249/1445, on shared 205) cr 16 inv 0 twist 21 bk 3 reach 0 vol 1 bone 17.2 | interfaces j5 78° j7 134° (p90 elsewhere 114°) | descending back 1 worst 91°; transverse back 0 worst 66°; ascending back 6 worst 107° | fails folds,bone,continuity
+   settled  selfX 838 (parts 28/306/1342, on shared 258) cr 16 inv 0 twist 20 bk 3 reach 0 vol 0.999 bone 17.2 | interfaces j5 79° j7 131° (p90 elsewhere 114°) | descending back 1 worst 91°; transverse back 0 worst 68°; ascending back 6 worst 107° | fails folds,bone,continuity
+varied | one chart | bounds — | cpu 1.3 s
+   raw      selfX 399 (parts 4/44/750, on shared 0) cr 30 inv 0 twist 28 bk 6 reach 0 vol 0.997 bone 18.2 | interfaces — (p90 elsewhere 111°) | descending back 0 worst 89°; transverse back 0 worst 88°; ascending back 1 worst 97° | fails folds,bone,continuity
+   settled  selfX 407 (parts 8/48/758, on shared 0) cr 30 inv 0 twist 28 bk 6 reach 0 vol 0.965 bone 18.2 | interfaces — (p90 elsewhere 111°) | descending back 0 worst 89°; transverse back 0 worst 88°; ascending back 1 worst 97° | fails folds,bone,volume,continuity
+varied | per part, relaxed bounds | bounds 5,7 | cpu 1.4 s
+   raw      selfX 716 (parts 65/244/1123, on shared 176) cr 18 inv 0 twist 39 bk 3 reach 0 vol 1.001 bone 18.2 | interfaces j5 155° j7 128° (p90 elsewhere 104°) | descending back 1 worst 90°; transverse back 0 worst 76°; ascending back 4 worst 99° | fails folds,bone,continuity
+   settled  selfX 716 (parts 71/238/1123, on shared 182) cr 17 inv 0 twist 39 bk 3 reach 0 vol 0.998 bone 18.2 | interfaces j5 155° j7 128° (p90 elsewhere 104°) | descending back 1 worst 90°; transverse back 0 worst 76°; ascending back 4 worst 99° | fails folds,bone,continuity
+varied | per part, relaxed bounds, no drape | bounds 5,7 | cpu 0.2 s
+   raw      selfX 252 (parts 0/8/496, on shared 8) cr 17 inv 0 twist 26 bk 2 reach 0 vol 1 bone 18.8 | interfaces j5 39° j7 77° (p90 elsewhere 81°) | descending back 0 worst 80°; transverse back 0 worst 38°; ascending back 4 worst 99° | fails folds,bone
+   settled  selfX 333 (parts 33/64/569, on shared 72) cr 17 inv 0 twist 28 bk 3 reach 0 vol 0.971 bone 18.4 | interfaces j5 43° j7 54° (p90 elsewhere 86°) | descending back 0 worst 80°; transverse back 0 worst 68°; ascending back 4 worst 101° | fails folds,bone,continuity
+varied | per part, straight bounds | bounds 5,7 | cpu 1.3 s
+   raw      selfX 428 (parts 46/249/561, on shared 174) cr 16 inv 1 twist 23 bk 3 reach 0 vol 1.001 bone 18.2 | interfaces j5 83° j7 164° (p90 elsewhere 104°) | descending back 2 worst 93°; transverse back 0 worst 59°; ascending back 6 worst 104° | fails folds,bone,continuity
+   settled  selfX 448 (parts 41/295/560, on shared 190) cr 15 inv 1 twist 20 bk 2 reach 0 vol 1.002 bone 18.2 | interfaces j5 83° j7 164° (p90 elsewhere 104°) | descending back 2 worst 93°; transverse back 0 worst 59°; ascending back 6 worst 104° | fails folds,bone,continuity

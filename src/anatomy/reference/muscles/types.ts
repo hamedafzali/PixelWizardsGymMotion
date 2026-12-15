@@ -41,6 +41,8 @@ export interface Attachment {
   cite?: Cite[];
   /** The structure, in words: "lateral third of the clavicle's anterior border". */
   note?: string;
+  /** An accessory slip onto the muscle's surface or border (the latissimus's from the ribs and the scapula): attached, but not an end of the muscle's sheet. */
+  slip?: true;
 }
 
 /** The muscle's shape at the level of its fibres (DESIGN.md §3.1). Parameters are the generator's; the type is anatomy's. */
@@ -121,6 +123,8 @@ export interface MuscleRecord extends StructureRecord {
   activation: { group: Muscle | null; actions: Action[] };
   /** Numbers for the whole muscle, where the source gives them only for the whole (vastus medialis). */
   whole?: ArchitectureNumbers;
+  /** Its parts are regions of one belly, listed in order across it (the deltoid, pectoralis major); otherwise each part is a belly of its own (the biceps' heads). */
+  continuous?: true;
   /** A record on each side (all of these are). */
   sided: true;
 }

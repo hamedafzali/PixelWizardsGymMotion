@@ -1,0 +1,1415 @@
+{
+ "title": "Phase 3 gate, Decision D: the 23 placement-deep records and the 2 inion records, reviewed one by one",
+ "status": "For review. No Phase 2 data has been changed.",
+ "method": "Read-only, computed on the drawn bone (the skeleton layer's SDF) on 4 bodies (ref, male 1.756, female 1.63, varied). Proposed point: moved along the outward bone gradient to 0.5 mm outside on the reference body, written back as a bone-frame change, then measured on the other bodies. Depths in mm, positive = inside the bone. 'after' is signed: + outside, − inside. Coordinates are in the bone's local frame, m. Images: a 60 mm slice through the current point (scratchpad tools/dplot.py).",
+ "classes": {
+  "1": "genuine landmark error",
+  "2": "simplified bone",
+  "3": "attachment definition",
+  "4": "uncertain"
+ },
+ "summary": {
+  "class1": [],
+  "class2": [
+   "D-31",
+   "D-58",
+   "D-62"
+  ],
+  "class3": [
+   "D-03",
+   "D-09",
+   "D-12",
+   "D-13",
+   "D-15",
+   "D-17",
+   "D-21",
+   "D-22",
+   "D-23",
+   "D-26",
+   "D-41",
+   "D-42",
+   "D-46",
+   "D-53",
+   "D-57",
+   "D-59",
+   "D-61",
+   "D-73",
+   "D-75"
+  ],
+  "class4": [
+   "D-04",
+   "D-24",
+   "D-25"
+  ]
+ },
+ "landmarkNotes": [
+  {
+   "landmark": "inion",
+   "depthMm": 5.37,
+   "note": "Committed in Phase 2 with approx 'about 5 mm inside the bone surface' (Phase 2 GATE F4: kept on purpose). Not moved."
+  },
+  {
+   "landmark": "ischialTuberosity",
+   "depthMm": 4.25,
+   "note": "Within its 6 mm limit (one of the skeleton's original landmarks), but Phase 2 F4 said landmarks over 2 mm off carry an approx note, and this one has none: a Phase 2 documentation gap. Snapping it to the surface in memory (snap-landmarks.mjs suggests p [0.0643, -0.0926, -0.0295]) does not fix its attachments. Inferior gemellus 7.4→9.6 mm, quadratus femoris 2.1→4.5, adductor magnus (adductor part) 4.5→6.2 and semimembranosus 7.2→6.4 mm inside; adductor magnus (ischiocondylar part) 1.5 inside → 2.8 outside; semitendinosus 5.4→1.5; biceps LH 4.7→1.6. So it is not classed a landmark error. Recommended: add the missing approx note (a Phase 2 text change, for your approval) and leave its position."
+  }
+ ],
+ "records": [
+  {
+   "id": "D-03",
+   "attachment": "supraspinatus.supraspinatus.insertion[0].0",
+   "bone": "upper",
+   "definition": {
+    "lm": "greaterTubercle",
+    "off": [
+     -0.006,
+     -0.008,
+     0.004
+    ]
+   },
+   "class": 3,
+   "className": "attachment definition",
+   "justification": "Supraspinatus inserts on the superior facet of the greater tubercle, a prominence the drawn humerus also has. The authored offset (−6, −8, 4) mm from the tubercle's most lateral point lands 4.4–4.9 mm inside on every body. The landmark itself is on the surface (0.0 mm), so the offset is wrong, not the landmark.",
+   "recommendation": "Change the offset. The proposed point is 0.6–0.9 mm outside on all 4 bodies; no other attachment is within 15 mm.",
+   "depthMm": {
+    "ref": 4.9,
+    "male": 4.7,
+    "female": 4.4,
+    "varied": 4.5
+   },
+   "landmarks": [
+    {
+     "id": "greaterTubercle",
+     "depth": 0,
+     "dist": 10.8
+    }
+   ],
+   "currentLocal": [
+    0.0229,
+    0,
+    0.004
+   ],
+   "proposedLocal": [
+    0.0279,
+    -0.0019,
+    0.0047
+   ],
+   "localChangeMm": [
+    5,
+    -1.7,
+    1.1
+   ],
+   "moveMm": 5.4,
+   "afterMm": {
+    "ref": 0.6,
+    "male": 0.8,
+    "female": 0.7,
+    "varied": 0.9
+   },
+   "neighboursWithin15mm_beforeToAfter": [],
+   "image": "decisionD-1.png"
+  },
+  {
+   "id": "D-04",
+   "attachment": "infraspinatus.infraspinatus.origin[0].2",
+   "bone": "scap",
+   "definition": {
+    "between": [
+     "infraglenoidTubercle",
+     "scapulaInferiorAngle"
+    ],
+    "t": 0.45,
+    "off": [
+     -0.012,
+     0,
+     -0.006
+    ]
+   },
+   "class": 4,
+   "className": "uncertain",
+   "justification": "Infraspinatus arises from the infraspinous fossa, which is concave; the drawn blade is a smooth plate. The point sits where the spine meets the blade. Its depth varies by body (1.1–2.9 mm), and the rigid move that fixes the reference body leaves it 0.9–3.6 mm inside on the fitted bodies. Both landmarks it lies between are on the surface. Leaning class 2.",
+   "recommendation": "No change. Keep the explicit per-point exception. Revisit when the scapula gains a fossa (bone refinement).",
+   "depthMm": {
+    "ref": 1.1,
+    "male": 1.8,
+    "female": 2.9,
+    "varied": 2.4
+   },
+   "landmarks": [
+    {
+     "id": "infraglenoidTubercle",
+     "depth": 0,
+     "dist": 78.7
+    },
+    {
+     "id": "scapulaInferiorAngle",
+     "depth": 0.1,
+     "dist": 76.2
+    }
+   ],
+   "currentLocal": [
+    0.1119,
+    0.4089,
+    -0.0797
+   ],
+   "proposedLocal": [
+    0.1108,
+    0.4122,
+    -0.0812
+   ],
+   "localChangeMm": [
+    -1.4,
+    0.8,
+    0.1
+   ],
+   "moveMm": 1.6,
+   "afterMm": {
+    "ref": 0.2,
+    "male": -0.9,
+    "female": -3.6,
+    "varied": -1.6
+   },
+   "neighboursWithin15mm_beforeToAfter": [],
+   "image": "decisionD-1.png"
+  },
+  {
+   "id": "D-09",
+   "attachment": "subscapularis.subscapularis.origin[0].1",
+   "bone": "scap",
+   "definition": {
+    "lm": "scapulaInferiorAngle",
+    "off": [
+     0.004,
+     0.01,
+     0.01
+    ]
+   },
+   "class": 3,
+   "className": "attachment definition",
+   "justification": "Subscapularis on the costal surface near the inferior angle. The landmark is on the surface (0.1 mm); the authored offset (4, 10, 10) mm puts the point 4.2–4.5 mm into the drawn angle.",
+   "recommendation": "Change the offset (5 mm move); 0.3–0.5 mm outside on all bodies. Serratus D-22, 4.5 mm away, becomes 5.0 mm (6.9 mm if both move).",
+   "depthMm": {
+    "ref": 4.5,
+    "male": 4.5,
+    "female": 4.2,
+    "varied": 4.4
+   },
+   "landmarks": [
+    {
+     "id": "scapulaInferiorAngle",
+     "depth": 0.1,
+     "dist": 14.7
+    }
+   ],
+   "currentLocal": [
+    0.092,
+    0.365,
+    -0.118
+   ],
+   "proposedLocal": [
+    0.0901,
+    0.3599,
+    -0.1155
+   ],
+   "localChangeMm": [
+    -1.9,
+    -4.3,
+    1.7
+   ],
+   "moveMm": 5,
+   "afterMm": {
+    "ref": 0.5,
+    "male": 0.5,
+    "female": 0.3,
+    "varied": 0.3
+   },
+   "neighboursWithin15mm_beforeToAfter": [
+    "infraspinatus.infraspinatus.origin[0].1 14.2→18.6 mm",
+    "serratus-anterior.inferior.insertion[0].0 4.5→5 mm",
+    "rhomboids.major.insertion[0].1 14.1→14 mm"
+   ],
+   "image": "decisionD-1.png"
+  },
+  {
+   "id": "D-12",
+   "attachment": "pectoralis-major.sternocostal.origin[1].0",
+   "bone": "torso",
+   "definition": {
+    "p": [
+     0.0567,
+     0.4499,
+     0.0464
+    ]
+   },
+   "class": 3,
+   "className": "attachment definition",
+   "justification": "Pectoralis major sternocostal origin, an authored point on a rib or costal cartilage, 1.9–2.1 mm inside the drawn capsule.",
+   "recommendation": "Change the authored point (2.5 mm); 0.1–0.6 mm outside on all bodies. Pectoralis minor goes from 12.4 to 13.4 mm away.",
+   "depthMm": {
+    "ref": 2,
+    "male": 1.9,
+    "female": 1.9,
+    "varied": 2.1
+   },
+   "landmarks": [],
+   "currentLocal": [
+    0.0567,
+    0.4499,
+    0.0464
+   ],
+   "proposedLocal": [
+    0.0566,
+    0.4524,
+    0.047
+   ],
+   "localChangeMm": [
+    -0.1,
+    2.4,
+    0.6
+   ],
+   "moveMm": 2.5,
+   "afterMm": {
+    "ref": 0.5,
+    "male": 0.6,
+    "female": 0.3,
+    "varied": 0.1
+   },
+   "neighboursWithin15mm_beforeToAfter": [
+    "pectoralis-minor.pectoralis-minor.origin[0].0 12.4→13.4 mm"
+   ],
+   "image": "decisionD-1.png"
+  },
+  {
+   "id": "D-13",
+   "attachment": "pectoralis-major.sternocostal.origin[1].1",
+   "bone": "torso",
+   "definition": {
+    "p": [
+     0.068,
+     0.4114,
+     0.0502
+    ]
+   },
+   "class": 3,
+   "className": "attachment definition",
+   "justification": "As D-12, 3.7–4.0 mm inside.",
+   "recommendation": "Change the authored point (4.5 mm); 0.4–0.5 mm outside on all bodies.",
+   "depthMm": {
+    "ref": 4,
+    "male": 4,
+    "female": 3.7,
+    "varied": 3.9
+   },
+   "landmarks": [],
+   "currentLocal": [
+    0.068,
+    0.4114,
+    0.0502
+   ],
+   "proposedLocal": [
+    0.064,
+    0.4143,
+    0.0478
+   ],
+   "localChangeMm": [
+    -3.6,
+    2.2,
+    -1.6
+   ],
+   "moveMm": 4.5,
+   "afterMm": {
+    "ref": 0.5,
+    "male": 0.5,
+    "female": 0.4,
+    "varied": 0.4
+   },
+   "neighboursWithin15mm_beforeToAfter": [],
+   "image": "decisionD-1.png"
+  },
+  {
+   "id": "D-15",
+   "attachment": "pectoralis-major.abdominal.origin[0].1",
+   "bone": "torso",
+   "definition": {
+    "p": [
+     0.1026,
+     0.285,
+     0.0662
+    ]
+   },
+   "class": 3,
+   "className": "attachment definition",
+   "justification": "Pectoralis major abdominal part. In life it arises from the external oblique aponeurosis (soft tissue), not from bone; the authored bone point is 2.7–2.8 mm inside the rib capsule.",
+   "recommendation": "Either move it out (3.3 mm; 0.3–0.5 mm outside on all bodies) or, better, redefine it as a soft-tissue attachment that is not tested against bone. The second option is a definition change that needs your approval.",
+   "depthMm": {
+    "ref": 2.8,
+    "male": 2.8,
+    "female": 2.7,
+    "varied": 2.8
+   },
+   "landmarks": [],
+   "currentLocal": [
+    0.1026,
+    0.285,
+    0.0662
+   ],
+   "proposedLocal": [
+    0.1029,
+    0.2846,
+    0.0698
+   ],
+   "localChangeMm": [
+    0.3,
+    -0.4,
+    3.3
+   ],
+   "moveMm": 3.3,
+   "afterMm": {
+    "ref": 0.5,
+    "male": 0.5,
+    "female": 0.3,
+    "varied": 0.4
+   },
+   "neighboursWithin15mm_beforeToAfter": [],
+   "image": "decisionD-1.png"
+  },
+  {
+   "id": "D-17",
+   "attachment": "subclavius.subclavius.origin[0].0",
+   "bone": "torso",
+   "definition": {
+    "p": [
+     0.0297,
+     0.4871,
+     0.0488
+    ]
+   },
+   "class": 3,
+   "className": "attachment definition",
+   "justification": "Subclavius origin at the first rib / costal cartilage junction; an authored point 1.9–2.3 mm inside.",
+   "recommendation": "Change the authored point (2.5 mm); 0.1–0.5 mm outside on all bodies.",
+   "depthMm": {
+    "ref": 2,
+    "male": 1.9,
+    "female": 2.1,
+    "varied": 2.3
+   },
+   "landmarks": [],
+   "currentLocal": [
+    0.0297,
+    0.4871,
+    0.0488
+   ],
+   "proposedLocal": [
+    0.0299,
+    0.4856,
+    0.0527
+   ],
+   "localChangeMm": [
+    0.3,
+    -1.4,
+    2.1
+   ],
+   "moveMm": 2.5,
+   "afterMm": {
+    "ref": 0.4,
+    "male": 0.5,
+    "female": 0.2,
+    "varied": 0.1
+   },
+   "neighboursWithin15mm_beforeToAfter": [
+    "pectoralis-major.clavicular.origin[0].0 14.2→15.3 mm"
+   ],
+   "image": "decisionD-1.png"
+  },
+  {
+   "id": "D-21",
+   "attachment": "serratus-anterior.intermediate.insertion[0].1",
+   "bone": "scap",
+   "definition": {
+    "lm": "scapularSpineRoot",
+    "off": [
+     0.006,
+     -0.02,
+     0.008
+    ]
+   },
+   "class": 3,
+   "className": "attachment definition",
+   "justification": "Serratus anterior on the costal surface of the medial border near the spine root. The landmark is on the surface; the offset sits 2.3 mm inside on every body.",
+   "recommendation": "Change the offset (2.8 mm); 0.2–0.5 mm outside.",
+   "depthMm": {
+    "ref": 2.3,
+    "male": 2.3,
+    "female": 2.3,
+    "varied": 2.3
+   },
+   "landmarks": [
+    {
+     "id": "scapularSpineRoot",
+     "depth": 0,
+     "dist": 22.4
+    }
+   ],
+   "currentLocal": [
+    0.0786,
+    0.458,
+    -0.1163
+   ],
+   "proposedLocal": [
+    0.0813,
+    0.4579,
+    -0.1173
+   ],
+   "localChangeMm": [
+    2.6,
+    -0.1,
+    -1
+   ],
+   "moveMm": 2.8,
+   "afterMm": {
+    "ref": 0.5,
+    "male": 0.4,
+    "female": 0.2,
+    "varied": 0.3
+   },
+   "neighboursWithin15mm_beforeToAfter": [
+    "infraspinatus.infraspinatus.origin[0].0 12.2→12.9 mm"
+   ],
+   "image": "decisionD-1.png"
+  },
+  {
+   "id": "D-22",
+   "attachment": "serratus-anterior.inferior.insertion[0].0",
+   "bone": "scap",
+   "definition": {
+    "lm": "scapulaInferiorAngle",
+    "off": [
+     0.004,
+     0.006,
+     0.008
+    ]
+   },
+   "class": 3,
+   "className": "attachment definition",
+   "justification": "Serratus anterior at the inferior angle. The landmark is on the surface (0.1 mm); the offset sits 2.6–2.7 mm inside.",
+   "recommendation": "Change the offset (3.2 mm); 0.1–0.5 mm outside. Subscapularis D-09 goes from 4.5 to 6.9 mm away (5.0 mm if both move).",
+   "depthMm": {
+    "ref": 2.7,
+    "male": 2.6,
+    "female": 2.6,
+    "varied": 2.7
+   },
+   "landmarks": [
+    {
+     "id": "scapulaInferiorAngle",
+     "depth": 0.1,
+     "dist": 10.8
+    }
+   ],
+   "currentLocal": [
+    0.092,
+    0.361,
+    -0.12
+   ],
+   "proposedLocal": [
+    0.0939,
+    0.3584,
+    -0.1188
+   ],
+   "localChangeMm": [
+    1.7,
+    -2.4,
+    1.1
+   ],
+   "moveMm": 3.2,
+   "afterMm": {
+    "ref": 0.5,
+    "male": 0.5,
+    "female": 0.1,
+    "varied": 0.2
+   },
+   "neighboursWithin15mm_beforeToAfter": [
+    "teres-major.teres-major.origin[0].0 12.6→14.7 mm",
+    "subscapularis.subscapularis.origin[0].1 4.5→6.9 mm",
+    "rhomboids.major.insertion[0].1 11.5→13.5 mm"
+   ],
+   "image": "decisionD-1.png"
+  },
+  {
+   "id": "D-23",
+   "attachment": "serratus-anterior.inferior.insertion[0].1",
+   "bone": "scap",
+   "definition": {
+    "between": [
+     "scapulaInferiorAngle",
+     "scapularSpineRoot"
+    ],
+    "t": 0.35,
+    "off": [
+     0.004,
+     0,
+     0.008
+    ]
+   },
+   "class": 3,
+   "className": "attachment definition",
+   "justification": "Serratus anterior along the medial border, between the inferior angle and the spine root. Both landmarks are on the surface; the offset sits 2.3–2.5 mm inside.",
+   "recommendation": "Change the offset (3.0 mm); 0.3–0.5 mm outside.",
+   "depthMm": {
+    "ref": 2.5,
+    "male": 2.5,
+    "female": 2.3,
+    "varied": 2.5
+   },
+   "landmarks": [
+    {
+     "id": "scapulaInferiorAngle",
+     "depth": 0.1,
+     "dist": 44.1
+    },
+    {
+     "id": "scapularSpineRoot",
+     "depth": 0,
+     "dist": 81.4
+    }
+   ],
+   "currentLocal": [
+    0.0866,
+    0.398,
+    -0.1187
+   ],
+   "proposedLocal": [
+    0.0906,
+    0.3939,
+    -0.1198
+   ],
+   "localChangeMm": [
+    1.7,
+    -2.4,
+    0.8
+   ],
+   "moveMm": 3,
+   "afterMm": {
+    "ref": 0.5,
+    "male": 0.5,
+    "female": 0.3,
+    "varied": 0.4
+   },
+   "neighboursWithin15mm_beforeToAfter": [],
+   "image": "decisionD-1.png"
+  },
+  {
+   "id": "D-24",
+   "attachment": "trapezius.descending.origin[0].0",
+   "bone": "head",
+   "definition": {
+    "lm": "inion"
+   },
+   "class": 4,
+   "className": "uncertain",
+   "justification": "Trapezius at the inion itself. The inion is defined about 5 mm inside the drawn skull. Phase 2 F4 kept it there on purpose ('approx: about 5 mm inside the bone surface'), and other tests depend on it. Either the drawn occiput is too full or the landmark is too deep. With no skull reference in hand it cannot be told which. It is not a landmark error found here, and per your instruction the inion is not moved to fit a simplified surface.",
+   "recommendation": "No change to the inion. Keep the explicit exception. Option for you: define this trapezius point as the inion projected to the drawn surface (an attachment-definition change; the landmark stays). Not done.",
+   "depthMm": {
+    "ref": 5.4,
+    "male": 5.4,
+    "female": 5.5,
+    "varied": 5.4
+   },
+   "landmarks": [
+    {
+     "id": "inion",
+     "depth": 5.4,
+     "dist": 0
+    }
+   ],
+   "currentLocal": [
+    0,
+    0.012,
+    -0.102
+   ],
+   "proposedLocal": [
+    0,
+    0.0114,
+    -0.1081
+   ],
+   "localChangeMm": [
+    0,
+    -0.6,
+    -5.8
+   ],
+   "moveMm": 5.9,
+   "afterMm": {
+    "ref": 0.5,
+    "male": 0.4,
+    "female": -0.2,
+    "varied": 0.2
+   },
+   "neighboursWithin15mm_beforeToAfter": [],
+   "image": "decisionD-1.png"
+  },
+  {
+   "id": "D-25",
+   "attachment": "trapezius.descending.origin[0].1",
+   "bone": "head",
+   "definition": {
+    "lm": "inion",
+    "off": [
+     0.025,
+     -0.002,
+     0.008
+    ]
+   },
+   "class": 4,
+   "className": "uncertain",
+   "justification": "Trapezius along the superior nuchal line: the inion + (25, −2, 8) mm, 7.5–7.6 mm inside. 5.4 mm of that is the inion convention (D-24); the offset adds 2.2 mm.",
+   "recommendation": "As D-24: no change to the inion; the exception stays. The same projection option would apply.",
+   "depthMm": {
+    "ref": 7.6,
+    "male": 7.6,
+    "female": 7.5,
+    "varied": 7.6
+   },
+   "landmarks": [
+    {
+     "id": "inion",
+     "depth": 5.4,
+     "dist": 26.3
+    }
+   ],
+   "currentLocal": [
+    0.025,
+    0.01,
+    -0.094
+   ],
+   "proposedLocal": [
+    0.0285,
+    0.0092,
+    -0.1016
+   ],
+   "localChangeMm": [
+    3.3,
+    -0.7,
+    -7.3
+   ],
+   "moveMm": 8.1,
+   "afterMm": {
+    "ref": 0.5,
+    "male": 0.4,
+    "female": -0.2,
+    "varied": 0.2
+   },
+   "neighboursWithin15mm_beforeToAfter": [],
+   "image": "decisionD-1.png"
+  },
+  {
+   "id": "D-26",
+   "attachment": "trapezius.descending.origin[1].0",
+   "bone": "neck",
+   "definition": {
+    "p": [
+     0,
+     0.15,
+     -0.045
+    ]
+   },
+   "class": 3,
+   "className": "attachment definition",
+   "justification": "Trapezius on the neck. In life it arises from the ligamentum nuchae (soft tissue) and the spinous processes. The authored point is 4.6–5.6 mm inside, and the rigid move fails on the varied body (0.8 mm inside).",
+   "recommendation": "Not a coordinate move: redefine it as a ligamentum-nuchae (soft-tissue) attachment, or keep the exception. Needs your decision.",
+   "depthMm": {
+    "ref": 4.6,
+    "male": 4.7,
+    "female": 4.7,
+    "varied": 5.6
+   },
+   "landmarks": [],
+   "currentLocal": [
+    0,
+    0.15,
+    -0.045
+   ],
+   "proposedLocal": [
+    0,
+    0.1445,
+    -0.0473
+   ],
+   "localChangeMm": [
+    0,
+    -4.7,
+    -2
+   ],
+   "moveMm": 5.1,
+   "afterMm": {
+    "ref": 0.5,
+    "male": 0.3,
+    "female": 0,
+    "varied": -0.8
+   },
+   "neighboursWithin15mm_beforeToAfter": [],
+   "image": "decisionD-1.png"
+  },
+  {
+   "id": "D-31",
+   "attachment": "latissimus-dorsi.latissimus-dorsi.insertion[0].0",
+   "bone": "upper",
+   "definition": {
+    "lm": "bicipitalGroove",
+    "off": [
+     0,
+     0.012,
+     -0.004
+    ]
+   },
+   "class": 2,
+   "className": "simplified bone",
+   "justification": "Latissimus dorsi inserts in the floor of the intertubercular groove, a groove the drawn humerus does not have. A point 2.6–2.7 mm 'inside' is where the floor of a real groove would be. The landmark (bicipitalGroove) is on the drawn surface.",
+   "recommendation": "No move. Moving it out brings it within 3.1 mm of the pectoralis major insertion (from 4.0 mm), the wrong way for two tendons that straddle the groove. Keep the exception.",
+   "depthMm": {
+    "ref": 2.7,
+    "male": 2.7,
+    "female": 2.6,
+    "varied": 2.7
+   },
+   "landmarks": [
+    {
+     "id": "bicipitalGroove",
+     "depth": 0,
+     "dist": 12.6
+    }
+   ],
+   "currentLocal": [
+    0.011,
+    0.042,
+    0.0119
+   ],
+   "proposedLocal": [
+    0.0126,
+    0.0422,
+    0.0147
+   ],
+   "localChangeMm": [
+    1.6,
+    0.2,
+    2.8
+   ],
+   "moveMm": 3.2,
+   "afterMm": {
+    "ref": 0.5,
+    "male": 0.5,
+    "female": 0.3,
+    "varied": 0.4
+   },
+   "neighboursWithin15mm_beforeToAfter": [
+    "teres-major.teres-major.insertion[0].0 9.7→11 mm",
+    "pectoralis-major.sternocostal.insertion[0].0 4→3.1 mm",
+    "pectoralis-major.abdominal.insertion[0].0 12.2→10.2 mm"
+   ],
+   "image": "decisionD-1.png"
+  },
+  {
+   "id": "D-41",
+   "attachment": "triceps-brachii.lateral-head.origin[0].0",
+   "bone": "upper",
+   "definition": {
+    "p": [
+     0.006,
+     0.03,
+     -0.012
+    ]
+   },
+   "class": 3,
+   "className": "attachment definition",
+   "justification": "Triceps lateral head, an authored point on the posterior humerus, 2.4–2.6 mm inside.",
+   "recommendation": "Change the authored point (3.1 mm); 0.4–0.5 mm outside on all bodies.",
+   "depthMm": {
+    "ref": 2.6,
+    "male": 2.6,
+    "female": 2.4,
+    "varied": 2.5
+   },
+   "landmarks": [],
+   "currentLocal": [
+    0.006,
+    0.03,
+    -0.012
+   ],
+   "proposedLocal": [
+    0.0063,
+    0.0306,
+    -0.0151
+   ],
+   "localChangeMm": [
+    0.3,
+    0.6,
+    -3.1
+   ],
+   "moveMm": 3.1,
+   "afterMm": {
+    "ref": 0.5,
+    "male": 0.5,
+    "female": 0.4,
+    "varied": 0.5
+   },
+   "neighboursWithin15mm_beforeToAfter": [],
+   "image": "decisionD-1.png"
+  },
+  {
+   "id": "D-42",
+   "attachment": "triceps-brachii.medial-head.origin[0].3",
+   "bone": "upper",
+   "definition": {
+    "p": [
+     -0.025,
+     0.24,
+     -0.008
+    ]
+   },
+   "class": 3,
+   "className": "attachment definition",
+   "justification": "Triceps medial head, an authored point, 2.0–2.1 mm inside.",
+   "recommendation": "Change the authored point (2.6 mm); 0.4–0.5 mm outside on all bodies.",
+   "depthMm": {
+    "ref": 2.1,
+    "male": 2.1,
+    "female": 2,
+    "varied": 2
+   },
+   "landmarks": [],
+   "currentLocal": [
+    -0.025,
+    0.24,
+    -0.008
+   ],
+   "proposedLocal": [
+    -0.0267,
+    0.2394,
+    -0.0101
+   ],
+   "localChangeMm": [
+    -1.7,
+    -0.6,
+    -1.9
+   ],
+   "moveMm": 2.6,
+   "afterMm": {
+    "ref": 0.5,
+    "male": 0.5,
+    "female": 0.4,
+    "varied": 0.5
+   },
+   "neighboursWithin15mm_beforeToAfter": [],
+   "image": "decisionD-1.png"
+  },
+  {
+   "id": "D-46",
+   "attachment": "gluteus-medius.middle.origin[0].0",
+   "bone": "pelvis",
+   "definition": {
+    "lm": "iliacCrest",
+    "off": [
+     0,
+     -0.01,
+     0
+    ]
+   },
+   "class": 3,
+   "className": "attachment definition",
+   "justification": "Gluteus medius middle origin, the iliac crest landmark + (0, −10, 0) mm. The landmark is 2.1 mm outside; the offset straight down runs 4.6–4.9 mm into the drawn wing, because the gluteal surface faces outward, not up.",
+   "recommendation": "Change the offset (5.4 mm); 0.3–0.5 mm outside. Its neighbour, the next gluteus medius point, goes from 11.2 to 12.4 mm away.",
+   "depthMm": {
+    "ref": 4.9,
+    "male": 4.9,
+    "female": 4.6,
+    "varied": 4.8
+   },
+   "landmarks": [
+    {
+     "id": "iliacCrest",
+     "depth": -2.1,
+     "dist": 10
+    }
+   ],
+   "currentLocal": [
+    0.143,
+    0.11,
+    -0.015
+   ],
+   "proposedLocal": [
+    0.1486,
+    0.111,
+    -0.0167
+   ],
+   "localChangeMm": [
+    5.1,
+    1,
+    -1.6
+   ],
+   "moveMm": 5.4,
+   "afterMm": {
+    "ref": 0.5,
+    "male": 0.3,
+    "female": 0.5,
+    "varied": 0.5
+   },
+   "neighboursWithin15mm_beforeToAfter": [
+    "gluteus-medius.middle.origin[0].1 11.2→12.4 mm"
+   ],
+   "image": "decisionD-2.png"
+  },
+  {
+   "id": "D-53",
+   "attachment": "gluteus-minimus.posterior.insertion[0].0",
+   "bone": "thigh",
+   "definition": {
+    "lm": "greaterTrochanter",
+    "off": [
+     -0.01,
+     -0.006,
+     0.012
+    ]
+   },
+   "class": 3,
+   "className": "attachment definition",
+   "justification": "Gluteus minimus on the anterior surface of the greater trochanter. The landmark is 0.7 mm outside; the offset sits 2.3–2.8 mm inside.",
+   "recommendation": "Change the offset (3.3 mm); 0.5–0.9 mm outside. The two other gluteus minimus points stay close (2.8 and 2.3 mm), as one tendon should.",
+   "depthMm": {
+    "ref": 2.8,
+    "male": 2.6,
+    "female": 2.3,
+    "varied": 2.3
+   },
+   "landmarks": [
+    {
+     "id": "greaterTrochanter",
+     "depth": -0.7,
+     "dist": 16.7
+    }
+   ],
+   "currentLocal": [
+    0.061,
+    0.006,
+    0
+   ],
+   "proposedLocal": [
+    0.0629,
+    0.0048,
+    0.0023
+   ],
+   "localChangeMm": [
+    1.9,
+    -1.2,
+    2.3
+   ],
+   "moveMm": 3.3,
+   "afterMm": {
+    "ref": 0.5,
+    "male": 0.7,
+    "female": 0.7,
+    "varied": 0.9
+   },
+   "neighboursWithin15mm_beforeToAfter": [
+    "gluteus-medius.anterior.insertion[0].0 9.2→9.3 mm",
+    "gluteus-minimus.anterior.insertion[0].0 4→2.8 mm",
+    "gluteus-minimus.middle.insertion[0].0 2→2.3 mm"
+   ],
+   "image": "decisionD-2.png"
+  },
+  {
+   "id": "D-57",
+   "attachment": "piriformis.piriformis.insertion[0].0",
+   "bone": "thigh",
+   "definition": {
+    "lm": "greaterTrochanter",
+    "off": [
+     -0.012,
+     -0.012,
+     -0.004
+    ]
+   },
+   "class": 3,
+   "className": "attachment definition",
+   "justification": "Piriformis on the upper border of the greater trochanter, a prominence. The offset sits 4.1–5.4 mm inside.",
+   "recommendation": "Change the offset (5.9 mm). It lands 0.7 mm outside on the reference body but 1.1–1.8 mm outside on the fitted bodies: a reviewable overshoot. A smaller offset change would balance it.",
+   "depthMm": {
+    "ref": 5.4,
+    "male": 5,
+    "female": 4.4,
+    "varied": 4.1
+   },
+   "landmarks": [
+    {
+     "id": "greaterTrochanter",
+     "depth": -0.7,
+     "dist": 17.4
+    }
+   ],
+   "currentLocal": [
+    0.059,
+    0,
+    -0.016
+   ],
+   "proposedLocal": [
+    0.0625,
+    -0.0044,
+    -0.0177
+   ],
+   "localChangeMm": [
+    3.8,
+    -4,
+    -2
+   ],
+   "moveMm": 5.9,
+   "afterMm": {
+    "ref": 0.7,
+    "male": 1.1,
+    "female": 1.2,
+    "varied": 1.8
+   },
+   "neighboursWithin15mm_beforeToAfter": [
+    "gluteus-medius.posterior.insertion[0].0 10.8→11.6 mm",
+    "short-rotators.superior-gemellus.insertion[0].0 11.7→16.2 mm",
+    "short-rotators.inferior-gemellus.insertion[0].0 14.1→18.4 mm"
+   ],
+   "image": "decisionD-2.png"
+  },
+  {
+   "id": "D-58",
+   "attachment": "short-rotators.superior-gemellus.insertion[0].0",
+   "bone": "thigh",
+   "definition": {
+    "lm": "greaterTrochanter",
+    "off": [
+     -0.018,
+     -0.004,
+     -0.01
+    ]
+   },
+   "class": 2,
+   "className": "simplified bone",
+   "justification": "Superior gemellus joins the obturator internus tendon onto the medial surface of the greater trochanter, beside the trochanteric fossa, which the drawn femur lacks. 6.5–7.3 mm deep is where that recess would be.",
+   "recommendation": "No move. The outward move (7.8 mm) would separate it from the inferior gemellus (2.8 → 7.1 mm), and the gemelli and obturator internus share a tendon. Keep the exception until the femur has a fossa.",
+   "depthMm": {
+    "ref": 7.3,
+    "male": 7.1,
+    "female": 6.5,
+    "varied": 6.7
+   },
+   "landmarks": [
+    {
+     "id": "greaterTrochanter",
+     "depth": -0.7,
+     "dist": 21
+    }
+   ],
+   "currentLocal": [
+    0.053,
+    0.008,
+    -0.022
+   ],
+   "proposedLocal": [
+    0.0507,
+    0.0053,
+    -0.0288
+   ],
+   "localChangeMm": [
+    -2.3,
+    -2.6,
+    -6.9
+   ],
+   "moveMm": 7.8,
+   "afterMm": {
+    "ref": 0.5,
+    "male": 0.7,
+    "female": 0.7,
+    "varied": 0.9
+   },
+   "neighboursWithin15mm_beforeToAfter": [
+    "gluteus-medius.posterior.insertion[0].0 14.3→18.5 mm",
+    "piriformis.piriformis.insertion[0].0 11.7→16.1 mm",
+    "short-rotators.obturator-internus.insertion[0].0 7.2→2.5 mm",
+    "short-rotators.inferior-gemellus.insertion[0].0 2.8→7.1 mm"
+   ],
+   "image": "decisionD-2.png"
+  },
+  {
+   "id": "D-59",
+   "attachment": "short-rotators.obturator-internus.origin[0].0",
+   "bone": "pelvis",
+   "definition": {
+    "p": [
+     0.05,
+     -0.03,
+     0.011
+    ]
+   },
+   "class": 3,
+   "className": "attachment definition",
+   "justification": "Obturator internus origin, an authored point on the inner pelvis, 2.9–3.1 mm inside a thin drawn projection. Part of the real origin is the obturator membrane (soft tissue).",
+   "recommendation": "Change the authored point (3.6 mm); 0.4–0.5 mm outside on all bodies.",
+   "depthMm": {
+    "ref": 3.1,
+    "male": 3.1,
+    "female": 2.9,
+    "varied": 3
+   },
+   "landmarks": [],
+   "currentLocal": [
+    0.05,
+    -0.03,
+    0.011
+   ],
+   "proposedLocal": [
+    0.0466,
+    -0.0319,
+    0.0101
+   ],
+   "localChangeMm": [
+    -3.1,
+    -1.8,
+    -0.8
+   ],
+   "moveMm": 3.6,
+   "afterMm": {
+    "ref": 0.5,
+    "male": 0.4,
+    "female": 0.5,
+    "varied": 0.5
+   },
+   "neighboursWithin15mm_beforeToAfter": [],
+   "image": "decisionD-2.png"
+  },
+  {
+   "id": "D-61",
+   "attachment": "short-rotators.inferior-gemellus.origin[0].0",
+   "bone": "pelvis",
+   "definition": {
+    "lm": "ischialTuberosity",
+    "off": [
+     0,
+     0.02,
+     0.005
+    ]
+   },
+   "class": 3,
+   "className": "attachment definition",
+   "justification": "Inferior gemellus origin on the upper part of the ischial tuberosity. Its landmark is itself 4.25 mm inside (see the note below), and the offset (0, 20, 5) mm goes a further 3 mm in.",
+   "recommendation": "Change the offset (7.9 mm move; 0.3–0.5 mm outside). Do not move the landmark: snapping it in memory makes this point deeper (7.4 → 9.6 mm).",
+   "depthMm": {
+    "ref": 7.4,
+    "male": 7.4,
+    "female": 6.9,
+    "varied": 7.2
+   },
+   "landmarks": [
+    {
+     "id": "ischialTuberosity",
+     "depth": 4.3,
+     "dist": 20.6
+    }
+   ],
+   "currentLocal": [
+    0.066,
+    -0.07,
+    -0.021
+   ],
+   "proposedLocal": [
+    0.061,
+    -0.0629,
+    -0.0158
+   ],
+   "localChangeMm": [
+    -2.9,
+    5.9,
+    4.5
+   ],
+   "moveMm": 7.9,
+   "afterMm": {
+    "ref": 0.5,
+    "male": 0.3,
+    "female": 0.4,
+    "varied": 0.4
+   },
+   "neighboursWithin15mm_beforeToAfter": [
+    "short-rotators.obturator-internus.origin[0].2 12.5→9.3 mm",
+    "semimembranosus.semimembranosus.origin[0].0 11.2→21.3 mm"
+   ],
+   "image": "decisionD-2.png"
+  },
+  {
+   "id": "D-62",
+   "attachment": "short-rotators.inferior-gemellus.insertion[0].0",
+   "bone": "thigh",
+   "definition": {
+    "lm": "greaterTrochanter",
+    "off": [
+     -0.018,
+     -0.002,
+     -0.012
+    ]
+   },
+   "class": 2,
+   "className": "simplified bone",
+   "justification": "As D-58, for the inferior gemellus: the medial trochanteric surface / fossa is missing from the drawn femur.",
+   "recommendation": "No move: the outward move would separate it from the superior gemellus (2.8 → 8.3 mm). Keep the exception.",
+   "depthMm": {
+    "ref": 6.2,
+    "male": 6,
+    "female": 5.5,
+    "varied": 5.7
+   },
+   "landmarks": [
+    {
+     "id": "greaterTrochanter",
+     "depth": -0.7,
+     "dist": 21.7
+    }
+   ],
+   "currentLocal": [
+    0.053,
+    0.01,
+    -0.024
+   ],
+   "proposedLocal": [
+    0.0513,
+    0.0082,
+    -0.0301
+   ],
+   "localChangeMm": [
+    -1.8,
+    -1.8,
+    -6.2
+   ],
+   "moveMm": 6.7,
+   "afterMm": {
+    "ref": 0.5,
+    "male": 0.6,
+    "female": 0.6,
+    "varied": 0.7
+   },
+   "neighboursWithin15mm_beforeToAfter": [
+    "piriformis.piriformis.insertion[0].0 14.1→18 mm",
+    "short-rotators.superior-gemellus.insertion[0].0 2.8→8.3 mm",
+    "short-rotators.obturator-internus.insertion[0].0 7.3→5.2 mm"
+   ],
+   "image": "decisionD-2.png"
+  },
+  {
+   "id": "D-73",
+   "attachment": "semitendinosus.semitendinosus.origin[0].0",
+   "bone": "pelvis",
+   "definition": {
+    "lm": "ischialTuberosity",
+    "off": [
+     0,
+     0.006,
+     -0.004
+    ]
+   },
+   "class": 3,
+   "className": "attachment definition",
+   "justification": "Semitendinosus origin on the ischial tuberosity, shared with the biceps femoris long head (a common tendon). The landmark is 4.25 mm inside; the offset adds about 1 mm.",
+   "recommendation": "Redefine the common head jointly (semitendinosus and biceps LH from one point on the drawn tuberosity), not by a single outward move: that move would separate the two from 4 to 8.2 mm. Needs your approval.",
+   "depthMm": {
+    "ref": 5.4,
+    "male": 5.4,
+    "female": 5,
+    "varied": 5.3
+   },
+   "landmarks": [
+    {
+     "id": "ischialTuberosity",
+     "depth": 4.3,
+     "dist": 7.2
+    }
+   ],
+   "currentLocal": [
+    0.066,
+    -0.084,
+    -0.03
+   ],
+   "proposedLocal": [
+    0.0656,
+    -0.09,
+    -0.0332
+   ],
+   "localChangeMm": [
+    -0.3,
+    -5.3,
+    -2.6
+   ],
+   "moveMm": 5.9,
+   "afterMm": {
+    "ref": 0.5,
+    "male": 0.5,
+    "female": 0.3,
+    "varied": 0.4
+   },
+   "neighboursWithin15mm_beforeToAfter": [
+    "adductor-magnus.ischiocondylar.origin[0].0 10.8→8.2 mm",
+    "biceps-femoris.long-head.origin[0].0 4→8.2 mm",
+    "semimembranosus.semimembranosus.origin[0].0 9.4→15.4 mm"
+   ],
+   "image": "decisionD-2.png"
+  },
+  {
+   "id": "D-75",
+   "attachment": "semimembranosus.semimembranosus.origin[0].0",
+   "bone": "pelvis",
+   "definition": {
+    "lm": "ischialTuberosity",
+    "off": [
+     0.006,
+     0.012,
+     0
+    ]
+   },
+   "class": 3,
+   "className": "attachment definition",
+   "justification": "Semimembranosus origin on the lateral facet of the ischial tuberosity, 6.6–7.2 mm inside. The landmark is 4.25 mm inside; the offset adds 3 mm.",
+   "recommendation": "Change the offset (7.7 mm; 0.3–0.5 mm outside). It ends 10.2 mm from biceps LH and 14 mm from semitendinosus, consistent with semimembranosus having its own facet.",
+   "depthMm": {
+    "ref": 7.2,
+    "male": 7.2,
+    "female": 6.6,
+    "varied": 7
+   },
+   "landmarks": [
+    {
+     "id": "ischialTuberosity",
+     "depth": 4.3,
+     "dist": 13.4
+    }
+   ],
+   "currentLocal": [
+    0.072,
+    -0.078,
+    -0.026
+   ],
+   "proposedLocal": [
+    0.0795,
+    -0.0807,
+    -0.0317
+   ],
+   "localChangeMm": [
+    6,
+    -2.1,
+    -4.3
+   ],
+   "moveMm": 7.7,
+   "afterMm": {
+    "ref": 0.5,
+    "male": 0.3,
+    "female": 0.5,
+    "varied": 0.5
+   },
+   "neighboursWithin15mm_beforeToAfter": [
+    "short-rotators.inferior-gemellus.origin[0].0 11.2→20.3 mm",
+    "short-rotators.quadratus-femoris.origin[0].0 11.8→15.8 mm",
+    "biceps-femoris.long-head.origin[0].0 7.5→10.2 mm",
+    "semitendinosus.semitendinosus.origin[0].0 9.4→14 mm"
+   ],
+   "image": "decisionD-2.png"
+  }
+ ]
+}

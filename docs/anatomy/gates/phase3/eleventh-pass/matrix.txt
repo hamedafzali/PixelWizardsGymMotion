@@ -1,0 +1,47 @@
+## base
+trapezius trapezius: raw s0 1010/859/855/537 pert 1336/1014/699.5; laid s0 999/911/857/545 pert 1339/1034/700; final s0 1053/1039/924/811 pert 1721/1218/873.5; 
+   final ratio 0.9999–1.0025 (laid 0.9961–1.0453) bone 18.3 overlap 2.4 mm, runs with overlap 7/20 [erector-spinae/longissimus,erector-spinae/spinalis,serratus-anterior/intermediate] cont fail 20/20 cpu med 4.1
+serratus-anterior superior: raw s0 0/1/0/2 pert 2/2/0.5; laid s0 0/1/0/2 pert 5/4/2; final s0 203/81/354/171 pert 607/550/162; 
+   final ratio 0.9998–1.0000 (laid 0.9819–0.9998) bone 3.5 overlap 0.0 mm, runs with overlap 0/20 [] cont fail 20/20 cpu med 2.2
+serratus-anterior intermediate: raw s0 0/0/0/0 pert 0/0/0; laid s0 0/0/0/0 pert 4/4/0; final s0 12/7/28/28 pert 49/46/19; 
+   final ratio 0.9996–1.0001 (laid 0.9998–1.0147) bone 5.0 overlap 3.3 mm, runs with overlap 8/20 [infraspinatus/infraspinatus,subscapularis/subscapularis,trapezius/trapezius] cont fail 20/20 cpu med 2.3
+serratus-anterior inferior: raw s0 0/0/0/0 pert 0/0/0; laid s0 0/0/0/0 pert 1/1/0; final s0 15/10/12/13 pert 25/24/14.5; 
+   final ratio 1.0000–1.0000 (laid 0.9930–1.0003) bone 2.7 overlap 1.9 mm, runs with overlap 6/20 [teres-major/teres-major] cont fail 20/20 cpu med 1.4
+pectoralis-major pectoralis-major: raw s0 46/4/8/13 pert 60/51/11; laid s0 46/4/8/12 pert 74/56/14; final s0 52/9/8/18 pert 74/61/17; 
+   final ratio 1.0000–1.0000 (laid 0.9985–1.0022) bone 4.5 overlap 0.0 mm, runs with overlap 0/20 [] cont fail 20/20 cpu med 3.6
+latissimus-dorsi latissimus-dorsi: raw s0 2/4/11/4 pert 9/7/2; laid s0 2/8/8/4 pert 8/7/2.5; final s0 13/16/31/17 pert 27/26/21.5; 
+   final ratio 0.9997–1.0000 (laid 0.9973–1.0015) bone 12.8 overlap 3.4 mm, runs with overlap 15/20 [erector-spinae/longissimus,biceps-brachii/long-head,erector-spinae/iliocostalis,multifidus/lumbar,trapezius/trapezius] cont fail 18/20 cpu med 3.7
+gluteus-maximus gluteus-maximus: raw s0 5/5/5/20 pert 19/16/5; laid s0 14/22/13/36 pert 91/90/24; final s0 37/55/219/453 pert 283/262/90; 
+   final ratio 0.9999–1.0030 (laid 0.9365–1.0181) bone 9.7 overlap 1.6 mm, runs with overlap 4/20 [vastus-lateralis/vastus-lateralis,gluteus-minimus/gluteus-minimus] cont fail 8/20 cpu med 4.7
+run cpu 25.4 49.5 med 44.4
+repeat ref-1 hash equal: true 4c889936fd3f
+   noise serratus-anterior/superior: minThick 0.1–0.1 mm, maxDisp 0.717 mm, disp/thick max 6.93 (p90 over runs 6.93), p90-node max 3.452
+   noise serratus-anterior/intermediate: minThick 0.1–0.1 mm, maxDisp 0.812 mm, disp/thick max 6.43 (p90 over runs 6.43), p90-node max 3.083
+   noise serratus-anterior/inferior: minThick 0.1–0.1 mm, maxDisp 0.755 mm, disp/thick max 6.34 (p90 over runs 6.34), p90-node max 2.844
+   noise trapezius/trapezius: minThick 0.1–0.1 mm, maxDisp 0.796 mm, disp/thick max 7.96 (p90 over runs 7.96), p90-node max 2.903
+## part
+trapezius trapezius: raw s0 745/1201/720/546 pert 1258/995/745.5; laid s0 730/1180/724/546 pert 1203/1040/779; final s0 973/1205/772/721 pert 1317/1293/911.5; 
+   final ratio 0.9995–1.0012 (laid 0.9904–1.0045) bone 18.3 overlap 2.9 mm, runs with overlap 13/20 [erector-spinae/longissimus,erector-spinae/spinalis] cont fail 20/20 cpu med 4.5
+serratus-anterior superior: raw s0 0/1/0/2 pert 2/2/0.5; laid s0 0/1/0/2 pert 5/4/2; final s0 184/81/501/185 pert 553/535/162.5; 
+   final ratio 0.9999–1.0000 (laid 0.9819–0.9998) bone 3.6 overlap 0.0 mm, runs with overlap 0/20 [] cont fail 20/20 cpu med 2.0
+serratus-anterior intermediate: raw s0 0/0/0/0 pert 0/0/0; laid s0 0/0/0/0 pert 4/4/0; final s0 16/11/40/14 pert 91/51/28; 
+   final ratio 0.9998–1.0001 (laid 0.9998–1.0147) bone 4.8 overlap 3.3 mm, runs with overlap 5/20 [infraspinatus/infraspinatus,subscapularis/subscapularis] cont fail 20/20 cpu med 1.8
+serratus-anterior inferior: raw s0 0/0/0/0 pert 0/0/0; laid s0 0/0/0/0 pert 1/1/0; final s0 15/10/12/12 pert 25/23/15; 
+   final ratio 1.0000–1.0000 (laid 0.9930–1.0003) bone 2.7 overlap 1.8 mm, runs with overlap 7/20 [teres-major/teres-major] cont fail 20/20 cpu med 1.0
+pectoralis-major pectoralis-major: raw s0 46/4/8/13 pert 60/51/11; laid s0 46/4/8/12 pert 74/56/14; final s0 52/9/8/18 pert 74/61/17; 
+   final ratio 1.0000–1.0000 (laid 0.9985–1.0022) bone 4.5 overlap 0.0 mm, runs with overlap 0/20 [] cont fail 20/20 cpu med 3.6
+latissimus-dorsi latissimus-dorsi: raw s0 2/4/11/4 pert 9/7/2; laid s0 2/8/8/4 pert 8/7/2.5; final s0 13/17/26/15 pert 29/28/21; 
+   final ratio 0.9998–1.0000 (laid 0.9973–1.0015) bone 12.8 overlap 3.5 mm, runs with overlap 14/20 [erector-spinae/longissimus,triceps-brachii/long-head,biceps-brachii/long-head,multifidus/lumbar,erector-spinae/iliocostalis,trapezius/trapezius] cont fail 19/20 cpu med 3.1
+gluteus-maximus gluteus-maximus: raw s0 5/5/5/20 pert 19/16/5; laid s0 14/22/13/36 pert 91/90/24; final s0 37/55/219/453 pert 283/262/90; 
+   final ratio 0.9999–1.0030 (laid 0.9365–1.0181) bone 9.7 overlap 1.6 mm, runs with overlap 4/20 [vastus-lateralis/vastus-lateralis,gluteus-minimus/gluteus-minimus] cont fail 8/20 cpu med 3.7
+run cpu 25 54.6 med 37.75
+repeat ref-1 hash equal: true 86c9362cbb01
+   noise serratus-anterior/superior: minThick 0.1–0.1 mm, maxDisp 0.717 mm, disp/thick max 6.93 (p90 over runs 6.93), p90-node max 3.452
+   noise serratus-anterior/intermediate: minThick 0.1–0.1 mm, maxDisp 0.812 mm, disp/thick max 6.43 (p90 over runs 6.43), p90-node max 3.083
+   noise serratus-anterior/inferior: minThick 0.1–0.1 mm, maxDisp 0.755 mm, disp/thick max 6.34 (p90 over runs 6.34), p90-node max 2.844
+   noise trapezius/trapezius: minThick 0.1–0.1 mm, maxDisp 0.796 mm, disp/thick max 7.96 (p90 over runs 7.96), p90-node max 3.022
+serratus noise identical base vs part: true
+ref trap final selfX base/part by seed 1053/973 661/898 628/969 726/813 803/1317
+male trap final selfX base/part by seed 1039/1205 1114/670 1218/1293 599/819 725/923
+female trap final selfX base/part by seed 924/772 894/1112 1721/844 891/950 1034/1192
+varied trap final selfX base/part by seed 811/721 839/946 856/900 1107/656 1016/662

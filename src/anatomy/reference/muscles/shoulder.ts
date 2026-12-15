@@ -11,7 +11,7 @@ const cite = grays("ch. 46, shoulder girdle and arm");
 
 export const SHOULDER: MuscleRecord[] = [
   {
-    id: "deltoid", kind: "muscle", name: "Deltoid", region: "shoulder", compartment: "deltoid", layer: 1, sided: true, cite, since: SINCE, approx: PENDING,
+    id: "deltoid", kind: "muscle", continuous: true, name: "Deltoid", region: "shoulder", compartment: "deltoid", layer: 1, sided: true, cite, since: SINCE, approx: PENDING,
     parts: [
       {
         id: "clavicular", arch: { type: "fusiform" },

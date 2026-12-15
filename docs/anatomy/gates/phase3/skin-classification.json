@@ -1,0 +1,847 @@
+{
+ "generated": "2026-11-16",
+ "note": "Decision C: muscle vertices outside the Phase 1 envelope, classified without the muscles depending on it. 'muscle geometry defect' = local half thickness >= 1.1x the muscle's own 90th percentile (a bulge); otherwise 'Phase 1 skin limitation'. The 1.1 ratio is authored for this report, not sourced. A uniformly over-thick muscle is not caught by this rule: see GATE.md, Decision C. Re-run 2026-11-16 on the current code (Decision B not merged, GATE.md §0.9; every muscle 13 paths). Earlier totals are in previousRun.",
+ "bodies": [
+  {
+   "body": "ref",
+   "outside": 896,
+   "defectVertices": 58,
+   "skinLimitationVertices": 838,
+   "rows": [
+    {
+     "muscle": "gluteus-medius",
+     "out": 162,
+     "worst": 45.5,
+     "midOut": 0.61,
+     "thicknessRatio": 0.91,
+     "thicknessThere": 51.5,
+     "bellyThicknessP90": 56.3,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "vastus-lateralis",
+     "out": 208,
+     "worst": 42.4,
+     "midOut": 0.55,
+     "thicknessRatio": 0.73,
+     "thicknessThere": 48.2,
+     "bellyThicknessP90": 65.9,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "rectus-femoris",
+     "out": 78,
+     "worst": 31.6,
+     "midOut": 0.6,
+     "thicknessRatio": 0.81,
+     "thicknessThere": 30.4,
+     "bellyThicknessP90": 37.5,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "trapezius",
+     "out": 67,
+     "worst": 23.8,
+     "midOut": 0.87,
+     "thicknessRatio": 0.39,
+     "thicknessThere": 4.2,
+     "bellyThicknessP90": 10.7,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "gluteus-maximus",
+     "out": 48,
+     "worst": 22.5,
+     "midOut": 0.04,
+     "thicknessRatio": 0.92,
+     "thicknessThere": 40.2,
+     "bellyThicknessP90": 43.7,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "erector-spinae/spinalis",
+     "out": 22,
+     "worst": 10.8,
+     "midOut": 0,
+     "thicknessRatio": 1.12,
+     "thicknessThere": 26.8,
+     "bellyThicknessP90": 24,
+     "class": "muscle geometry defect (local bulge)"
+    },
+    {
+     "muscle": "latissimus-dorsi",
+     "out": 25,
+     "worst": 9.6,
+     "midOut": 0.44,
+     "thicknessRatio": 0.87,
+     "thicknessThere": 15,
+     "bellyThicknessP90": 17.2,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "triceps-brachii/long-head",
+     "out": 43,
+     "worst": 8.7,
+     "midOut": 0,
+     "thicknessRatio": 1.02,
+     "thicknessThere": 26.3,
+     "bellyThicknessP90": 25.9,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "deltoid",
+     "out": 57,
+     "worst": 8.2,
+     "midOut": 0,
+     "thicknessRatio": 0.89,
+     "thicknessThere": 30.6,
+     "bellyThicknessP90": 34.3,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "pectoralis-major",
+     "out": 29,
+     "worst": 8.2,
+     "midOut": 0,
+     "thicknessRatio": 1.14,
+     "thicknessThere": 39.8,
+     "bellyThicknessP90": 35.1,
+     "class": "muscle geometry defect (local bulge)"
+    },
+    {
+     "muscle": "triceps-brachii/medial-head",
+     "out": 100,
+     "worst": 7.8,
+     "midOut": 0,
+     "thicknessRatio": 0.65,
+     "thicknessThere": 18.4,
+     "bellyThicknessP90": 28.3,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "biceps-femoris/long-head",
+     "out": 12,
+     "worst": 5.8,
+     "midOut": 0,
+     "thicknessRatio": 0.73,
+     "thicknessThere": 26.7,
+     "bellyThicknessP90": 36.4,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "semitendinosus",
+     "out": 5,
+     "worst": 5.4,
+     "midOut": 0,
+     "thicknessRatio": 0.7,
+     "thicknessThere": 22.6,
+     "bellyThicknessP90": 32.5,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "biceps-brachii/long-head",
+     "out": 21,
+     "worst": 5.1,
+     "midOut": 0,
+     "thicknessRatio": 0.96,
+     "thicknessThere": 20,
+     "bellyThicknessP90": 20.8,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "tensor-fasciae-latae",
+     "out": 2,
+     "worst": 1.2,
+     "midOut": 0,
+     "thicknessRatio": 1.7,
+     "thicknessThere": 22.3,
+     "bellyThicknessP90": 13.1,
+     "class": "muscle geometry defect (local bulge)"
+    },
+    {
+     "muscle": "levator-scapulae",
+     "out": 7,
+     "worst": 0.9,
+     "midOut": 0,
+     "thicknessRatio": 0.8,
+     "thicknessThere": 12.9,
+     "bellyThicknessP90": 16.1,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "semimembranosus",
+     "out": 2,
+     "worst": 0.9,
+     "midOut": 0,
+     "thicknessRatio": 0.69,
+     "thicknessThere": 35.3,
+     "bellyThicknessP90": 51.4,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "erector-spinae/longissimus",
+     "out": 1,
+     "worst": 0.9,
+     "midOut": 0,
+     "thicknessRatio": 1.09,
+     "thicknessThere": 41.4,
+     "bellyThicknessP90": 38.1,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "gracilis",
+     "out": 3,
+     "worst": 0.9,
+     "midOut": 0,
+     "thicknessRatio": 1.3,
+     "thicknessThere": 35.6,
+     "bellyThicknessP90": 27.5,
+     "class": "muscle geometry defect (local bulge)"
+    },
+    {
+     "muscle": "triceps-brachii/lateral-head",
+     "out": 2,
+     "worst": 0.3,
+     "midOut": 0,
+     "thicknessRatio": 1.44,
+     "thicknessThere": 25.3,
+     "bellyThicknessP90": 17.5,
+     "class": "muscle geometry defect (local bulge)"
+    },
+    {
+     "muscle": "biceps-femoris/short-head",
+     "out": 1,
+     "worst": 0.3,
+     "midOut": 0,
+     "thicknessRatio": 0.87,
+     "thicknessThere": 24.8,
+     "bellyThicknessP90": 28.6,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "brachialis",
+     "out": 1,
+     "worst": 0.2,
+     "midOut": 0,
+     "thicknessRatio": 1.03,
+     "thicknessThere": 26.7,
+     "bellyThicknessP90": 26,
+     "class": "Phase 1 skin limitation"
+    }
+   ]
+  },
+  {
+   "body": "male",
+   "outside": 985,
+   "defectVertices": 52,
+   "skinLimitationVertices": 933,
+   "rows": [
+    {
+     "muscle": "gluteus-medius",
+     "out": 165,
+     "worst": 45.1,
+     "midOut": 0.61,
+     "thicknessRatio": 0.9,
+     "thicknessThere": 50.7,
+     "bellyThicknessP90": 56.1,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "vastus-lateralis",
+     "out": 204,
+     "worst": 41,
+     "midOut": 0.53,
+     "thicknessRatio": 0.75,
+     "thicknessThere": 48,
+     "bellyThicknessP90": 64.4,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "gluteus-maximus",
+     "out": 84,
+     "worst": 31.2,
+     "midOut": 0.4,
+     "thicknessRatio": 0.92,
+     "thicknessThere": 39.4,
+     "bellyThicknessP90": 43,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "rectus-femoris",
+     "out": 75,
+     "worst": 30.9,
+     "midOut": 0.51,
+     "thicknessRatio": 0.8,
+     "thicknessThere": 31.1,
+     "bellyThicknessP90": 39,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "trapezius",
+     "out": 69,
+     "worst": 20.9,
+     "midOut": 0.84,
+     "thicknessRatio": 0.39,
+     "thicknessThere": 4.5,
+     "bellyThicknessP90": 11.4,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "erector-spinae/spinalis",
+     "out": 26,
+     "worst": 11.9,
+     "midOut": 0.12,
+     "thicknessRatio": 1.1,
+     "thicknessThere": 26.2,
+     "bellyThicknessP90": 23.9,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "latissimus-dorsi",
+     "out": 33,
+     "worst": 11.5,
+     "midOut": 0.64,
+     "thicknessRatio": 0.83,
+     "thicknessThere": 14.5,
+     "bellyThicknessP90": 17.4,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "semitendinosus",
+     "out": 10,
+     "worst": 10.1,
+     "midOut": 0.2,
+     "thicknessRatio": 0.76,
+     "thicknessThere": 28.3,
+     "bellyThicknessP90": 37,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "semimembranosus",
+     "out": 12,
+     "worst": 9.8,
+     "midOut": 0,
+     "thicknessRatio": 0.72,
+     "thicknessThere": 42.3,
+     "bellyThicknessP90": 59,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "pectoralis-major",
+     "out": 31,
+     "worst": 9,
+     "midOut": 0,
+     "thicknessRatio": 1.12,
+     "thicknessThere": 39.2,
+     "bellyThicknessP90": 35.1,
+     "class": "muscle geometry defect (local bulge)"
+    },
+    {
+     "muscle": "deltoid",
+     "out": 58,
+     "worst": 8.6,
+     "midOut": 0,
+     "thicknessRatio": 0.89,
+     "thicknessThere": 30.1,
+     "bellyThicknessP90": 33.8,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "triceps-brachii/long-head",
+     "out": 57,
+     "worst": 8.2,
+     "midOut": 0.42,
+     "thicknessRatio": 0.85,
+     "thicknessThere": 22.2,
+     "bellyThicknessP90": 26.1,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "biceps-femoris/long-head",
+     "out": 13,
+     "worst": 6.6,
+     "midOut": 0,
+     "thicknessRatio": 0.73,
+     "thicknessThere": 27.2,
+     "bellyThicknessP90": 37.3,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "biceps-brachii/long-head",
+     "out": 21,
+     "worst": 5.6,
+     "midOut": 0,
+     "thicknessRatio": 1.1,
+     "thicknessThere": 21.1,
+     "bellyThicknessP90": 19.2,
+     "class": "muscle geometry defect (local bulge)"
+    },
+    {
+     "muscle": "gracilis",
+     "out": 6,
+     "worst": 4.7,
+     "midOut": 0,
+     "thicknessRatio": 0.8,
+     "thicknessThere": 26.9,
+     "bellyThicknessP90": 33.5,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "triceps-brachii/medial-head",
+     "out": 90,
+     "worst": 4.1,
+     "midOut": 0.34,
+     "thicknessRatio": 0.53,
+     "thicknessThere": 14.8,
+     "bellyThicknessP90": 28.1,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "sartorius",
+     "out": 3,
+     "worst": 3.5,
+     "midOut": 0,
+     "thicknessRatio": 1.08,
+     "thicknessThere": 29.4,
+     "bellyThicknessP90": 27.3,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "triceps-brachii/lateral-head",
+     "out": 24,
+     "worst": 3.3,
+     "midOut": 1,
+     "thicknessRatio": 0.06,
+     "thicknessThere": 1.1,
+     "bellyThicknessP90": 17.2,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "levator-scapulae",
+     "out": 3,
+     "worst": 0.3,
+     "midOut": 0,
+     "thicknessRatio": 0.77,
+     "thicknessThere": 12.5,
+     "bellyThicknessP90": 16.2,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "biceps-femoris/short-head",
+     "out": 1,
+     "worst": 0.1,
+     "midOut": 0,
+     "thicknessRatio": 0.88,
+     "thicknessThere": 24.3,
+     "bellyThicknessP90": 27.6,
+     "class": "Phase 1 skin limitation"
+    }
+   ]
+  },
+  {
+   "body": "female",
+   "outside": 865,
+   "defectVertices": 25,
+   "skinLimitationVertices": 840,
+   "rows": [
+    {
+     "muscle": "gluteus-medius",
+     "out": 155,
+     "worst": 39.2,
+     "midOut": 0.54,
+     "thicknessRatio": 0.92,
+     "thicknessThere": 47.2,
+     "bellyThicknessP90": 51.4,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "vastus-lateralis",
+     "out": 200,
+     "worst": 36,
+     "midOut": 0.49,
+     "thicknessRatio": 0.74,
+     "thicknessThere": 44.1,
+     "bellyThicknessP90": 59.5,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "rectus-femoris",
+     "out": 72,
+     "worst": 25.4,
+     "midOut": 0.53,
+     "thicknessRatio": 0.79,
+     "thicknessThere": 26.4,
+     "bellyThicknessP90": 33.4,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "gluteus-maximus",
+     "out": 54,
+     "worst": 23.1,
+     "midOut": 0.33,
+     "thicknessRatio": 0.92,
+     "thicknessThere": 39.6,
+     "bellyThicknessP90": 43,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "trapezius",
+     "out": 55,
+     "worst": 16.9,
+     "midOut": 0.85,
+     "thicknessRatio": 0.39,
+     "thicknessThere": 4.1,
+     "bellyThicknessP90": 10.4,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "erector-spinae/spinalis",
+     "out": 29,
+     "worst": 13.7,
+     "midOut": 0.14,
+     "thicknessRatio": 1.07,
+     "thicknessThere": 28.2,
+     "bellyThicknessP90": 26.2,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "deltoid",
+     "out": 77,
+     "worst": 12.6,
+     "midOut": 0,
+     "thicknessRatio": 0.9,
+     "thicknessThere": 30.6,
+     "bellyThicknessP90": 33.9,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "pectoralis-major",
+     "out": 24,
+     "worst": 10.5,
+     "midOut": 0,
+     "thicknessRatio": 1.15,
+     "thicknessThere": 43,
+     "bellyThicknessP90": 37.4,
+     "class": "muscle geometry defect (local bulge)"
+    },
+    {
+     "muscle": "semitendinosus",
+     "out": 7,
+     "worst": 7.7,
+     "midOut": 0,
+     "thicknessRatio": 0.93,
+     "thicknessThere": 28.5,
+     "bellyThicknessP90": 30.7,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "triceps-brachii/long-head",
+     "out": 45,
+     "worst": 5,
+     "midOut": 0.53,
+     "thicknessRatio": 0.07,
+     "thicknessThere": 1.6,
+     "bellyThicknessP90": 23,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "triceps-brachii/lateral-head",
+     "out": 24,
+     "worst": 3.4,
+     "midOut": 1,
+     "thicknessRatio": 0.07,
+     "thicknessThere": 1.1,
+     "bellyThicknessP90": 16.1,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "triceps-brachii/medial-head",
+     "out": 101,
+     "worst": 3.4,
+     "midOut": 0.48,
+     "thicknessRatio": 0.06,
+     "thicknessThere": 1.5,
+     "bellyThicknessP90": 25.7,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "erector-spinae/longissimus",
+     "out": 1,
+     "worst": 3.2,
+     "midOut": 0,
+     "thicknessRatio": 1.07,
+     "thicknessThere": 32.6,
+     "bellyThicknessP90": 30.4,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "biceps-brachii/long-head",
+     "out": 17,
+     "worst": 3.2,
+     "midOut": 0,
+     "thicknessRatio": 0.99,
+     "thicknessThere": 17.5,
+     "bellyThicknessP90": 17.7,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "anconeus",
+     "out": 1,
+     "worst": 2.3,
+     "midOut": 1,
+     "thicknessRatio": 0.5,
+     "thicknessThere": 3.9,
+     "bellyThicknessP90": 7.8,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "tensor-fasciae-latae",
+     "out": 1,
+     "worst": 0.7,
+     "midOut": 0,
+     "thicknessRatio": 1.31,
+     "thicknessThere": 21.3,
+     "bellyThicknessP90": 16.2,
+     "class": "muscle geometry defect (local bulge)"
+    },
+    {
+     "muscle": "latissimus-dorsi",
+     "out": 2,
+     "worst": 0.6,
+     "midOut": 0,
+     "thicknessRatio": 1.07,
+     "thicknessThere": 17.5,
+     "bellyThicknessP90": 16.3,
+     "class": "Phase 1 skin limitation"
+    }
+   ]
+  },
+  {
+   "body": "varied",
+   "outside": 920,
+   "defectVertices": 37,
+   "skinLimitationVertices": 883,
+   "rows": [
+    {
+     "muscle": "gluteus-medius",
+     "out": 157,
+     "worst": 43,
+     "midOut": 0.57,
+     "thicknessRatio": 0.92,
+     "thicknessThere": 50,
+     "bellyThicknessP90": 54.5,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "vastus-lateralis",
+     "out": 191,
+     "worst": 36.4,
+     "midOut": 0.46,
+     "thicknessRatio": 0.77,
+     "thicknessThere": 47.6,
+     "bellyThicknessP90": 61.5,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "rectus-femoris",
+     "out": 72,
+     "worst": 29.9,
+     "midOut": 0.5,
+     "thicknessRatio": 0.82,
+     "thicknessThere": 29,
+     "bellyThicknessP90": 35.3,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "gluteus-maximus",
+     "out": 71,
+     "worst": 24.5,
+     "midOut": 0.23,
+     "thicknessRatio": 0.92,
+     "thicknessThere": 38,
+     "bellyThicknessP90": 41.4,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "trapezius",
+     "out": 62,
+     "worst": 19.9,
+     "midOut": 0.87,
+     "thicknessRatio": 0.39,
+     "thicknessThere": 4.3,
+     "bellyThicknessP90": 10.9,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "deltoid",
+     "out": 68,
+     "worst": 14.4,
+     "midOut": 0,
+     "thicknessRatio": 0.86,
+     "thicknessThere": 28.5,
+     "bellyThicknessP90": 33.2,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "erector-spinae/spinalis",
+     "out": 26,
+     "worst": 12.1,
+     "midOut": 0.15,
+     "thicknessRatio": 1.07,
+     "thicknessThere": 26.3,
+     "bellyThicknessP90": 24.5,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "pectoralis-major",
+     "out": 22,
+     "worst": 10.2,
+     "midOut": 0,
+     "thicknessRatio": 1.15,
+     "thicknessThere": 42.4,
+     "bellyThicknessP90": 37,
+     "class": "muscle geometry defect (local bulge)"
+    },
+    {
+     "muscle": "latissimus-dorsi",
+     "out": 31,
+     "worst": 9.9,
+     "midOut": 0.45,
+     "thicknessRatio": 0.93,
+     "thicknessThere": 16.2,
+     "bellyThicknessP90": 17.3,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "erector-spinae/longissimus",
+     "out": 6,
+     "worst": 7.1,
+     "midOut": 0,
+     "thicknessRatio": 1.09,
+     "thicknessThere": 41.7,
+     "bellyThicknessP90": 38.3,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "semimembranosus",
+     "out": 11,
+     "worst": 6.9,
+     "midOut": 0,
+     "thicknessRatio": 0.71,
+     "thicknessThere": 39.5,
+     "bellyThicknessP90": 55.6,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "semitendinosus",
+     "out": 4,
+     "worst": 6.1,
+     "midOut": 0,
+     "thicknessRatio": 1,
+     "thicknessThere": 31,
+     "bellyThicknessP90": 31,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "triceps-brachii/long-head",
+     "out": 52,
+     "worst": 5.1,
+     "midOut": 0.46,
+     "thicknessRatio": 0.88,
+     "thicknessThere": 21.8,
+     "bellyThicknessP90": 24.9,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "biceps-femoris/long-head",
+     "out": 9,
+     "worst": 4.9,
+     "midOut": 0,
+     "thicknessRatio": 0.9,
+     "thicknessThere": 30.9,
+     "bellyThicknessP90": 34.3,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "gracilis",
+     "out": 5,
+     "worst": 3.8,
+     "midOut": 0,
+     "thicknessRatio": 0.86,
+     "thicknessThere": 25.2,
+     "bellyThicknessP90": 29.3,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "triceps-brachii/medial-head",
+     "out": 93,
+     "worst": 3.7,
+     "midOut": 0.4,
+     "thicknessRatio": 0.5,
+     "thicknessThere": 13.3,
+     "bellyThicknessP90": 26.7,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "biceps-brachii/long-head",
+     "out": 14,
+     "worst": 3.3,
+     "midOut": 0,
+     "thicknessRatio": 1.13,
+     "thicknessThere": 19.9,
+     "bellyThicknessP90": 17.6,
+     "class": "muscle geometry defect (local bulge)"
+    },
+    {
+     "muscle": "triceps-brachii/lateral-head",
+     "out": 24,
+     "worst": 2.6,
+     "midOut": 1,
+     "thicknessRatio": 0.07,
+     "thicknessThere": 1.1,
+     "bellyThicknessP90": 16.5,
+     "class": "Phase 1 skin limitation"
+    },
+    {
+     "muscle": "tensor-fasciae-latae",
+     "out": 1,
+     "worst": 1.2,
+     "midOut": 0,
+     "thicknessRatio": 1.31,
+     "thicknessThere": 22.8,
+     "bellyThicknessP90": 17.4,
+     "class": "muscle geometry defect (local bulge)"
+    },
+    {
+     "muscle": "brachialis",
+     "out": 1,
+     "worst": 0.4,
+     "midOut": 0,
+     "thicknessRatio": 1.05,
+     "thicknessThere": 24.8,
+     "bellyThicknessP90": 23.7,
+     "class": "Phase 1 skin limitation"
+    }
+   ]
+  }
+ ],
+ "previousRun": {
+  "ref": {
+   "outside": 933,
+   "defectVertices": 59
+  },
+  "male": {
+   "outside": 961,
+   "defectVertices": 54
+  },
+  "female": {
+   "outside": 869,
+   "defectVertices": 26
+  },
+  "varied": {
+   "outside": 947,
+   "defectVertices": 40
+  },
+  "note": "The first second-pass run (before the tendon-end fix and the collide volume correction). The counts above are the current code, Decision B not merged (GATE.md §0.9)."
+ }
+}

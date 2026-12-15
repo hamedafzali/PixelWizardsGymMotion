@@ -3,7 +3,9 @@ import { boneFrames } from "../../frames.js";
 import type { Skeleton } from "../../rig.js";
 import type { V3 } from "../../types.js";
 import { add, mix } from "../../vec.js";
-import { onBone, type BoneName } from "../layer.js";
+import { boneIndex, onBone, place, type BoneName } from "../layer.js";
+import { SKELETON } from "../skeleton.js";
+import { field, type Prim } from "../../sdf.js";
 import { LANDMARKS } from "../reference/landmarks.js";
 import type { At, Attachment, MuscleRecord } from "../reference/muscles/types.js";
 
@@ -47,4 +49,33 @@ export function attachmentsOf(rec: MuscleRecord): { label: string; a: Attachment
 export function attachmentPoints(a: Attachment, sk: Skeleton, side: 0 | 1, body: Body = sk.body): V3[] {
   const frames = boneFrames(sk);
   return a.at.map((at) => onBone(frames, a.bone, side, refPoint(at), body));
+}
+
+/** Each skeleton's shapes, by the bone frame they belong to. */
+const SHAPES = new WeakMap<Skeleton, Map<number, Prim[]>>();
+
+function shapesOf(sk: Skeleton): Map<number, Prim[]> {
+  let m = SHAPES.get(sk);
+  if (!m) {
+    m = new Map();
+    const placed = place(SKELETON, sk, sk.body);
+    for (const p of placed.prims) {
+      const b = placed.bone[p.tag];
+      (m.get(b) ?? m.set(b, []).get(b)!).push(p);
+    }
+    SHAPES.set(sk, m);
+  }
+  return m;
+}
+
+/**
+ * How far each of an attachment's points is from its own bone as drawn, m: negative inside it. Measured,
+ * never applied: the points are the Phase 2 landmarks and stay where they are (Phase 3 gate, §3). The
+ * drawn bones are simplified shapes, so a landmark can sit a few millimetres in or out of them; this says
+ * by how much, for the enthesis allowance in the bone-depth check and the gate's record of the mismatch.
+ */
+export function attachmentBoneOffset(a: Attachment, sk: Skeleton, side: 0 | 1): number[] {
+  const prims = shapesOf(sk).get(boneIndex(a.bone, side)) ?? [];
+  const list = prims.map((_, i) => i);
+  return attachmentPoints(a, sk, side).map((p) => (prims.length ? field(prims, list, p[0], p[1], p[2]) : Infinity));
 }

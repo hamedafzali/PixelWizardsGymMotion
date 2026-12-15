@@ -6,6 +6,7 @@
 //   npm run build && node scripts/anatomy/shots.mjs --phase phase2
 //   node scripts/anatomy/shots.mjs --phase phase2 --only 05-sections
 //   node scripts/anatomy/shots.mjs --phase phase2 --soft      # software GL (SwiftShader), for machines without a GPU
+//   node scripts/anatomy/shots.mjs --phase phase3             # the Phase 3 dev demo (experimental), into phase3/demo/
 //
 // Needs Playwright's Chromium (PLAYWRIGHT=<path to playwright/index.mjs> if it isn't installed here).
 
@@ -13,6 +14,7 @@ import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { createServer } from "node:net";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
@@ -30,12 +32,15 @@ const { chromium } = await import(process.env.PLAYWRIGHT ?? "playwright");
 // "cut" faces a section (mode 10); in template mode it is "x,y,z,radius" round a point. Settings are
 // panel controls set before the shot, by element id. A sheet with `labels` names the template's
 // landmark vertices in view, coloured by the landmark review's status (landmark-review.json).
+// Phase 3: the settings `select` ([muscle id or id/belly, side]) and `station` go to window.phase3; a sheet
+// with `ui` shoots the whole demo page (panels shown, 1500 x 950) two to a row.
 const ALL_LAYERS = "layers=skeleton,muscles,skin";
 const HEAD = "0,1.56,0.02,0.15";
 const section = (axis, at) => ({ sectionAxis: axis, sectionAt: at });
 const PINS = "mode=template&overlay=none";
 const BARE = { templateLoops: false };
 const close = (label, region, yaw) => [label, PINS, region, yaw, BARE];
+const UPPER_BACK = "0,1.33,-0.04,0.3"; // neck to the lower trapezius's apex
 const SHEETS = {
   phase2: {
     "01-template-masks": {
@@ -125,6 +130,82 @@ const SHEETS = {
       ],
     },
   },
+  // The Phase 3 dev demo (examples/anatomy.html, its default view): experimental, not approved.
+  phase3: {
+    "demo/01-page": {
+      title: "Phase 3 dev demo as it opens (sheet builder candidate; red: sheet builder, grey-blue: baseline builder, incomplete)",
+      ui: true,
+      panels: [
+        ["opens on: all muscles, back", "", "body", 180],
+        ["trapezius selected, its parts", "view=muscle&paint=parts", UPPER_BACK, 180, { select: ["trapezius", 0] }],
+        ["validation failures (trapezius selected)", "view=failures&paint=status", UPPER_BACK, 180, { select: ["trapezius", 0] }],
+        ["cross-sections, trapezius, station 10", "view=sections", UPPER_BACK, 180, { select: ["trapezius", 0], station: 10 }],
+      ],
+    },
+    "demo/02-sheets": {
+      title: "The five sheet muscles as the sheet builder makes them (final stage, parts coloured; reference body)",
+      panels: [
+        ["trapezius, back", "view=muscle&paint=parts", UPPER_BACK, 180, { select: ["trapezius", 0] }],
+        ["trapezius, left", "view=muscle&paint=parts", UPPER_BACK, 90, { select: ["trapezius", 0] }],
+        ["latissimus dorsi, back", "view=muscle&paint=parts", "torso", 180, { select: ["latissimus-dorsi", 0] }],
+        ["pectoralis major, front", "view=muscle&paint=parts", "torso", 0, { select: ["pectoralis-major", 0] }],
+        ["serratus anterior (superior), left", "view=muscle&paint=parts", "torso", 90, { select: ["serratus-anterior/superior", 0] }],
+        ["gluteus maximus, back", "view=muscle&paint=parts", "pelvis", 180, { select: ["gluteus-maximus", 0] }],
+      ],
+    },
+    "demo/03-trapezius-raw-final": {
+      title: "Trapezius: raw (as built) and final (packed, laid, collided), red: fails a check; its fibres",
+      panels: [
+        ["raw, back", "view=muscle&paint=status&stage=raw", UPPER_BACK, 180, { select: ["trapezius", 0] }],
+        ["final, back", "view=muscle&paint=status", UPPER_BACK, 180, { select: ["trapezius", 0] }],
+        ["final, fibres", "view=fibres", UPPER_BACK, 180, { select: ["trapezius", 0] }],
+      ],
+    },
+    "demo/06-trapezius-candidates": {
+      title: "Trapezius, eleventh pass: one-chart baseline (top) and per-part candidate (bottom: ascending fibres converging on the tubercle, joins blended); parts, fibres, failures (red: fails a check)",
+      panels: [
+        ["one chart: parts", "view=muscle&paint=parts", UPPER_BACK, 180, { select: ["trapezius", 0] }],
+        ["one chart: fibres", "view=fibres", UPPER_BACK, 180, { select: ["trapezius", 0] }],
+        ["one chart: failures", "view=failures&paint=status", UPPER_BACK, 180, { select: ["trapezius", 0] }],
+        ["per part: parts", "trap=parts&view=muscle&paint=parts", UPPER_BACK, 180, { select: ["trapezius", 0] }],
+        ["per part: fibres", "trap=parts&view=fibres", UPPER_BACK, 180, { select: ["trapezius", 0] }],
+        ["per part: failures", "trap=parts&view=failures&paint=status", UPPER_BACK, 180, { select: ["trapezius", 0] }],
+      ],
+    },
+    "demo/07-latissimus-insertion": {
+      title: "Latissimus dorsi, twelfth pass: baseline (top: six insertion end nodes pushed through the humerus) and the nearest-surface candidate (bottom, ?lat=nearest); red: fails a check",
+      panels: [
+        ["baseline: status, front", "view=muscle&paint=status", "torso", 30, { select: ["latissimus-dorsi", 0] }],
+        ["baseline: fibres, back", "view=fibres", "torso", 150, { select: ["latissimus-dorsi", 0] }],
+        ["baseline: failures", "view=failures&paint=status", "torso", 30, { select: ["latissimus-dorsi", 0] }],
+        ["nearest: status, front", "lat=nearest&view=muscle&paint=status", "torso", 30, { select: ["latissimus-dorsi", 0] }],
+        ["nearest: fibres, back", "lat=nearest&view=fibres", "torso", 150, { select: ["latissimus-dorsi", 0] }],
+        ["nearest: failures", "lat=nearest&view=failures&paint=status", "torso", 30, { select: ["latissimus-dorsi", 0] }],
+      ],
+    },
+    "demo/04-bodies": {
+      title: "All muscles on the four bodies (back; red: sheet builder, grey-blue: baseline builder, incomplete)",
+      panels: [
+        ["reference (bodyOf)", "", "body", 180],
+        ["male (fitted)", "fit=male", "body", 180],
+        ["female (fitted)", "fit=female", "body", 180],
+        ["varied (fitted)", "fit=varied", "body", 180],
+        ["reference, front", "", "body", 0],
+        ["varied, front", "fit=varied", "body", 0],
+      ],
+    },
+    "demo/05-views": {
+      title: "The other views: skeleton, attachments, fibres, all-muscle failures (reference body)",
+      panels: [
+        ["skeleton", "view=skeleton", "body", 0],
+        ["attachments", "view=attachments", "torso", 180],
+        ["fibres, all", "view=fibres", "torso", 180],
+        ["failures, front", "view=failures&paint=status", "body", 0],
+        ["raw stage, back", "stage=raw", "body", 180],
+        ["architecture colours", "paint=architecture", "body", 180],
+      ],
+    },
+  },
 };
 // The landmark review's status per landmark, for labels.
 const REVIEW = new URL(`../../docs/anatomy/gates/${phase}/landmark-review.json`, import.meta.url);
@@ -166,12 +247,16 @@ try {
   await mkdir(out, { recursive: true });
   const page = await browser.newPage({ viewport: { width: 600, height: 600 } });
   page.on("pageerror", (e) => console.error(`\n${e.message}`));
-  for (const [name, { title, panels, labels }] of sheets) {
+  page.on("console", (m) => m.type() === "error" && console.error(`\n${m.text()}`));
+  for (const [name, { title, panels, labels, ui }] of sheets) {
+    await page.setViewportSize(ui ? { width: 1500, height: 950 } : { width: 600, height: 600 });
     const shots = [];
     let loaded = null;
     for (const [label, query, region, yaw, settings = {}] of panels) {
       if (query !== loaded) {
-        await page.goto(`http://localhost:${port}/examples/anatomy.html?marks=0&${query}`);
+        // The page opens on the Phase 3 view; before Phase 3, a panel without a mode reviews the layers.
+        const mode = phase === "phase3" || /(^|&)mode=/.test(query) ? "" : "mode=layers&";
+        await page.goto(`http://localhost:${port}/examples/anatomy.html?marks=0&${mode}${query}`, { timeout: 0 });
         await page.evaluate(() => window.ready);
         loaded = query;
       }
@@ -179,6 +264,14 @@ try {
         document.getElementById("guides").checked = false;
         // In order: the axis's handler resets the position, so the position comes after it.
         for (const [id, v] of Object.entries(s)) {
+          if (id === "select") {
+            window.phase3.select(v[0], v[1] ?? 0);
+            continue;
+          }
+          if (id === "station") {
+            window.phase3.station(v);
+            continue;
+          }
           const el = document.getElementById(id);
           if (el.type === "checkbox") el.checked = v;
           else el.value = v;
@@ -186,16 +279,18 @@ try {
         }
       }, settings);
       await page.evaluate(([r, y]) => window.shot(r, y), [region, yaw]);
+      if (ui) await page.evaluate(() => document.body.classList.remove("shooting"));
       const overlay = labels ? labelSvg(await page.evaluate(() => window.pins())) : "";
       shots.push([label, (await page.screenshot({ type: "png" })).toString("base64"), overlay]);
       process.stdout.write(".");
     }
     // The sheet: the panels in rows of three, each with its label.
-    const sheet = await browser.newPage({ viewport: { width: 1800, height: 600 } });
+    const sheet = await browser.newPage({ viewport: { width: ui ? 2400 : 1800, height: 600 } });
     await sheet.setContent(
-      `<!doctype html><meta charset="utf-8"><style>body{margin:0;padding:14px;background:#0A1119;color:#E8EDF5;font:15px system-ui,sans-serif}h1{font-size:17px;margin:0 0 10px}div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}figure{margin:0;position:relative}img{width:100%;display:block;border-radius:6px}figcaption{position:absolute;left:8px;bottom:6px;padding:2px 8px;border-radius:6px;background:#0A1119cc}</style>` +
+      `<!doctype html><meta charset="utf-8"><style>body{margin:0;padding:14px;background:#0A1119;color:#E8EDF5;font:15px system-ui,sans-serif}h1{font-size:17px;margin:0 0 10px}div{display:grid;grid-template-columns:repeat(${ui ? 2 : 3},1fr);gap:8px}figure{margin:0;position:relative}img{width:100%;display:block;border-radius:6px}figcaption{position:absolute;left:8px;bottom:6px;padding:2px 8px;border-radius:6px;background:#0A1119cc}</style>` +
         `<h1>${phase} · ${name}: ${title}</h1><div>${shots.map(([l, b, o]) => `<figure><img src="data:image/png;base64,${b}">${o}<figcaption>${l}</figcaption></figure>`).join("")}</div>`,
     );
+    await mkdir(dirname(`${out}/${name}`), { recursive: true });
     await sheet.screenshot({ path: `${out}/${name}.jpg`, type: "jpeg", quality: 86, fullPage: true });
     await sheet.close();
     console.log(` ${name}.jpg`);

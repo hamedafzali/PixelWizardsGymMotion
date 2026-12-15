@@ -1,0 +1,551 @@
+{
+ "review": "0.17, Decision 3",
+ "date": "2026-11-17",
+ "status": {
+  "state": "reverted",
+  "date": "2026-11-17",
+  "by": "fifth-pass gate decision §1 (GATE.md §0.36)",
+  "what": "All 16 records below are back at their `old` values in the Phase 3 muscle records; `new` is kept as the audit trail. The enthesis exceptions the moves had removed are restored (60 -> 76): pre-existing exceptions, none new. CD3 and CDJ were not approved and are not applied. Phase 2 data untouched."
+ },
+ "note": "Phase 3 muscle attachment records only; no landmark was moved. Offsets: + = outside the drawn bone, mm, on ref / male / female / varied.",
+ "deferred": {
+  "D-73": "no new evidence; shares the ischial tuberosity landmark that is itself 4.25 mm inside",
+  "D-15": "soft-tissue origin (external oblique aponeurosis); no supported bone position",
+  "D-26": "soft-tissue origin (ligamentum nuchae); the rigid move fails on the varied body",
+  "D-04": "deferred as instructed",
+  "D-24": "inion: unchanged as instructed",
+  "D-25": "inion: unchanged as instructed",
+  "D-31, D-58, D-62": "kept unchanged as instructed",
+  "ischialTuberosity approx note": "Phase 2 landmark text (committed); documented for a future Phase 2 update, not changed"
+ },
+ "records": [
+  {
+   "id": "D-03",
+   "attachment": "supraspinatus.supraspinatus.insertion[0].0",
+   "record": "src/anatomy/reference/muscles/shoulder.ts",
+   "field": "offset from the landmark (bone frame, m)",
+   "old": [
+    -0.006,
+    -0.008,
+    0.004
+   ],
+   "new": [
+    -0.001,
+    -0.0099,
+    0.0047
+   ],
+   "applied": "the proposed point, decisionD.json proposedLocal",
+   "justification": "Supraspinatus inserts on the superior facet of the greater tubercle, a prominence the drawn humerus also has. The authored offset (−6, −8, 4) mm from the tubercle's most lateral point lands 4.4–4.9 mm inside on every body. The landmark itself is on the surface (0.0 mm), so the offset is wrong, not the landmark. Gray's places this attachment on the bone surface; the record's text is unchanged and the point is moved onto the drawn surface of the described facet.",
+   "reference": "Standring S (ed.), Gray's Anatomy, 42nd ed., 2020, ch. 46, shoulder girdle and arm (the record's own citation)",
+   "basis": "authored (the position on the drawn bone is ours; the attachment site is Gray's)",
+   "beforeInsideMm": {
+    "ref": 4.9,
+    "male": 4.7,
+    "female": 4.4,
+    "varied": 4.5
+   },
+   "afterOutsideMm": {
+    "ref": 0.62,
+    "male": 0.8,
+    "female": 0.68,
+    "varied": 0.94
+   },
+   "reverted": "2026-11-17: record back at `old` (sixth pass §1)"
+  },
+  {
+   "id": "D-09",
+   "attachment": "subscapularis.subscapularis.origin[0].1",
+   "record": "src/anatomy/reference/muscles/shoulder.ts",
+   "field": "offset from the landmark (bone frame, m)",
+   "old": [
+    0.004,
+    0.01,
+    0.01
+   ],
+   "new": [
+    0.0021,
+    0.0049,
+    0.0125
+   ],
+   "applied": "the proposed point, decisionD.json proposedLocal",
+   "justification": "Subscapularis on the costal surface near the inferior angle. The landmark is on the surface (0.1 mm); the authored offset (4, 10, 10) mm puts the point 4.2–4.5 mm into the drawn angle. Gray's places this attachment on the bone surface; the record's text is unchanged and the point is moved onto the drawn surface of the described facet.",
+   "reference": "Standring S (ed.), Gray's Anatomy, 42nd ed., 2020, ch. 46, shoulder girdle and arm (the record's own citation)",
+   "basis": "authored (the position on the drawn bone is ours; the attachment site is Gray's)",
+   "beforeInsideMm": {
+    "ref": 4.5,
+    "male": 4.5,
+    "female": 4.2,
+    "varied": 4.4
+   },
+   "afterOutsideMm": {
+    "ref": 0.49,
+    "male": 0.51,
+    "female": 0.34,
+    "varied": 0.3
+   },
+   "reverted": "2026-11-17: record back at `old` (sixth pass §1)"
+  },
+  {
+   "id": "D-12",
+   "attachment": "pectoralis-major.sternocostal.origin[1].0",
+   "record": "src/anatomy/reference/muscles/chest.ts",
+   "field": "authored point (bone frame, m)",
+   "old": [
+    0.0567,
+    0.4499,
+    0.0464
+   ],
+   "new": [
+    0.0566,
+    0.4524,
+    0.047
+   ],
+   "applied": "the proposed point, decisionD.json proposedLocal",
+   "justification": "Pectoralis major sternocostal origin, an authored point on a rib or costal cartilage, 1.9–2.1 mm inside the drawn capsule. Gray's places this attachment on the bone surface; the record's text is unchanged and the point is moved onto the drawn surface of the described facet.",
+   "reference": "Standring S (ed.), Gray's Anatomy, 42nd ed., 2020, ch. 46, pectoral region (the record's own citation)",
+   "basis": "authored (the position on the drawn bone is ours; the attachment site is Gray's)",
+   "beforeInsideMm": {
+    "ref": 2,
+    "male": 1.9,
+    "female": 1.9,
+    "varied": 2.1
+   },
+   "afterOutsideMm": {
+    "ref": 0.51,
+    "male": 0.58,
+    "female": 0.29,
+    "varied": 0.09
+   },
+   "reverted": "2026-11-17: record back at `old` (sixth pass §1)"
+  },
+  {
+   "id": "D-13",
+   "attachment": "pectoralis-major.sternocostal.origin[1].1",
+   "record": "src/anatomy/reference/muscles/chest.ts",
+   "field": "authored point (bone frame, m)",
+   "old": [
+    0.068,
+    0.4114,
+    0.0502
+   ],
+   "new": [
+    0.064,
+    0.4143,
+    0.0478
+   ],
+   "applied": "the proposed point, decisionD.json proposedLocal",
+   "justification": "As D-12, 3.7–4.0 mm inside. Gray's places this attachment on the bone surface; the record's text is unchanged and the point is moved onto the drawn surface of the described facet.",
+   "reference": "Standring S (ed.), Gray's Anatomy, 42nd ed., 2020, ch. 46, pectoral region (the record's own citation)",
+   "basis": "authored (the position on the drawn bone is ours; the attachment site is Gray's)",
+   "beforeInsideMm": {
+    "ref": 4,
+    "male": 4,
+    "female": 3.7,
+    "varied": 3.9
+   },
+   "afterOutsideMm": {
+    "ref": 0.47,
+    "male": 0.47,
+    "female": 0.35,
+    "varied": 0.35
+   },
+   "reverted": "2026-11-17: record back at `old` (sixth pass §1)"
+  },
+  {
+   "id": "D-17",
+   "attachment": "subclavius.subclavius.origin[0].0",
+   "record": "src/anatomy/reference/muscles/chest.ts",
+   "field": "authored point (bone frame, m)",
+   "old": [
+    0.0297,
+    0.4871,
+    0.0488
+   ],
+   "new": [
+    0.0299,
+    0.4856,
+    0.0527
+   ],
+   "applied": "the proposed point, decisionD.json proposedLocal",
+   "justification": "Subclavius origin at the first rib / costal cartilage junction; an authored point 1.9–2.3 mm inside. Gray's places this attachment on the bone surface; the record's text is unchanged and the point is moved onto the drawn surface of the described facet.",
+   "reference": "Standring S (ed.), Gray's Anatomy, 42nd ed., 2020, ch. 46, pectoral region (the record's own citation)",
+   "basis": "authored (the position on the drawn bone is ours; the attachment site is Gray's)",
+   "beforeInsideMm": {
+    "ref": 2,
+    "male": 1.9,
+    "female": 2.1,
+    "varied": 2.3
+   },
+   "afterOutsideMm": {
+    "ref": 0.89,
+    "male": 0.91,
+    "female": 0.62,
+    "varied": 0.59
+   },
+   "reverted": "2026-11-17: record back at `old` (sixth pass §1)"
+  },
+  {
+   "id": "D-21",
+   "attachment": "serratus-anterior.intermediate.insertion[0].1",
+   "record": "src/anatomy/reference/muscles/chest.ts",
+   "field": "offset from the landmark (bone frame, m)",
+   "old": [
+    0.006,
+    -0.02,
+    0.008
+   ],
+   "new": [
+    0.0087,
+    -0.0201,
+    0.007
+   ],
+   "applied": "the proposed point, decisionD.json proposedLocal",
+   "justification": "Serratus anterior on the costal surface of the medial border near the spine root. The landmark is on the surface; the offset sits 2.3 mm inside on every body. Gray's places this attachment on the bone surface; the record's text is unchanged and the point is moved onto the drawn surface of the described facet.",
+   "reference": "Standring S (ed.), Gray's Anatomy, 42nd ed., 2020, ch. 46, pectoral region (the record's own citation)",
+   "basis": "authored (the position on the drawn bone is ours; the attachment site is Gray's)",
+   "beforeInsideMm": {
+    "ref": 2.3,
+    "male": 2.3,
+    "female": 2.3,
+    "varied": 2.3
+   },
+   "afterOutsideMm": {
+    "ref": 0.46,
+    "male": 0.37,
+    "female": 0.12,
+    "varied": 0.3
+   },
+   "reverted": "2026-11-17: record back at `old` (sixth pass §1)"
+  },
+  {
+   "id": "D-22",
+   "attachment": "serratus-anterior.inferior.insertion[0].0",
+   "record": "src/anatomy/reference/muscles/chest.ts",
+   "field": "offset from the landmark (bone frame, m)",
+   "old": [
+    0.004,
+    0.006,
+    0.008
+   ],
+   "new": [
+    0.0059,
+    0.0034,
+    0.0092
+   ],
+   "applied": "the proposed point, decisionD.json proposedLocal",
+   "justification": "Serratus anterior at the inferior angle. The landmark is on the surface (0.1 mm); the offset sits 2.6–2.7 mm inside. Gray's places this attachment on the bone surface; the record's text is unchanged and the point is moved onto the drawn surface of the described facet.",
+   "reference": "Standring S (ed.), Gray's Anatomy, 42nd ed., 2020, ch. 46, pectoral region (the record's own citation)",
+   "basis": "authored (the position on the drawn bone is ours; the attachment site is Gray's)",
+   "beforeInsideMm": {
+    "ref": 2.7,
+    "male": 2.6,
+    "female": 2.6,
+    "varied": 2.7
+   },
+   "afterOutsideMm": {
+    "ref": 0.51,
+    "male": 0.47,
+    "female": 0.15,
+    "varied": 0.2
+   },
+   "reverted": "2026-11-17: record back at `old` (sixth pass §1)"
+  },
+  {
+   "id": "D-23",
+   "attachment": "serratus-anterior.inferior.insertion[0].1",
+   "record": "src/anatomy/reference/muscles/chest.ts",
+   "field": "offset from the landmark (bone frame, m)",
+   "old": [
+    0.004,
+    0,
+    0.008
+   ],
+   "new": [
+    0.008,
+    -0.0041,
+    0.0069
+   ],
+   "applied": "the proposed point, decisionD.json proposedLocal",
+   "justification": "Serratus anterior along the medial border, between the inferior angle and the spine root. Both landmarks are on the surface; the offset sits 2.3–2.5 mm inside. Gray's places this attachment on the bone surface; the record's text is unchanged and the point is moved onto the drawn surface of the described facet.",
+   "reference": "Standring S (ed.), Gray's Anatomy, 42nd ed., 2020, ch. 46, pectoral region (the record's own citation)",
+   "basis": "authored (the position on the drawn bone is ours; the attachment site is Gray's)",
+   "beforeInsideMm": {
+    "ref": 2.5,
+    "male": 2.5,
+    "female": 2.3,
+    "varied": 2.5
+   },
+   "afterOutsideMm": {
+    "ref": 0.5,
+    "male": 0.47,
+    "female": 0.35,
+    "varied": 0.43
+   },
+   "reverted": "2026-11-17: record back at `old` (sixth pass §1)"
+  },
+  {
+   "id": "D-41",
+   "attachment": "triceps-brachii.lateral-head.origin[0].0",
+   "record": "src/anatomy/reference/muscles/arm.ts",
+   "field": "authored point (bone frame, m)",
+   "old": [
+    0.006,
+    0.03,
+    -0.012
+   ],
+   "new": [
+    0.0063,
+    0.0306,
+    -0.0151
+   ],
+   "applied": "the proposed point, decisionD.json proposedLocal",
+   "justification": "Triceps lateral head, an authored point on the posterior humerus, 2.4–2.6 mm inside. Gray's places this attachment on the bone surface; the record's text is unchanged and the point is moved onto the drawn surface of the described facet.",
+   "reference": "Standring S (ed.), Gray's Anatomy, 42nd ed., 2020, ch. 46, arm (the record's own citation)",
+   "basis": "authored (the position on the drawn bone is ours; the attachment site is Gray's)",
+   "beforeInsideMm": {
+    "ref": 2.6,
+    "male": 2.6,
+    "female": 2.4,
+    "varied": 2.5
+   },
+   "afterOutsideMm": {
+    "ref": 0.53,
+    "male": 0.55,
+    "female": 0.46,
+    "varied": 0.55
+   },
+   "reverted": "2026-11-17: record back at `old` (sixth pass §1)"
+  },
+  {
+   "id": "D-42",
+   "attachment": "triceps-brachii.medial-head.origin[0].3",
+   "record": "src/anatomy/reference/muscles/arm.ts",
+   "field": "authored point (bone frame, m)",
+   "old": [
+    -0.025,
+    0.24,
+    -0.008
+   ],
+   "new": [
+    -0.0267,
+    0.2394,
+    -0.0101
+   ],
+   "applied": "the proposed point, decisionD.json proposedLocal",
+   "justification": "Triceps medial head, an authored point, 2.0–2.1 mm inside. Gray's places this attachment on the bone surface; the record's text is unchanged and the point is moved onto the drawn surface of the described facet.",
+   "reference": "Standring S (ed.), Gray's Anatomy, 42nd ed., 2020, ch. 46, arm (the record's own citation)",
+   "basis": "authored (the position on the drawn bone is ours; the attachment site is Gray's)",
+   "beforeInsideMm": {
+    "ref": 2.1,
+    "male": 2.1,
+    "female": 2,
+    "varied": 2
+   },
+   "afterOutsideMm": {
+    "ref": 0.48,
+    "male": 0.49,
+    "female": 0.36,
+    "varied": 0.48
+   },
+   "reverted": "2026-11-17: record back at `old` (sixth pass §1)"
+  },
+  {
+   "id": "D-46",
+   "attachment": "gluteus-medius.middle.origin[0].0",
+   "record": "src/anatomy/reference/muscles/hip.ts",
+   "field": "offset from the landmark (bone frame, m)",
+   "old": [
+    0,
+    -0.01,
+    0
+   ],
+   "new": [
+    0.0056,
+    -0.009,
+    -0.0017
+   ],
+   "applied": "the proposed point, decisionD.json proposedLocal",
+   "justification": "Gluteus medius middle origin, the iliac crest landmark + (0, −10, 0) mm. The landmark is 2.1 mm outside; the offset straight down runs 4.6–4.9 mm into the drawn wing, because the gluteal surface faces outward, not up. Gray's places this attachment on the bone surface; the record's text is unchanged and the point is moved onto the drawn surface of the described facet.",
+   "reference": "Standring S (ed.), Gray's Anatomy, 42nd ed., 2020, ch. 80, gluteal region (the record's own citation)",
+   "basis": "authored (the position on the drawn bone is ours; the attachment site is Gray's)",
+   "beforeInsideMm": {
+    "ref": 4.9,
+    "male": 4.9,
+    "female": 4.6,
+    "varied": 4.8
+   },
+   "afterOutsideMm": {
+    "ref": 0.48,
+    "male": 0.32,
+    "female": 0.53,
+    "varied": 0.5
+   },
+   "reverted": "2026-11-17: record back at `old` (sixth pass §1)"
+  },
+  {
+   "id": "D-53",
+   "attachment": "gluteus-minimus.posterior.insertion[0].0",
+   "record": "src/anatomy/reference/muscles/hip.ts",
+   "field": "offset from the landmark (bone frame, m)",
+   "old": [
+    -0.01,
+    -0.006,
+    0.012
+   ],
+   "new": [
+    -0.0081,
+    -0.0072,
+    0.0143
+   ],
+   "applied": "the proposed point, decisionD.json proposedLocal",
+   "justification": "Gluteus minimus on the anterior surface of the greater trochanter. The landmark is 0.7 mm outside; the offset sits 2.3–2.8 mm inside. Gray's places this attachment on the bone surface; the record's text is unchanged and the point is moved onto the drawn surface of the described facet.",
+   "reference": "Standring S (ed.), Gray's Anatomy, 42nd ed., 2020, ch. 80, gluteal region (the record's own citation)",
+   "basis": "authored (the position on the drawn bone is ours; the attachment site is Gray's)",
+   "beforeInsideMm": {
+    "ref": 2.8,
+    "male": 2.6,
+    "female": 2.3,
+    "varied": 2.3
+   },
+   "afterOutsideMm": {
+    "ref": 0.49,
+    "male": 0.62,
+    "female": 0.66,
+    "varied": 0.89
+   },
+   "reverted": "2026-11-17: record back at `old` (sixth pass §1)"
+  },
+  {
+   "id": "D-57",
+   "attachment": "piriformis.piriformis.insertion[0].0",
+   "record": "src/anatomy/reference/muscles/hip.ts",
+   "field": "offset from the landmark (bone frame, m)",
+   "old": [
+    -0.012,
+    -0.012,
+    -0.004
+   ],
+   "new": [
+    -0.0089,
+    -0.016,
+    -0.0055
+   ],
+   "applied": "90 % of the proposed move: 100 % left the point 1.85 mm outside on the varied body, 80 % went 0.49 mm inside on the reference",
+   "justification": "Piriformis on the upper border of the greater trochanter, a prominence. The offset sits 4.1–5.4 mm inside. Gray's places this attachment on the bone surface; the record's text is unchanged and the point is moved onto the drawn surface of the described facet.",
+   "reference": "Standring S (ed.), Gray's Anatomy, 42nd ed., 2020, ch. 80, gluteal region (the record's own citation)",
+   "basis": "authored (the position on the drawn bone is ours; the attachment site is Gray's)",
+   "beforeInsideMm": {
+    "ref": 5.4,
+    "male": 5,
+    "female": 4.4,
+    "varied": 4.1
+   },
+   "afterOutsideMm": {
+    "ref": 0.08,
+    "male": 0.48,
+    "female": 0.66,
+    "varied": 1.26
+   },
+   "reverted": "2026-11-17: record back at `old` (sixth pass §1)"
+  },
+  {
+   "id": "D-59",
+   "attachment": "short-rotators.obturator-internus.origin[0].0",
+   "record": "src/anatomy/reference/muscles/hip.ts",
+   "field": "authored point (bone frame, m)",
+   "old": [
+    0.05,
+    -0.03,
+    0.011
+   ],
+   "new": [
+    0.0466,
+    -0.0319,
+    0.0101
+   ],
+   "applied": "the proposed point, decisionD.json proposedLocal",
+   "justification": "Obturator internus origin, an authored point on the inner pelvis, 2.9–3.1 mm inside a thin drawn projection. Part of the real origin is the obturator membrane (soft tissue). Gray's places this attachment on the bone surface; the record's text is unchanged and the point is moved onto the drawn surface of the described facet.",
+   "reference": "Standring S (ed.), Gray's Anatomy, 42nd ed., 2020, ch. 80, gluteal region (the record's own citation)",
+   "basis": "authored (the position on the drawn bone is ours; the attachment site is Gray's)",
+   "beforeInsideMm": {
+    "ref": 3.1,
+    "male": 3.1,
+    "female": 2.9,
+    "varied": 3
+   },
+   "afterOutsideMm": {
+    "ref": 0.54,
+    "male": 0.48,
+    "female": 0.57,
+    "varied": 0.55
+   },
+   "reverted": "2026-11-17: record back at `old` (sixth pass §1)"
+  },
+  {
+   "id": "D-61",
+   "attachment": "short-rotators.inferior-gemellus.origin[0].0",
+   "record": "src/anatomy/reference/muscles/hip.ts",
+   "field": "offset from the landmark (bone frame, m)",
+   "old": [
+    0,
+    0.02,
+    0.005
+   ],
+   "new": [
+    -0.005,
+    0.0271,
+    0.0102
+   ],
+   "applied": "the proposed point, decisionD.json proposedLocal",
+   "justification": "Inferior gemellus origin on the upper part of the ischial tuberosity. Its landmark is itself 4.25 mm inside (see the note below), and the offset (0, 20, 5) mm goes a further 3 mm in. Gray's places this attachment on the bone surface; the record's text is unchanged and the point is moved onto the drawn surface of the described facet.",
+   "reference": "Standring S (ed.), Gray's Anatomy, 42nd ed., 2020, ch. 80, gluteal region (the record's own citation)",
+   "basis": "authored (the position on the drawn bone is ours; the attachment site is Gray's)",
+   "beforeInsideMm": {
+    "ref": 7.4,
+    "male": 7.4,
+    "female": 6.9,
+    "varied": 7.2
+   },
+   "afterOutsideMm": {
+    "ref": 0.48,
+    "male": 0.34,
+    "female": 0.4,
+    "varied": 0.45
+   },
+   "reverted": "2026-11-17: record back at `old` (sixth pass §1)"
+  },
+  {
+   "id": "D-75",
+   "attachment": "semimembranosus.semimembranosus.origin[0].0",
+   "record": "src/anatomy/reference/muscles/thigh.ts",
+   "field": "offset from the landmark (bone frame, m)",
+   "old": [
+    0.006,
+    0.012,
+    0
+   ],
+   "new": [
+    0.0135,
+    0.0093,
+    -0.0057
+   ],
+   "applied": "the proposed point, decisionD.json proposedLocal",
+   "justification": "Semimembranosus origin on the lateral facet of the ischial tuberosity, 6.6–7.2 mm inside. The landmark is 4.25 mm inside; the offset adds 3 mm. Gray's places this attachment on the bone surface; the record's text is unchanged and the point is moved onto the drawn surface of the described facet.",
+   "reference": "Standring S (ed.), Gray's Anatomy, 42nd ed., 2020, ch. 80, thigh (the record's own citation)",
+   "basis": "authored (the position on the drawn bone is ours; the attachment site is Gray's)",
+   "beforeInsideMm": {
+    "ref": 7.2,
+    "male": 7.2,
+    "female": 6.6,
+    "varied": 7
+   },
+   "afterOutsideMm": {
+    "ref": 0.48,
+    "male": 0.3,
+    "female": 0.5,
+    "varied": 0.49
+   },
+   "reverted": "2026-11-17: record back at `old` (sixth pass §1)"
+  }
+ ]
+}

@@ -20,9 +20,9 @@ export const btw = (a: string, b: string, t: number, off?: V3): At => (off ? { b
 export const pt = (x: number, y: number, z: number): At => ({ p: [x, y, z] });
 
 type Tissue = Attachment["tissue"];
-export const point = (bone: BoneName, at: At, tissue: Tissue, note: string): Attachment => ({ kind: "point", bone, at: [at], tissue, note });
-export const line = (bone: BoneName, at: At[], tissue: Tissue, note: string): Attachment => ({ kind: "line", bone, at, tissue, note });
-export const area = (bone: BoneName, at: At[], tissue: Tissue, note: string): Attachment => ({ kind: "area", bone, at, tissue, note });
+export const point = (bone: BoneName, at: At, tissue: Tissue, note: string, slip?: true): Attachment => ({ kind: "point", bone, at: [at], tissue, note, ...(slip ? { slip } : {}) });
+export const line = (bone: BoneName, at: At[], tissue: Tissue, note: string, slip?: true): Attachment => ({ kind: "line", bone, at, tissue, note, ...(slip ? { slip } : {}) });
+export const area = (bone: BoneName, at: At[], tissue: Tissue, note: string, slip?: true): Attachment => ({ kind: "area", bone, at, tissue, note, ...(slip ? { slip } : {}) });
 
 // ---- Actions ---------------------------------------------------------------
 

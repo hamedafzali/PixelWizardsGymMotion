@@ -1,0 +1,139 @@
+points: 277 deeper than 0.5 mm on any body: 76 deeper than 1.5 mm: 38
+
+## deltoid
+acromial.origin[0].1 scap tendon ref -0.91(scap)  male -1.25(scap)  female -2.06(scap)  varied -1.45(scap)
+
+## supraspinatus
+supraspinatus.origin[0].0 scap fleshy ref -1.65(scap)  male -1.7(scap)  female -1.88(scap)  varied -1.76(scap)
+supraspinatus.insertion[0].0 upper tendon ref -4.92(upper)  male -4.7(upper)  female -4.41(upper)  varied -4.48(upper)
+
+## infraspinatus
+infraspinatus.origin[0].2 scap fleshy ref -1.1(scap)  male -1.85(scap)  female -2.93(torso)  varied -2.44(torso)
+
+## teres-minor
+teres-minor.origin[0].0 scap fleshy ref -1.71(scap)  male -1.75(scap)  female -1.84(scap)  varied -1.85(scap)
+teres-minor.origin[0].1 scap fleshy ref -1.18(scap)  male -1.23(scap)  female -1.34(scap)  varied -1.25(scap)
+
+## teres-major
+teres-major.origin[0].1 scap fleshy ref -0.85(scap)  male -0.9(scap)  female -1(scap)  varied -0.92(scap)
+teres-major.insertion[0].0 upper tendon ref -1.24(upper)  male -1.24(upper)  female -1.25(upper)  varied -1.24(upper)
+
+## subscapularis
+subscapularis.origin[0].1 scap fleshy ref -4.52(scap)  male -4.45(scap)  female -4.15(scap)  varied -4.41(scap)
+subscapularis.origin[0].3 scap fleshy ref -1.91(scap)  male -1.92(scap)  female -1.87(scap)  varied -1.91(scap)
+
+## pectoralis-major
+sternocostal.origin[0].2 torso fleshy ref -0.18  male 0.25  female -0.43  varied -0.85(torso)
+sternocostal.origin[1].0 torso fleshy ref -1.95(torso)  male -1.89(torso)  female -1.94(torso)  varied -2.15(torso)
+sternocostal.origin[1].1 torso fleshy ref -4(torso)  male -3.96(torso)  female -3.75(torso)  varied -3.92(torso)
+abdominal.origin[0].0 torso aponeurosis ref -1.35(torso)  male -1.31(torso)  female -1.28(torso)  varied -1.44(torso)
+abdominal.origin[0].1 torso aponeurosis ref -2.84(torso)  male -2.82(torso)  female -2.72(torso)  varied -2.8(torso)
+
+## pectoralis-minor
+pectoralis-minor.insertion[0].0 scap tendon ref -1.09(scap)  male -1.13(scap)  female -1.18(scap)  varied -1.14(scap)
+
+## subclavius
+subclavius.origin[0].0 torso tendon ref -2.02(torso)  male -1.95(torso)  female -2.1(torso)  varied -2.35(scap)
+subclavius.insertion[0].1 scap fleshy ref -1.05(scap)  male -1.07(scap)  female -1.3(scap)  varied -1.26(scap)
+
+## serratus-anterior
+superior.insertion[0].0 scap fleshy ref -1.02(scap)  male -1.02(scap)  female -1.15(scap)  varied -1.13(scap)
+intermediate.insertion[0].0 scap fleshy ref -1.09(scap)  male -1.12(scap)  female -1.29(scap)  varied -1.23(scap)
+intermediate.insertion[0].1 scap fleshy ref -2.31(scap)  male -2.32(scap)  female -2.25(scap)  varied -2.3(scap)
+inferior.insertion[0].0 scap fleshy ref -2.65(scap)  male -2.64(scap)  female -2.63(scap)  varied -2.73(scap)
+inferior.insertion[0].1 scap fleshy ref -2.55(scap)  male -2.52(scap)  female -2.35(scap)  varied -2.47(scap)
+
+## trapezius
+descending.origin[0].0 head fleshy ref -5.37(head)  male -5.4(head)  female -5.52(head)  varied -5.43(head)
+descending.origin[0].1 head fleshy ref -7.57(head)  male -7.56(head)  female -7.54(head)  varied -7.55(head)
+descending.origin[1].0 neck aponeurosis ref -4.59(neck)  male -4.66(neck)  female -4.7(neck)  varied -5.58(neck)
+transverse.insertion[0].0 scap fleshy ref -0.58(scap)  male -0.52(scap)  female -0.62(scap)  varied -0.84(scap)
+transverse.insertion[0].1 scap fleshy ref -0.88(scap)  male -0.87(scap)  female -0.93(scap)  varied -1.03(scap)
+
+## latissimus-dorsi
+latissimus-dorsi.origin[1].0 lumbar aponeurosis ref -0.39  male -0.34  female -0.39  varied -0.55(lumbar)
+latissimus-dorsi.origin[1].2 lumbar aponeurosis ref 0.02  male 0.2  female -0.08  varied -0.66(lumbar)
+latissimus-dorsi.insertion[0].0 upper tendon ref -2.72(upper)  male -2.7(upper)  female -2.61(upper)  varied -2.67(upper)
+
+## rhomboids
+major.insertion[0].1 scap fleshy ref -0.8(scap)  male -0.85(scap)  female -1.03(scap)  varied -0.91(scap)
+
+## levator-scapulae
+levator-scapulae.origin[0].0 neck tendon ref 0.2  male 0.09  female -0.33  varied -0.58(neck)
+levator-scapulae.origin[0].1 neck tendon ref -1.59(neck)  male -1.57(neck)  female -1.45(neck)  varied -1.57(neck)
+
+## erector-spinae
+longissimus.origin[1].0 lumbar tendon ref -0.64(lumbar)  male -0.63(lumbar)  female -0.59(lumbar)  varied -0.65(lumbar)
+spinalis.origin[0].0 lumbar tendon ref -0.39  male -0.34  female -0.39  varied -0.55(lumbar)
+
+## multifidus
+lumbar.origin[1].1 lumbar tendon ref -0.9(lumbar)  male -0.89(lumbar)  female -0.95(lumbar)  varied -0.97(lumbar)
+lumbar.insertion[0].1 lumbar tendon ref -0.39  male -0.34  female -0.39  varied -0.55(lumbar)
+
+## biceps-brachii
+long-head.origin[0].0 scap tendon ref -0.01  male 0.26  female -0.2  varied -1.09(scap)
+long-head.insertion[0].0 fore tendon ref -1.87(fore)  male -1.84(fore)  female -1.71(fore)  varied -1.81(fore)
+
+## triceps-brachii
+lateral-head.origin[0].0 upper fleshy ref -2.63(upper)  male -2.57(upper)  female -2.44(upper)  varied -2.52(upper)
+medial-head.origin[0].3 upper fleshy ref -2.12(upper)  male -2.08(upper)  female -2.02(upper)  varied -2.04(upper)
+
+## gluteus-maximus
+superior.origin[0].1 pelvis fleshy ref -0.58(pelvis)  male -0.59(pelvis)  female -0.52(pelvis)  varied -0.56(pelvis)
+middle.origin[0].1 pelvis fleshy ref -0.69(pelvis)  male -0.79(pelvis)  female -0.59(pelvis)  varied -0.65(pelvis)
+
+## gluteus-medius
+anterior.origin[0].2 pelvis fleshy ref -0.64(pelvis)  male -0.7(pelvis)  female -0.48  varied -0.58(pelvis)
+middle.origin[0].0 pelvis fleshy ref -4.91(pelvis)  male -4.89(pelvis)  female -4.57(pelvis)  varied -4.78(pelvis)
+
+## gluteus-minimus
+anterior.origin[0].0 pelvis fleshy ref -0.62(pelvis)  male -0.67(pelvis)  female -0.48  varied -0.56(pelvis)
+anterior.origin[0].1 pelvis fleshy ref -0.84(pelvis)  male -0.96(pelvis)  female -0.56(pelvis)  varied -0.73(pelvis)
+middle.origin[0].0 pelvis fleshy ref -0.67(pelvis)  male -0.7(pelvis)  female -0.56(pelvis)  varied -0.62(pelvis)
+middle.insertion[0].0 thigh tendon ref -1.26(thigh)  male -1.12(thigh)  female -0.97(thigh)  varied -0.85(thigh)
+posterior.origin[0].0 pelvis fleshy ref -0.59(pelvis)  male -0.61(pelvis)  female -0.5(pelvis)  varied -0.55(pelvis)
+posterior.origin[0].1 pelvis fleshy ref -0.52(pelvis)  male -0.62(pelvis)  female -0.32  varied -0.44
+posterior.insertion[0].0 thigh tendon ref -2.75(thigh)  male -2.59(thigh)  female -2.33(thigh)  varied -2.27(thigh)
+
+## tensor-fasciae-latae
+tensor-fasciae-latae.origin[0].0 pelvis tendon ref -1.07(pelvis)  male -1.2(pelvis)  female -0.92(pelvis)  varied -1.01(pelvis)
+tensor-fasciae-latae.origin[0].1 pelvis tendon ref -4.07(pelvis)  male -4.05(pelvis)  female -3.69(pelvis)  varied -3.92(pelvis)
+
+## piriformis
+piriformis.origin[0].1 pelvis fleshy ref -0.57(pelvis)  male -0.73(pelvis)  female -0.61(pelvis)  varied -0.59(pelvis)
+piriformis.insertion[0].0 thigh tendon ref -5.39(thigh)  male -4.96(thigh)  female -4.41(thigh)  varied -4.15(thigh)
+
+## short-rotators
+superior-gemellus.insertion[0].0 thigh tendon ref -7.28(thigh)  male -7.07(thigh)  female -6.5(thigh)  varied -6.69(thigh)
+obturator-internus.origin[0].0 pelvis fleshy ref -3.15(pelvis)  male -3.1(pelvis)  female -2.88(pelvis)  varied -3.04(pelvis)
+obturator-internus.origin[0].2 pelvis fleshy ref -1.75(pelvis)  male -1.79(pelvis)  female -1.59(pelvis)  varied -1.69(pelvis)
+inferior-gemellus.origin[0].0 pelvis fleshy ref -7.43(pelvis)  male -7.37(pelvis)  female -6.92(pelvis)  varied -7.23(pelvis)
+inferior-gemellus.insertion[0].0 thigh tendon ref -6.15(thigh)  male -5.99(thigh)  female -5.52(thigh)  varied -5.72(thigh)
+quadratus-femoris.origin[0].0 pelvis fleshy ref -2.05(pelvis)  male -2.09(pelvis)  female -1.85(pelvis)  varied -1.97(pelvis)
+quadratus-femoris.insertion[0].0 thigh fleshy ref -1.93(thigh)  male -1.86(thigh)  female -1.85(thigh)  varied -1.73(thigh)
+
+## vastus-intermedius
+vastus-intermedius.origin[0].0 thigh fleshy ref -1.37(thigh)  male -1.35(thigh)  female -1.25(thigh)  varied -1.32(thigh)
+vastus-intermedius.origin[0].2 thigh fleshy ref -1.13(thigh)  male -1.12(thigh)  female -1.05(thigh)  varied -1.1(thigh)
+
+## sartorius
+sartorius.origin[0].0 pelvis tendon ref -0.7(pelvis)  male -0.73(pelvis)  female -0.73(pelvis)  varied -0.71(pelvis)
+sartorius.insertion[0].0 shin aponeurosis ref -0.65(shin)  male -0.76(shin)  female -0.99(shin)  varied -0.73(shin)
+
+## adductor-magnus
+adductor.origin[0].2 pelvis fleshy ref -4.47(pelvis)  male -4.44(pelvis)  female -4.06(pelvis)  varied -4.31(pelvis)
+ischiocondylar.origin[0].0 pelvis fleshy ref -1.53(pelvis)  male -1.52(pelvis)  female -1.41(pelvis)  varied -1.48(pelvis)
+
+## pectineus
+pectineus.origin[0].0 pelvis fleshy ref -0.54(pelvis)  male -0.55(pelvis)  female -0.48  varied -0.52(pelvis)
+
+## biceps-femoris
+long-head.origin[0].0 pelvis tendon ref -4.71(pelvis)  male -4.7(pelvis)  female -4.37(pelvis)  varied -4.57(pelvis)
+
+## semitendinosus
+semitendinosus.origin[0].0 pelvis tendon ref -5.44(pelvis)  male -5.38(pelvis)  female -5.03(pelvis)  varied -5.27(pelvis)
+semitendinosus.insertion[0].0 shin tendon ref -1.27(shin)  male -1.43(shin)  female -1.5(shin)  varied -1.22(shin)
+
+## semimembranosus
+semimembranosus.origin[0].0 pelvis tendon ref -7.2(pelvis)  male -7.2(pelvis)  female -6.64(pelvis)  varied -6.98(pelvis)
+semimembranosus.insertion[0].0 shin tendon ref -0.49  male -0.68(shin)  female -0.73(shin)  varied -0.42

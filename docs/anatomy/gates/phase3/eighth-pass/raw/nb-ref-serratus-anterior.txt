@@ -1,0 +1,35 @@
+bones only                               superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+pipeline (all laid before it)            superior X891 cr4 v18.841 | intermediate X366 cr5 v3.885 | inferior X5 cr0 v1.000
+bones + biceps-femoris/long-head         superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+bones + biceps-femoris/short-head        superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+bones + vastus-intermedius/vastus-intermedius superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+bones + adductor-magnus/adductor         superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+bones + adductor-magnus/ischiocondylar   superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+bones + semimembranosus/semimembranosus  superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+bones + vastus-lateralis/vastus-lateralis superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+bones + vastus-medialis/longus           superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+bones + vastus-medialis/obliquus         superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+bones + adductor-brevis/adductor-brevis  superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+bones + semitendinosus/semitendinosus    superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+bones + rectus-femoris/rectus-femoris    superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+bones + adductor-longus/adductor-longus  superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+bones + pectineus/pectineus              superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+bones + gracilis/gracilis                superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+bones + sartorius/sartorius              superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+bones + brachialis/brachialis            superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+bones + coracobrachialis/coracobrachialis superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+bones + triceps-brachii/long-head        superior X0 cr0 v1.000 | intermediate X38 cr3 v1.002 | inferior X0 cr0 v0.999
+bones + triceps-brachii/lateral-head     superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+bones + triceps-brachii/medial-head      superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+bones + biceps-brachii/long-head         superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+bones + biceps-brachii/short-head        superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+bones + anconeus/anconeus                superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+bones + supraspinatus/supraspinatus      superior X0 cr0 v0.999 | intermediate X13 cr1 v1.000 | inferior X0 cr0 v0.999
+bones + infraspinatus/infraspinatus      superior X122 cr0 v1.000 | intermediate X0 cr0 v1.002 | inferior X0 cr0 v1.000
+bones + teres-minor/teres-minor          superior X0 cr0 v1.000 | intermediate X36 cr2 v0.998 | inferior X0 cr0 v1.000
+bones + deltoid/deltoid                  superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+bones + teres-major/teres-major          superior X0 cr0 v1.000 | intermediate X137 cr4 v0.999 | inferior X13 cr0 v0.999
+bones + subscapularis/subscapularis      superior X0 cr0 v1.002 | intermediate X0 cr0 v1.001 | inferior X0 cr0 v0.998
+bones + subclavius/subclavius            superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+bones + pectoralis-minor/pectoralis-minor superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999
+bones + pectoralis-major/pectoralis-major superior X0 cr0 v1.000 | intermediate X0 cr0 v1.000 | inferior X0 cr0 v0.999

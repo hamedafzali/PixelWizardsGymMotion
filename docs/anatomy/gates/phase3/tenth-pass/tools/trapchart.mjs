@@ -1,0 +1,16 @@
+const R = "";
+const { bindPose } = await import(R + "dist/frames.js");
+const { bodyOf, solve } = await import(R + "dist/index.js");
+const A = await import(R + "dist/anatomy/index.js");
+const F = await import(R + "dist/anatomy/muscle/fascicles.js");
+const Sh = await import(R + "dist/anatomy/muscle/sheet.js");
+const body = bodyOf({}), sk = solve(bindPose(body), body), skel = A.layerOf("skeleton", sk);
+const rec = A.MUSCLE_LIST.find((r) => r.id === "trapezius");
+Sh.sheetOverride.log = [];
+F.fieldsOf(rec, sk, 0, new A.Obstacles(skel.prims), { builder: "sheet" });
+const L = Sh.sheetOverride.log.find((x) => x.Ou);
+const f2 = (p) => `(${(p[0]*1000).toFixed(0)}, ${(p[1]*1000).toFixed(0)}, r${(p[2]*1000).toFixed(0)})`;
+console.log("path: origin (arc-mm round trunk, height mm, radius) → insertion");
+L.Ou.forEach((o, j) => console.log(`j${j}`, f2(o), "→", f2(L.Iu[j])));
+console.log("insertion chain:"); for (const [l, p] of L.iChain) console.log("  ", l, f2(p));
+console.log("origin chain:"); for (const [l, p] of L.oChain) console.log("  ", l, f2(p));

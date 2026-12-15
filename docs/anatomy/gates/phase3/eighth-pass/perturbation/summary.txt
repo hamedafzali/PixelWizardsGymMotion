@@ -1,0 +1,199 @@
+## seed 0, per stage, per sheet belly: baseline | sheet
+
+### ref (cpu baseline 53.1 s, sheet 84.2 s; overlap pairs 47 | 60, worst 7.138 | 5.861 mm; crash None | None)
+| belly | stage | baseline | sheet | fold-free (sheet) |
+|---|---|---|---|---|
+| trapezius/trapezius | raw | X499 cr9 bk8 tw18 v1.000 b19.3 r0.0 | X640 cr29 bk11 tw27 v1.000 b18.3 r0.0 | no |
+| trapezius/trapezius | packed | - | - | no |
+| trapezius/trapezius | collided | X724 cr11 bk7 tw21 v1.000 b19.2 r0.0 | X738 cr29 bk11 tw27 v1.000 b18.3 r0.0 | no |
+| pectoralis-major/pectoralis-major | raw | X755 cr9 bk3 tw41 v1.002 b6.2 r0.0 | X44 cr6 bk0 tw22 v1.001 b4.2 r0.0 | no |
+| pectoralis-major/pectoralis-major | packed | - | - | no |
+| pectoralis-major/pectoralis-major | collided | X772 cr9 bk3 tw41 v1.000 b6.7 r0.0 | X54 cr6 bk0 tw22 v1.000 b4.2 r0.0 | no |
+| gluteus-maximus/gluteus-maximus | raw | X2118 cr19 bk16 tw100 v0.999 b10.9 r0.0 | X7 cr0 bk0 tw16 v0.991 b5.5 r329.1 | no |
+| gluteus-maximus/gluteus-maximus | packed | - | - | no |
+| gluteus-maximus/gluteus-maximus | collided | X2470 cr20 bk17 tw92 v1.000 b9.6 r0.0 | X36 cr1 bk3 tw16 v1.000 b5.5 r329.2 | no |
+| serratus-anterior/superior | raw | X19 cr2 bk0 tw35 v1.001 b1.9 r0.0 | X891 cr4 bk2 tw58 v18.841 b16.0 r0.0 | no |
+| serratus-anterior/superior | packed | - | - | no |
+| serratus-anterior/superior | collided | X59 cr2 bk0 tw36 v1.000 b1.0 r0.0 | X1227 cr4 bk1 tw57 v8.899 b15.5 r0.0 | no |
+| serratus-anterior/intermediate | raw | X25 cr0 bk0 tw10 v0.999 b4.6 r0.0 | X366 cr5 bk1 tw72 v3.885 b10.2 r0.0 | no |
+| serratus-anterior/intermediate | packed | - | - | no |
+| serratus-anterior/intermediate | collided | X30 cr0 bk0 tw10 v1.000 b4.5 r0.0 | X597 cr4 bk1 tw71 v0.954 b8.5 r0.0 | no |
+| serratus-anterior/inferior | raw | X27 cr3 bk0 tw5 v0.997 b5.1 r0.0 | X5 cr0 bk0 tw13 v1.000 b2.7 r0.0 | no |
+| serratus-anterior/inferior | packed | - | - | no |
+| serratus-anterior/inferior | collided | X46 cr2 bk0 tw15 v1.000 b5.3 r0.0 | X12 cr0 bk1 tw13 v1.000 b2.7 r0.0 | no |
+| latissimus-dorsi/latissimus-dorsi | raw | X108 cr1 bk0 tw28 v1.003 b13.2 r0.0 | X207 cr2 bk0 tw49 v0.999 b7.9 r0.1 | no |
+| latissimus-dorsi/latissimus-dorsi | packed | - | - | no |
+| latissimus-dorsi/latissimus-dorsi | collided | X125 cr1 bk0 tw27 v1.000 b12.8 r0.0 | X196 cr2 bk0 tw52 v1.000 b5.8 r0.1 | no |
+
+non-sheet muscles: raw rows differ 6; collided rows differ 50 (collide sees the sheets)
+
+stage summary (all 57): baseline {"raw": {"fold": 53, "selfX": 38329, "bone": 55, "boneWorstMm": 19.256, "volOff3": 0}, "collided": {"fold": 57, "selfX": 67065, "bone": 50, "boneWorstMm": 19.246, "volOff3": 0}} 
+  sheet    {"raw": {"fold": 53, "selfX": 35575, "bone": 55, "boneWorstMm": 18.327, "volOff3": 2}, "collided": {"fold": 57, "selfX": 61297, "bone": 52, "boneWorstMm": 19.856, "volOff3": 2}} 
+
+### varied (cpu baseline 55 s, sheet 84.7 s; overlap pairs 42 | 37, worst 5.289 | 4.749 mm; crash None | None)
+| belly | stage | baseline | sheet | fold-free (sheet) |
+|---|---|---|---|---|
+| trapezius/trapezius | raw | X635 cr13 bk16 tw23 v0.997 b19.1 r0.0 | X884 cr30 bk11 tw26 v0.999 b18.2 r0.0 | no |
+| trapezius/trapezius | packed | - | - | no |
+| trapezius/trapezius | collided | X874 cr15 bk20 tw105 v1.000 b19.1 r0.0 | X959 cr30 bk14 tw27 v1.000 b18.2 r0.0 | no |
+| pectoralis-major/pectoralis-major | raw | X832 cr21 bk7 tw59 v1.002 b5.9 r0.0 | X9 cr3 bk1 tw23 v1.002 b4.3 r1.8 | no |
+| pectoralis-major/pectoralis-major | packed | - | - | no |
+| pectoralis-major/pectoralis-major | collided | X904 cr20 bk8 tw59 v1.000 b6.4 r0.0 | X19 cr3 bk1 tw23 v1.000 b3.9 r0.0 | no |
+| gluteus-maximus/gluteus-maximus | raw | X1930 cr25 bk16 tw48 v1.004 b10.5 r0.0 | X18 cr0 bk1 tw24 v0.994 b5.3 r340.2 | no |
+| gluteus-maximus/gluteus-maximus | packed | - | - | no |
+| gluteus-maximus/gluteus-maximus | collided | X2068 cr25 bk19 tw55 v1.000 b13.6 r0.0 | X19 cr1 bk1 tw24 v1.000 b5.3 r341.4 | no |
+| serratus-anterior/superior | raw | X14 cr2 bk0 tw31 v0.997 b1.9 r0.0 | X1270 cr5 bk2 tw110 v7.865 b18.3 r0.0 | no |
+| serratus-anterior/superior | packed | - | - | no |
+| serratus-anterior/superior | collided | X56 cr2 bk0 tw31 v1.000 b1.1 r0.0 | X1534 cr4 bk2 tw115 v1.393 b18.3 r0.0 | no |
+| serratus-anterior/intermediate | raw | X45 cr3 bk0 tw10 v0.999 b4.5 r0.0 | X6 cr0 bk0 tw55 v0.696 b2.3 r0.0 | no |
+| serratus-anterior/intermediate | packed | - | - | no |
+| serratus-anterior/intermediate | collided | X71 cr4 bk0 tw10 v1.000 b4.4 r0.0 | X23 cr0 bk1 tw54 v1.000 b2.3 r0.0 | no |
+| serratus-anterior/inferior | raw | X24 cr3 bk0 tw3 v0.997 b4.9 r0.0 | X3 cr0 bk0 tw9 v1.000 b2.7 r0.0 | no |
+| serratus-anterior/inferior | packed | - | - | no |
+| serratus-anterior/inferior | collided | X37 cr3 bk0 tw12 v1.000 b4.9 r0.0 | X11 cr0 bk1 tw7 v1.000 b2.7 r0.0 | no |
+| latissimus-dorsi/latissimus-dorsi | raw | X75 cr4 bk0 tw26 v1.003 b6.9 r0.0 | X162 cr5 bk4 tw53 v0.999 b16.1 r0.1 | no |
+| latissimus-dorsi/latissimus-dorsi | packed | - | - | no |
+| latissimus-dorsi/latissimus-dorsi | collided | X159 cr4 bk0 tw28 v1.000 b8.0 r0.0 | X206 cr5 bk4 tw54 v1.000 b14.8 r0.1 | no |
+
+non-sheet muscles: raw rows differ 6; collided rows differ 49 (collide sees the sheets)
+
+stage summary (all 57): baseline {"raw": {"fold": 54, "selfX": 34667, "bone": 53, "boneWorstMm": 19.141, "volOff3": 0}, "collided": {"fold": 57, "selfX": 75264, "bone": 49, "boneWorstMm": 19.132, "volOff3": 0}} 
+  sheet    {"raw": {"fold": 54, "selfX": 34556, "bone": 53, "boneWorstMm": 18.268, "volOff3": 2}, "collided": {"fold": 56, "selfX": 77486, "bone": 49, "boneWorstMm": 18.272, "volOff3": 1}} 
+
+### male (cpu baseline 53.2 s, sheet 82.9 s; overlap pairs 43 | 35, worst 5.283 | 4.729 mm; crash None | None)
+| belly | stage | baseline | sheet | fold-free (sheet) |
+|---|---|---|---|---|
+| trapezius/trapezius | raw | X737 cr14 bk14 tw96 v0.996 b19.1 r0.0 | X682 cr31 bk10 tw46 v0.999 b18.2 r0.0 | no |
+| trapezius/trapezius | packed | - | - | no |
+| trapezius/trapezius | collided | X988 cr13 bk17 tw27 v1.000 b19.1 r0.0 | X1061 cr30 bk14 tw65 v1.000 b18.2 r0.0 | no |
+| pectoralis-major/pectoralis-major | raw | X737 cr9 bk3 tw46 v1.002 b6.2 r0.0 | X0 cr6 bk0 tw22 v0.999 b4.1 r0.0 | no |
+| pectoralis-major/pectoralis-major | packed | - | - | no |
+| pectoralis-major/pectoralis-major | collided | X764 cr9 bk3 tw47 v1.000 b6.7 r0.0 | X20 cr6 bk0 tw22 v1.000 b4.1 r0.0 | no |
+| gluteus-maximus/gluteus-maximus | raw | X1695 cr25 bk19 tw45 v0.997 b15.2 r0.0 | X32 cr0 bk1 tw24 v0.988 b6.4 r330.7 | no |
+| gluteus-maximus/gluteus-maximus | packed | - | - | no |
+| gluteus-maximus/gluteus-maximus | collided | X2021 cr22 bk17 tw52 v1.000 b8.6 r0.0 | X127 cr2 bk8 tw24 v1.000 b9.1 r331.8 | no |
+| serratus-anterior/superior | raw | X24 cr3 bk0 tw31 v1.000 b1.9 r0.0 | X410 cr5 bk1 tw77 v5.163 b4.9 r0.0 | no |
+| serratus-anterior/superior | packed | - | - | no |
+| serratus-anterior/superior | collided | X84 cr4 bk0 tw32 v1.000 b1.0 r0.0 | X752 cr5 bk1 tw77 v1.029 b4.3 r0.0 | no |
+| serratus-anterior/intermediate | raw | X28 cr3 bk0 tw10 v0.999 b4.5 r0.0 | X405 cr4 bk0 tw41 v2.479 b5.7 r0.0 | no |
+| serratus-anterior/intermediate | packed | - | - | no |
+| serratus-anterior/intermediate | collided | X36 cr2 bk0 tw9 v1.000 b4.4 r0.0 | X476 cr3 bk0 tw41 v1.001 b5.2 r0.0 | no |
+| serratus-anterior/inferior | raw | X14 cr2 bk0 tw4 v0.997 b5.0 r0.0 | X2 cr0 bk0 tw6 v1.000 b2.6 r0.0 | no |
+| serratus-anterior/inferior | packed | - | - | no |
+| serratus-anterior/inferior | collided | X39 cr2 bk0 tw13 v1.000 b5.0 r0.0 | X12 cr0 bk0 tw6 v1.000 b2.6 r0.0 | no |
+| latissimus-dorsi/latissimus-dorsi | raw | X94 cr5 bk1 tw28 v1.002 b11.2 r0.0 | X194 cr3 bk3 tw45 v0.999 b12.5 r0.1 | no |
+| latissimus-dorsi/latissimus-dorsi | packed | - | - | no |
+| latissimus-dorsi/latissimus-dorsi | collided | X184 cr5 bk1 tw31 v1.000 b12.6 r0.0 | X216 cr5 bk3 tw51 v1.000 b6.9 r0.1 | no |
+
+non-sheet muscles: raw rows differ 7; collided rows differ 49 (collide sees the sheets)
+
+stage summary (all 57): baseline {"raw": {"fold": 54, "selfX": 35221, "bone": 53, "boneWorstMm": 19.084, "volOff3": 1}, "collided": {"fold": 57, "selfX": 80153, "bone": 49, "boneWorstMm": 19.075, "volOff3": 0}} 
+  sheet    {"raw": {"fold": 54, "selfX": 32709, "bone": 53, "boneWorstMm": 18.168, "volOff3": 3}, "collided": {"fold": 57, "selfX": 82681, "bone": 49, "boneWorstMm": 18.165, "volOff3": 0}} 
+
+### female (cpu baseline 57 s, sheet 84.7 s; overlap pairs 51 | 49, worst 5.709 | 5.854 mm; crash None | None)
+| belly | stage | baseline | sheet | fold-free (sheet) |
+|---|---|---|---|---|
+| trapezius/trapezius | raw | X694 cr13 bk18 tw94 v0.997 b18.1 r0.0 | X754 cr32 bk10 tw31 v1.000 b17.2 r0.0 | no |
+| trapezius/trapezius | packed | - | - | no |
+| trapezius/trapezius | collided | X1073 cr16 bk17 tw109 v1.000 b18.0 r0.0 | X933 cr31 bk9 tw33 v1.001 b17.2 r0.0 | no |
+| pectoralis-major/pectoralis-major | raw | X814 cr21 bk7 tw59 v1.002 b5.8 r0.0 | X0 cr8 bk0 tw24 v1.001 b3.7 r0.0 | no |
+| pectoralis-major/pectoralis-major | packed | - | - | no |
+| pectoralis-major/pectoralis-major | collided | X882 cr20 bk8 tw59 v1.000 b6.1 r0.0 | X8 cr8 bk0 tw24 v1.000 b3.9 r0.0 | no |
+| gluteus-maximus/gluteus-maximus | raw | X2182 cr30 bk21 tw78 v0.997 b11.3 r0.0 | X15 cr0 bk1 tw24 v0.931 b7.5 r310.9 | no |
+| gluteus-maximus/gluteus-maximus | packed | - | - | no |
+| gluteus-maximus/gluteus-maximus | collided | X2503 cr29 bk19 tw86 v1.000 b8.2 r0.0 | X115 cr0 bk8 tw6 v1.000 b8.7 r310.9 | no |
+| serratus-anterior/superior | raw | X192 cr8 bk0 tw41 v1.004 b4.1 r0.0 | X161 cr2 bk0 tw44 v0.796 b1.3 r0.0 | no |
+| serratus-anterior/superior | packed | - | - | no |
+| serratus-anterior/superior | collided | X290 cr9 bk0 tw44 v1.000 b4.2 r0.0 | X200 cr3 bk0 tw43 v1.000 b2.2 r0.0 | no |
+| serratus-anterior/intermediate | raw | X31 cr1 bk0 tw10 v0.997 b4.2 r0.0 | X6 cr0 bk0 tw21 v0.997 b2.3 r0.0 | no |
+| serratus-anterior/intermediate | packed | - | - | no |
+| serratus-anterior/intermediate | collided | X38 cr0 bk0 tw8 v1.000 b4.2 r0.0 | X15 cr1 bk0 tw21 v1.000 b2.3 r0.0 | no |
+| serratus-anterior/inferior | raw | X0 cr0 bk0 tw3 v0.997 b4.7 r0.0 | X2 cr0 bk0 tw6 v1.000 b2.6 r0.0 | no |
+| serratus-anterior/inferior | packed | - | - | no |
+| serratus-anterior/inferior | collided | X4 cr0 bk0 tw10 v1.000 b4.8 r0.0 | X18 cr0 bk1 tw5 v1.000 b2.6 r0.0 | no |
+| latissimus-dorsi/latissimus-dorsi | raw | X68 cr3 bk1 tw30 v1.002 b6.8 r0.0 | X239 cr4 bk3 tw125 v1.001 b4.9 r0.1 | no |
+| latissimus-dorsi/latissimus-dorsi | packed | - | - | no |
+| latissimus-dorsi/latissimus-dorsi | collided | X111 cr4 bk2 tw32 v1.000 b7.5 r0.0 | X259 cr3 bk3 tw116 v1.000 b4.8 r0.1 | no |
+
+non-sheet muscles: raw rows differ 6; collided rows differ 49 (collide sees the sheets)
+
+stage summary (all 57): baseline {"raw": {"fold": 54, "selfX": 36023, "bone": 52, "boneWorstMm": 18.05, "volOff3": 0}, "collided": {"fold": 57, "selfX": 62321, "bone": 50, "boneWorstMm": 18.043, "volOff3": 0}} 
+  sheet    {"raw": {"fold": 55, "selfX": 33428, "bone": 52, "boneWorstMm": 17.229, "volOff3": 2}, "collided": {"fold": 56, "selfX": 55510, "bone": 49, "boneWorstMm": 17.224, "volOff3": 1}} 
+
+## seeds 1..8: per sheet belly, collided stage, worst and p90 over 4 bodies x 8 seeds (baseline | sheet)
+
+| belly | metric | baseline worst | baseline p90 | sheet worst | sheet p90 |
+|---|---|---|---|---|---|
+| trapezius/trapezius | raw selfX | 964 | 909 | 1569 | 1170 |
+| trapezius/trapezius | raw crossed | 15 | 14 | 33 | 33 |
+| trapezius/trapezius | raw boneMm | 19.256 | 19.256 | 18.327 | 18.327 |
+| trapezius/trapezius | raw |vol-1| | 0.004 | 0.003 | 0.522 | 0.099 |
+| trapezius/trapezius | raw folded | 1 | 1 | 1 | 1 |
+| trapezius/trapezius | collided selfX | 1232 | 1200 | 1875 | 1545 |
+| trapezius/trapezius | collided crossed | 19 | 18 | 33 | 32 |
+| trapezius/trapezius | collided boneMm | 19.246 | 19.246 | 18.323 | 18.323 |
+| trapezius/trapezius | collided |vol-1| | 0.001 | 0.001 | 0.003 | 0.001 |
+| trapezius/trapezius | collided folded | 1 | 1 | 1 | 1 |
+| pectoralis-major/pectoralis-major | raw selfX | 901 | 844 | 78 | 70 |
+| pectoralis-major/pectoralis-major | raw crossed | 23 | 22 | 8 | 7 |
+| pectoralis-major/pectoralis-major | raw boneMm | 6.203 | 6.203 | 4.296 | 4.290 |
+| pectoralis-major/pectoralis-major | raw |vol-1| | 0.002 | 0.002 | 0.003 | 0.002 |
+| pectoralis-major/pectoralis-major | raw folded | 1 | 1 | 1 | 1 |
+| pectoralis-major/pectoralis-major | collided selfX | 1020 | 993 | 110 | 100 |
+| pectoralis-major/pectoralis-major | collided crossed | 23 | 22 | 9 | 8 |
+| pectoralis-major/pectoralis-major | collided boneMm | 6.806 | 6.721 | 4.850 | 4.501 |
+| pectoralis-major/pectoralis-major | collided |vol-1| | 0 | 0 | 0 | 0 |
+| pectoralis-major/pectoralis-major | collided folded | 1 | 1 | 1 | 1 |
+| gluteus-maximus/gluteus-maximus | raw selfX | 2755 | 2418 | 33 | 32 |
+| gluteus-maximus/gluteus-maximus | raw crossed | 32 | 31 | 0 | 0 |
+| gluteus-maximus/gluteus-maximus | raw boneMm | 14.679 | 13.942 | 8.582 | 7.745 |
+| gluteus-maximus/gluteus-maximus | raw |vol-1| | 0.004 | 0.004 | 0.089 | 0.072 |
+| gluteus-maximus/gluteus-maximus | raw folded | 1 | 1 | 1 | 1 |
+| gluteus-maximus/gluteus-maximus | collided selfX | 3430 | 2622 | 515 | 164 |
+| gluteus-maximus/gluteus-maximus | collided crossed | 30 | 29 | 4 | 2 |
+| gluteus-maximus/gluteus-maximus | collided boneMm | 13.811 | 12.070 | 9.728 | 9.549 |
+| gluteus-maximus/gluteus-maximus | collided |vol-1| | 0 | 0 | 0.004 | 0 |
+| gluteus-maximus/gluteus-maximus | collided folded | 1 | 1 | 1 | 1 |
+| serratus-anterior/superior | raw selfX | 225 | 209 | 1893 | 1594 |
+| serratus-anterior/superior | raw crossed | 9 | 8 | 6 | 6 |
+| serratus-anterior/superior | raw boneMm | 4.135 | 4.132 | 21.423 | 19.878 |
+| serratus-anterior/superior | raw |vol-1| | 0.004 | 0.004 | 24.292 | 16.927 |
+| serratus-anterior/superior | raw folded | 1 | 1 | 1 | 1 |
+| serratus-anterior/superior | collided selfX | 582 | 439 | 2617 | 2284 |
+| serratus-anterior/superior | collided crossed | 13 | 12 | 7 | 7 |
+| serratus-anterior/superior | collided boneMm | 4.180 | 4.127 | 20.433 | 18.303 |
+| serratus-anterior/superior | collided |vol-1| | 0 | 0 | 13.328 | 6.062 |
+| serratus-anterior/superior | collided folded | 1 | 1 | 1 | 1 |
+| serratus-anterior/intermediate | raw selfX | 45 | 44 | 1198 | 839 |
+| serratus-anterior/intermediate | raw crossed | 3 | 3 | 7 | 5 |
+| serratus-anterior/intermediate | raw boneMm | 4.650 | 4.579 | 20.230 | 14.548 |
+| serratus-anterior/intermediate | raw |vol-1| | 0.003 | 0.003 | 6.333 | 5.125 |
+| serratus-anterior/intermediate | raw folded | 1 | 1 | 1 | 1 |
+| serratus-anterior/intermediate | collided selfX | 120 | 73 | 1577 | 1255 |
+| serratus-anterior/intermediate | collided crossed | 5 | 4 | 8 | 7 |
+| serratus-anterior/intermediate | collided boneMm | 4.719 | 4.559 | 16.758 | 13.346 |
+| serratus-anterior/intermediate | collided |vol-1| | 0 | 0 | 0.608 | 0.426 |
+| serratus-anterior/intermediate | collided folded | 1 | 1 | 1 | 1 |
+| serratus-anterior/inferior | raw selfX | 30 | 27 | 109 | 78 |
+| serratus-anterior/inferior | raw crossed | 3 | 3 | 4 | 1 |
+| serratus-anterior/inferior | raw boneMm | 5.090 | 5.090 | 2.726 | 2.726 |
+| serratus-anterior/inferior | raw |vol-1| | 0.003 | 0.003 | 0.002 | 0.001 |
+| serratus-anterior/inferior | raw folded | 1 | 1 | 1 | 1 |
+| serratus-anterior/inferior | collided selfX | 51 | 48 | 108 | 86 |
+| serratus-anterior/inferior | collided crossed | 4 | 3 | 2 | 1 |
+| serratus-anterior/inferior | collided boneMm | 5.476 | 5.251 | 2.726 | 2.726 |
+| serratus-anterior/inferior | collided |vol-1| | 0 | 0 | 0 | 0 |
+| serratus-anterior/inferior | collided folded | 1 | 1 | 1 | 1 |
+| latissimus-dorsi/latissimus-dorsi | raw selfX | 179 | 142 | 429 | 305 |
+| latissimus-dorsi/latissimus-dorsi | raw crossed | 7 | 7 | 5 | 4 |
+| latissimus-dorsi/latissimus-dorsi | raw boneMm | 12.545 | 12.088 | 17.305 | 13.071 |
+| latissimus-dorsi/latissimus-dorsi | raw |vol-1| | 0.004 | 0.004 | 0.003 | 0.002 |
+| latissimus-dorsi/latissimus-dorsi | raw folded | 1 | 1 | 1 | 1 |
+| latissimus-dorsi/latissimus-dorsi | collided selfX | 244 | 203 | 434 | 388 |
+| latissimus-dorsi/latissimus-dorsi | collided crossed | 7 | 7 | 7 | 6 |
+| latissimus-dorsi/latissimus-dorsi | collided boneMm | 12.781 | 12.781 | 17.329 | 12.584 |
+| latissimus-dorsi/latissimus-dorsi | collided |vol-1| | 0 | 0 | 0.001 | 0 |
+| latissimus-dorsi/latissimus-dorsi | collided folded | 1 | 1 | 1 | 1 |
+
+runs: {'baseline': 32, 'sheet': 32} crashes: {'baseline': 0, 'sheet': 0}
+all-muscle volume off >3% at collided, per run (baseline | sheet): [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] | [1, 1, 1, 1, 0, 0, 2, 2, 2, 2, 1, 2, 2, 1, 2, 0, 2, 1, 0, 2, 1, 1, 1, 1, 2, 1, 0, 2, 3, 0, 0, 1]

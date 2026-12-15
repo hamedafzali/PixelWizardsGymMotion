@@ -1,0 +1,132 @@
+--- src/anatomy/muscle/fascicles.ts	2026-11-16 20:32:53
++++ src/anatomy/muscle/fascicles.ts	2026-11-18 15:09:59
+@@ -5,6 +5,7 @@
+ import type { Architecture, Attachment, MusclePart, MuscleRecord } from "../reference/muscles/types.js";
+ import { attachmentPoints } from "./attachments.js";
+ import type { Obstacles } from "./obstacles.js";
++import { sectionField } from "./sections.js";
+ 
+ // From a muscle record to its fascicle field (DESIGN.md §4.1): the surface the
+ // muscle's fibres lie about, how thick the muscle is over it, and which way
+@@ -29,7 +30,7 @@
+ /** The contour's height at each path, as a fraction of the half thickness at the middle. */
+ export const V: readonly number[] = PHI.map((p, j) => (j === 0 || j === ACROSS - 1 ? 0 : Math.abs(Math.sin(p)) ** (2 / SUPER)));
+ /** Area of the contour for width 1 and half thickness 1. */
+-const CONTOUR_AREA = (() => {
++export const CONTOUR_AREA = (() => {
+   let a = 0;
+   for (let j = 0; j < ACROSS - 1; j++) a += (U[j + 1] - U[j]) * (V[j] + V[j + 1]);
+   return a;
+@@ -94,12 +95,12 @@
+   deep: boolean;
+ }
+ 
+-type Curve = V3[];
++export type Curve = V3[];
+ 
+-const curveLength = (c: Curve) => c.reduce((s, p, i) => (i ? s + dist(c[i - 1], p) : 0), 0);
++export const curveLength = (c: Curve) => c.reduce((s, p, i) => (i ? s + dist(c[i - 1], p) : 0), 0);
+ 
+ /** A point at fraction `t` of a polyline's length. */
+-function at(c: Curve, t: number): V3 {
++export function at(c: Curve, t: number): V3 {
+   if (c.length === 1) return c[0];
+   const L = curveLength(c);
+   if (L < 1e-9) return c[0];
+@@ -195,7 +196,7 @@
+ 
+ const USUAL_PENNATION: Record<Architecture["type"], number> = { fusiform: 0, strap: 0, flat: 0, convergent: 0, unipennate: 15, bipennate: 15, multipennate: 25 };
+ 
+-interface Ends { part: MusclePart; o: Curve; i: Curve; cover: V3[] }
++export interface Ends { part: MusclePart; o: Curve; i: Curve; cover: V3[] }
+ 
+ /** A part's two ends, the insertion turned so the fibres run untwisted, or twisted where the record says so. */
+ function endsOf(part: MusclePart, sk: Skeleton, side: 0 | 1): Ends {
+@@ -274,13 +275,13 @@
+   return null;
+ }
+ 
+-const smooth = (a: number, b: number, x: number) => {
++export const smooth = (a: number, b: number, x: number) => {
+   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+   return t * t * (3 - 2 * t);
+ };
+ 
+ /** How the belly's size runs along the muscle, 0 at its ends, 1 at its fullest. */
+-function bellyProfile(arch: Architecture, t: number): number {
++export function bellyProfile(arch: Architecture, t: number): number {
+   if (t <= 0 || t >= 1) return 0;
+   switch (arch.type) {
+     case "fusiform": {
+@@ -295,16 +296,25 @@
+ }
+ 
+ /** How far thickness follows width: 1 keeps the cross-section's area as the muscle narrows, 0 keeps its thickness. */
+-const NARROWING: Record<Architecture["type"], number> = { fusiform: 1, strap: 1, flat: 0, convergent: 0.55, unipennate: 0.35, bipennate: 0.5, multipennate: 0.3 };
++export const NARROWING: Record<Architecture["type"], number> = { fusiform: 1, strap: 1, flat: 0, convergent: 0.55, unipennate: 0.35, bipennate: 0.5, multipennate: 0.3 };
+ /** Least width over thickness of a belly. */
+-const ASPECT: Record<Architecture["type"], number> = { fusiform: 1.35, strap: 3.2, flat: 4, convergent: 1.8, unipennate: 1.7, bipennate: 1.5, multipennate: 1.8 };
++export const ASPECT: Record<Architecture["type"], number> = { fusiform: 1.35, strap: 3.2, flat: 4, convergent: 1.8, unipennate: 1.7, bipennate: 1.5, multipennate: 1.8 };
+ 
+ export interface FieldOptions {
+   ns?: number;
+   /** Volume scale on top of the body's size: muscularity, later (Phase 5). */
+   volume?: number;
++  /** Which section construction builds the field: the existing one (default) or the architecture-specific sections (seventh pass, scratch). */
++  builder?: "baseline" | "sections";
++  /** Called with a copy of each field as built, before anything (settling included) moves it: the raw stage. */
++  onRaw?: (f: MuscleField) => void;
+ }
+ 
++/** A deep copy of a field. */
++export function cloneField(f: MuscleField): MuscleField {
++  return { ...f, mid: new Float64Array(f.mid), normal: new Float64Array(f.normal), half: new Float64Array(f.half), flesh: new Float64Array(f.flesh), hold: new Float64Array(f.hold), pins: f.pins.map((p) => ({ ...p, p: [...p.p] as V3 })), spans: f.spans.map((x) => ({ ...x })) };
++}
++
+ /**
+  * The fields of one muscle on one side. A record whose parts form one belly (`continuous`) gives
+  * one field with the parts side by side across it; otherwise each part is its own belly.
+@@ -393,6 +403,12 @@
+   let outer: 1 | -1 = 1;
+   const q = NARROWING[arch.type];
+   const pointEnd = [parts.every((p) => p.origin.every((a) => a.kind === "point")), parts.every((p) => p.insertion.every((a) => a.kind === "point"))];
++  if (opts.builder === "sections") {
++    const f = sectionField({ rec, parts, sk, side, ob: obstacles, opts, nu, ns, ends, spans, spanAt, arch, pins, cover, tO, tI, flesh, fleshMid, target, estimated, pointEnd });
++    opts.onRaw?.(cloneField(f));
++    settle(f, obstacles);
++    return f;
++  }
+   let k0 = 0.008, volume = 0;
+ 
+   for (let round = 0; round < 4; round++) {
+@@ -506,6 +522,7 @@
+   }
+ 
+   const f: MuscleField = { id: rec.id, belly: parts.length > 1 ? rec.id : parts[0].id, side, nu, ns, mid, normal, outer, half, flesh, spans, target, estimated, volume, pins, hold: held!.reach };
++  opts.onRaw?.(cloneField(f));
+   settle(f, obstacles);
+   return f;
+ }
+@@ -645,7 +662,7 @@
+  * The volume of the closed mesh drawn from the field (meshOf): both faces, the two edges along the mid-line, a
+  * fan to the centre at each end. Measured the same way, field and mesh can't disagree about a muscle's volume.
+  */
+-function volumeOf(mid: Float64Array, normal: Float64Array, half: Float64Array, nu: number, n1: number): number {
++export function volumeOf(mid: Float64Array, normal: Float64Array, half: Float64Array, nu: number, n1: number): number {
+   const around = 2 * (nu - 1), p = new Float64Array((n1 * around + 2) * 3);
+   for (let s = 0; s < n1; s++) for (let c = 0; c < around; c++) {
+     const j = c <= nu - 1 ? c : around - c, sign = c > 0 && c < nu - 1 ? 1 : c > nu - 1 ? -1 : 0;
+@@ -723,11 +740,11 @@
+  * than HOLD_REACH nodes from every pin don't move at all.
+  */
+ const HOLD_REACH = 4;
+-interface Held { inv: Float64Array; reach: Float64Array }
++export interface Held { inv: Float64Array; reach: Float64Array }
+ const wendland = (d: number) => { const r = d / HOLD_REACH; return r >= 1 ? 0 : (1 - r) ** 4 * (4 * r + 1); };
+ const nodeDist = (a: number, b: number, n1: number) => Math.hypot(Math.floor(a / n1) - Math.floor(b / n1), (a % n1) - (b % n1));
+ 
+-function heldBy(pins: Pin[], nu: number, n1: number): Held {
++export function heldBy(pins: Pin[], nu: number, n1: number): Held {
+   const n = pins.length, K = new Float64Array(n * n), inv = new Float64Array(n * n);
+   for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) K[a * n + b] = wendland(nodeDist(pins[a].node, pins[b].node, n1));
+   // Gauss–Jordan: K is symmetric positive definite (Wendland's functions are, in up to three dimensions).

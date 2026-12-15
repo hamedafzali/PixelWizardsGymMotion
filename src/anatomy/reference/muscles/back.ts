@@ -12,7 +12,7 @@ const deep = grays("ch. 43, back: the intrinsic muscles");
 
 export const BACK: MuscleRecord[] = [
   {
-    id: "trapezius", kind: "muscle", name: "Trapezius", region: "back", compartment: "superficial-back", layer: 3, sided: true, cite: superficial, since: SINCE, approx: PENDING,
+    id: "trapezius", kind: "muscle", continuous: true, name: "Trapezius", region: "back", compartment: "superficial-back", layer: 3, sided: true, cite: superficial, since: SINCE, approx: PENDING,
     parts: [
       {
         id: "descending", arch: { type: "flat" },
@@ -47,8 +47,8 @@ export const BACK: MuscleRecord[] = [
         line("torso", [lm("t7"), lm("t12")], "aponeurosis", "spinous processes of T7–T12"),
         line("lumbar", [pt(0, 0.2, -0.097), lm("l4"), pt(0, 0.079, -0.0811)], "aponeurosis", "the thoracolumbar fascia over the lumbar spinous processes and sacrum"),
         line("pelvis", [lm("psis", [0.01, 0.02, 0]), btw("psis", "iliacCrest", 0.45)], "aponeurosis", "posterior third of the iliac crest"),
-        line("torso", [pt(0.1199, 0.2488, -0.0458), pt(0.1247, 0.2158, -0.0128), pt(0.1225, 0.1975, 0)], "fleshy", "the lowest three or four ribs"),
-        point("scap", lm("scapulaInferiorAngle", [0, 0.002, -0.006]), "fleshy", "a slip from the inferior angle, often"),
+        line("torso", [pt(0.1199, 0.2488, -0.0458), pt(0.1247, 0.2158, -0.0128), pt(0.1225, 0.1975, 0)], "fleshy", "the lowest three or four ribs", true),
+        point("scap", lm("scapulaInferiorAngle", [0, 0.002, -0.006]), "fleshy", "a slip from the inferior angle, often", true),
       ],
       insertion: [line("upper", [lm("bicipitalGroove", [0, 0.012, -0.004]), lm("bicipitalGroove", [0, 0.045, -0.004])], "tendon", "floor of the intertubercular sulcus")],
     }],

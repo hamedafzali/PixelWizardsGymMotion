@@ -10,7 +10,7 @@ const cite = grays("ch. 46, pectoral region; ch. 52, chest wall");
 
 export const CHEST: MuscleRecord[] = [
   {
-    id: "pectoralis-major", kind: "muscle", name: "Pectoralis major", region: "chest", compartment: "pectoral", layer: 1, sided: true, cite, since: SINCE, approx: PENDING,
+    id: "pectoralis-major", kind: "muscle", continuous: true, name: "Pectoralis major", region: "chest", compartment: "pectoral", layer: 1, sided: true, cite, since: SINCE, approx: PENDING,
     parts: [
       {
         id: "clavicular", arch: { type: "convergent" },

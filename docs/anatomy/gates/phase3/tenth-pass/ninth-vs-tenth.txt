@@ -1,0 +1,89 @@
+
+raw: key | folds 9th → 10th | selfX worst/p90/med 9th → 10th | seed0 folds 9th → 10th
+gluteus-maximus/gluteus-maximus  20/20 → 20/20    24/20/5 → 24/20/5                  4/4 → 4/4
+latissimus-dorsi/latissimus-dorsi 20/20 → 20/20    16/4/2 → 16/4/2                    4/4 → 4/4
+pectoralis-major/pectoralis-major 20/20 → 20/20    67/48/7 → 67/48/7                  4/4 → 4/4
+serratus-anterior/inferior       0/20 → 0/20      0/0/0 → 0/0/0                      0/4 → 0/4
+serratus-anterior/intermediate   0/20 → 0/20      0/0/0 → 0/0/0                      0/4 → 0/4
+serratus-anterior/superior       10/20 → 10/20    2/2/0.5 → 2/2/0.5                  2/4 → 2/4
+trapezius/trapezius              20/20 → 20/20    1337/1053/704 → 1337/1053/704      4/4 → 4/4
+
+laid: key | folds 9th → 10th | selfX worst/p90/med 9th → 10th | seed0 folds 9th → 10th
+gluteus-maximus/gluteus-maximus  20/20 → 20/20    65/44/22.5 → 64/43/21              4/4 → 4/4
+latissimus-dorsi/latissimus-dorsi 20/20 → 20/20    25/9/3.5 → 25/9/3.5                4/4 → 4/4
+pectoralis-major/pectoralis-major 20/20 → 20/20    75/62/21 → 75/59/20                4/4 → 4/4
+serratus-anterior/inferior       10/20 → 10/20    5/4/0.5 → 5/4/0.5                  0/4 → 0/4
+serratus-anterior/intermediate   14/20 → 13/20    9/9/1 → 14/10/3                    2/4 → 0/4
+serratus-anterior/superior       20/20 → 18/20    48/41/19.5 → 47/39/17.5            4/4 → 2/4
+trapezius/trapezius              20/20 → 20/20    1587/1117/837 → 1587/1112/835.5    4/4 → 4/4
+
+final: key | folds 9th → 10th | selfX worst/p90/med 9th → 10th | seed0 folds 9th → 10th
+gluteus-maximus/gluteus-maximus  20/20 → 20/20    372/309/168 → 406/298/146          4/4 → 4/4
+latissimus-dorsi/latissimus-dorsi 20/20 → 20/20    39/29/19.5 → 35/29/20.5            4/4 → 4/4
+pectoralis-major/pectoralis-major 20/20 → 20/20    78/62/24 → 78/61/24                4/4 → 4/4
+serratus-anterior/inferior       20/20 → 20/20    29/24/12.5 → 24/21/14              4/4 → 4/4
+serratus-anterior/intermediate   20/20 → 20/20    84/59/25 → 48/36/26.5              4/4 → 4/4
+serratus-anterior/superior       20/20 → 20/20    722/570/202.5 → 659/500/224        4/4 → 4/4
+trapezius/trapezius              20/20 → 20/20    1777/1320/971 → 1628/1311/957      4/4 → 4/4
+
+new fails (10th vs 9th, same body/seed): 77
+laid female s2 serratus-anterior/intermediate +folds
+laid varied s2 serratus-anterior/intermediate +folds
+laid female s2 trapezius/trapezius +volume
+laid female s4 trapezius/trapezius +volume
+laid male s2 trapezius/trapezius +volume
+laid male s3 trapezius/trapezius +volume
+laid ref s1 trapezius/trapezius +volume
+laid ref s2 trapezius/trapezius +volume
+laid ref s3 trapezius/trapezius +volume
+laid varied s1 trapezius/trapezius +volume
+final female s0 supraspinatus/supraspinatus +overlap
+final female s0 infraspinatus/infraspinatus +overlap
+final female s1 infraspinatus/infraspinatus +overlap
+final female s2 infraspinatus/infraspinatus +overlap
+final male s1 infraspinatus/infraspinatus +overlap
+final male s3 infraspinatus/infraspinatus +overlap
+final ref s0 teres-minor/teres-minor +overlap
+final ref s0 teres-major/teres-major +overlap
+final varied s1 teres-major/teres-major +overlap
+final varied s2 teres-major/teres-major +continuity
+final female s0 subscapularis/subscapularis +overlap
+final female s1 subscapularis/subscapularis +overlap
+final male s0 subscapularis/subscapularis +overlap
+final varied s1 subscapularis/subscapularis +overlap
+final female s0 serratus-anterior/superior +overlap
+final female s0 serratus-anterior/intermediate +overlap
+final female s1 serratus-anterior/intermediate +overlap
+final female s2 serratus-anterior/intermediate +overlap
+final male s0 serratus-anterior/intermediate +overlap
+final male s1 serratus-anterior/intermediate +overlap
+final varied s1 serratus-anterior/intermediate +overlap
+final ref s3 serratus-anterior/inferior +overlap
+final varied s1 serratus-anterior/inferior +overlap
+final male s3 multifidus/lumbar +overlap
+final ref s3 multifidus/lumbar +overlap
+final ref s2 quadratus-lumborum/quadratus-lumborum +overlap
+final varied s1 quadratus-lumborum/quadratus-lumborum +overlap
+final female s1 coracobrachialis/coracobrachialis +overlap
+final female s2 coracobrachialis/coracobrachialis +overlap
+final male s0 coracobrachialis/coracobrachialis +overlap
+final male s2 coracobrachialis/coracobrachialis +overlap
+final varied s3 coracobrachialis/coracobrachialis +overlap
+final female s1 triceps-brachii/lateral-head +overlap
+final female s0 gluteus-minimus/gluteus-minimus +overlap
+final female s2 gluteus-minimus/gluteus-minimus +overlap
+final ref s3 gluteus-medius/gluteus-medius +overlap
+final female s1 short-rotators/obturator-internus +overlap
+final female s2 short-rotators/inferior-gemellus +overlap
+final female s2 biceps-femoris/short-head +overlap
+final male s3 biceps-femoris/short-head +overlap
+final varied s4 biceps-femoris/short-head +overlap
+final ref s1 iliopsoas/psoas +continuity
+final male s3 iliopsoas/iliacus +overlap
+final ref s0 iliopsoas/iliacus +overlap
+final female s0 adductor-magnus/ischiocondylar +volume
+final female s1 adductor-magnus/ischiocondylar +volume
+final male s0 adductor-magnus/ischiocondylar +volume
+final female s0 erector-spinae/spinalis +overlap
+final male s0 erector-spinae/spinalis +overlap
+final female s1 latissimus-dorsi/latissimus-dorsi +overlap

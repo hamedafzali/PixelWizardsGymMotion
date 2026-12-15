@@ -71,7 +71,8 @@
   const frame = $("frame");
   /** Loads the anatomy page with `params` and waits for its first build. */
   async function open(params) {
-    const url = `anatomy.html?marks=0&${params}`;
+    // The layers view (the page opens on the Phase 3 view otherwise).
+    const url = `anatomy.html?marks=0&mode=layers&${params}`;
     await new Promise((r) => ((frame.onload = r), (frame.src = url)));
     const w = frame.contentWindow;
     while (!w.ready || !w.bench) await new Promise((r) => setTimeout(r, 20));

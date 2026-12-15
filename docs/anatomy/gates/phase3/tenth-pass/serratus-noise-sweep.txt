@@ -1,0 +1,12 @@
+ref     superior      settled selfX 0   w0.05mm 5/20  w0.1mm 17/20  w0.2mm 20/20  smooth0.2mm 12/20
+ref     intermediate  settled selfX 0   w0.05mm 5/20  w0.1mm 15/20  w0.2mm 18/20  smooth0.2mm 1/20
+ref     inferior      settled selfX 0   w0.05mm 1/20  w0.1mm 4/20  w0.2mm 5/20  smooth0.2mm 3/20
+male    superior      settled selfX 1   w0.05mm 20/20  w0.1mm 19/20  w0.2mm 20/20  smooth0.2mm 20/20
+male    intermediate  settled selfX 0   w0.05mm 5/20  w0.1mm 15/20  w0.2mm 20/20  smooth0.2mm 3/20
+male    inferior      settled selfX 0   w0.05mm 0/20  w0.1mm 4/20  w0.2mm 4/20  smooth0.2mm 2/20
+female  superior      settled selfX 0   w0.05mm 4/20  w0.1mm 16/20  w0.2mm 20/20  smooth0.2mm 14/20
+female  intermediate  settled selfX 0   w0.05mm 13/20  w0.1mm 15/20  w0.2mm 19/20  smooth0.2mm 8/20
+female  inferior      settled selfX 0   w0.05mm 0/20  w0.1mm 4/20  w0.2mm 7/20  smooth0.2mm 2/20
+varied  superior      settled selfX 2   w0.05mm 20/20  w0.1mm 19/20  w0.2mm 20/20  smooth0.2mm 19/20
+varied  intermediate  settled selfX 0   w0.05mm 14/20  w0.1mm 16/20  w0.2mm 16/20  smooth0.2mm 12/20
+varied  inferior      settled selfX 0   w0.05mm 5/20  w0.1mm 6/20  w0.2mm 8/20  smooth0.2mm 9/20

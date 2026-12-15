@@ -1,0 +1,44 @@
+--- src/anatomy/muscle/collide.ts	2026-11-16 19:14:25
++++ src/anatomy/muscle/collide.ts	2026-11-18 17:18:42
+@@ -17,6 +17,8 @@
+   rounds?: number;
+   /** The gap kept between muscles, m. */
+   gap?: number;
++  /** Scratch instrumentation only: called once per round, and once at the end. */
++  trace?: (e: { round: number; left: number; held: boolean; kept: boolean; fields: MuscleField[] } | { end: true; keptHeld: boolean; best: number; fields: MuscleField[] }) => void;
+ }
+ 
+ /** How much of a push the deeper of two muscles takes. */
+@@ -84,7 +86,8 @@
+       best = left;
+       keptHeld = held;
+       kept = fields.map((f) => ({ mid: new Float64Array(f.mid), normal: new Float64Array(f.normal), half: new Float64Array(f.half) }));
+-    }
++      opts.trace?.({ round, left, held, kept: true, fields });
++    } else opts.trace?.({ round, left, held, kept: false, fields });
+     if (round === rounds || left === 0) break;
+     const moves = fields.map((f, a) => {
+       const n1 = f.ns + 1, t = face[a];
+@@ -131,11 +134,14 @@
+       for (let i = 0; i < f.mid.length; i++) f.mid[i] += move[i] * DAMP * (1 - f.hold[(i / 3) | 0]);
+       for (let i = 0; i < f.half.length; i++) f.half[i] = Math.max(0, f.half[i] - thin[i] * DAMP * (1 - f.hold[i]));
+       refit(f);
++      const v0 = f.volume / f.target;
+       // Hold the volume: what was squeezed out goes back over the whole muscle, each round.
+       const k = Math.min(1.1, Math.max(0.9, f.target / (f.volume || f.target)));
+       for (let i = 0; i < f.half.length; i++) f.half[i] *= k;
++      remeasure(f); const v1 = f.volume / f.target;
+       // And never into bone.
+       settle(f, bone);
++      (opts as any).step?.(f, v0, k, v1, f.volume / f.target);
+     });
+   }
+   fields.forEach((f, a) => { f.mid.set(kept[a].mid); f.normal.set(kept[a].normal); f.half.set(kept[a].half); remeasure(f); });
+@@ -147,6 +153,7 @@
+     for (let i = 0; i < f.half.length; i++) f.half[i] *= k;
+     remeasure(f);
+   }
++  opts.trace?.({ end: true, keptHeld, best, fields });
+   return best;
+ }
+ 

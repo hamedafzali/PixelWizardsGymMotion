@@ -38,7 +38,12 @@ export { citeProblems, coverage, REGISTRY, registryProblems, SOURCES, type Sourc
 // Muscle records and compartments (DESIGN.md §3, §4.4), as data: no geometry yet.
 export { MUSCLE_LIST, MUSCLES as MUSCLE_RECORDS, type Action, type Architecture, type ArchitectureNumbers, type At, type Attachment, type CompartmentId, type Dof, type JointId, type MuscleId, type MusclePart, type MuscleRecord, type Relation, type Tendon } from "./reference/muscles/index.js";
 export { COMPARTMENT_LIST, COMPARTMENTS, type CompartmentRecord } from "./reference/compartments.js";
-export { atProblems, attachmentPoints, attachmentsOf, refPoint } from "./muscle/attachments.js";
+export { atProblems, attachmentBoneOffset, attachmentPoints, attachmentsOf, refPoint } from "./muscle/attachments.js";
+export { ACROSS, ALONG, fieldsOf, referenceVolume, remeasure, settle, slabVolumes, type FieldOptions, type MuscleField, type Span } from "./muscle/fascicles.js";
+export { DEEPER, deeperCycle, sheetOrder, type DeeperNeighbour, type SheetDeps } from "./muscle/deeper.js";
+export { buildOrder, fieldsInOrder, meshOf, musclesOf, obstacleOf, type MuscleMesh, type MusclesOptions } from "./muscle/mesh.js";
+export { Obstacles } from "./muscle/obstacles.js";
+export { inSegment, packSegment, segmentsOf, type PlaneReport, type Segment } from "./muscle/pack.js";
 export { anthropometricPose, FITTED, fitSkeleton, MEASURED_AS, measuresOf, type FitSpec, type SkeletonFit } from "./fit.js";
 export { encodeTemplate, parseTemplate, quadNeighbours, quadNormals, quadTriangles, TEMPLATE_FORMAT, vertexAt, type Template, type TemplateHeader } from "./template.js";
 export * from "./validate/index.js";

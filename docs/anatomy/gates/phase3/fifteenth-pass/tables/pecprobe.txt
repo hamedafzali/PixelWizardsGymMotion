@@ -1,0 +1,32 @@
+pectoralis-major male: nu 13 ns 32, pins 15 (deep 3)
+  anchor: 4 nodes > 0.5 mm, worst 3.96 mm; e.g. j6s7 d3.96 hold1.00 mid-1.47, j12s0 d2.83 hold1.00 mid2.82, j4s5 d1.89 hold1.00 mid-0.93, j9s0 d1.32 hold1.00 mid1.31
+  held: 0 nodes > 0.5 mm, worst - mm
+  free: 0 nodes > 0.5 mm, worst - mm
+pectoralis-major female: nu 13 ns 32, pins 15 (deep 3)
+  anchor: 4 nodes > 0.5 mm, worst 3.75 mm; e.g. j6s8 d3.75 hold1.00 mid-2.20, j12s0 d2.72 hold1.00 mid2.72, j4s6 d1.94 hold1.00 mid-1.64, j9s0 d1.29 hold1.00 mid1.28
+  held: 0 nodes > 0.5 mm, worst - mm
+  free: 0 nodes > 0.5 mm, worst - mm
+pectoralis-major varied: nu 13 ns 32, pins 15 (deep 3)
+  anchor: 5 nodes > 0.5 mm, worst 3.91 mm; e.g. j5s7 d3.91 hold1.00 mid-0.68, j12s0 d2.80 hold1.00 mid2.80, j3s5 d2.15 hold1.00 mid-3.43, j9s0 d1.45 hold1.00 mid1.44
+  held: 0 nodes > 0.5 mm, worst - mm
+  free: 0 nodes > 0.5 mm, worst - mm
+pectoralis-major ref: nu 13 ns 32, pins 15 (deep 3)
+  anchor: 4 nodes > 0.5 mm, worst 4.00 mm; e.g. j6s7 d4.00 hold1.00 mid-1.41, j12s0 d2.85 hold1.00 mid2.84, j4s5 d1.95 hold1.00 mid-0.89, j9s0 d1.36 hold1.00 mid1.35
+  held: 0 nodes > 0.5 mm, worst - mm
+  free: 0 nodes > 0.5 mm, worst - mm
+  pins (node j/s, deep?, record depth mm, node face-in-bone mm):
+    j0/s0 edge rec -3.12 face -3.11
+    j3/s0 edge rec 0.48 face 0.49
+    j4/s0 edge rec -2.63 face -0.86
+    j6/s0 edge rec -1.69 face -0.30
+    j8/s0 edge rec 0.18 face 0.18
+    j9/s0 edge rec 1.35 face 1.36
+    j12/s0 edge rec 2.84 face 2.85
+    j0/s32 edge rec -0.01 face -0.01
+    j4/s32 edge rec 0.01 face 0.02
+    j8/s32 edge rec -0.01 face -0.01
+    j10/s32 edge rec 0.02 face 0.03
+    j12/s32 edge rec -6.19 face -6.14
+    j4/s5 deep rec 1.95 face 1.95
+    j6/s7 deep rec 4.00 face 4.00
+    j7/s1 deep rec -3.15 face -1.27

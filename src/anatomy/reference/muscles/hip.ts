@@ -12,7 +12,7 @@ const BUNDLES = "parts follow the model's bundles (1 superior/anterior … 3 inf
 
 export const HIP: MuscleRecord[] = [
   {
-    id: "gluteus-maximus", kind: "muscle", name: "Gluteus maximus", region: "hip", compartment: "gluteal-superficial", layer: 1, sided: true, cite, since: SINCE, approx: BUNDLES,
+    id: "gluteus-maximus", kind: "muscle", continuous: true, name: "Gluteus maximus", region: "hip", compartment: "gluteal-superficial", layer: 1, sided: true, cite, since: SINCE, approx: BUNDLES,
     parts: [
       {
         id: "superior", arch: { type: "flat" }, ...rajagopal("glmax1"),
@@ -34,7 +34,7 @@ export const HIP: MuscleRecord[] = [
     activation: { group: "glutes", actions: [prime("hip", "flex", -1), prime("hip", "turn", 1), assist("hip", "abduct", 1, ["superior"]), assist("hip", "abduct", -1, ["inferior"])] },
   },
   {
-    id: "gluteus-medius", kind: "muscle", name: "Gluteus medius", region: "hip", compartment: "gluteal-intermediate", layer: 1, sided: true, cite, since: SINCE, approx: BUNDLES,
+    id: "gluteus-medius", kind: "muscle", continuous: true, name: "Gluteus medius", region: "hip", compartment: "gluteal-intermediate", layer: 1, sided: true, cite, since: SINCE, approx: BUNDLES,
     parts: [
       {
         id: "anterior", arch: { type: "convergent" }, ...rajagopal("glmed1"),
@@ -56,7 +56,7 @@ export const HIP: MuscleRecord[] = [
     activation: { group: "abductors", actions: [prime("hip", "abduct", 1), assist("hip", "turn", -1, ["anterior"]), assist("hip", "flex", 1, ["anterior"]), assist("hip", "turn", 1, ["posterior"]), assist("hip", "flex", -1, ["posterior"])] },
   },
   {
-    id: "gluteus-minimus", kind: "muscle", name: "Gluteus minimus", region: "hip", compartment: "gluteal-deep", layer: 1, sided: true, cite, since: SINCE, approx: BUNDLES,
+    id: "gluteus-minimus", kind: "muscle", continuous: true, name: "Gluteus minimus", region: "hip", compartment: "gluteal-deep", layer: 1, sided: true, cite, since: SINCE, approx: BUNDLES,
     parts: [
       {
         id: "anterior", arch: { type: "convergent" }, ...rajagopal("glmin1"),

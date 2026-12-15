@@ -1,0 +1,1839 @@
+[
+ {
+  "muscle": "supraspinatus/supraspinatus",
+  "ns": 32,
+  "faceCheck": 4.42,
+  "surface": {
+   "depth": 4.42,
+   "station": 32,
+   "path": 6,
+   "bone": "upper",
+   "at": [
+    169.2,
+    1317.5,
+    18.1
+   ]
+  },
+  "interior": {
+   "depth": 4.42,
+   "station": 32,
+   "path": 6,
+   "bone": "upper",
+   "at": [
+    169.2,
+    1317.5,
+    18.1
+   ]
+  },
+  "through": null,
+  "surfaceOver": 26,
+  "interiorOver": 42,
+  "throughEdges": 0
+ },
+ {
+  "muscle": "infraspinatus/infraspinatus",
+  "ns": 32,
+  "faceCheck": 2.93,
+  "surface": {
+   "depth": 2.93,
+   "station": 9,
+   "path": 1,
+   "bone": "torso",
+   "at": [
+    95.3,
+    1255.4,
+    -73.6
+   ]
+  },
+  "interior": {
+   "depth": 3.26,
+   "station": 9,
+   "path": 1,
+   "bone": "scap",
+   "at": [
+    97.6,
+    1255.6,
+    -75.5
+   ]
+  },
+  "through": {
+   "depth": 0.95,
+   "station": 0.5,
+   "path": 0,
+   "bone": "scap",
+   "at": [
+    75.2,
+    1224.9,
+    -115.7
+   ]
+  },
+  "surfaceOver": 14,
+  "interiorOver": 27,
+  "throughEdges": 14
+ },
+ {
+  "muscle": "teres-minor/teres-minor",
+  "ns": 32,
+  "faceCheck": 1.84,
+  "surface": {
+   "depth": 1.84,
+   "station": 0,
+   "path": 0,
+   "bone": "scap",
+   "at": [
+    122.2,
+    1282.1,
+    -46.5
+   ]
+  },
+  "interior": null,
+  "through": null,
+  "surfaceOver": 6,
+  "interiorOver": 0,
+  "throughEdges": 0
+ },
+ {
+  "muscle": "deltoid/deltoid",
+  "ns": 32,
+  "faceCheck": 1.95,
+  "surface": {
+   "depth": 4.83,
+   "station": 0.6666666666666666,
+   "path": 5.666666666666667,
+   "bone": "scap",
+   "at": [
+    175.7,
+    1334.7,
+    -16.3
+   ]
+  },
+  "interior": {
+   "depth": 4.45,
+   "station": 0.5,
+   "path": 5.5,
+   "bone": "scap",
+   "at": [
+    176.6,
+    1334.8,
+    -15.6
+   ]
+  },
+  "through": {
+   "depth": 3.22,
+   "station": 2,
+   "path": 5.5,
+   "bone": "scap",
+   "at": [
+    178,
+    1334.9,
+    -15.5
+   ]
+  },
+  "surfaceOver": 18,
+  "interiorOver": 24,
+  "throughEdges": 12
+ },
+ {
+  "muscle": "teres-major/teres-major",
+  "ns": 32,
+  "faceCheck": 1.25,
+  "surface": {
+   "depth": 1.25,
+   "station": 32,
+   "path": 12,
+   "bone": "upper",
+   "at": [
+    192.6,
+    1277.1,
+    4.5
+   ]
+  },
+  "interior": {
+   "depth": 0.81,
+   "station": 0.5,
+   "path": 11.5,
+   "bone": "scap",
+   "at": [
+    74.8,
+    1229.5,
+    -115.5
+   ]
+  },
+  "through": {
+   "depth": 0.85,
+   "station": 0.5,
+   "path": 11,
+   "bone": "scap",
+   "at": [
+    74.8,
+    1229.2,
+    -115.4
+   ]
+  },
+  "surfaceOver": 12,
+  "interiorOver": 17,
+  "throughEdges": 12
+ },
+ {
+  "muscle": "subscapularis/subscapularis",
+  "ns": 32,
+  "faceCheck": 4.15,
+  "surface": {
+   "depth": 4.15,
+   "station": 0,
+   "path": 12,
+   "bone": "scap",
+   "at": [
+    78.4,
+    1215.6,
+    -108.6
+   ]
+  },
+  "interior": {
+   "depth": 4.23,
+   "station": 2.5,
+   "path": 8.5,
+   "bone": "torso",
+   "at": [
+    78.4,
+    1242.4,
+    -91.2
+   ]
+  },
+  "through": {
+   "depth": 4.35,
+   "station": 13,
+   "path": 6.5,
+   "bone": "torso",
+   "at": [
+    103.2,
+    1269.8,
+    -46.2
+   ]
+  },
+  "surfaceOver": 60,
+  "interiorOver": 120,
+  "throughEdges": 89
+ },
+ {
+  "muscle": "subclavius/subclavius",
+  "ns": 32,
+  "faceCheck": 2.11,
+  "surface": {
+   "depth": 2.11,
+   "station": 0,
+   "path": 6,
+   "bone": "torso",
+   "at": [
+    27.2,
+    1326.3,
+    44.7
+   ]
+  },
+  "interior": {
+   "depth": 2.11,
+   "station": 0,
+   "path": 6,
+   "bone": "torso",
+   "at": [
+    27.2,
+    1326.3,
+    44.7
+   ]
+  },
+  "through": null,
+  "surfaceOver": 30,
+  "interiorOver": 35,
+  "throughEdges": 0
+ },
+ {
+  "muscle": "pectoralis-minor/pectoralis-minor",
+  "ns": 32,
+  "faceCheck": 1.19,
+  "surface": {
+   "depth": 1.19,
+   "station": 32,
+   "path": 6,
+   "bone": "scap",
+   "at": [
+    133.2,
+    1312.8,
+    17.5
+   ]
+  },
+  "interior": {
+   "depth": 1.19,
+   "station": 32,
+   "path": 6,
+   "bone": "scap",
+   "at": [
+    133.2,
+    1312.8,
+    17.5
+   ]
+  },
+  "through": null,
+  "surfaceOver": 9,
+  "interiorOver": 7,
+  "throughEdges": 0
+ },
+ {
+  "muscle": "pectoralis-major/pectoralis-major",
+  "ns": 32,
+  "faceCheck": 3.76,
+  "surface": {
+   "depth": 5.84,
+   "station": 0.3333333333333333,
+   "path": 2.6666666666666665,
+   "bone": "scap",
+   "at": [
+    45.1,
+    1334.8,
+    46.9
+   ]
+  },
+  "interior": {
+   "depth": 4.53,
+   "station": 0.5,
+   "path": 2.5,
+   "bone": "scap",
+   "at": [
+    50.3,
+    1333.6,
+    46.9
+   ]
+  },
+  "through": {
+   "depth": 3.88,
+   "station": 2,
+   "path": 5.5,
+   "bone": "torso",
+   "at": [
+    45.9,
+    1236.8,
+    60.5
+   ]
+  },
+  "surfaceOver": 45,
+  "interiorOver": 75,
+  "throughEdges": 24
+ },
+ {
+  "muscle": "serratus-anterior/superior",
+  "ns": 32,
+  "faceCheck": 1.16,
+  "surface": {
+   "depth": 3.18,
+   "station": 16.333333333333332,
+   "path": 11.333333333333334,
+   "bone": "torso",
+   "at": [
+    77.1,
+    1311.8,
+    -39.2
+   ]
+  },
+  "interior": {
+   "depth": 4.11,
+   "station": 3.5,
+   "path": 5.5,
+   "bone": "torso",
+   "at": [
+    82.5,
+    1299,
+    6.4
+   ]
+  },
+  "through": {
+   "depth": 4.06,
+   "station": 3,
+   "path": 5.5,
+   "bone": "torso",
+   "at": [
+    82.1,
+    1298.6,
+    9.9
+   ]
+  },
+  "surfaceOver": 41,
+  "interiorOver": 59,
+  "throughEdges": 35
+ },
+ {
+  "muscle": "serratus-anterior/intermediate",
+  "ns": 32,
+  "faceCheck": 2.25,
+  "surface": {
+   "depth": 2.93,
+   "station": 1.6666666666666667,
+   "path": 2.3333333333333335,
+   "bone": "torso",
+   "at": [
+    95.8,
+    1271.3,
+    19.7
+   ]
+  },
+  "interior": {
+   "depth": 4.02,
+   "station": 1.5,
+   "path": 11.5,
+   "bone": "torso",
+   "at": [
+    105.1,
+    1245.9,
+    21.5
+   ]
+  },
+  "through": {
+   "depth": 4.24,
+   "station": 25.5,
+   "path": 6.5,
+   "bone": "torso",
+   "at": [
+    72.9,
+    1304.7,
+    -74.3
+   ]
+  },
+  "surfaceOver": 60,
+  "interiorOver": 98,
+  "throughEdges": 52
+ },
+ {
+  "muscle": "serratus-anterior/inferior",
+  "ns": 32,
+  "faceCheck": 2.63,
+  "surface": {
+   "depth": 3.7,
+   "station": 31.333333333333332,
+   "path": 8.333333333333334,
+   "bone": "scap",
+   "at": [
+    78.3,
+    1216.4,
+    -107.3
+   ]
+  },
+  "interior": {
+   "depth": 4.2,
+   "station": 31.5,
+   "path": 8.5,
+   "bone": "scap",
+   "at": [
+    79.4,
+    1216.8,
+    -108.5
+   ]
+  },
+  "through": {
+   "depth": 4.61,
+   "station": 31.5,
+   "path": 8,
+   "bone": "scap",
+   "at": [
+    78.7,
+    1218.4,
+    -107.5
+   ]
+  },
+  "surfaceOver": 92,
+  "interiorOver": 168,
+  "throughEdges": 81
+ },
+ {
+  "muscle": "rhomboids/minor",
+  "ns": 32,
+  "faceCheck": 0.46,
+  "surface": {
+   "depth": 1.66,
+   "station": 0,
+   "path": 5.333333333333333,
+   "bone": "torso",
+   "at": [
+    0.1,
+    1360.4,
+    -88.1
+   ]
+  },
+  "interior": {
+   "depth": 0.74,
+   "station": 0.5,
+   "path": 5.5,
+   "bone": "torso",
+   "at": [
+    1.1,
+    1358.5,
+    -88.5
+   ]
+  },
+  "through": {
+   "depth": 1.84,
+   "station": 0,
+   "path": 5.5,
+   "bone": "torso",
+   "at": [
+    0.1,
+    1359.7,
+    -88.1
+   ]
+  },
+  "surfaceOver": 5,
+  "interiorOver": 4,
+  "throughEdges": 5
+ },
+ {
+  "muscle": "rhomboids/major",
+  "ns": 32,
+  "faceCheck": 1.03,
+  "surface": {
+   "depth": 2.58,
+   "station": 0,
+   "path": 5.333333333333333,
+   "bone": "torso",
+   "at": [
+    -0.5,
+    1309.4,
+    -96.7
+   ]
+  },
+  "interior": {
+   "depth": 1.99,
+   "station": 0.5,
+   "path": 7.5,
+   "bone": "torso",
+   "at": [
+    1.2,
+    1288.1,
+    -98.5
+   ]
+  },
+  "through": {
+   "depth": 2.93,
+   "station": 0.5,
+   "path": 5.5,
+   "bone": "torso",
+   "at": [
+    0.1,
+    1309.6,
+    -96.9
+   ]
+  },
+  "surfaceOver": 11,
+  "interiorOver": 7,
+  "throughEdges": 15
+ },
+ {
+  "muscle": "levator-scapulae/levator-scapulae",
+  "ns": 32,
+  "faceCheck": 1.45,
+  "surface": {
+   "depth": 2.25,
+   "station": 0.3333333333333333,
+   "path": 11.666666666666666,
+   "bone": "neck",
+   "at": [
+    23.3,
+    1429.7,
+    -23.7
+   ]
+  },
+  "interior": {
+   "depth": 1.88,
+   "station": 0.5,
+   "path": 11.5,
+   "bone": "neck",
+   "at": [
+    23.6,
+    1429.3,
+    -24.3
+   ]
+  },
+  "through": {
+   "depth": 1.26,
+   "station": 0.5,
+   "path": 10.5,
+   "bone": "neck",
+   "at": [
+    24.1,
+    1430.3,
+    -24.3
+   ]
+  },
+  "surfaceOver": 15,
+  "interiorOver": 24,
+  "throughEdges": 3
+ },
+ {
+  "muscle": "multifidus/lumbar",
+  "ns": 32,
+  "faceCheck": 0.95,
+  "surface": {
+   "depth": 0.95,
+   "station": 0,
+   "path": 12,
+   "bone": "lumbar",
+   "at": [
+    18.3,
+    1066.1,
+    -59.5
+   ]
+  },
+  "interior": null,
+  "through": {
+   "depth": 1.27,
+   "station": 0,
+   "path": 5.5,
+   "bone": "lumbar",
+   "at": [
+    16.5,
+    970.4,
+    -56.8
+   ]
+  },
+  "surfaceOver": 4,
+  "interiorOver": 0,
+  "throughEdges": 9
+ },
+ {
+  "muscle": "quadratus-lumborum/quadratus-lumborum",
+  "ns": 32,
+  "faceCheck": 0.1,
+  "surface": {
+   "depth": 0.52,
+   "station": 25.333333333333332,
+   "path": 5.333333333333333,
+   "bone": "lumbar",
+   "at": [
+    41.2,
+    1033.2,
+    -51.3
+   ]
+  },
+  "interior": null,
+  "through": {
+   "depth": 0.82,
+   "station": 25,
+   "path": 5.5,
+   "bone": "lumbar",
+   "at": [
+    42.4,
+    1033.6,
+    -52
+   ]
+  },
+  "surfaceOver": 2,
+  "interiorOver": 0,
+  "throughEdges": 2
+ },
+ {
+  "muscle": "brachialis/brachialis",
+  "ns": 32,
+  "faceCheck": 0,
+  "surface": null,
+  "interior": null,
+  "through": null,
+  "surfaceOver": 0,
+  "interiorOver": 0,
+  "throughEdges": 0
+ },
+ {
+  "muscle": "coracobrachialis/coracobrachialis",
+  "ns": 32,
+  "faceCheck": 0,
+  "surface": null,
+  "interior": null,
+  "through": null,
+  "surfaceOver": 0,
+  "interiorOver": 0,
+  "throughEdges": 0
+ },
+ {
+  "muscle": "triceps-brachii/long-head",
+  "ns": 32,
+  "faceCheck": 0.17,
+  "surface": null,
+  "interior": null,
+  "through": null,
+  "surfaceOver": 0,
+  "interiorOver": 0,
+  "throughEdges": 0
+ },
+ {
+  "muscle": "triceps-brachii/lateral-head",
+  "ns": 32,
+  "faceCheck": 2.45,
+  "surface": {
+   "depth": 2.45,
+   "station": 0,
+   "path": 6,
+   "bone": "upper",
+   "at": [
+    192.3,
+    1303.2,
+    -5.7
+   ]
+  },
+  "interior": {
+   "depth": 2.45,
+   "station": 0,
+   "path": 6,
+   "bone": "upper",
+   "at": [
+    192.3,
+    1303.2,
+    -5.7
+   ]
+  },
+  "through": null,
+  "surfaceOver": 12,
+  "interiorOver": 7,
+  "throughEdges": 0
+ },
+ {
+  "muscle": "triceps-brachii/medial-head",
+  "ns": 32,
+  "faceCheck": 2.02,
+  "surface": {
+   "depth": 2.02,
+   "station": 25,
+   "path": 12,
+   "bone": "upper",
+   "at": [
+    343.2,
+    1167.8,
+    -45
+   ]
+  },
+  "interior": null,
+  "through": null,
+  "surfaceOver": 1,
+  "interiorOver": 0,
+  "throughEdges": 0
+ },
+ {
+  "muscle": "gluteus-minimus/gluteus-minimus",
+  "ns": 32,
+  "faceCheck": 2.34,
+  "surface": {
+   "depth": 2.34,
+   "station": 32,
+   "path": 8,
+   "bone": "thigh",
+   "at": [
+    145.5,
+    862.6,
+    -7.6
+   ]
+  },
+  "interior": {
+   "depth": 2.33,
+   "station": 32,
+   "path": 8,
+   "bone": "thigh",
+   "at": [
+    145.5,
+    862.6,
+    -7.6
+   ]
+  },
+  "through": null,
+  "surfaceOver": 31,
+  "interiorOver": 40,
+  "throughEdges": 0
+ },
+ {
+  "muscle": "gluteus-medius/gluteus-medius",
+  "ns": 32,
+  "faceCheck": 4.57,
+  "surface": {
+   "depth": 4.9,
+   "station": 0.6666666666666666,
+   "path": 5.666666666666667,
+   "bone": "pelvis",
+   "at": [
+    134,
+    978.5,
+    -8.8
+   ]
+  },
+  "interior": {
+   "depth": 4.43,
+   "station": 1,
+   "path": 6,
+   "bone": "pelvis",
+   "at": [
+    135.7,
+    985.7,
+    -13.8
+   ]
+  },
+  "through": {
+   "depth": 4.2,
+   "station": 1.5,
+   "path": 5,
+   "bone": "pelvis",
+   "at": [
+    132.6,
+    970.3,
+    3.4
+   ]
+  },
+  "surfaceOver": 54,
+  "interiorOver": 110,
+  "throughEdges": 57
+ },
+ {
+  "muscle": "piriformis/piriformis",
+  "ns": 32,
+  "faceCheck": 4.42,
+  "surface": {
+   "depth": 4.42,
+   "station": 32,
+   "path": 6,
+   "bone": "thigh",
+   "at": [
+    141.3,
+    866.2,
+    -22.4
+   ]
+  },
+  "interior": {
+   "depth": 4.42,
+   "station": 32,
+   "path": 6,
+   "bone": "thigh",
+   "at": [
+    141.3,
+    866.2,
+    -22.4
+   ]
+  },
+  "through": null,
+  "surfaceOver": 26,
+  "interiorOver": 37,
+  "throughEdges": 0
+ },
+ {
+  "muscle": "short-rotators/superior-gemellus",
+  "ns": 32,
+  "faceCheck": 6.5,
+  "surface": {
+   "depth": 6.5,
+   "station": 32,
+   "path": 6,
+   "bone": "thigh",
+   "at": [
+    135.5,
+    857.8,
+    -26
+   ]
+  },
+  "interior": {
+   "depth": 6.5,
+   "station": 32,
+   "path": 6,
+   "bone": "thigh",
+   "at": [
+    135.5,
+    857.8,
+    -26
+   ]
+  },
+  "through": null,
+  "surfaceOver": 21,
+  "interiorOver": 35,
+  "throughEdges": 0
+ },
+ {
+  "muscle": "short-rotators/obturator-internus",
+  "ns": 32,
+  "faceCheck": 4.13,
+  "surface": {
+   "depth": 4.13,
+   "station": 16,
+   "path": 7,
+   "bone": "pelvis",
+   "at": [
+    66.6,
+    840.4,
+    -5.9
+   ]
+  },
+  "interior": {
+   "depth": 4.86,
+   "station": 6.5,
+   "path": 10.5,
+   "bone": "pelvis",
+   "at": [
+    63,
+    845.3,
+    -0.2
+   ]
+  },
+  "through": {
+   "depth": 5.73,
+   "station": 17.5,
+   "path": 5,
+   "bone": "pelvis",
+   "at": [
+    80.3,
+    837.7,
+    -15.5
+   ]
+  },
+  "surfaceOver": 139,
+  "interiorOver": 181,
+  "throughEdges": 66
+ },
+ {
+  "muscle": "short-rotators/inferior-gemellus",
+  "ns": 32,
+  "faceCheck": 6.92,
+  "surface": {
+   "depth": 6.92,
+   "station": 0,
+   "path": 6,
+   "bone": "pelvis",
+   "at": [
+    62.5,
+    820.8,
+    -19.2
+   ]
+  },
+  "interior": {
+   "depth": 6.92,
+   "station": 0,
+   "path": 6,
+   "bone": "pelvis",
+   "at": [
+    62.5,
+    820.8,
+    -19.2
+   ]
+  },
+  "through": {
+   "depth": 4.95,
+   "station": 4.5,
+   "path": 6,
+   "bone": "pelvis",
+   "at": [
+    60.3,
+    827.4,
+    -4.4
+   ]
+  },
+  "surfaceOver": 91,
+  "interiorOver": 154,
+  "throughEdges": 48
+ },
+ {
+  "muscle": "short-rotators/quadratus-femoris",
+  "ns": 32,
+  "faceCheck": 1.86,
+  "surface": {
+   "depth": 1.86,
+   "station": 0,
+   "path": 6,
+   "bone": "pelvis",
+   "at": [
+    73.9,
+    811.6,
+    -14.7
+   ]
+  },
+  "interior": {
+   "depth": 1.86,
+   "station": 0,
+   "path": 6,
+   "bone": "pelvis",
+   "at": [
+    73.9,
+    811.6,
+    -14.7
+   ]
+  },
+  "through": null,
+  "surfaceOver": 22,
+  "interiorOver": 14,
+  "throughEdges": 0
+ },
+ {
+  "muscle": "biceps-femoris/long-head",
+  "ns": 32,
+  "faceCheck": 4.38,
+  "surface": {
+   "depth": 4.38,
+   "station": 0,
+   "path": 6,
+   "bone": "pelvis",
+   "at": [
+    66.3,
+    808,
+    -27.5
+   ]
+  },
+  "interior": {
+   "depth": 4.38,
+   "station": 0,
+   "path": 6,
+   "bone": "pelvis",
+   "at": [
+    66.3,
+    808,
+    -27.5
+   ]
+  },
+  "through": {
+   "depth": 0.64,
+   "station": 31.5,
+   "path": 8.5,
+   "bone": "shin",
+   "at": [
+    146.3,
+    436.5,
+    26.5
+   ]
+  },
+  "surfaceOver": 24,
+  "interiorOver": 35,
+  "throughEdges": 11
+ },
+ {
+  "muscle": "biceps-femoris/short-head",
+  "ns": 32,
+  "faceCheck": 0.3,
+  "surface": null,
+  "interior": null,
+  "through": {
+   "depth": 0.83,
+   "station": 9.5,
+   "path": 0.5,
+   "bone": "thigh",
+   "at": [
+    130,
+    592.2,
+    36
+   ]
+  },
+  "surfaceOver": 0,
+  "interiorOver": 0,
+  "throughEdges": 1
+ },
+ {
+  "muscle": "gluteus-maximus/gluteus-maximus",
+  "ns": 32,
+  "faceCheck": 2.08,
+  "surface": {
+   "depth": 7.7,
+   "station": 12.666666666666666,
+   "path": 9.333333333333334,
+   "bone": "pelvis",
+   "at": [
+    69.3,
+    809.3,
+    -20.7
+   ]
+  },
+  "interior": {
+   "depth": 7.03,
+   "station": 12.5,
+   "path": 9.5,
+   "bone": "pelvis",
+   "at": [
+    60.9,
+    802.9,
+    -15.5
+   ]
+  },
+  "through": {
+   "depth": 8.92,
+   "station": 31.5,
+   "path": 3.5,
+   "bone": "thigh",
+   "at": [
+    132.6,
+    470.2,
+    45
+   ]
+  },
+  "surfaceOver": 66,
+  "interiorOver": 104,
+  "throughEdges": 52
+ },
+ {
+  "muscle": "iliopsoas/psoas",
+  "ns": 32,
+  "faceCheck": 0.06,
+  "surface": {
+   "depth": 4.94,
+   "station": 25.333333333333332,
+   "path": 9.666666666666666,
+   "bone": "pelvis",
+   "at": [
+    80.5,
+    846.1,
+    -19.6
+   ]
+  },
+  "interior": {
+   "depth": 5.08,
+   "station": 25.5,
+   "path": 2.5,
+   "bone": "pelvis",
+   "at": [
+    78.9,
+    845.1,
+    -20.9
+   ]
+  },
+  "through": {
+   "depth": 5.65,
+   "station": 25.5,
+   "path": 9.5,
+   "bone": "pelvis",
+   "at": [
+    77.8,
+    843.5,
+    -20.3
+   ]
+  },
+  "surfaceOver": 79,
+  "interiorOver": 119,
+  "throughEdges": 128
+ },
+ {
+  "muscle": "iliopsoas/iliacus",
+  "ns": 32,
+  "faceCheck": 0,
+  "surface": {
+   "depth": 7.98,
+   "station": 21.333333333333332,
+   "path": 8.666666666666666,
+   "bone": "thigh",
+   "at": [
+    121.6,
+    844.4,
+    0.1
+   ]
+  },
+  "interior": {
+   "depth": 12.88,
+   "station": 21.5,
+   "path": 8.5,
+   "bone": "thigh",
+   "at": [
+    118.4,
+    845,
+    -8.2
+   ]
+  },
+  "through": {
+   "depth": 13.92,
+   "station": 21,
+   "path": 8.5,
+   "bone": "thigh",
+   "at": [
+    105.5,
+    858.3,
+    -3.5
+   ]
+  },
+  "surfaceOver": 31,
+  "interiorOver": 78,
+  "throughEdges": 68
+ },
+ {
+  "muscle": "vastus-intermedius/vastus-intermedius",
+  "ns": 32,
+  "faceCheck": 1.25,
+  "surface": {
+   "depth": 3.13,
+   "station": 20.333333333333332,
+   "path": 11.666666666666666,
+   "bone": "thigh",
+   "at": [
+    128.2,
+    602.1,
+    39.2
+   ]
+  },
+  "interior": {
+   "depth": 1.03,
+   "station": 19.5,
+   "path": 11.5,
+   "bone": "thigh",
+   "at": [
+    129.8,
+    609.2,
+    40.9
+   ]
+  },
+  "through": null,
+  "surfaceOver": 6,
+  "interiorOver": 2,
+  "throughEdges": 0
+ },
+ {
+  "muscle": "adductor-magnus/adductor",
+  "ns": 32,
+  "faceCheck": 4.06,
+  "surface": {
+   "depth": 4.83,
+   "station": 22.666666666666668,
+   "path": 0.3333333333333333,
+   "bone": "thigh",
+   "at": [
+    102.8,
+    808.2,
+    -12.5
+   ]
+  },
+  "interior": {
+   "depth": 4.35,
+   "station": 22.5,
+   "path": 0.5,
+   "bone": "thigh",
+   "at": [
+    101.8,
+    804.7,
+    -11.4
+   ]
+  },
+  "through": {
+   "depth": 5.57,
+   "station": 23,
+   "path": 0.5,
+   "bone": "thigh",
+   "at": [
+    103.7,
+    805.9,
+    -12.3
+   ]
+  },
+  "surfaceOver": 22,
+  "interiorOver": 37,
+  "throughEdges": 16
+ },
+ {
+  "muscle": "adductor-magnus/ischiocondylar",
+  "ns": 32,
+  "faceCheck": 1.42,
+  "surface": {
+   "depth": 1.42,
+   "station": 0,
+   "path": 6,
+   "bone": "pelvis",
+   "at": [
+    62.6,
+    798.8,
+    -23.8
+   ]
+  },
+  "interior": {
+   "depth": 1.42,
+   "station": 0,
+   "path": 6,
+   "bone": "pelvis",
+   "at": [
+    62.6,
+    798.8,
+    -23.8
+   ]
+  },
+  "through": null,
+  "surfaceOver": 9,
+  "interiorOver": 7,
+  "throughEdges": 0
+ },
+ {
+  "muscle": "semimembranosus/semimembranosus",
+  "ns": 32,
+  "faceCheck": 6.65,
+  "surface": {
+   "depth": 6.65,
+   "station": 0,
+   "path": 6,
+   "bone": "pelvis",
+   "at": [
+    68.2,
+    813.5,
+    -23.8
+   ]
+  },
+  "interior": {
+   "depth": 6.65,
+   "station": 0,
+   "path": 6,
+   "bone": "pelvis",
+   "at": [
+    68.2,
+    813.5,
+    -23.8
+   ]
+  },
+  "through": {
+   "depth": 1.47,
+   "station": 0.5,
+   "path": 12,
+   "bone": "pelvis",
+   "at": [
+    73.2,
+    805.7,
+    -25.3
+   ]
+  },
+  "surfaceOver": 68,
+  "interiorOver": 86,
+  "throughEdges": 54
+ },
+ {
+  "muscle": "erector-spinae/iliocostalis",
+  "ns": 32,
+  "faceCheck": 0.24,
+  "surface": {
+   "depth": 7.31,
+   "station": 0.3333333333333333,
+   "path": 5.333333333333333,
+   "bone": "pelvis",
+   "at": [
+    56.6,
+    953.5,
+    -92.3
+   ]
+  },
+  "interior": {
+   "depth": 6.62,
+   "station": 0.5,
+   "path": 5.5,
+   "bone": "pelvis",
+   "at": [
+    56.3,
+    956.4,
+    -91.3
+   ]
+  },
+  "through": {
+   "depth": 6.86,
+   "station": 0.5,
+   "path": 5.5,
+   "bone": "pelvis",
+   "at": [
+    56.7,
+    956.5,
+    -93.1
+   ]
+  },
+  "surfaceOver": 65,
+  "interiorOver": 132,
+  "throughEdges": 100
+ },
+ {
+  "muscle": "erector-spinae/longissimus",
+  "ns": 32,
+  "faceCheck": 0.59,
+  "surface": {
+   "depth": 2.97,
+   "station": 26.333333333333332,
+   "path": 7.333333333333333,
+   "bone": "torso",
+   "at": [
+    40.1,
+    1251.5,
+    -103.8
+   ]
+  },
+  "interior": {
+   "depth": 4.12,
+   "station": 26.5,
+   "path": 7.5,
+   "bone": "torso",
+   "at": [
+    37.5,
+    1252.7,
+    -99.7
+   ]
+  },
+  "through": {
+   "depth": 4.44,
+   "station": 28.5,
+   "path": 7.5,
+   "bone": "torso",
+   "at": [
+    35.9,
+    1275.1,
+    -96.6
+   ]
+  },
+  "surfaceOver": 51,
+  "interiorOver": 105,
+  "throughEdges": 85
+ },
+ {
+  "muscle": "erector-spinae/spinalis",
+  "ns": 32,
+  "faceCheck": 0.39,
+  "surface": {
+   "depth": 2.21,
+   "station": 29.333333333333332,
+   "path": 11.666666666666666,
+   "bone": "torso",
+   "at": [
+    -0.8,
+    1286.8,
+    -98.8
+   ]
+  },
+  "interior": {
+   "depth": 2.97,
+   "station": 29.5,
+   "path": 11.5,
+   "bone": "torso",
+   "at": [
+    0,
+    1287.7,
+    -98.9
+   ]
+  },
+  "through": {
+   "depth": 3.32,
+   "station": 26,
+   "path": 11.5,
+   "bone": "torso",
+   "at": [
+    0,
+    1266.9,
+    -99.5
+   ]
+  },
+  "surfaceOver": 19,
+  "interiorOver": 30,
+  "throughEdges": 25
+ },
+ {
+  "muscle": "latissimus-dorsi/latissimus-dorsi",
+  "ns": 32,
+  "faceCheck": 2.61,
+  "surface": {
+   "depth": 6.02,
+   "station": 0,
+   "path": 6.666666666666667,
+   "bone": "lumbar",
+   "at": [
+    0,
+    970.4,
+    -77
+   ]
+  },
+  "interior": {
+   "depth": 3.93,
+   "station": 0.5,
+   "path": 9.5,
+   "bone": "pelvis",
+   "at": [
+    62,
+    964.7,
+    -87.3
+   ]
+  },
+  "through": {
+   "depth": 4.89,
+   "station": 0.5,
+   "path": 9.5,
+   "bone": "pelvis",
+   "at": [
+    60.6,
+    963,
+    -90.2
+   ]
+  },
+  "surfaceOver": 28,
+  "interiorOver": 36,
+  "throughEdges": 65
+ },
+ {
+  "muscle": "biceps-brachii/long-head",
+  "ns": 32,
+  "faceCheck": 1.72,
+  "surface": {
+   "depth": 1.72,
+   "station": 32,
+   "path": 6,
+   "bone": "fore",
+   "at": [
+    405.4,
+    1115.5,
+    -3.8
+   ]
+  },
+  "interior": {
+   "depth": 1.72,
+   "station": 32,
+   "path": 6,
+   "bone": "fore",
+   "at": [
+    405.4,
+    1115.5,
+    -3.8
+   ]
+  },
+  "through": {
+   "depth": 1.06,
+   "station": 0.5,
+   "path": 6.5,
+   "bone": "scap",
+   "at": [
+    140.7,
+    1322.9,
+    -11.5
+   ]
+  },
+  "surfaceOver": 40,
+  "interiorOver": 85,
+  "throughEdges": 42
+ },
+ {
+  "muscle": "biceps-brachii/short-head",
+  "ns": 32,
+  "faceCheck": 0.05,
+  "surface": null,
+  "interior": null,
+  "through": null,
+  "surfaceOver": 0,
+  "interiorOver": 0,
+  "throughEdges": 0
+ },
+ {
+  "muscle": "anconeus/anconeus",
+  "ns": 32,
+  "faceCheck": 0,
+  "surface": null,
+  "interior": null,
+  "through": null,
+  "surfaceOver": 0,
+  "interiorOver": 0,
+  "throughEdges": 0
+ },
+ {
+  "muscle": "vastus-lateralis/vastus-lateralis",
+  "ns": 32,
+  "faceCheck": 0,
+  "surface": null,
+  "interior": null,
+  "through": {
+   "depth": 0.94,
+   "station": 24.5,
+   "path": 0,
+   "bone": "thigh",
+   "at": [
+    130,
+    590.2,
+    36.7
+   ]
+  },
+  "surfaceOver": 0,
+  "interiorOver": 0,
+  "throughEdges": 1
+ },
+ {
+  "muscle": "tensor-fasciae-latae/tensor-fasciae-latae",
+  "ns": 32,
+  "faceCheck": 3.69,
+  "surface": {
+   "depth": 3.69,
+   "station": 0,
+   "path": 12,
+   "bone": "pelvis",
+   "at": [
+    128.7,
+    953.1,
+    32.4
+   ]
+  },
+  "interior": {
+   "depth": 0.85,
+   "station": 31.5,
+   "path": 6.5,
+   "bone": "shin",
+   "at": [
+    134.7,
+    437.5,
+    54.4
+   ]
+  },
+  "through": {
+   "depth": 2.49,
+   "station": 31.5,
+   "path": 12,
+   "bone": "shin",
+   "at": [
+    136.3,
+    442,
+    54.3
+   ]
+  },
+  "surfaceOver": 46,
+  "interiorOver": 75,
+  "throughEdges": 56
+ },
+ {
+  "muscle": "vastus-medialis/longus",
+  "ns": 32,
+  "faceCheck": 0.37,
+  "surface": null,
+  "interior": null,
+  "through": null,
+  "surfaceOver": 0,
+  "interiorOver": 0,
+  "throughEdges": 0
+ },
+ {
+  "muscle": "vastus-medialis/obliquus",
+  "ns": 32,
+  "faceCheck": 0,
+  "surface": null,
+  "interior": null,
+  "through": null,
+  "surfaceOver": 0,
+  "interiorOver": 0,
+  "throughEdges": 0
+ },
+ {
+  "muscle": "adductor-brevis/adductor-brevis",
+  "ns": 32,
+  "faceCheck": 0.02,
+  "surface": null,
+  "interior": null,
+  "through": null,
+  "surfaceOver": 0,
+  "interiorOver": 0,
+  "throughEdges": 0
+ },
+ {
+  "muscle": "semitendinosus/semitendinosus",
+  "ns": 32,
+  "faceCheck": 5.03,
+  "surface": {
+   "depth": 5.03,
+   "station": 0,
+   "path": 6,
+   "bone": "pelvis",
+   "at": [
+    62.6,
+    808,
+    -27.5
+   ]
+  },
+  "interior": {
+   "depth": 5.03,
+   "station": 0,
+   "path": 6,
+   "bone": "pelvis",
+   "at": [
+    62.6,
+    808,
+    -27.5
+   ]
+  },
+  "through": {
+   "depth": 0.73,
+   "station": 24.5,
+   "path": 0,
+   "bone": "thigh",
+   "at": [
+    69.9,
+    487.9,
+    40.9
+   ]
+  },
+  "surfaceOver": 31,
+  "interiorOver": 42,
+  "throughEdges": 1
+ },
+ {
+  "muscle": "trapezius/trapezius",
+  "ns": 32,
+  "faceCheck": 7.54,
+  "surface": {
+   "depth": 18.05,
+   "station": 0,
+   "path": 2.3333333333333335,
+   "bone": "head",
+   "at": [
+    15.3,
+    1504.4,
+    -71.1
+   ]
+  },
+  "interior": {
+   "depth": 8.09,
+   "station": 0.5,
+   "path": 2.5,
+   "bone": "head",
+   "at": [
+    12.4,
+    1488.9,
+    -67.3
+   ]
+  },
+  "through": {
+   "depth": 4.29,
+   "station": 16,
+   "path": 7.5,
+   "bone": "torso",
+   "at": [
+    44.6,
+    1293.5,
+    -97.1
+   ]
+  },
+  "surfaceOver": 94,
+  "interiorOver": 136,
+  "throughEdges": 159
+ },
+ {
+  "muscle": "rectus-femoris/rectus-femoris",
+  "ns": 32,
+  "faceCheck": 0.1,
+  "surface": null,
+  "interior": null,
+  "through": null,
+  "surfaceOver": 0,
+  "interiorOver": 0,
+  "throughEdges": 0
+ },
+ {
+  "muscle": "adductor-longus/adductor-longus",
+  "ns": 32,
+  "faceCheck": 0.05,
+  "surface": null,
+  "interior": null,
+  "through": null,
+  "surfaceOver": 0,
+  "interiorOver": 0,
+  "throughEdges": 0
+ },
+ {
+  "muscle": "pectineus/pectineus",
+  "ns": 32,
+  "faceCheck": 0.48,
+  "surface": {
+   "depth": 0.62,
+   "station": 0.3333333333333333,
+   "path": 0.6666666666666666,
+   "bone": "pelvis",
+   "at": [
+    24.9,
+    870.5,
+    48.4
+   ]
+  },
+  "interior": {
+   "depth": 0.59,
+   "station": 0.5,
+   "path": 0.5,
+   "bone": "pelvis",
+   "at": [
+    25.5,
+    869.9,
+    48.4
+   ]
+  },
+  "through": {
+   "depth": 0.55,
+   "station": 0.5,
+   "path": 3.5,
+   "bone": "pelvis",
+   "at": [
+    28.4,
+    870.5,
+    46
+   ]
+  },
+  "surfaceOver": 3,
+  "interiorOver": 6,
+  "throughEdges": 2
+ },
+ {
+  "muscle": "gracilis/gracilis",
+  "ns": 32,
+  "faceCheck": 0.41,
+  "surface": {
+   "depth": 0.97,
+   "station": 28.666666666666668,
+   "path": 11.666666666666666,
+   "bone": "shin",
+   "at": [
+    80.9,
+    440.3,
+    63.1
+   ]
+  },
+  "interior": {
+   "depth": 0.66,
+   "station": 25.5,
+   "path": 11.5,
+   "bone": "thigh",
+   "at": [
+    70.6,
+    481.1,
+    48.8
+   ]
+  },
+  "through": {
+   "depth": 2.34,
+   "station": 28.5,
+   "path": 11.5,
+   "bone": "shin",
+   "at": [
+    80.4,
+    447,
+    62.5
+   ]
+  },
+  "surfaceOver": 17,
+  "interiorOver": 2,
+  "throughEdges": 50
+ },
+ {
+  "muscle": "sartorius/sartorius",
+  "ns": 32,
+  "faceCheck": 1,
+  "surface": {
+   "depth": 1.59,
+   "station": 25.666666666666668,
+   "path": 0.3333333333333333,
+   "bone": "thigh",
+   "at": [
+    94.5,
+    504.3,
+    73.8
+   ]
+  },
+  "interior": {
+   "depth": 1.3,
+   "station": 25.5,
+   "path": 0.5,
+   "bone": "thigh",
+   "at": [
+    95.5,
+    506.2,
+    75.4
+   ]
+  },
+  "through": {
+   "depth": 2.05,
+   "station": 25.5,
+   "path": 0,
+   "bone": "thigh",
+   "at": [
+    95.9,
+    505.9,
+    74.4
+   ]
+  },
+  "surfaceOver": 32,
+  "interiorOver": 52,
+  "throughEdges": 36
+ }
+]

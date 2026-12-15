@@ -1,0 +1,146 @@
+
+## ref  cpu 48.2 / 39.9  overlap pairs 47 / 53 worst 7.138 / 6.789  crash None / None
+stage | fold | selfX | crossed | inverted | twistOver | backward | bone | boneWorstMm | volOff3 | volWorst | cont | fibreWorst | reachOver1 | reachWorstMm
+raw | 53→44 | 38329→12612 | 513→350 | 0→2 | 24→5 | 27→20 | 55→52 | 19.256→27.295 | 0→4 | 1.004→2.258 | 54→47 | 89.986→87.732 | 0→11 | 0.062→14.68
+built | 56→50 | 40067→19875 | 506→404 | 1→4 | 23→6 | 28→23 | 48→49 | 19.25→19.249 | 2→10 | 0.86→2.282 | 53→47 | 89.986→88.342 | → | →
+laid | 56→54 | 41267→23451 | 422→445 | 1→4 | 24→16 | 28→28 | 50→48 | 19.25→19.249 | 4→12 | 0.86→2.282 | 54→53 | 89.986→88.342 | → | →
+collided | 57→56 | 67065→51636 | 636→644 | 1→4 | 30→16 | 35→29 | 50→48 | 19.246→21.313 | 0→0 | 0.99→1.01 | 53→53 | 89.924→89.601 | 0→0 | 0→0.001
+raw fold-free (sections): 13 ['biceps-femoris/long-head', 'biceps-femoris/short-head', 'adductor-magnus/ischiocondylar', 'semimembranosus/semimembranosus', 'semitendinosus/semitendinosus', 'rectus-femoris/rectus-femoris', 'pectineus/pectineus', 'sartorius/sartorius', 'triceps-brachii/lateral-head', 'biceps-brachii/short-head', 'pectoralis-minor/pectoralis-minor', 'rhomboids/minor', 'short-rotators/inferior-gemellus']
+collided regressions vs baseline: 27
+   biceps-femoris/long-head selfX 683→1020
+   biceps-femoris/short-head bone 0→0.503
+   vastus-intermedius/vastus-intermedius selfX 392→523, bone 3.991→8.839
+   adductor-magnus/adductor selfX 1843→3593, bone 6.13→7.972
+   vastus-lateralis/vastus-lateralis selfX 103→241, bone 1.651→11.124
+   vastus-medialis/obliquus selfX 1275→1853
+   rectus-femoris/rectus-femoris selfX 259→375
+   adductor-longus/adductor-longus selfX 1874→2891, bone 4.107→13.913
+   gracilis/gracilis selfX 1407→1980
+   sartorius/sartorius selfX 2453→2706
+   triceps-brachii/medial-head selfX 207→239
+   biceps-brachii/long-head bone 1.879→8.104
+   infraspinatus/infraspinatus selfX 6→9
+   teres-minor/teres-minor selfX 572→676
+   subclavius/subclavius selfX 326→736
+   pectoralis-major/pectoralis-major selfX 772→1027
+   serratus-anterior/superior selfX 59→211
+   multifidus/lumbar bone 1.208→2.402
+   quadratus-lumborum/quadratus-lumborum selfX 1→39
+   piriformis/piriformis selfX 326→419, bone 5.402→10.087
+   short-rotators/superior-gemellus selfX 490→749
+   short-rotators/obturator-internus bone 6.148→13.685
+   short-rotators/quadratus-femoris selfX 448→1635, bone 2.06→6.024
+   iliopsoas/iliacus selfX 3454→5603, bone 14.066→16.15
+   latissimus-dorsi/latissimus-dorsi selfX 125→240
+   tensor-fasciae-latae/tensor-fasciae-latae bone 11.987→14.121
+   trapezius/trapezius bone 19.246→21.313
+
+## male  cpu 49.1 / 40.8  overlap pairs 43 / 54 worst 5.283 / 6.271  crash None / None
+stage | fold | selfX | crossed | inverted | twistOver | backward | bone | boneWorstMm | volOff3 | volWorst | cont | fibreWorst | reachOver1 | reachWorstMm
+raw | 54→48 | 35221→10409 | 536→305 | 2→0 | 23→6 | 32→19 | 53→52 | 19.084→26.997 | 1→4 | 1.049→2.567 | 52→48 | 89.444→89.408 | 0→11 | 0.058→10.91
+built | 56→50 | 36870→17649 | 532→363 | 2→1 | 20→8 | 32→23 | 48→48 | 19.078→19.078 | 3→10 | 0.928→2.556 | 52→48 | 89.593→89.408 | → | →
+laid | 56→55 | 38845→21267 | 461→406 | 2→1 | 24→20 | 33→25 | 51→47 | 19.078→19.078 | 4→14 | 0.928→2.556 | 53→54 | 89.593→89.408 | → | →
+collided | 57→56 | 80153→45838 | 690→617 | 5→2 | 29→21 | 37→31 | 49→48 | 19.075→21.049 | 0→0 | 0.987→1.025 | 55→54 | 89.924→86.682 | 0→0 | 0→0
+raw fold-free (sections): 9 ['biceps-femoris/long-head', 'biceps-femoris/short-head', 'adductor-magnus/ischiocondylar', 'semitendinosus/semitendinosus', 'rectus-femoris/rectus-femoris', 'triceps-brachii/lateral-head', 'biceps-brachii/short-head', 'pectoralis-minor/pectoralis-minor', 'rhomboids/minor']
+collided regressions vs baseline: 24
+   vastus-intermedius/vastus-intermedius bone 3.406→6.984
+   adductor-magnus/adductor selfX 2151→2887, bone 5.518→8.745
+   vastus-lateralis/vastus-lateralis selfX 134→263, bone 0→8.921
+   adductor-longus/adductor-longus selfX 1953→2358, bone 4.532→13.829
+   triceps-brachii/medial-head selfX 174→257
+   biceps-brachii/long-head bone 1.852→8.287
+   infraspinatus/infraspinatus selfX 6→13
+   teres-major/teres-major bone 4.819→5.738
+   subclavius/subclavius selfX 364→612, bone 1.953→2.556
+   pectoralis-major/pectoralis-major selfX 764→1017
+   serratus-anterior/superior selfX 84→183
+   serratus-anterior/intermediate selfX 36→43
+   serratus-anterior/inferior selfX 39→60
+   multifidus/lumbar bone 1.201→2.35
+   quadratus-lumborum/quadratus-lumborum selfX 1→52
+   piriformis/piriformis selfX 360→525, bone 4.974→9.022
+   short-rotators/superior-gemellus selfX 466→762
+   short-rotators/obturator-internus bone 6.121→11.107
+   short-rotators/quadratus-femoris selfX 555→1238, bone 2.093→5.78
+   gluteus-maximus/gluteus-maximus selfX 2021→2030
+   iliopsoas/psoas bone 5.964→8.004
+   latissimus-dorsi/latissimus-dorsi selfX 184→358
+   tensor-fasciae-latae/tensor-fasciae-latae bone 6.292→13.924
+   trapezius/trapezius bone 19.075→21.049
+
+## female  cpu 51.1 / 45.2  overlap pairs 51 / 37 worst 5.709 / 6.048  crash None / None
+stage | fold | selfX | crossed | inverted | twistOver | backward | bone | boneWorstMm | volOff3 | volWorst | cont | fibreWorst | reachOver1 | reachWorstMm
+raw | 54→48 | 36023→13186 | 543→351 | 2→2 | 22→8 | 28→23 | 52→52 | 18.05→25.391 | 0→7 | 0.993→1.695 | 53→49 | 89.751→89.966 | 0→13 | 0.055→9.58
+built | 56→52 | 38272→21081 | 539→405 | 4→4 | 22→10 | 28→25 | 47→48 | 18.046→20.133 | 2→10 | 0.734→1.624 | 51→49 | 89.751→89.928 | → | →
+laid | 56→55 | 40222→25138 | 458→448 | 4→15 | 28→26 | 30→29 | 48→51 | 18.046→20.133 | 5→12 | 0.734→1.624 | 52→54 | 89.751→89.928 | → | →
+collided | 57→56 | 62321→52916 | 658→695 | 4→18 | 32→28 | 35→33 | 50→48 | 18.043→19.143 | 0→0 | 0.972→1.021 | 52→53 | 89.871→89.875 | 0→0 | 0→0
+raw fold-free (sections): 9 ['biceps-femoris/long-head', 'biceps-femoris/short-head', 'semitendinosus/semitendinosus', 'rectus-femoris/rectus-femoris', 'pectineus/pectineus', 'triceps-brachii/lateral-head', 'biceps-brachii/short-head', 'pectoralis-minor/pectoralis-minor', 'rhomboids/minor']
+collided regressions vs baseline: 30
+   vastus-intermedius/vastus-intermedius selfX 536→709, bone 3.951→7.168
+   adductor-magnus/adductor selfX 1753→3778, bone 5.893→12.31
+   vastus-lateralis/vastus-lateralis selfX 132→540, bone 0→9.143
+   vastus-medialis/obliquus bone 0→1.129
+   rectus-femoris/rectus-femoris selfX 404→405
+   adductor-longus/adductor-longus selfX 1295→2653, bone 3.857→12.768
+   gracilis/gracilis selfX 1003→1701
+   triceps-brachii/medial-head selfX 108→284
+   biceps-brachii/long-head bone 1.72→6.998
+   supraspinatus/supraspinatus selfX 774→952, bone 4.422→7.543
+   infraspinatus/infraspinatus selfX 13→32
+   teres-minor/teres-minor selfX 764→928, bone 1.844→4.159
+   teres-major/teres-major selfX 277→328
+   subscapularis/subscapularis selfX 207→1225, bone 4.211→5.386
+   subclavius/subclavius selfX 305→706
+   pectoralis-major/pectoralis-major selfX 882→1043
+   serratus-anterior/intermediate selfX 38→598
+   serratus-anterior/inferior selfX 4→53
+   levator-scapulae/levator-scapulae bone 3.915→5.517
+   multifidus/lumbar bone 1.261→1.956
+   quadratus-lumborum/quadratus-lumborum selfX 1→35
+   piriformis/piriformis selfX 305→702, bone 4.417→11.651
+   short-rotators/superior-gemellus selfX 324→1376
+   short-rotators/obturator-internus bone 5.74→10.244
+   short-rotators/quadratus-femoris selfX 418→1423, bone 1.857→5.155
+   iliopsoas/psoas bone 5.406→6.226
+   iliopsoas/iliacus selfX 2227→5458
+   latissimus-dorsi/latissimus-dorsi selfX 111→275
+   tensor-fasciae-latae/tensor-fasciae-latae bone 7.053→8.263
+   trapezius/trapezius bone 18.043→19.143
+
+## varied  cpu 50.6 / 42.5  overlap pairs 42 / 21 worst 5.289 / 3.571  crash None / None
+stage | fold | selfX | crossed | inverted | twistOver | backward | bone | boneWorstMm | volOff3 | volWorst | cont | fibreWorst | reachOver1 | reachWorstMm
+raw | 54→47 | 34667→12523 | 558→388 | 2→0 | 21→6 | 28→23 | 53→52 | 19.141→27.858 | 0→6 | 0.994→0.604 | 55→49 | 89.869→89.506 | 0→12 | 0.056→13.814
+built | 56→51 | 37070→18595 | 556→429 | 2→3 | 21→9 | 27→25 | 49→48 | 19.137→19.135 | 2→11 | 0.802→0.604 | 55→50 | 89.772→89.506 | → | →
+laid | 56→54 | 38926→22649 | 492→449 | 2→12 | 25→21 | 27→28 | 51→50 | 19.137→19.135 | 4→13 | 0.802→0.604 | 56→53 | 89.772→89.506 | → | →
+collided | 57→56 | 75264→46505 | 699→698 | 2→12 | 31→25 | 33→31 | 49→49 | 19.132→21.129 | 0→0 | 1.016→0.992 | 55→55 | 89.868→89.673 | 0→0 | 0→0
+raw fold-free (sections): 10 ['biceps-femoris/long-head', 'biceps-femoris/short-head', 'semitendinosus/semitendinosus', 'rectus-femoris/rectus-femoris', 'pectineus/pectineus', 'triceps-brachii/lateral-head', 'biceps-brachii/short-head', 'anconeus/anconeus', 'pectoralis-minor/pectoralis-minor', 'rhomboids/minor']
+collided regressions vs baseline: 29
+   vastus-intermedius/vastus-intermedius selfX 631→740, bone 3.702→4.835
+   adductor-magnus/adductor selfX 2029→2214, bone 5.62→8.961
+   vastus-lateralis/vastus-lateralis selfX 84→300, bone 0→9.263
+   vastus-medialis/longus bone 0→4.086
+   rectus-femoris/rectus-femoris selfX 309→423
+   adductor-longus/adductor-longus selfX 1973→2941, bone 4.32→13.111
+   triceps-brachii/medial-head selfX 146→240
+   biceps-brachii/long-head bone 1.814→5.293
+   supraspinatus/supraspinatus bone 4.486→5.835
+   infraspinatus/infraspinatus selfX 4→25
+   teres-minor/teres-minor selfX 737→1055, bone 1.851→3.425
+   teres-major/teres-major selfX 286→375, bone 4.875→5.378
+   subclavius/subclavius selfX 431→645
+   pectoralis-major/pectoralis-major selfX 904→1058
+   serratus-anterior/superior selfX 56→268
+   serratus-anterior/inferior selfX 37→70
+   rhomboids/minor selfX 15→23
+   levator-scapulae/levator-scapulae bone 3.541→4.381
+   multifidus/lumbar bone 1.254→2.338
+   quadratus-lumborum/quadratus-lumborum selfX 1→22
+   piriformis/piriformis bone 4.159→11.332
+   short-rotators/superior-gemellus selfX 400→1031
+   short-rotators/obturator-internus bone 5.609→15.619
+   short-rotators/quadratus-femoris selfX 660→906, bone 1.978→5.567
+   gluteus-maximus/gluteus-maximus selfX 2068→2078
+   iliopsoas/psoas bone 5.534→6.827
+   iliopsoas/iliacus selfX 2277→5461
+   latissimus-dorsi/latissimus-dorsi selfX 159→356
+   trapezius/trapezius bone 19.132→21.129

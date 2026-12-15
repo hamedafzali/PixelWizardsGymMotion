@@ -8,13 +8,17 @@ import { bindPose, BONE_COUNT, fitBody, FLEX_CHANNELS, PAINT_COUNT } from "../di
 import { MUSCLES } from "../dist/muscles.js";
 
 describe("procedural body", () => {
-  const t0 = performance.now();
+  // CPU time of this process (all its threads, so the garbage collector's work counts), read once at the end.
+  // A wall-clock budget failed under the parallel suite's load (6067 ms) while the build alone took 3.4 s of CPU.
+  // The budget stays 6000 ms. End-to-end wall-clock time is measured on its own by scripts/bench-body.mjs.
+  const t0 = process.cpuUsage();
   const b = bodyMesh();
-  const ms = performance.now() - t0;
+  const cpu = process.cpuUsage(t0);
+  const ms = (cpu.user + cpu.system) / 1000;
   const nv = b.position.length / 3;
 
   it("builds within budget", () => {
-    assert.ok(ms < 6000, `built in ${ms.toFixed(0)} ms`);
+    assert.ok(ms < 6000, `built in ${ms.toFixed(0)} ms of CPU`);
     assert.ok(nv > 20000 && nv < 250000, `${nv} vertices`);
   });
 

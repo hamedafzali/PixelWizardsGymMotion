@@ -18,7 +18,10 @@ describe("body proportions", () => {
     assert.equal(b.height, REFERENCE_HEIGHT);
     assert.equal(b.scale, 1);
     for (const k of SEGMENTS) assert.equal(b[k], BODY[k], k);
-    assert.equal(BODY.thigh, 0.44);
+    // The approved F1/F2 lengths (knee on the ISB centre); the leg's total is unchanged.
+    assert.equal(BODY.thigh, 0.4125);
+    assert.equal(BODY.shin, 0.4575);
+    assert.ok(Math.abs(BODY.thigh + BODY.shin - 0.87) < 1e-12);
   });
 
   it("scales every length with height", () => {
@@ -159,4 +162,42 @@ describe("sites", () => {
     const big = solve(pose, bodyOf({ height: 1.95 }));
     assert.ok(dist(siteOf(big, "kneeOuterL").at, big.knee[0]) > dist(siteOf(stand, "kneeOuterL").at, stand.knee[0]));
   });
+});
+
+// F27: the femur shaft on the Visible Human Male (University of Denver, reference-only, CC BY 4.0, doi 10.56902/COB.vh.2022.2).
+// The shaft's section centroid at 30, 50 and 70 % of the hip-to-knee-centre length, as a fraction of that length, measured
+// along the epicondylar axis (lateral) and the anterior direction; the values are the means of the two VH femurs (lateral)
+// and the lower of the two (anterior), the tolerance 3 mm on a 430 mm femur.
+describe("the femur shaft against the Visible Human Male (F27)", async () => {
+  const { fitSkeleton, landmarkPositions, layerOf } = await import("../dist/anatomy/index.js");
+  const { Obstacles } = await import("../dist/anatomy/muscle/obstacles.js");
+  const { bindPose } = await import("../dist/frames.js");
+  const sub = (a, b) => a.map((x, i) => x - b[i]), add = (a, b) => a.map((x, i) => x + b[i]), mul = (a, s) => a.map((x) => x * s);
+  const norm = (a) => mul(a, 1 / Math.hypot(...a));
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const VH = { 0.3: [0.0575, 0.0224], 0.5: [0.0322, 0.04], 0.7: [0.0138, 0.0432] };
+  const TOL = 3 / 430;
+  const bodies = { reference: bodyOf({}), male: fitSkeleton({ sex: "male", stature: 1.756 }).body };
+  for (const [name, body] of Object.entries(bodies)) {
+    it(`${name}: the section centroid sits where the Visible Human femur's does, within 3 mm`, () => {
+      const sk = solve(bindPose(body), body);
+      const lm = landmarkPositions(sk, body);
+      const hip = sk.hip[1], knee = lm.kneeCentreR, L = Math.hypot(...sub(knee, hip)), axis = norm(sub(knee, hip));
+      let ml = sub(lm.lateralFemoralEpicondyleR, lm.medialFemoralEpicondyleR);
+      ml = norm(sub(ml, mul(axis, dot(ml, axis))));
+      let ap = norm(cross(axis, ml));
+      if (dot(sub(lm.patellaR, knee), ap) < 0) ap = mul(ap, -1);
+      const ob = new Obstacles(layerOf("skeleton", sk).prims);
+      for (const [f, [wantMl, wantAp]] of Object.entries(VH)) {
+        const o = add(hip, mul(axis, f * L));
+        let n = 0, su = 0, sv = 0;
+        for (let u = -0.04; u <= 0.06; u += 0.001) for (let v = -0.04; v <= 0.05; v += 0.001) {
+          const p = add(o, add(mul(ml, u), mul(ap, v)));
+          if (ob.exact(p[0], p[1], p[2]) < 0) { n++; su += u; sv += v; }
+        }
+        close(su / n / L, wantMl, TOL, `lateral at ${f}`);
+        assert.ok(sv / n / L >= wantAp - TOL, `anterior at ${f}: ${(sv / n / L).toFixed(4)} vs at least ${wantAp - TOL}`);
+      }
+    });
+  }
 });

@@ -51,11 +51,10 @@ const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const len = (a: V3) => Math.hypot(a[0], a[1], a[2]);
 
-/** Every check, on one mesh. */
-export function foldsOf(m: Mesh): Folds {
+/** Each ring's centroid, the muscle's line there, its signed area about that line, whether it is big enough to check, and the muscle's own winding. */
+function ringFrame(m: Mesh): { cen: V3[]; tan: V3[]; signed: number[]; used: boolean[]; own: number } {
   const { position: p, along, around } = m;
   const V = (v: number): V3 => [p[3 * v], p[3 * v + 1], p[3 * v + 2]];
-  // Ring centroids, the muscle's line, and each ring's signed area about it.
   const cen: V3[] = [];
   for (let s = 0; s < along; s++) {
     const c: V3 = [0, 0, 0];
@@ -74,6 +73,28 @@ export function foldsOf(m: Mesh): Folds {
   const big = Math.max(...signed.map(Math.abs));
   const used = signed.map((a) => Math.abs(a) >= SMALL * big);
   const own = Math.sign(signed.reduce((x, a) => x + a, 0)) || 1;
+  return { cen, tan, signed, used, own };
+}
+
+/** The stations whose ring winds against the muscle's own winding (the inverted-section check of foldsOf, on its own). */
+export function invertedSections(m: Mesh): number[] {
+  const { signed, used, own } = ringFrame(m);
+  return signed.flatMap((a, s) => (used[s] && Math.sign(a) !== own ? [s] : []));
+}
+
+/** The stations whose ring winds against the muscle's own winding, whatever its size: `invertedSections` leaves out the small rings (under SMALL of the biggest), which a collision step could otherwise turn inside out unseen. */
+export function flippedSections(m: Mesh): number[] {
+  const { signed, own } = ringFrame(m);
+  return signed.flatMap((a, s) => (Math.sign(a) !== own && Math.abs(a) > FLIP_MIN ? [s] : []));
+}
+/** Signed areas, m², below this are zero for `flippedSections` (a tendon's end drawn to a line). */
+const FLIP_MIN = 1e-10;
+
+/** Every check, on one mesh. */
+export function foldsOf(m: Mesh): Folds {
+  const { position: p, along, around } = m;
+  const V = (v: number): V3 => [p[3 * v], p[3 * v + 1], p[3 * v + 2]];
+  const { cen, tan, used, signed, own } = ringFrame(m);
 
   const out: Folds = { selfIntersections: 0, intersectStations: [], crossedSections: [], invertedSections: [], twist: 0, twistAt: -1, backward: [], backwardWorst: 0 };
 

@@ -7,7 +7,7 @@ import { collide, type CollideOptions } from "./collide.js";
 import { DEEPER, sheetOrder } from "./deeper.js";
 import { capTriangles, fieldsOf, settle, U, type FieldOptions, type MuscleField, type Span } from "./fascicles.js";
 import { Obstacles } from "./obstacles.js";
-import { inSegment, packSegment, segmentsOf } from "./pack.js";
+import { hipSegmentsOf, inSegment, packSegment, segmentsOf } from "./pack.js";
 import { SHEETS } from "./sheet.js";
 
 // From a fascicle field to a muscle mesh of fixed topology (DESIGN.md §4.3):
@@ -315,6 +315,10 @@ export function* fieldsInOrder(sk: Skeleton, bones: readonly Prim[], side: 0 | 1
       const fields = members.map((r) => fieldsOf(r, sk, side, bare, opts));
       if (opts.perturb) for (const fs of fields) opts.perturb(fs);
       packSegment(fields.flat(), seg, bare);
+      // Star sections: the top of the thigh is packed again, over what the thigh divider left (pack.ts, hipSegmentsOf).
+      if (seg.region === "thigh" && fields.some((fs) => fs.some((f) => f.star))) {
+        for (const hip of hipSegmentsOf(sk, side)) packSegment(members.flatMap((r, i) => (inSegment(r, hip) ? fields[i] : [])), hip, bare);
+      }
       for (const f of fields.flat()) settle(f, bare);
       members.forEach((r, i) => packed.set(r.id, fields[i]));
     }
@@ -354,7 +358,7 @@ export function* fieldsInOrder(sk: Skeleton, bones: readonly Prim[], side: 0 | 1
   }
   // Then what still meets is pushed apart (§4.5: joint zones and the ends of the packed segments).
   opts.onLaid?.(all);
-  if (!opts.unpacked) collide(all, bones, opts.collide);
+  if (!opts.unpacked) collide(all, bones, { bones: ob.bonesOnly(), ...opts.collide });
   for (const f of all) if (opts.alone || !opts.ids || opts.ids.includes(f.id)) yield f;
 }
 

@@ -68,8 +68,10 @@ describe("skeleton fitted to a population", () => {
   it("is deterministic and leaves the reference figure as authored", () => {
     assert.deepEqual(fitSkeleton(SPECS[1]).body, FITS[1][2].body);
     const ref = bodyOf({});
-    assert.equal(ref.upperArm, 0.29);
-    assert.equal(ref.forearm, 0.3);
+    // The approved F1/F2 lengths (elbow on the ISB centre); the arm's total is unchanged.
+    assert.equal(ref.upperArm, 0.274);
+    assert.equal(ref.forearm, 0.316);
+    assert.ok(Math.abs(ref.upperArm + ref.forearm - 0.59) < 1e-12);
     assert.deepEqual(measuresOf(ref), measuresOf(bodyOf({})));
   });
 });
@@ -105,4 +107,18 @@ describe("fitted bodies in motion", () => {
     }
     assert.deepEqual(worse, []);
   });
+});
+
+describe("knee landmarks against the population (F6)", () => {
+  // ANSUR II means in the repo data (ansur2.data.ts, mm): mid-patella height minus tibiale height is
+  // 488.4 - 468.2 = 20.2 mm for men (n=4082) and 449.0 - 437.8 = 11.2 mm for women (n=1986).
+  // The fitted skeleton's patella-to-joint-line distance must lie within 10 mm of that (the
+  // measure SDs are 26-28 mm); before the fix it was 60-66 mm.
+  for (const [sex, stature, implied] of [["male", 1.78, 20.2], ["female", 1.63, 11.2]]) {
+    it(`${sex}: mid-patella sits above tibiale by what ANSUR implies`, () => {
+      const m = fitSkeleton({ sex, stature }).measured;
+      const gap = (m.kneeheightmidpatella - m.tibialheight) * 1000;
+      assert.ok(Math.abs(gap - implied) < 10, `${sex} gap ${gap.toFixed(1)} mm, implied ${implied} mm`);
+    });
+  }
 });

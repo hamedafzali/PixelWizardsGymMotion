@@ -17,7 +17,7 @@ export interface Cite {
   note?: string;
 }
 
-export type Unit = "m" | "m2" | "m3" | "kg" | "deg" | "ratio" | "years" | "N";
+export type Unit = "m" | "m2" | "m3" | "cm2" | "cm3" | "kg" | "deg" | "ratio" | "years" | "N";
 
 /** A sourced quantity: value, unit, and optionally standard deviation and sample size. */
 export interface Q {

@@ -178,15 +178,15 @@ bony("dactylion", "hand", "hand", [-0.01, -0.0159, 0.0239], [0, -0.48, 0.88], "T
 // Hip and thigh
 bony("aiis", "hip", "pelvis", [0.108, 0.022, 0.0456], [-0.06, -0.12, 0.99], "The anterior inferior iliac spine, origin of rectus femoris's straight head.", "grays-anatomy");
 bony("lesserTrochanter", "hip", "thigh", [0.0117, 0.0642, -0.0246], [-0.43, 0.29, -0.86], "The lesser trochanter, where iliopsoas inserts.", "grays-anatomy");
-bony("lineaAspera", "thigh", "thigh", [0.026, 0.2, -0.0069], [0, 0, -1], "The linea aspera at mid-shaft, the femur's posterior ridge.", "grays-anatomy");
-bony("adductorTubercle", "knee", "thigh", [-0.0375, 0.3941, -0.01], [-0.54, -0.84, 0], "The adductor tubercle above the medial epicondyle, where adductor magnus inserts.", "grays-anatomy");
+bony("lineaAspera", "thigh", "thigh", [0.0151, 0.2, -0.002], [0.04, 0.03, -1], "The linea aspera at mid-shaft, the femur's posterior ridge.", "grays-anatomy");
+bony("adductorTubercle", "knee", "thigh", [-0.0386, 0.393, -0.01], [-0.73, -0.69, 0], "The adductor tubercle above the medial epicondyle, where adductor magnus inserts.", "grays-anatomy");
 // Knee
-bony("patellaSuperior", "knee", "thigh", [0, 0.3766, 0.0338], [0, -0.8, 0.6], "The patella's superior border (base), where the quadriceps tendon attaches.", "grays-anatomy", { approx: "the patella rides in the femur's frame; its tracking with knee flexion is not modelled" });
-bony("patellaApex", "knee", "thigh", [0, 0.4239, 0.0278], [0, 0.98, 0.2], "The patella's apex, its lower point, where the patellar ligament begins.", "grays-anatomy", { approx: "the patella rides in the femur's frame; its tracking with knee flexion is not modelled" });
-bony("tibialeMediale", "knee", "shin", [-0.0408, 0.0139, -0.0058], [-0.96, 0.27, 0.13], "Tibiale mediale: the most superior point of the medial border of the tibia's head.", "isak");
-bony("tibialeLaterale", "knee", "shin", [0.0362, 0.013, -0.006], [0.95, 0.29, 0.08], "Tibiale laterale: the most superior point of the lateral border of the tibia's head.", "isak");
-bony("gerdyTubercle", "knee", "shin", [0.0228, 0.0267, 0.0078], [0.67, 0.34, 0.66], "Gerdy's tubercle on the tibia's lateral condyle, where the iliotibial tract inserts.", "grays-anatomy");
-bony("pesAnserinus", "knee", "shin", [-0.0215, 0.0599, 0.0116], [-0.77, 0.14, 0.62], "The pes anserinus on the tibia's upper medial face, where sartorius, gracilis and semitendinosus insert.", "grays-anatomy");
+bony("patellaSuperior", "knee", "thigh", [0, 0.4096, 0.0338], [0, -0.8, 0.6], "The patella's superior border (base), where the quadriceps tendon attaches.", "grays-anatomy", { approx: "the patella rides in the femur's frame; its tracking with knee flexion is not modelled" });
+bony("patellaApex", "knee", "thigh", [0, 0.4569, 0.0278], [0, 0.98, 0.2], "The patella's apex, its lower point, where the patellar ligament begins.", "grays-anatomy", { approx: "the patella rides in the femur's frame; its tracking with knee flexion is not modelled" });
+bony("tibialeMediale", "knee", "shin", [-0.0408, 0.0014, -0.0058], [-0.96, 0.27, 0.13], "Tibiale mediale: the most superior point of the medial border of the tibia's head.", "isak");
+bony("tibialeLaterale", "knee", "shin", [0.0362, 0.0005, -0.006], [0.95, 0.29, 0.08], "Tibiale laterale: the most superior point of the lateral border of the tibia's head.", "isak");
+bony("gerdyTubercle", "knee", "shin", [0.0209, 0.0268, 0.0062], [0.76, -0.08, 0.65], "Gerdy's tubercle on the tibia's lateral condyle, where the iliotibial tract inserts.", "grays-anatomy");
+bony("pesAnserinus", "knee", "shin", [-0.0207, 0.0598, 0.0111], [-0.84, 0.09, 0.53], "The pes anserinus on the tibia's upper medial face, where sartorius, gracilis and semitendinosus insert.", "grays-anatomy");
 // Leg and foot
 bony("sphyrion", "leg", "shin", [-0.024, 0.443, 0.002], [0, 1, 0], "Sphyrion: the most distal point of the medial malleolus.", "isak");
 bony("navicularTuberosity", "foot", "foot", [-0.034, 0.054, -0.042], [-1, 0, 0], "The navicular tuberosity on the medial side of the foot, where tibialis posterior inserts.", "grays-anatomy");

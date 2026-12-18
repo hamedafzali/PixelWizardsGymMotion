@@ -6,7 +6,7 @@ export { dependents, outside, zScores } from "./anthropometry.js";
 export { recordProblems, sectionArea } from "./anatomy.js";
 export { CHECKLIST, checklistTable, SHEET_FRAMES, SHEET_REGIONS, VIEWS, type SheetRegion, type View } from "./visual.js";
 export { momentArm, pathLength, strain, volumeChange, worst } from "./motion.js";
-export { attachmentReach, boneDepth, boneDepthOutsideEntheses, continuity, fibreExcess, overlap, ringsOf, Solid, type Continuity, type Depth, type Overlap, type Rings } from "./muscles.js";
+export { attachmentReach, boneDepth, boneDepthOutsideEntheses, continuity, fibreExcess, overlap, ringsOf, Solid, TAPER_LIMIT, type Continuity, type Depth, type Overlap, type Rings } from "./muscles.js";
 export { ENTHESIS_CAP_LIMIT, ENTHESIS_EXCEPTIONS, ENTHESIS_RADIUS, type EnthesisCause, type EnthesisException } from "./entheses.js";
 export { THICKNESS_REFERENCES, thicknessAt, thicknessLimit, type Thickness, type ThicknessReference } from "./thickness.js";
 export { BACKWARD_LIMIT, foldsOf, ringCrosses, selfIntersections, SMALL, TWIST_LIMIT, type Folds } from "./folds.js";

@@ -17,8 +17,8 @@ export const ARM: MuscleRecord[] = [
     parts: [
       {
         id: "long-head", arch: { type: "fusiform" }, ...arm26("BIClong"), tendon: { proximal: { shape: "cord" }, distal: { shape: "cord" } },
-        origin: [point("scap", lm("supraglenoidTubercle"), "tendon", "supraglenoid tubercle, the tendon arching over the humeral head inside the joint and down the intertubercular sulcus")],
-        insertion: [point("fore", lm("radialTuberosity", [0, 0.004, -0.002]), "tendon", "posterior part of the radial tuberosity, by the common tendon; the bicipital aponeurosis to the forearm's deep fascia")],
+        origin: [point("scap", lm("supraglenoidTubercle", [0.00051, 0.00119, 0.00021]), "tendon", "supraglenoid tubercle, the tendon arching over the humeral head inside the joint and down the intertubercular sulcus")],
+        insertion: [point("fore", lm("radialTuberosity", [-0.00132, 0.00392, -0.00047]), "tendon", "posterior part of the radial tuberosity, by the common tendon; the bicipital aponeurosis to the forearm's deep fascia")],
       },
       {
         id: "short-head", arch: { type: "fusiform" }, ...arm26("BICshort"), tendon: { proximal: { shape: "cord" }, distal: { shape: "cord" } },
@@ -59,12 +59,12 @@ export const ARM: MuscleRecord[] = [
       },
       {
         id: "lateral-head", arch: { type: "unipennate", tendonSide: "superficial" }, ...arm26("TRIlat"),
-        origin: [line("upper", [pt(0.006, 0.03, -0.012), pt(0.008, 0.11, -0.012)], "fleshy", "posterior surface of the humerus above the radial groove, and the lateral intermuscular septum")],
+        origin: [line("upper", [pt(0.0063, 0.0306, -0.0151), pt(0.008, 0.11, -0.012)], "fleshy", "posterior surface of the humerus above the radial groove, and the lateral intermuscular septum")],
         insertion: [point("fore", lm("olecranon", [0.004, -0.008, 0.006]), "tendon", "olecranon, by the common tendon")],
       },
       {
         id: "medial-head", arch: { type: "unipennate", tendonSide: "superficial" }, ...arm26("TRImed"),
-        origin: [area("upper", [pt(-0.004, 0.13, -0.012), pt(0.006, 0.13, -0.012), pt(0.01, 0.24, -0.012), pt(-0.025, 0.24, -0.008)], "fleshy", "posterior surface of the humerus below the radial groove, and both intermuscular septa")],
+        origin: [area("upper", [pt(-0.004, 0.13, -0.012), pt(0.006, 0.13, -0.012), pt(0.01, 0.24, -0.012), pt(-0.0267, 0.2394, -0.0101)], "fleshy", "posterior surface of the humerus below the radial groove, and both intermuscular septa")],
         insertion: [point("fore", lm("olecranon", [-0.002, -0.006, 0.006]), "tendon", "olecranon, partly directly, and the joint capsule")],
       },
     ],

@@ -1,5 +1,5 @@
 import type { Body } from "../body.js";
-import { BONE, boneFrames, type BoneFrame } from "../frames.js";
+import { BONE, boneFrames, foreStretch, JOINT_CONTENT, type BoneFrame } from "../frames.js";
 import { BODY, sideSign, type Skeleton } from "../rig.js";
 import { primDist, type Prim, type SurfaceMesh } from "../sdf.js";
 import type { Muscle, V3 } from "../types.js";
@@ -124,8 +124,8 @@ export interface Placed {
   parts: { name: string; side: 0 | 1 | null; group?: Muscle }[];
 }
 
-/** How far down the forearm's frame the wrist is on the reference figure (the radial styloid's level): bone above it, hand below. */
-const WRIST = 0.222;
+/** How far down the forearm's content the wrist is (the radial styloid's level): bone above it, hand below. */
+const WRIST = JOINT_CONTENT.wrist;
 
 /** A point written in a bone's frame on the reference figure, stretched to `body` (still in the bone's frame, before any side flip). */
 function stretched(bone: BoneName, body: Body, p: V3): V3 {
@@ -156,7 +156,7 @@ function stretch(bone: BoneName, body: Body): { s: V3; r: number } {
       return { s: long("upperArm"), r: g };
     case "fore":
       // The radius and ulna take the forearm's change in length; the hand beyond the wrist keeps its own size (see stretched).
-      return { s: [g, (body.forearm - (R.forearm - WRIST) * g) / WRIST, g], r: g };
+      return { s: [g, foreStretch(body), g], r: g };
     case "hand":
       return { s: [g, g, g], r: g };
     case "thigh":

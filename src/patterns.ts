@@ -1,5 +1,5 @@
 import type { Motion, Params, PatternId, Pose, V3 } from "./types.js";
-import { ARM, BODY, LEG, STAND, chestOf, frameOf, hipOf, local, shoulderOf, sideSign, solve, type Frame } from "./rig.js";
+import { ARM, BODY, KNEE_FLOOR, LEG, STAND, chestOf, frameOf, hipOf, local, shoulderOf, sideSign, solve, type Frame } from "./rig.js";
 import { add, comb, dot, lerp, mid, mix, mul, norm, rad, sub } from "./vec.js";
 import { loopPhases, standardPhases } from "./phases.js";
 import { DEVICES, deviceMotion, type DeviceName } from "./device.js";
@@ -80,7 +80,8 @@ function base(posture: Posture, lean = 0): { pelvis: V3; torso: V3; feet: [V3, V
       return { pelvis: [0, 0.85, -0.17], torso: [68 + lean, 0, 0], feet: stance(0.14, 0) };
     case "kneeling":
       return {
-        pelvis: [0, 0.52, 0],
+        // Kneeling: the knee joints at the floor limit, the hips over them.
+        pelvis: [0, KNEE_FLOOR + BODY.thigh + 0.02, 0],
         torso: [lean, 0, 0],
         // Toes tucked under: the foot stands on its tips behind the knees, the ankle near neutral.
         feet: stance(0.12, -0.41, 0.175),
@@ -798,7 +799,9 @@ function dip(p: Params): Motion {
   if (style === "bench") {
     const keys = sweep(5, (t) => {
       const e = ease(t);
-      const pelvis: V3 = [0, lerp(0.55, 0.22, e), -0.12];
+      // Bottom re-tuned (authored) for the ISB elbow centre: 0.22 put the
+      // shoulders 7.5° further past their limit once the elbow moved.
+      const pelvis: V3 = [0, lerp(0.55, 0.26, e), -0.12];
       const torso: V3 = [-4, 0, 0];
       return {
         pelvis,
@@ -888,7 +891,7 @@ function trunkFlex(p: Params): Motion {
       case "cable": {
         // The hips swing back about the knees, which stay put on the mat.
         const z = lerp(0, -0.08, e);
-        const pelvis: V3 = [0, 0.06 + Math.sqrt(0.46 ** 2 - z * z), z];
+        const pelvis: V3 = [0, KNEE_FLOOR + Math.sqrt((BODY.thigh + 0.02) ** 2 - z * z), z];
         const torso: V3 = [lerp(22, 74, e), 0, 0];
         const f = frameOf(torso);
         const chest = chestOf(pelvis, torso);
@@ -1163,7 +1166,9 @@ function burpee(): Motion {
     pelvis: [0, 0.46, -0.18],
     torso: [75, 0, 0],
     // The back rounds over the knees, as it does crouching to the floor.
-    spine: 35,
+    // Re-tuned (authored) from 35 for the ISB knee centre: the femur now turns
+    // about the epicondyles, so the hips need more of the bend taken by the back.
+    spine: 42,
     head: -30,
     hands: floorHands,
     feet: stand.feet,
@@ -1194,10 +1199,12 @@ function burpee(): Motion {
     kneePole: pair((i) => legAt(airPelvis, airTorso, i, 35, 120).pole),
     toes: pair((i) => legAt(airPelvis, airTorso, i, 35, 120).toes),
   };
+  // Hands 6 cm forward of the shoulders (authored, re-tuned for the ISB elbow
+  // centre) so the arms pass overhead without over-flexing the shoulders.
   const jump: Pose = {
     pelvis: [0, STAND + 0.12, 0],
     torso: [-3, 0, 0],
-    hands: pair((i, s) => add(shoulderOf([0, STAND + 0.12, 0], [-3, 0, 0], i), [s * 0.1, ARM * 0.95, 0.04])),
+    hands: pair((i, s) => add(shoulderOf([0, STAND + 0.12, 0], [-3, 0, 0], i), [s * 0.1, ARM * 0.95, 0.06])),
     feet: stance(0.12, 0, A + 0.14),
     toes: pair(() => [0, -0.6, 0.8]),
   };
@@ -1240,7 +1247,10 @@ function burpee(): Motion {
 function thruster(p: Params): Motion {
   // Feet set for the squat from the start: they don't shuffle between reps.
   const stand = { ...base("standing", -2), feet: stance(0.15), toes: toesOut(14) };
-  const rack = (pelvis: V3, torso: V3) => pair((_, s) => local(chestOf(pelvis, torso), frameOf(torso), [s * 0.27, 0.07, 0.13]));
+  // Racked 15 cm in front of the chest (authored, F1/F2; was 13): the ISB
+  // elbow lengthens the forearm to the grip, and at 13 cm fitted bodies' elbows
+  // hit their 150° limit before the hands came in (19 mm short on the drive).
+  const rack = (pelvis: V3, torso: V3) => pair((_, s) => local(chestOf(pelvis, torso), frameOf(torso), [s * 0.27, 0.07, 0.15]));
   const overhead: Pose = {
     ...stand,
     hands: pair((_, s) => local(chestOf(stand.pelvis, stand.torso), frameOf(stand.torso), [s * 0.2, 0.58, 0.03])),
@@ -1420,7 +1430,8 @@ function cardio(p: Params): Motion {
         });
         return { pelvis, torso, hands, feet, toes, kneePole: pair((_, s) => [s * 0.15, 1, 0]), elbowPole: pair((_, s) => pole(f, s, -0.5, -1, 0.3)) };
       };
-      return loop([pose(-0.18, 26, "long"), pose(-0.5, 22, "long"), pose(-0.54, -16, "in"), pose(-0.54, 18, "long"), pose(-0.35, 24, "long")], 2.6, ["Legs, body, arms", "Arms, body, legs"]);
+      // The catch (first key) re-tuned (authored) for the ISB knee centre.
+      return loop([pose(-0.26, 26, "long"), pose(-0.5, 22, "long"), pose(-0.54, -16, "in"), pose(-0.54, 18, "long"), pose(-0.35, 24, "long")], 2.6, ["Legs, body, arms", "Arms, body, legs"]);
     }
     case "elliptical": {
       const keys = Array.from({ length: 12 }, (_, k): Pose => {

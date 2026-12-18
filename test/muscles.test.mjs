@@ -138,13 +138,18 @@ describe("muscle records", () => {
       }
   });
 
-  it("pool model bundles consistently: forces add, fibre length is their force-weighted mean", () => {
-    const am = MUSCLES["adductor-magnus"].parts.find((p) => p.id === "adductor");
-    assert.ok(Math.abs(am.maxForce.v - 597.3 * 3) < 0.01);
-    assert.ok(Math.abs(am.fibreLength.v - (0.1772 + 0.1377 + 0.1056) / 3) < 1e-4);
-    assert.ok(am.maxForce.cite.every((c) => c.basis === "derived"), "pooled numbers are derived");
-    const gm = MUSCLES["gluteus-maximus"].parts.find((p) => p.id === "superior");
-    assert.ok(gm.maxForce.cite.every((c) => c.basis === "measured" && REGISTRY[c.src].status === "in-hand"), "a model's own number is measured from an in-hand source");
+  it("share a group's volume by measured masses: a derivation for parts of the group, an estimate otherwise (F15)", () => {
+    const [ps, il] = ["psoas", "iliacus"].map((id) => MUSCLES.iliopsoas.parts.find((p) => p.id === id));
+    assert.ok(Math.abs(ps.volume.v + il.volume.v - 631) < 0.11, "psoas and iliacus make up Miller's iliopsoas");
+    assert.ok(Math.abs(ps.volume.v / il.volume.v - 97.7 / 113.7) < 1e-3, "in Ward's mass ratio");
+    assert.ok(ps.volume.cite.every((c) => c.basis === "derived"), "a share of a measured whole is derived");
+    for (const id of ["adductor-longus", "adductor-brevis"]) {
+      const v = MUSCLES[id].parts[0].volume;
+      assert.ok(v.cite.every((c) => c.basis === "estimated") && v.cite.some((c) => /PENDING/.test(c.note ?? "")), `${id}: an estimate, flagged pending`);
+    }
+    const gm = MUSCLES["gluteus-maximus"].whole;
+    assert.equal(gm.volume.v, 1344);
+    for (const q of [gm.volume, gm.fibreLength, gm.pennation]) assert.ok(q.cite.every((c) => c.basis === "measured" && REGISTRY[c.src].status === "in-hand"), "a measured number from an in-hand source");
   });
 
   it("report what numbers are present and what is still missing", () => {
@@ -154,7 +159,14 @@ describe("muscle records", () => {
     // Every part without numbers says why on its record.
     for (const id of new Set(missing.map((s) => s.split(".")[0]))) assert.ok(MUSCLES[id].approx, `${id}: numbers missing and no approx`);
     // The hip and thigh have model numbers (the short rotators and pectineus aside); PCSA and volume none yet.
-    for (const { m, p } of parts.filter(({ m }) => m.region === "thigh" || m.region === "hip")) if (!["short-rotators", "pectineus", "vastus-medialis"].includes(m.id)) assert.ok(p.fibreLength, `${m.id}.${p.id}: no fibre length`);
+    // Fibre length on the part or the record's whole; Ward 2009 gives no gluteus minimus, tensor fasciae latae or
+    // piriformis, and nothing for the short rotators and pectineus (each record says so, PENDING).
+    for (const { m, p } of parts.filter(({ m }) => m.region === "thigh" || m.region === "hip")) {
+      if (!["short-rotators", "pectineus", "gluteus-minimus", "tensor-fasciae-latae", "piriformis"].includes(m.id)) assert.ok(p.fibreLength || m.whole?.fibreLength, `${m.id}.${p.id}: no fibre length`);
+      // A volume on the part or the whole: all but the piriformis (no source), the short rotators and pectineus.
+      if (!["short-rotators", "pectineus", "piriformis"].includes(m.id)) assert.ok(p.volume || m.whole?.volume, `${m.id}.${p.id}: no volume`);
+    }
+    for (const id of ["gluteus-minimus", "tensor-fasciae-latae", "piriformis"]) assert.match(MUSCLES[id].approx ?? "", /PENDING/, `${id}: missing numbers not flagged pending`);
     assert.equal(have.pcsa, 0);
     console.log(`  ${MUSCLE_LIST.length} records, ${parts.length} parts; with fibre length ${have.fibreLength}, pennation ${have.pennation}, force ${have.maxForce}, PCSA ${have.pcsa}, volume ${have.volume}; cites ${JSON.stringify(coverage(cites))}; ${missing.length} parts awaiting numbers`);
   });
@@ -186,14 +198,17 @@ describe("release blocks", () => {
 
   it("records which sources are release-blocked, and what of ours cites them (F15)", () => {
     assert.deepEqual(Object.keys(REGISTRY).filter((id) => REGISTRY[id].blocked), ["opensim-rajagopal2016"]);
-    assert.deepEqual(releaseBlockers(cites()), ["opensim-rajagopal2016"]);
+    // F15 cleared 2026-12-15: the hip and thigh numbers come from Miller 2024 and Ward 2009. The block stays registered.
+    assert.deepEqual(releaseBlockers(cites()), []);
     const held = parts.filter(({ m, p }) => releaseBlockers([...quantities(p), ...quantities(m.whole ?? {})].flatMap(([, q]) => q.cite)).length).map(({ m, p }) => `${m.id}.${p.id}`);
-    assert.ok(held.length > 0 && held.every((id) => ["hip", "thigh"].includes(MUSCLES[id.split(".")[0]].region)), "only hip and thigh numbers come from Rajagopal");
-    console.log(`  release-blocked (F15): ${held.length} hip and thigh parts carry numbers from opensim-rajagopal2016`);
+    assert.deepEqual(held, []);
   });
 
-  it("release: no muscle number cites a release-blocked source", { todo: "F15: Rajagopal's licence is unverified; this must pass before a release ships its numbers" }, () => {
+  it("release: no muscle number cites a release-blocked source", () => {
     assert.deepEqual(releaseBlockers(cites()), []);
+    // And no copy of the blocked model's numbers is left in the code that builds the records.
+    const build = readFileSync(new URL("../src/anatomy/reference/muscles/build.ts", import.meta.url), "utf8");
+    assert.doesNotMatch(build, /RAJAGOPAL|Rajagopal2016\.osim/);
   });
 });
 

@@ -19,7 +19,10 @@ const sternumZ = (y: number) => 0.046 + ((0.494 - y) * 0.05) / 0.184;
 // ── Spine ───────────────────────────────────────────────────────────────────
 
 /** Thoracic vertebra `i` (1–12): body centre height and depth in the torso frame. Kyphosis peaks at T7. */
-const thoracic = (i: number): [y: number, z: number] => [0.532 - (i - 1) * 0.0243, -0.045 - 0.03 * Math.sin((Math.PI * (i - 1)) / 12)];
+const thoracic = (i: number, lift = true): [y: number, z: number] => [0.532 - (i - 1) * 0.0243 + (lift ? UPPER_THORACIC_LIFT[i - 1] ?? 0 : 0), -0.045 - 0.03 * Math.sin((Math.PI * (i - 1)) / 12)];
+
+/** T1–T3 raised in the torso frame (m), fading to 0 at T4: authored, so the C7 raised below (to meet the ANSUR II cervicale − suprasternale height, 78.7 mm male / 66.0 mm female) keeps a C7–T1 pitch of about 22 mm. Ribs 1–3 follow it at their heads and fade it out along the shaft (full at the head, half at the tubercle, none from the angle on), so their anterior ends and shafts stay put. */
+const UPPER_THORACIC_LIFT = [0.012, 0.008, 0.004];
 
 const THORACIC: Shape[] = Array.from({ length: 12 }, (_, n) => {
   const i = n + 1;
@@ -50,16 +53,21 @@ const LUMBAR: Shape[] = LUMBAR_LEVELS.flatMap(([y, z], n) => [
   M(C([0.009, y + 0.002, z - 0.014], [0.008, y, z - 0.03], 0.0055, 0.005)), // arch
   M(E([0.014, y + 0.008, z - 0.03], [0.006, 0.01, 0.006])), // facets
   E([0, y - 0.002, z - 0.045], [0.0035, 0.011, 0.014]), // spinous process, a hatchet
-  M(C([0.012, y + 0.001, z - 0.02], [n === 2 ? 0.045 : 0.038, y + 0.002, z - 0.026], 0.0042, 0.0035)), // transverse
+  // Transverse process: tip-to-tip widths of 68, 75, 84, 79 and 86 mm at L1-L5 (Bonczar et al. 2024, Surg Radiol Anat 47:22, doi 10.1007/s00276-024-03509-4; pooled means, the paper does not say where they are taken)
+  // put the tips 3.4-4.3 cm from the midline; L1-L4 were already past that. L5 is lengthened to 4.1 cm and the base thickened to a 6.5 mm radius (both authored, not measured), so the process is a plate-like lever and not a rod.
+  M(C([0.012, y + 0.001, z - 0.02], [n === 2 ? 0.045 : n === 4 ? 0.041 : 0.038, y + 0.002, z - 0.026], 0.0065, 0.0042)), // transverse
 ]);
 
-/** Cervical vertebrae C7 → C2 in the neck frame (origin at the chest point, torso y 0.5; y up to the head). */
+/** Cervical vertebrae C7 → C2 in the neck frame (origin at the chest point, torso y 0.5; y up to the head).
+ * ESTIMATED (F7, accepted 2026-12-15 as an interim estimate): C7 is raised so cervicale − suprasternale meets ANSUR II
+ * (`ansur2`, 78.7 mm male / 66.0 mm female) with C2 and the head unmoved, which compresses the levels to a 12.5 mm pitch
+ * (was 16 mm) and the bodies/discs below to approx. 9.0 / 2.8 mm tall (were 11.6 / 3.2 mm). Fitted, not from a vertebral-geometry source. */
 const CERVICAL_LEVELS: [y: number, z: number][] = [
-  [0.051, -0.04],
-  [0.067, -0.033],
-  [0.083, -0.026],
-  [0.099, -0.02],
-  [0.114, -0.015],
+  [0.066, -0.04],
+  [0.0785, -0.033],
+  [0.091, -0.026],
+  [0.1035, -0.02],
+  [0.116, -0.015],
   [0.129, -0.012],
 ];
 
@@ -68,12 +76,12 @@ const CERVICAL: Shape[] = [
     const c7 = n === 0;
     const c2 = n === 5;
     return [
-      E([0, y, z], [c7 ? 0.014 : 0.012, 0.0058, c7 ? 0.01 : 0.009]),
-      E([0, y + 0.0082, z + 0.001], [0.011, 0.0016, 0.008], { tissue: "disc" }),
+      E([0, y, z], [c7 ? 0.014 : 0.012, 0.0045, c7 ? 0.01 : 0.009]),
+      E([0, y + 0.0066, z + 0.001], [0.011, 0.0014, 0.008], { tissue: "disc" }),
       M(E([0.016, y, z - 0.015], [0.006, 0.009, 0.007])), // articular pillars
       M(C([0.008, y, z - 0.004], [0.025, y, z - 0.006], 0.0035, 0.003)), // transverse
       M(C([0.012, y, z - 0.02], [0.004, y - 0.002, z - 0.03], 0.0035, 0.0035)), // lamina
-      C([0, y - 0.002, z - 0.028], [0, y - (c7 ? 0.012 : 0.008), z - (c7 ? 0.05 : c2 ? 0.042 : 0.034)], c2 ? 0.005 : 0.004, c7 ? 0.0045 : 0.0035),
+      C([0, y - 0.002, z - 0.028], [0, y - (c7 ? 0.002 : 0.008), z - (c7 ? 0.05 : c2 ? 0.042 : 0.034)], c2 ? 0.005 : 0.004, c7 ? 0.0045 : 0.0035),
     ];
   }),
   C([0, 0.132, -0.01], [0, 0.157, -0.008], 0.005, 0.0045), // dens
@@ -110,16 +118,17 @@ const RIBS: [w: number, end: [number, number], joins: [number, number] | null][]
 const frontZ = (x: number, y: number) => sternumZ(y) - 4.5 * (x - 0.02) ** 2 - 0.008;
 
 const RIBCAGE: Shape[] = RIBS.flatMap(([w, [xe, ye], joins], n) => {
-  const [ys, zv] = thoracic(n + 1);
+  const [ys, zv] = thoracic(n + 1, false);
+  const lift = UPPER_THORACIC_LIFT[n] ?? 0;
   const zb = zv - 0.04;
   const floating = !joins;
   const zm = n === 11 ? -0.06 : n === 10 ? -0.03 : -0.022;
   const ze = n === 11 ? -0.05 : n === 10 ? 0.0 : frontZ(xe, ye);
   const yw = ys - 0.045;
   const pts: V3[] = [
-    [0.018, ys, zv],
-    [0.032, ys - 0.002, zv - 0.022],
-    [Math.max(0.4 * w, 0.042), ys - 0.008, zb],
+    [0.018, ys + lift, zv],
+    [0.032, ys + lift - 0.002, zv - 0.022],
+    [Math.max(0.4 * w, 0.042), ys + lift / 2 - 0.008, zb],
     [0.82 * w, ys - 0.024, (zb + zm) / 2 - 0.012],
   ];
   if (n < 11) pts.push([w, yw, zm]);
@@ -129,7 +138,8 @@ const RIBCAGE: Shape[] = RIBS.flatMap(([w, [xe, ye], joins], n) => {
   if (joins) {
     const [xc, yc] = joins;
     const zc = n < 7 ? sternumZ(yc) - 0.004 : frontZ(xc, yc);
-    shapes.push(M(K([[xe, ye, ze], [(xe + xc) / 2, (ye + yc) / 2 - (n < 7 ? 0 : 0.006), (ze + zc) / 2 + 0.006], [xc, yc, zc]], 0.0045, 0.004, { tissue: "cartilage", steps: 3 })));
+    // Costal cartilage of ribs 2-7 thickened to a 6.5 mm radius (authored/estimated: no cartilage cross-section source was found) so the front of the cage closes up.
+    shapes.push(M(K([[xe, ye, ze], [(xe + xc) / 2, (ye + yc) / 2 - (n < 7 ? 0 : 0.006), (ze + zc) / 2 + 0.006], [xc, yc, zc]], n > 0 && n < 7 ? 0.0065 : 0.0045, n > 0 && n < 7 ? 0.0065 : 0.004, { tissue: "cartilage", steps: 3 })));
   }
   return shapes;
 });
@@ -155,7 +165,10 @@ const SCAPULA_BODY: Shape = (() => {
   const rows = vs.map((v) =>
     [0, 0.25, 0.5, 0.75, 1].map((u): V3 => {
       const p = mix(mix(SA, IA, u), GN, v);
-      const bow = 0.005 * Math.sin(Math.PI * u) * Math.sin((Math.PI * v) / 0.85);
+      // The blade bows backwards over its middle. Above the spine (columns a quarter and a half way down the medial border) the bow is
+      // replaced by a hollow, so the supraspinous fossa lies below the rim of the superior border. Its 6 mm depth is authored: no published fossa depth was found.
+      const fossa = u === 0.25 ? 1 : u === 0.5 ? 0.5 : 0, arc = Math.sin((Math.PI * v) / 0.85);
+      const bow = 0.005 * Math.sin(Math.PI * u) * arc * (1 - fossa) - 0.006 * fossa * arc;
       return [p[0] + back[0] * bow, p[1] + back[1] * bow, p[2] + back[2] * bow];
     }),
   );
@@ -285,6 +298,9 @@ const HUMERUS: Shape[] = [
   E([-0.005, 0.262, -0.013], [0.01, 0.011, 0.006], { sub: true, k: 0.003 }), // olecranon fossa
   E([-0.011, 0.284, 0], [0.0125, 0.0115, 0.0125]), // trochlea, for the ulna
   E([0.012, 0.283, 0.005], [0.0095, 0.0095, 0.0095]), // capitulum, for the radius
+  // Intertubercular (bicipital) groove between the tubercles, whose floor takes the latissimus
+  // dorsi's tendon (Gray's Anatomy 1918, the humerus). Placement from Gray's; size authored.
+  E([0.011, 0.055, 0.016], [0.0035, 0.022, 0.006], { sub: true, k: 0.002 }),
 ];
 
 // Forearm: origin at the elbow, y to the grip (wrist at 0.225), z the palm side, x the thumb side.
@@ -349,40 +365,47 @@ const FEMUR: Shape[] = [
   E([0.055, 0.02, -0.012], [0.016, 0.028, 0.02]), // greater trochanter
   C([0.034, 0.058, -0.012], [0.015, 0.062, -0.018], 0.009, 0.007), // lesser trochanter
   C([0.05, 0.03, -0.01], [0.018, 0.06, -0.012], 0.012, 0.012),
-  K([[0.045, 0.05, -0.005], [0.032, 0.15, 0.006], [0.017, 0.28, 0.006], [0.006, 0.36, -0.002]], 0.0145, 0.0135), // shaft, bowed forward
+  // Shaft, bowed forward. Its mid-section is placed on the Visible Human Male's femur (F27; reference-only, CC BY 4.0, doi 10.56902/COB.vh.2022.2): there, as a
+  // fraction of the hip-to-knee-centre length, the shaft's section centroid sits 3.4 % (mid-shaft) lateral and 4.0 % anterior of that line (right femur; the left
+  // gives 3.0 % and 5.8 %), against 6.3 % and 2.9 % here before. The points below are moved medially by 8, 11.4, 10.7 and 4 mm and forward by 1, 3.5, 6.7 and 3 mm,
+  // the profile that matches the section at 20 %-80 % of the length, and tapered to nothing at the head and the knee, whose centres do not move.
+  K([[0.037, 0.05, -0.004], [0.0206, 0.15, 0.0095], [0.0063, 0.28, 0.0127], [0.002, 0.36, 0.001]], 0.0145, 0.0135),
   // The lower end flares over its last 10 cm into two condyles that roll on the shin, bulging out behind.
-  C([0.01, 0.31, 0], [0, 0.39, -0.008], 0.0145, 0.019, { k: 0.015 }),
+  C([0.002, 0.31, 0.006], [0, 0.39, -0.008], 0.0145, 0.019, { k: 0.015 }),
   E([0, 0.39, -0.008], [0.03, 0.035, 0.02], { k: 0.012 }),
-  E([0.021, 0.418, -0.008], [0.0145, 0.024, 0.029]), // lateral condyle
-  E([-0.022, 0.418, -0.01], [0.0155, 0.024, 0.03]), // medial condyle
-  E([0.022, 0.405, -0.027], [0.013, 0.022, 0.012]),
-  E([-0.024, 0.405, -0.029], [0.014, 0.022, 0.012]),
+  E([0.021, 0.4055, -0.008], [0.0145, 0.024, 0.029]), // lateral condyle
+  E([-0.022, 0.4055, -0.01], [0.0155, 0.024, 0.03]), // medial condyle
+  E([0.022, 0.3925, -0.027], [0.013, 0.022, 0.012]),
+  E([-0.024, 0.3925, -0.029], [0.014, 0.022, 0.012]),
   E([0.032, 0.408, -0.01], [0.006, 0.009, 0.009], { k: 0.01 }), // epicondyles
   E([-0.035, 0.404, -0.01], [0.0075, 0.01, 0.01], { k: 0.01 }),
-  E([0, 0.43, -0.022], [0.008, 0.016, 0.018], { sub: true, k: 0.003 }), // the notch between the condyles
+  E([0, 0.4175, -0.022], [0.008, 0.016, 0.018], { sub: true, k: 0.003 }), // the notch between the condyles
   E([0, 0.398, 0.01], [0.026, 0.024, 0.014]), // trochlea
-  E([0, 0.398, 0.027], [0.006, 0.022, 0.006], { sub: true, k: 0.003 }), // and its groove
+  E([0, 0.398, 0.027], [0.006, 0.022, 0.006], { sub: true, k: 0.008 }), // and its groove (blend widened, authored: with the kneecap moved down the groove is open to the quadriceps and the sampled distance needs a gentler edge)
   // Kneecap: a thick, rounded triangle sitting in the groove, point down, its own bone.
-  E([0, 0.394, 0.028], [0.022, 0.019, 0.011], { rot: [-8, 0, 0], k: 0.002 }),
-  C([0, 0.404, 0.03], [0, 0.42, 0.027], 0.012, 0.004, { k: 0.006 }),
+  E([0, 0.427, 0.028], [0.022, 0.019, 0.011], { rot: [-8, 0, 0], k: 0.002 }),
+  C([0, 0.437, 0.03], [0, 0.453, 0.027], 0.012, 0.004, { k: 0.006 }),
   // Cartilage over the condyles where they bear on the shin.
-  E([0.021, 0.42, -0.01], [0.0135, 0.0235, 0.027], { tissue: "cartilage", k: 0.002 }),
-  E([-0.022, 0.42, -0.012], [0.0145, 0.0235, 0.028], { tissue: "cartilage", k: 0.002 }),
+  E([0.021, 0.4075, -0.01], [0.0135, 0.0235, 0.027], { tissue: "cartilage", k: 0.002 }),
+  E([-0.022, 0.4075, -0.012], [0.0145, 0.0235, 0.028], { tissue: "cartilage", k: 0.002 }),
+  // The impression on the greater trochanter's medial surface, above the trochanteric fossa, where
+  // the obturator internus and gemelli insert (Gray's Anatomy 1918, the femur). Size authored.
+  E([0.0545, 0.0105, -0.0265], [0.006, 0.006, 0.006], { sub: true, k: 0.002 }),
 ];
 
 // Shin: origin at the knee, y down to the ankle (0.43).
 const SHIN: Shape[] = [
   // A wide, flat table on top, narrowing like a trumpet over 10 cm into the shaft.
-  E([-0.003, 0.02, -0.008], [0.037, 0.012, 0.025], { k: 0.015 }), // tibial plateau
+  E([-0.003, 0.0075, -0.008], [0.037, 0.012, 0.025], { k: 0.015 }), // tibial plateau
   // Its two shallow facets, flat under each condyle, and the spine between them.
-  E([0.02, 0.011, -0.008], [0.016, 0.007, 0.022], { k: 0.008 }),
-  E([-0.024, 0.011, -0.01], [0.017, 0.007, 0.024], { k: 0.008 }),
-  E([-0.002, 0.007, -0.008], [0.005, 0.006, 0.01], { k: 0.006 }),
-  E([-0.004, 0.04, -0.006], [0.03, 0.034, 0.02], { k: 0.012 }),
+  E([0.02, -0.0015, -0.008], [0.016, 0.007, 0.022], { k: 0.008 }),
+  E([-0.024, -0.0015, -0.01], [0.017, 0.007, 0.024], { k: 0.008 }),
+  E([-0.002, -0.0055, -0.008], [0.005, 0.006, 0.01], { k: 0.006 }),
+  E([-0.004, 0.03, -0.006], [0.03, 0.034, 0.02], { k: 0.012 }),
   C([-0.004, 0.035, -0.003], [-0.006, 0.105, 0.002], 0.021, 0.015, { k: 0.012 }),
   // Menisci: C-shaped wedges round each half of the table, open toward the middle.
-  K(Array.from({ length: 9 }, (_, j): V3 => { const a = ((-150 + 37.5 * j) * Math.PI) / 180; return [0.02 + 0.014 * Math.cos(a), 0.004, -0.008 + 0.017 * Math.sin(a)]; }), 0.0025, 0.0025, { tissue: "cartilage", k: 0.001 }),
-  K(Array.from({ length: 9 }, (_, j): V3 => { const a = ((30 + 37.5 * j) * Math.PI) / 180; return [-0.024 + 0.015 * Math.cos(a), 0.004, -0.008 + 0.02 * Math.sin(a)]; }), 0.0025, 0.0025, { tissue: "cartilage", k: 0.001 }),
+  K(Array.from({ length: 9 }, (_, j): V3 => { const a = ((-150 + 37.5 * j) * Math.PI) / 180; return [0.02 + 0.014 * Math.cos(a), -0.0085, -0.008 + 0.017 * Math.sin(a)]; }), 0.0025, 0.0025, { tissue: "cartilage", k: 0.001 }),
+  K(Array.from({ length: 9 }, (_, j): V3 => { const a = ((30 + 37.5 * j) * Math.PI) / 180; return [-0.024 + 0.015 * Math.cos(a), -0.0085, -0.008 + 0.02 * Math.sin(a)]; }), 0.0025, 0.0025, { tissue: "cartilage", k: 0.001 }),
   E([0, 0.05, 0.016], [0.011, 0.02, 0.007], { k: 0.015 }), // tibial tuberosity
   K([[-0.005, 0.06, 0.002], [-0.006, 0.15, 0.006], [-0.008, 0.3, 0.003], [-0.009, 0.37, 0]], 0.015, 0.0115),
   // Lower end: widening again into a square socket over the talus, the medial malleolus its inner wall.
@@ -390,8 +413,8 @@ const SHIN: Shape[] = [
   E([-0.006, 0.416, 0], [0.017, 0.009, 0.015], { k: 0.012 }),
   C([-0.022, 0.405, 0.002], [-0.024, 0.437, 0.002], 0.009, 0.006), // medial malleolus
   // Fibula, along the outside: its head tucked under the tibia's lateral condyle, its foot the outer ankle bone.
-  E([0.034, 0.026, -0.02], [0.01, 0.012, 0.01]),
-  K([[0.034, 0.034, -0.02], [0.03, 0.2, -0.015], [0.025, 0.37, -0.01], [0.027, 0.42, -0.012]], 0.0065, 0.0075),
+  E([0.034, 0.0135, -0.02], [0.01, 0.012, 0.01]),
+  K([[0.034, 0.0215, -0.02], [0.03, 0.2, -0.015], [0.025, 0.37, -0.01], [0.027, 0.42, -0.012]], 0.0065, 0.0075),
   E([0.026, 0.437, -0.013], [0.0085, 0.018, 0.011]), // lateral malleolus
 ];
 
@@ -590,7 +613,7 @@ export const SKELETAL_LANDMARKS: Record<string, Landmark> = {
   inion: { bone: "head", p: [0, 0.012, -0.102] },
   tragion: { bone: "head", p: [0.068, -0.004, -0.012], sided: true },
   gonion: { bone: "head", p: [0.048, -0.073, -0.003], sided: true },
-  cervicale: { bone: "neck", p: [0, 0.039, -0.094] },
+  cervicale: { bone: "neck", p: [0, 0.064, -0.094] },
   sternalNotch: { bone: "torso", p: [0, 0.494, 0.054] },
   xiphoid: { bone: "torso", p: [0, 0.284, 0.098] },
   acromion: { bone: "scap", p: [0.21, 0.497, -0.014] },
@@ -608,9 +631,9 @@ export const SKELETAL_LANDMARKS: Record<string, Landmark> = {
   greaterTrochanter: { bone: "thigh", p: [0.071, 0.012, -0.012] },
   lateralFemoralEpicondyle: { bone: "thigh", p: [0.044, 0.415, -0.01] },
   medialFemoralEpicondyle: { bone: "thigh", p: [-0.047, 0.41, -0.008] },
-  patella: { bone: "thigh", p: [0, 0.398, 0.043] },
+  patella: { bone: "thigh", p: [0, 0.431, 0.043] },
   tibialTuberosity: { bone: "shin", p: [0, 0.045, 0.028] },
-  fibularHead: { bone: "shin", p: [0.044, 0.026, -0.02] },
+  fibularHead: { bone: "shin", p: [0.044, 0.0135, -0.02] },
   lateralMalleolus: { bone: "shin", p: [0.0345, 0.44, -0.013] },
   medialMalleolus: { bone: "shin", p: [-0.032, 0.425, -0.002] },
   heel: { bone: "foot", p: [0.005, -0.057, -0.056] },

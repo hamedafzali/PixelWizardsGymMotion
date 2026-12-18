@@ -5,6 +5,7 @@ import { COMPARTMENT_LIST } from "../reference/compartments.js";
 import type { MuscleRecord } from "../reference/muscles/types.js";
 import { remeasure, repin, slabVolumes, U, type MuscleField } from "./fascicles.js";
 import type { Obstacles } from "./obstacles.js";
+import { packRings, packShifts, raysOf, starTarget, STAR_MARGIN, PACK_WEIGHT_MIN } from "./star.js";
 
 // Packing a limb segment's muscles round its bone (DESIGN.md §4.4). Built one
 // by one, each muscle only knows the bones; here they are laid in together.
@@ -32,6 +33,8 @@ export interface Segment {
   to: V3;
   /** The stretch between them that is packed (fractions): clear of the joints, which are zones of their own (§4.5.2). */
   range: [number, number];
+  /** The records packed in this segment, where it takes only some of its region's (the hip divider). */
+  only?: readonly string[];
 }
 
 export function segmentsOf(sk: Skeleton, side: 0 | 1): Segment[] {
@@ -41,9 +44,25 @@ export function segmentsOf(sk: Skeleton, side: 0 | 1): Segment[] {
   ];
 }
 
+/**
+ * The hip divider (star sections only): a second pass over the top of the thigh, run on the muscles the thigh divider has
+ * already packed. The thigh divider starts at 0.2, below where adductor brevis and pectineus lie (t about 0 to 0.25), and
+ * moving its start up was unstable; this pass has its own range and fades out where the thigh divider fades in.
+ * The range is authored (sa34), not tuned.
+ *
+ * It packs only the two muscles lying wholly or mostly above 0.2. Adding adductor longus, the gracilis or adductor magnus
+ * made the male body's collision rounds squeeze the inferior gemellus (overlap sums of 800 mm) or the perturbed reference
+ * bodies swing (to 480 mm); the vasti and hamstrings did worse. The membership is authored (sa34), tuned.
+ */
+const HIP_MEMBERS = ["adductor-brevis", "pectineus", "adductor-longus"];
+const HIP_RANGE: [number, number] = [0.02, 0.32];
+export function hipSegmentsOf(sk: Skeleton, side: 0 | 1): Segment[] {
+  return [{ region: "thigh", from: sk.hip[side], to: sk.knee[side], range: HIP_RANGE, only: HIP_MEMBERS }];
+}
+
 /** Whether a record's compartment belongs to the segment. */
 export function inSegment(rec: MuscleRecord, seg: Segment): boolean {
-  return COMPARTMENT_LIST.some((c) => c.id === rec.compartment && c.region === seg.region);
+  return COMPARTMENT_LIST.some((c) => c.id === rec.compartment && c.region === seg.region) && (!seg.only || seg.only.includes(rec.id));
 }
 
 /** Planes along the segment. */
@@ -54,6 +73,8 @@ const SWEEP = 40;
 const FASCIA = 0.0008;
 /** How far a site is drawn towards the bone each round. */
 const PULL = 0.0008;
+/** How far a star field's site may lie from the muscle's built position in the plane, m. Authored (sa28). */
+const SITE_LEASH = 0.025;
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -72,6 +93,9 @@ interface Cell {
   out: V2;
   x: number;
   y: number;
+  /** Middle of the cell as solved (star fields only, sa23). */
+  cx?: number;
+  cy?: number;
   /** The site's weight: its reach squared. */
   w: number;
 }
@@ -209,6 +233,13 @@ export function packSegment(fields: MuscleField[], seg: Segment, bones: Obstacle
     }
     return hi > lo ? [lo, hi] : null;
   };
+  /** Whether (x, y) is in cell c: inside its reach, outside the bone, nearer its site (weighted) than every neighbour's. */
+  const within = (cells: Cell[], c: Cell, r: number, x: number, y: number): boolean => {
+    if ((x - c.x) ** 2 + (y - c.y) ** 2 > c.w || x * x + y * y < r * r) return false;
+    const mine = (x - c.x) ** 2 + (y - c.y) ** 2 - c.w;
+    for (const k of cells) if (k !== c && (x - k.x) ** 2 + (y - k.y) ** 2 - k.w < mine) return false;
+    return true;
+  };
   /** A cell's area, middle and second moments, by lines along y. */
   const measure = (cells: Cell[], c: Cell, r: number) => {
     const reach = Math.sqrt(c.w), dx = (2 * reach) / SWEEP;
@@ -236,6 +267,8 @@ export function packSegment(fields: MuscleField[], seg: Segment, bones: Obstacle
     return { A, cx, cy, major: [Math.cos(th), Math.sin(th)] as V2, aniso: Math.hypot(xx - yy, 2 * xy) / (xx + yy || 1) };
   };
 
+  const anyStar = fields.some((f) => f.star);
+  const starGoal = fields.map((f) => (f.star ? starTarget(f) : 0));
   let solved: (Section | null)[][] = Array.from({ length: NT }, () => fields.map(() => null));
   /** Each plane's cells as last solved, to keep nodes inside their own (writeBack). */
   const cellsAt: ({ r: number; cells: Cell[] } | null)[] = Array.from({ length: NT }, () => null);
@@ -270,9 +303,29 @@ export function packSegment(fields: MuscleField[], seg: Segment, bones: Obstacle
         const dth = 0.03 * turn, nd = Math.max(r + 0.002, d - PULL * c.pull);
         const th = Math.atan2(y, x) + dth;
         c.x = Math.cos(th) * nd; c.y = Math.sin(th) * nd;
+        // A star field's site stays within SITE_LEASH of where the muscle was built: a neighbour's big cell does not drive it out of the limb.
+        if (fields[c.m].star) {
+          const lx = c.x - c.anchor[0], ly = c.y - c.anchor[1], ll = Math.hypot(lx, ly);
+          if (ll > SITE_LEASH) { c.x = c.anchor[0] + (lx * SITE_LEASH) / ll; c.y = c.anchor[1] + (ly * SITE_LEASH) / ll; }
+        }
       });
     }
     cellsAt[i] = { r, cells: cells.map((c) => ({ ...c })) };
+    if (anyStar) for (const c of cellsAt[i]!.cells) {
+      const g = measure(cells, cells.find((x) => x.m === c.m)!, r);
+      // the middle of the cell, or where the cell is notched by the bone and the middle lies outside it, the point of the cell nearest to it
+      let best: V2 = [g.cx, g.cy];
+      if (!within(cells, c, r, g.cx, g.cy)) {
+        let bd = Infinity;
+        const reach = Math.sqrt(c.w);
+        for (let q = 0; q < 48; q++) for (let k = 1; k <= 24; k++) {
+          const x = c.x + Math.cos((2 * Math.PI * q) / 48) * reach * (k / 24), y = c.y + Math.sin((2 * Math.PI * q) / 48) * reach * (k / 24);
+          const d = (x - g.cx) ** 2 + (y - g.cy) ** 2;
+          if (d < bd && within(cells, c, r, x, y)) { bd = d; best = [x, y]; }
+        }
+      }
+      c.cx = best[0]; c.cy = best[1];
+    }
     // Read each cell back as a cross-section.
     for (const c of cells) {
       const g = measure(cells, c, r), prev = last?.[i][c.m] ?? (from === null ? null : solved[from][c.m]);
@@ -332,13 +385,70 @@ export function packSegment(fields: MuscleField[], seg: Segment, bones: Obstacle
     for (let i = start - 1; i >= 0; i--) solve(i, i + 1);
     fields.forEach((f, m) => {
       f.mid.set(orig[m].mid); f.half.set(orig[m].half); f.normal.set(orig[m].normal);
-      if (writeBack(f, m)) {
+      if (f.star) { if (pass === PASSES - 1) starWriteBack(f, m); }
+      else if (writeBack(f, m)) {
         remeasure(f);
         gain[m] *= Math.min(1.4, Math.max(0.7, f.target / (f.volume || f.target)));
       }
     });
     last = solved;
     solved = Array.from({ length: NT }, () => fields.map(() => null));
+  }
+
+  /**
+   * A star field keeps its rings (star.ts): the plane answer is only a target. Each ring's centre moves towards its cell's centroid
+   * and each ray's radius towards the cell's boundary along the ray (the bone's disc and the neighbours' cells bounding it), both
+   * in the planes either side of the ring and weighted by how far inside the packed range the ring is. A ring with no cell in
+   * either plane (a muscle the solver left out: too small or not through the plane) is left as built.
+   */
+  function starWriteBack(f: MuscleField, m: number): void {
+    const n1 = f.ns + 1, tr = traces[m], R = raysOf(f);
+    const weight = new Array(n1).fill(0), raw: (V3 | null)[] = new Array(n1).fill(null), at2: ({ p: number; c: Cell; r: number; cells: Cell[] }[])[] = [];
+    for (let s = 0; s < n1; s++) {
+      const { t, w, round } = tr[s], list: { p: number; c: Cell; r: number; cells: Cell[] }[] = [];
+      at2.push(list);
+      if (w * round <= PACK_WEIGHT_MIN || R.free[s].every((x) => x <= 0)) continue;
+      const g = Math.min(NT - 1, Math.max(0, ((t - t0) / (t1 - t0)) * (NT - 1))), i = Math.min(NT - 2, Math.floor(g)), k = g - i;
+      for (const [p, wk] of [[i, 1 - k], [i + 1, k]] as const) {
+        const cl = cellsAt[p], c = cl?.cells.find((x) => x.m === m);
+        if (cl && c && c.cx !== undefined) list.push({ p, c, r: cl.r, cells: cl.cells });
+        void wk;
+      }
+      if (!list.length) continue;
+      weight[s] = w * round;
+      let v: V3 = [0, 0, 0];
+      for (const q of list) {
+        const rel = sub(R.C[s], centre[q.p]), ox = dot(rel, e1), oy = dot(rel, e2);
+        v = add(v, add(mul(e1, q.c.cx! - ox), mul(e2, q.c.cy! - oy)));
+      }
+      raw[s] = mul(v, 1 / list.length);
+    }
+    const shift = packShifts(R, raw, weight, a);
+    const want: number[][] = [];
+    for (let s = 0; s < n1; s++) {
+      const row = new Array(R.D[s].length).fill(NaN);
+      want.push(row);
+      if (weight[s] <= PACK_WEIGHT_MIN) continue;
+      const Cn = add(R.C0[s], shift[s]), g = Math.min(NT - 1, Math.max(0, ((tr[s].t - t0) / (t1 - t0)) * (NT - 1))), k = g - Math.floor(Math.min(NT - 2, g));
+      for (let c = 0; c < row.length; c++) {
+        const D = R.D[s][c], px = dot(D, e1), py = dot(D, e2), lam = Math.hypot(px, py);
+        if (lam < 0.3) continue;
+        let sum = 0, wsum = 0;
+        for (const q of at2[s]) {
+          const rel = sub(Cn, centre[q.p]), ox = dot(rel, e1), oy = dot(rel, e2), nx = px / lam, ny = py / lam;
+          const ch = chord(q.cells, q.c, 0, ox, oy, nx, ny);
+          if (!ch || ch[0] > 0 || ch[1] <= 0) continue; // the ring's centre is outside the cell on this ray: no target
+          let hi = ch[1];
+          // the bone's disc, if the ray meets it first
+          const bb = ox * nx + oy * ny, bd = bb * bb - (ox * ox + oy * oy - q.r * q.r);
+          if (bd > 0) { const b0 = -bb - Math.sqrt(bd); if (b0 > 0) hi = Math.min(hi, b0); }
+          const wk = q.p === Math.floor(Math.min(NT - 2, g)) ? 1 - k : k;
+          sum += wk * Math.max(0, hi - FASCIA / 2) / lam; wsum += wk;
+        }
+        if (wsum > 0) row[c] = sum / wsum;
+      }
+    }
+    packRings(f, R, shift, want, weight, bones, STAR_MARGIN, starGoal[m]);
   }
 
   function writeBack(f: MuscleField, m: number): boolean {

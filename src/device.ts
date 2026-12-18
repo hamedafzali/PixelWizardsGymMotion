@@ -522,7 +522,21 @@ const grips: [V3, V3] = [
   [0.27, 0.56, 0.08],
   [-0.27, 0.56, 0.08],
 ];
-const kneeLever = (pads: SiteName[]): Lever => ({ pivot: [0.34, 0.59, 0.44], pads, align: ["knee"], toes: [0, 0, 1], to: "feet", width: 0.42 });
+/** A seated device raised `dy` metres whole: seat, pads, grips, lever pivot and posture; the floor-standing parts stay. */
+const liftDevice = (dy: number, d: Device): Device => {
+  const up = (v: V3): V3 => [v[0], v[1] + dy, v[2]];
+  const p = d.posture;
+  return {
+    ...d,
+    posture: { ...p, pelvis: up(p.pelvis), hands: [up(p.hands[0]), up(p.hands[1])], feet: [up(p.feet[0]), up(p.feet[1])] },
+    surfaces: d.surfaces.map((s) => ({ ...s, at: up(s.at) })),
+    ...(d.grips && { grips: [up(d.grips[0]), up(d.grips[1])] as [V3, V3] }),
+    ...(d.lever && { lever: { ...d.lever, pivot: up(d.lever.pivot) } }),
+    parts: d.parts?.map((q) => (q.kind === "seat" ? { ...q, at: up(q.at) } : q)),
+  };
+};
+// Knee levers turn about the knee joint centre (between the femoral epicondyles), where the knee turns.
+const kneeLever = (pads: SiteName[]): Lever => ({ pivot: [0.34, 0.5815, 0.4124], pads, align: ["knee"], toes: [0, 0, 1], to: "feet", width: 0.42 });
 
 // Lying face down on the leg curl's bench: thighs on the hip pad, chest on the
 // lower pad ahead, knees just past the bench's end on the lever's axis.
@@ -716,8 +730,11 @@ const armPad = (d: Omit<Device, "surfaces" | "lever" | "tempo"> & { wide?: boole
     tempo: [1.1, 0.4, 2, 0.3],
     parts: [
       { kind: "seat", at: [0, pressSeatAt, 0] },
-      // A wide pad's top edge sits under the armpits, clear of the chest.
-      ...(wide ? [stand(add([0, pads[0].at[1], pads[0].at[2]], mul(norm([0, arm[1], arm[2]]), 0.12)), [0.5, 0.05, 0.24])] : pads.map((s) => stand(s.at, [0.14, 0.05, 0.22]))),
+      // A wide pad's top edge sits under the armpits, clear of the chest. 14 cm
+      // down the arm from its site (authored, F1/F2; was 12): the shorter ISB
+      // upper arm leans the trunk 1.6° further into the pad at the top of the
+      // curl, which pressed the chest 55 mm in (47 mm before; 50 mm allowed).
+      ...(wide ? [stand(add([0, pads[0].at[1], pads[0].at[2]], mul(norm([0, arm[1], arm[2]]), 0.14)), [0.5, 0.05, 0.24])] : pads.map((s) => stand(s.at, [0.14, 0.05, 0.22]))),
       ...(d.parts ?? []),
     ],
   };
@@ -962,12 +979,19 @@ export const DEVICES = {
     surfaces: [seat, backPad],
     grips,
     lever: kneeLever(["shinL", "shinR"]),
-    range: [14, 94],
+    // To 92°, from 94 (authored, F1/F2): about the ISB knee the same lever
+    // angle reads 2.3° straighter, and the last 2° pressed the knee into its
+    // extension limit (the foot fell 5.8 mm short of the pad on a 1.95 m body).
+    range: [14, 92],
     cues: ["Extend", "Lower"],
     tempo: [1.1, 0.5, 2, 0.3],
     parts: frame,
   },
-  seatedLegCurl: {
+  // The whole machine stands 4 cm higher than the leg extension (authored,
+  // F1/F2): with the ISB knee the pivot sits 8.5 mm lower and the shin is
+  // 2.75 cm longer, so a 1.95 m body's feet scraped the floor as the shins
+  // swept under the seat (ankle 85 mm up, from 122 mm). 4 cm restores that.
+  seatedLegCurl: liftDevice(4e-2, {
     name: "Seated leg curl",
     muscles: ["hamstrings", "calves"],
     posture: { ...SEATED, feet: [
@@ -987,14 +1011,21 @@ export const DEVICES = {
     cues: ["Curl", "Return"],
     tempo: [1.1, 0.5, 2, 0.3],
     parts: [...frame, { kind: "pad", to: "knees", size: [0.44, 0.08, 0.14], offset: [0, 0.1, -0.06] }],
-  },
+  }),
   lyingLegCurl: {
     name: "Lying leg curl",
     muscles: ["hamstrings", "calves"],
     posture: PRONE,
+    // Thigh pads adjust to put each body's knee on the lever's axis (authored,
+    // F1/F2; were fixed at 0.728). With the ISB knee deeper in the thigh no
+    // fixed height suits every body: at 0.728–0.731 the 1.55 m body's knee
+    // sits 4–10 mm off the axis, and from 0.734 up the pads over-constrain the
+    // thighs, and the reference and 1.95 m bodies slide 4–9 cm sideways in the
+    // deep curl. Adjusted, they settle 3 mm below to 8 mm above this height on
+    // the test bodies; the drawn station's hip pad does not follow.
     surfaces: [
-      { site: "thighL", at: [0.095, 0.728, -0.339], normal: [0, 0.992, -0.123] },
-      { site: "thighR", at: [-0.095, 0.728, -0.339], normal: [0, 0.992, -0.123] },
+      { site: "thighL", at: [0.095, 0.735, -0.339], normal: [0, 0.992, -0.123], adjust: true },
+      { site: "thighR", at: [-0.095, 0.735, -0.339], normal: [0, 0.992, -0.123], adjust: true },
       { site: "chest", at: [0, 0.77, 0.389], normal: [0, 0.995, -0.105] },
     ],
     grips: [
@@ -1002,7 +1033,7 @@ export const DEVICES = {
       [-0.22, 0.74, 0.74],
     ],
     // The arm turns up from behind the knees; the roller rests on the backs of the ankles.
-    lever: { pivot: [0.32, 0.786, -0.457], axis: [1, 0, 0], zero: [0, 0, -1], pads: ["calfL", "calfR"], align: ["knee"], toes: [0, -1, 0], to: "feet", width: 0.42 },
+    lever: { pivot: [0.32, 0.7979, -0.4306], axis: [1, 0, 0], zero: [0, 0, -1], pads: ["calfL", "calfR"], align: ["knee"], toes: [0, -1, 0], to: "feet", width: 0.42 },
     range: [21, 128],
     cues: ["Curl", "Lower"],
     tempo: [1.1, 0.4, 2, 0.3],
@@ -1018,7 +1049,9 @@ export const DEVICES = {
     surfaces: hipSurfaces,
     grips,
     lever: hipLever(["kneeInnerL", "kneeInnerR"]),
-    range: [20, -9],
+    // From [20, −9], 1° narrower throughout (authored, F1/F2): measured to the
+    // ISB knee centre, the thighs read 1° wider at every lever angle.
+    range: [19, -10],
     cues: ["Squeeze in", "Return"],
     tempo: [1.1, 0.5, 2, 0.3],
     parts: hipFrame(-0.07),
@@ -1042,7 +1075,9 @@ export const DEVICES = {
     surfaces: pressSurfaces(12, [0, 0.877, -0.196]),
     shoulders: 0.075,
     // The arms hang from an axle overhead and swing the handles forwards and up.
-    lever: { pivot: [0.42, 1.9, -0.08], hands: [0.3, 0.913, 0.021], pads: [], to: "hands" },
+    // Handles start 6 cm in front of the seat back's plane (re-tuned, authored,
+    // from 2.1 cm for the ISB elbow): fitted arms then start inside the shoulder's range.
+    lever: { pivot: [0.42, 1.9, -0.08], hands: [0.3, 0.913, 0.06], pads: [], to: "hands" },
     range: [6, 45],
     cues: ["Press", "Return"],
     tempo: [1.1, 0.4, 2, 0.3],
@@ -1120,11 +1155,14 @@ export const DEVICES = {
   inclinePress: {
     name: "Incline press machine",
     muscles: ["chest", "triceps", "shoulders"],
-    posture: { ...PRESS_SEAT, torso: [-30, 0, 0], head: 9, hands: pair([0.3, 0.9, -0.1]), elbowPole: pair([0.8, -0.85, -0.67]) },
+    posture: { ...PRESS_SEAT, torso: [-30, 0, 0], head: 9, hands: pair([0.3, 0.92, -0.0654]), elbowPole: pair([0.8, -0.85, -0.67]) },
     surfaces: pressSurfaces(30, [0, 0.799, -0.294]),
     shoulders: 0.03,
     // The arms hang from an axle above and behind, swinging the handles up and forwards.
-    lever: { pivot: [0.42, 1.55, -0.3], hands: [0.3, 0.9, -0.098], pads: [], to: "hands" },
+    // Handles 4 cm further out along the back's normal (authored, F1/F2; were
+    // [0.3, 0.9, −0.098]), as the chest press: with the ISB elbow, fitted
+    // bodies started up to 11.9° past the shoulder's extension limit.
+    lever: { pivot: [0.42, 1.55, -0.3], hands: [0.3, 0.92, -0.0634], pads: [], to: "hands" },
     range: [0, 70],
     cues: ["Press", "Return"],
     tempo: [1.1, 0.4, 2, 0.3],
@@ -1139,7 +1177,11 @@ export const DEVICES = {
       head: 30,
       hands: pair([0.27, 0.52, 0.14]),
       // High on the plate, so the ankles bend no further than they can.
-      feet: pair([0.15, 0.955, 0.382]),
+      // Seeded 4 cm lower (authored, F1/F2; was [0.15, 0.955, 0.382]): from
+      // the old seed the fit settled the reference body's feet narrow and 7 cm
+      // high with the seat 4.3 mm off; from this one every test body fits
+      // within 1 mm and the bottom knee is back to 92° (93° before).
+      feet: pair([0.15, 0.92, 0.36]),
       kneePole: pair([0.3, 1, 0.1]),
       toes: pair([0, 0.743, -0.669]),
     },
@@ -1165,7 +1207,7 @@ export const DEVICES = {
     muscles: ["triceps"],
     posture: { ...STANDING, torso: [8, 0, 0], elbowPole: pair([0.07, -0.75, -0.65]) },
     // The forearm turns down about the elbow, held at the side.
-    lever: { pivot: [0.22, 1.144, 0.065], hands: [0.22, 1.196, 0.361], align: ["elbow"], follow: true, pads: [], to: "hands" },
+    lever: { pivot: [0.22, 1.1593, 0.0602], hands: [0.22, 1.214, 0.3715], align: ["elbow"], follow: true, pads: [], to: "hands" },
     range: [0, -92],
     cues: ["Push down", "Return"],
     cable: [0, 2.05, 0.42],
@@ -1175,7 +1217,7 @@ export const DEVICES = {
     name: "Cable curl",
     muscles: ["biceps", "forearms"],
     posture: { ...STANDING, elbowPole: pair([0.1, -1, -0.3]) },
-    lever: { pivot: [0.22, 1.158, 0.07], hands: [0.22, 0.865, 0.132], align: ["elbow"], follow: true, pads: [], to: "hands" },
+    lever: { pivot: [0.22, 1.1709, 0.058], hands: [0.22, 0.8619, 0.1235], align: ["elbow"], follow: true, pads: [], to: "hands" },
     range: [0, 119],
     cues: ["Curl", "Lower"],
     cable: [0, 0.1, 0.6],
@@ -1218,7 +1260,11 @@ export const DEVICES = {
     name: "Biceps curl machine",
     muscles: ["biceps", "forearms"],
     posture: { ...ARM_SEAT, hands: pair([0.19, 0.66, 0.55]), elbowPole: pair([0, -1, -0.3]) },
-    range: [0, 95],
+    // 87° of lever, from 95 (authored, F1/F2): with the ISB elbow the forearm
+    // to the grip is 16 mm longer, so the top of the arc took the wrist into
+    // the chest and the trunk clearance swung the elbow 47 mm off the axis.
+    // 87° keeps the old drift (16 mm; 19 mm before) and ends at 116°.
+    range: [0, 87],
     cues: ["Curl", "Lower"],
     parts: (["handL", "handR"] as const).map((to, i): Part => ({ kind: "lever", pivot: [i ? -0.3 : 0.3, 0.773, 0.272], to, end: "handle" })),
   }),
@@ -1257,9 +1303,14 @@ export const DEVICES = {
   dipMachine: {
     name: "Triceps dip machine",
     muscles: ["triceps", "chest", "shoulders"],
-    posture: { ...PRESS_SEAT, hands: pair([0.27, 0.74, -0.04]), elbowPole: pair([0.15, -0.21, -0.98]) },
+    // Handles start 3 cm lower and 7 cm further forward (authored, F1/F2; were
+    // [0.27, 0.74, −0.04]): with the ISB elbow the forearm reaches further to
+    // the grip, the old top was out of reach with the back on the pad, and
+    // fitted bodies reclined to −38° and slid up to 14 cm sideways mid-return.
+    // Here every test body stays on the pad and symmetric (plateau 0.05–0.08).
+    posture: { ...PRESS_SEAT, hands: pair([0.27, 0.71, 0.03]), elbowPole: pair([0.15, -0.21, -0.98]) },
     surfaces: pressSurfaces(12, [0, 0.877, -0.196]),
-    lever: { pivot: [0.4, 0.95, -0.4], hands: [0.27, 0.74, -0.04], track: norm([-0.02, -0.29, 0.098]), follow: true, pads: [], to: "hands" },
+    lever: { pivot: [0.4, 0.95, -0.4], hands: [0.27, 0.71, 0.03], track: norm([-0.02, -0.29, 0.098]), follow: true, pads: [], to: "hands" },
     goals: [{ kind: "limits" }],
     range: [0, 0.31],
     cues: ["Push down", "Return"],
@@ -1347,7 +1398,10 @@ export const DEVICES = {
   benchPress: benchPress({
     name: "Bench press",
     top: [0.4, 1.25, -0.44],
-    bottom: [0.4, 0.68, -0.36],
+    // Bottom 2 cm shorter along the path (authored, re-tuned for the ISB
+    // elbow centre, F1/F2): the deeper elbow took the shoulder to its −60°
+    // extension limit and rolled the upper back 8.6 mm off the pad.
+    bottom: [0.4, 0.6998, -0.3628],
     elbow: WIDE,
     parts: [flatBench, { kind: "rack", height: 1.08, width: 1.15, z: -0.62 }, { kind: "barbell", style: "straight" }],
   }),
@@ -1364,7 +1418,8 @@ export const DEVICES = {
     name: "Incline bench press",
     incline: 35,
     top: [0.38, 1.35, -0.06],
-    bottom: [0.38, 0.86, -0.25],
+    // Bottom 2 cm shorter along the path (authored, F1/F2), as the flat bench.
+    bottom: [0.38, 0.8786, -0.2428],
     elbow: [0.8, -1, 0],
     parts: [inclineBench, { kind: "rack", height: 1.5, width: 1.15, z: -0.6 }, { kind: "barbell", style: "straight" }],
   }),
@@ -1380,7 +1435,9 @@ export const DEVICES = {
   smithBench: benchPress({
     name: "Smith machine bench press",
     top: [0.4, 1.25, -0.43],
-    bottom: [0.4, 0.69, -0.43],
+    // Bottom 3 cm higher on the rails (authored, F1/F2), as the flat bench;
+    // passes from 2.5 to 3.5 cm, so the middle.
+    bottom: [0.4, 0.72, -0.43],
     elbow: WIDE,
     smith: -0.38,
     parts: [flatBench, { kind: "smith", z: -0.43 }, { kind: "barbell", style: "straight", length: 1.9 }],

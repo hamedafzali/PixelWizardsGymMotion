@@ -26,7 +26,7 @@ describe("release archive", () => {
     for (const f of ["package.json", "LICENSE", "README.md", "dist/index.js", "dist/index.d.ts"]) assert.ok(files.has(f), `${f} missing from the archive`);
   });
 
-  it("contains the anatomy's assets and notices", { todo: "F23: package.json \"files\" lists neither assets/ nor NOTICE.md (left as is: it has uncommitted edits of yours); must pass before a release" }, () => {
+  it("contains the anatomy's assets and notices (F23)", () => {
     for (const f of ["assets/anatomy/hm08-body.bin", "assets/anatomy/hm08-map.json", "NOTICE.md"]) assert.ok(files.has(f), `${f} missing from the archive`);
   });
 });

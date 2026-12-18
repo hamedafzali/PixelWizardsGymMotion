@@ -56,6 +56,10 @@ class Grid {
 export class Obstacles {
   private readonly layers: Grid[] = [];
   private readonly index = new Map<number, number>();
+  // the nodes within 1.5 m of the origin (key below 2^30) in an open-addressing table (keys, node numbers), which reads faster than a Map
+  private slotKey = new Int32Array(1 << 16).fill(-1);
+  private slotNode = new Int32Array(1 << 16);
+  private count = 0;
   private value = new Float32Array(1 << 16);
   private seen = new Uint16Array(1 << 16);
 
@@ -77,20 +81,60 @@ export class Obstacles {
     this.layers.push(g);
   }
 
+  private bonesView?: Obstacles;
+  /** The same obstacles without the muscles added (the first layer only), for what must clear the bones alone. */
+  bonesOnly(): Obstacles {
+    if (this.layers.length <= 1) return this;
+    if (!this.bonesView) { const o = new Obstacles([], this.reach, this.cell, this.step); o.layers.push(this.layers[0]); this.bonesView = o; }
+    return this.bonesView;
+  }
+
+  /** A new node's number (its value starts at the reach). */
+  private add1(): number {
+    const n = this.count++;
+    if (n >= this.value.length) {
+      const v = new Float32Array(n * 2), s = new Uint16Array(n * 2);
+      v.set(this.value);
+      s.set(this.seen);
+      this.value = v;
+      this.seen = s;
+    }
+    this.value[n] = this.reach;
+    return n;
+  }
+
+  private regrow(): void {
+    const keys = this.slotKey, nodes = this.slotNode, size = keys.length * 2, mask = size - 1;
+    this.slotKey = new Int32Array(size).fill(-1);
+    this.slotNode = new Int32Array(size);
+    for (let q = 0; q < keys.length; q++) if (keys[q] !== -1) {
+      const x = Math.imul(keys[q], 0x9e3779b1);
+      let h = (x ^ (x >>> 15)) & mask;
+      while (this.slotKey[h] !== -1) h = (h + 1) & mask;
+      this.slotKey[h] = keys[q];
+      this.slotNode[h] = nodes[q];
+    }
+  }
+
   private node(i: number, j: number, k: number): number {
-    const key = (i + 2048) + 4096 * ((j + 2048) + 4096 * (k + 2048));
-    let n = this.index.get(key);
-    if (n === undefined) {
-      n = this.index.size;
-      this.index.set(key, n);
-      if (n >= this.value.length) {
-        const v = new Float32Array(n * 2), s = new Uint16Array(n * 2);
-        v.set(this.value);
-        s.set(this.seen);
-        this.value = v;
-        this.seen = s;
+    // Within 1.5 m of the origin the key is a small integer (a fast Map key); beyond it, a negative one.
+    const a = i + 512, b = j + 512, c = k + 512;
+    let n: number | undefined;
+    if ((a | b | c) >>> 10 === 0) {
+      const key = a + 1024 * (b + 1024 * c), mask = this.slotKey.length - 1;
+      let x = Math.imul(key, 0x9e3779b1), h = (x ^ (x >>> 15)) & mask;
+      while (this.slotKey[h] !== -1 && this.slotKey[h] !== key) h = (h + 1) & mask;
+      if (this.slotKey[h] === key) n = this.slotNode[h];
+      else {
+        n = this.add1();
+        this.slotKey[h] = key;
+        this.slotNode[h] = n;
+        if (2 * this.count > this.slotKey.length) this.regrow();
       }
-      this.value[n] = this.reach;
+    } else {
+      const key = -1 - ((i + 2048) + 4096 * ((j + 2048) + 4096 * (k + 2048)));
+      n = this.index.get(key);
+      if (n === undefined) { n = this.add1(); this.index.set(key, n); }
     }
     if (this.seen[n] < this.layers.length) {
       const x = i * this.step, y = j * this.step, z = k * this.step;

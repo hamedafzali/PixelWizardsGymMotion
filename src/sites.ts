@@ -1,5 +1,6 @@
 import type { V3 } from "./types.js";
-import { local, sideSign, type Skeleton } from "./rig.js";
+import { JOINT_CONTENT } from "./frames.js";
+import { BODY, local, sideSign, type Skeleton } from "./rig.js";
 import { add, dot, len, mix, mul, norm, sub } from "./vec.js";
 
 // Where devices meet the body: named places on the skin of a solved skeleton,
@@ -40,6 +41,16 @@ export const SITE_NAMES = [
 ] as const;
 export type SiteName = (typeof SITE_NAMES)[number];
 
+/**
+ * Where the shin, thigh and upper-arm sites sit between their joints. They
+ * stay on the same place on the bone now that the knee and elbow are the ISB
+ * joint centres: 80 % down the shin, 75 % down the thigh and 70 % down the
+ * upper arm of the earlier joints, carried to the new ones (JOINT_CONTENT).
+ */
+const SHIN_SITE = (0.8 * JOINT_CONTENT.ankle + (BODY.shin - JOINT_CONTENT.ankle)) / BODY.shin;
+const THIGH_SITE = (0.75 * JOINT_CONTENT.knee) / BODY.thigh;
+const ARM_SITE = (0.7 * JOINT_CONTENT.elbow) / BODY.upperArm;
+
 /** Reference figure's limb radii at the sites, metres; they scale with the body. */
 const R = { shin: 0.045, thigh: 0.07, knee: 0.055, upperArm: 0.045 };
 
@@ -60,7 +71,7 @@ export function siteOf(sk: Skeleton, name: SiteName): Site {
   const thighAxis = norm(sub(sk.knee[i], sk.hip[i]));
   // The front of the shin faces where the toes point.
   const shinFront = across(sub(sk.toe[i], sk.ankle[i]), shinAxis, f.fwd);
-  const onShin = (normal: V3): Site => ({ at: add(mix(sk.knee[i], sk.ankle[i], 0.8), mul(normal, R.shin * sc)), normal });
+  const onShin = (normal: V3): Site => ({ at: add(mix(sk.knee[i], sk.ankle[i], SHIN_SITE), mul(normal, R.shin * sc)), normal });
   const atKnee = (normal: V3): Site => ({ at: add(sk.knee[i], mul(normal, R.knee * sc)), normal });
   const outer = () => across(mul(sk.pelvisFrame.left, s), thighAxis, mul(f.left, s));
   switch (name) {
@@ -90,7 +101,7 @@ export function siteOf(sk: Skeleton, name: SiteName): Site {
       // Above the knee, on top of the thigh: the knee's fold points away
       // from it, and a straight leg's thigh faces where the shin does.
       const normal = across(add(mul(shinAxis, -1), shinFront), thighAxis, f.fwd);
-      return { at: add(mix(sk.hip[i], sk.knee[i], 0.75), mul(normal, R.thigh * sc)), normal };
+      return { at: add(mix(sk.hip[i], sk.knee[i], THIGH_SITE), mul(normal, R.thigh * sc)), normal };
     }
     case "kneeOuterL":
     case "kneeOuterR":
@@ -104,7 +115,7 @@ export function siteOf(sk: Skeleton, name: SiteName): Site {
       // away from the forearm's fold, or behind a straight arm.
       const axis = norm(sub(sk.elbow[i], sk.shoulder[i]));
       const normal = across(add(norm(sub(sk.elbow[i], sk.hand[i])), mul(back, 0.3)), axis, back);
-      return { at: add(mix(sk.shoulder[i], sk.elbow[i], 0.7), mul(normal, R.upperArm * sc)), normal };
+      return { at: add(mix(sk.shoulder[i], sk.elbow[i], ARM_SITE), mul(normal, R.upperArm * sc)), normal };
     }
     case "seat":
       return { at: local(sk.pelvis, sk.pelvisFrame, [0, -0.11 * sc, 0]), normal: mul(sk.pelvisFrame.up, -1) };

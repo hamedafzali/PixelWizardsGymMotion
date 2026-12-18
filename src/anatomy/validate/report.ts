@@ -15,7 +15,7 @@ import type { MuscleRecord } from "../reference/muscles/index.js";
 import { attachmentPoints, attachmentsOf } from "../muscle/attachments.js";
 import { BONE_LIMIT, boneCrossing, type BoneNames } from "./bone.js";
 import { foldsOf, selfIntersections, TWIST_LIMIT } from "./folds.js";
-import { attachmentReach, continuity, fibreExcess, overlap, ringsOf, Solid } from "./muscles.js";
+import { attachmentReach, continuity, fibreExcess, overlap, ringsOf, Solid, TAPER_LIMIT } from "./muscles.js";
 
 /** The builder that made a muscle's field: the sheet builder makes only the muscles it has a layout for. */
 export type BuiltBy = "baseline" | "sections" | "sheet";
@@ -60,6 +60,7 @@ export interface MuscleReport {
   continuity: boolean;
   pinches: number;
   areaJump: number;
+  taper: number;
   bend: number;
   fibre: number;
   /** Each check's verdict. */
@@ -92,7 +93,7 @@ export function muscleReport(f: MuscleField, rec: MuscleRecord, sk: Skeleton, bo
       folds.push(...q);
     }
   const fold = !!(fo.selfIntersections || fo.crossedSections.length || fo.invertedSections.length || fo.twist > TWIST_LIMIT || fo.backward.length);
-  const cont = !!(c.pinches.length || c.areaJump > 0.25 || c.bend > 30);
+  const cont = !!(c.pinches.length || c.taper > TAPER_LIMIT || c.bend > 30);
   const fails: string[] = [];
   if (fold) fails.push("folds");
   if ((worst?.depth ?? 0) > BONE_LIMIT) fails.push("bone");
@@ -105,7 +106,7 @@ export function muscleReport(f: MuscleField, rec: MuscleRecord, sk: Skeleton, bo
     fold, selfX: fo.selfIntersections, crossed: fo.crossedSections.length, inverted: fo.invertedSections.length, twist: fo.twist, backward: fo.backward.length,
     bone: worst?.depth ?? 0, boneName: worst?.bone ?? "", boneOver: bc.surfaceOver + bc.interiorOver + bc.throughEdges,
     volume: m.volume, target: f.target, ratio, estimated: f.estimated, reach, pin,
-    continuity: cont, pinches: c.pinches.length, areaJump: c.areaJump, bend: c.bend, fibre: fibreExcess(m).worst,
+    continuity: cont, pinches: c.pinches.length, areaJump: c.areaJump, taper: c.taper, bend: c.bend, fibre: fibreExcess(m).worst,
     fails,
     at: {
       folds,

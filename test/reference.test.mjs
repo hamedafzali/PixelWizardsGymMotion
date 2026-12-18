@@ -30,9 +30,19 @@ describe("source registry", () => {
     assert.equal(bad([{ src: "nowhere", basis: "derived" }]), 1, "unregistered source");
     assert.equal(bad([{ src: "complete-anatomy", basis: "estimated" }]), 1, "view-only");
     assert.equal(bad([{ src: "bodyparts3d", basis: "derived" }]), 1, "reference-only can't ship a value");
-    assert.equal(bad([{ src: "ward2009", basis: "measured" }]), 1, "measured from an unverified source");
+    assert.equal(REGISTRY.handsfield2014.status, "to-verify");
+    assert.equal(bad([{ src: "handsfield2014", basis: "measured" }]), 1, "measured from an unverified source");
     assert.equal(bad([{ src: "authored", basis: "derived" }]), 1, "authored must be an estimate");
     assert.equal(bad([{ src: "authored", basis: "estimated" }]), 1, "authored estimate needs a note");
+  });
+
+  it("registers the Visible Human lower-limb dataset as reference-only, CC BY 4.0", () => {
+    const s = REGISTRY["vh-lower-limb-du"];
+    assert.equal(s.use, "reference-only");
+    assert.equal(s.licence, "CC-BY-4.0");
+    assert.equal(s.doi, "10.56902/COB.vh.2022.2");
+    assert.equal(citeProblems([{ src: "vh-lower-limb-du", basis: "derived" }], "x").length, 1, "no shipped value may rest on it");
+    assert.deepEqual(registryProblems().filter((p) => p.includes("vh-lower-limb-du")), []);
   });
 
   it("counts how much is still estimated", () => {

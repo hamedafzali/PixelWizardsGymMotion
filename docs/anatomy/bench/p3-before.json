@@ -1,0 +1,709 @@
+{
+ "when": "2026-12-15T13:31:45.460Z",
+ "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.7922.34 Safari/537.36",
+ "cores": 8,
+ "pixelRatio": 1,
+ "viewport": [
+  640,
+  480
+ ],
+ "n": 120,
+ "tier": "pre-tier (Phase 1 procedural anatomy)",
+ "build": {
+  "cold": {
+   "ms": 7409.200000047684,
+   "parts": 122,
+   "cached": 0,
+   "layers": {
+    "skeleton": {
+     "ms": 3696.899999976158,
+     "parts": 19,
+     "cached": 0
+    },
+    "muscles": {
+     "ms": 3826.5,
+     "parts": 102,
+     "cached": 0
+    },
+    "skin": {
+     "ms": 7409.200000047684,
+     "parts": 1,
+     "cached": 0
+    }
+   }
+  },
+  "cached": {
+   "ms": 119,
+   "parts": 122,
+   "cached": 122,
+   "layers": {
+    "skeleton": {
+     "ms": 119,
+     "parts": 19,
+     "cached": 19
+    },
+    "muscles": {
+     "ms": 119,
+     "parts": 102,
+     "cached": 102
+    },
+    "skin": {
+     "ms": 119,
+     "parts": 1,
+     "cached": 1
+    }
+   }
+  },
+  "store": 32945628
+ },
+ "views": {
+  "skin": {
+   "e-curl": {
+    "n": 120,
+    "cpu": {
+     "skeleton": 0.10166666607062022,
+     "rig": 0.0333333283662796,
+     "overlays": 0.0008333335320154826,
+     "render": 0.2166666736205419
+    },
+    "fps": 59.99798326178807,
+    "gpu": 1.1511151416666665,
+    "calls": 1,
+    "triangles": 224020,
+    "programs": 3,
+    "layers": {
+     "skeleton": {
+      "meshes": 0,
+      "vertices": 0,
+      "triangles": 0,
+      "drawn": false
+     },
+     "muscles": {
+      "meshes": 0,
+      "vertices": 0,
+      "triangles": 0,
+      "drawn": false
+     },
+     "skin": {
+      "meshes": 1,
+      "vertices": 111932,
+      "triangles": 224020,
+      "drawn": true
+     }
+    },
+    "materials": 1,
+    "uploads": {
+     "vertexBuffers": 0,
+     "boneTextures": 2304,
+     "uniforms": 0
+    },
+    "gpuBuffers": 20962692,
+    "heap": 141254176
+   },
+   "e-squat": {
+    "n": 120,
+    "cpu": {
+     "skeleton": 0.1275000035762787,
+     "rig": 0.03416666686534882,
+     "overlays": 0.0008333335320154826,
+     "render": 0.20583333671092988
+    },
+    "fps": 60.00100842175217,
+    "gpu": 1.1428651916666668,
+    "calls": 1,
+    "triangles": 224020,
+    "programs": 3,
+    "layers": {
+     "skeleton": {
+      "meshes": 0,
+      "vertices": 0,
+      "triangles": 0,
+      "drawn": false
+     },
+     "muscles": {
+      "meshes": 0,
+      "vertices": 0,
+      "triangles": 0,
+      "drawn": false
+     },
+     "skin": {
+      "meshes": 1,
+      "vertices": 111932,
+      "triangles": 224020,
+      "drawn": true
+     }
+    },
+    "materials": 1,
+    "uploads": {
+     "vertexBuffers": 0,
+     "boneTextures": 2304,
+     "uniforms": 0
+    },
+    "gpuBuffers": 21094572,
+    "heap": 165600543
+   },
+   "e-dbpress": {
+    "n": 120,
+    "cpu": {
+     "skeleton": 0.14250000119209288,
+     "rig": 0.037499997019767764,
+     "overlays": 0.0008333335320154826,
+     "render": 0.22750000158945718
+    },
+    "fps": 59.979838709677416,
+    "gpu": 1.112180675,
+    "calls": 1,
+    "triangles": 224020,
+    "programs": 3,
+    "layers": {
+     "skeleton": {
+      "meshes": 0,
+      "vertices": 0,
+      "triangles": 0,
+      "drawn": false
+     },
+     "muscles": {
+      "meshes": 0,
+      "vertices": 0,
+      "triangles": 0,
+      "drawn": false
+     },
+     "skin": {
+      "meshes": 1,
+      "vertices": 111932,
+      "triangles": 224020,
+      "drawn": true
+     }
+    },
+    "materials": 1,
+    "uploads": {
+     "vertexBuffers": 0,
+     "boneTextures": 2304,
+     "uniforms": 0
+    },
+    "gpuBuffers": 21015720,
+    "heap": 187174865
+   }
+  },
+  "skin over muscles": {
+   "e-curl": {
+    "n": 120,
+    "cpu": {
+     "skeleton": 0.1549999952316284,
+     "rig": 0.03583333790302277,
+     "overlays": 0.0008333335320154826,
+     "render": 0.5049999952316284
+    },
+    "fps": 59.9647266313933,
+    "gpu": 4.040830408333334,
+    "calls": 103,
+    "triangles": 653620,
+    "programs": 4,
+    "layers": {
+     "skeleton": {
+      "meshes": 0,
+      "vertices": 0,
+      "triangles": 0,
+      "drawn": false
+     },
+     "muscles": {
+      "meshes": 102,
+      "vertices": 214586,
+      "triangles": 429600,
+      "drawn": true
+     },
+     "skin": {
+      "meshes": 1,
+      "vertices": 111932,
+      "triangles": 224020,
+      "drawn": true
+     }
+    },
+    "materials": 2,
+    "uploads": {
+     "vertexBuffers": 0,
+     "boneTextures": 4608,
+     "uniforms": 0
+    },
+    "gpuBuffers": 45001460,
+    "heap": 248677121
+   },
+   "e-squat": {
+    "n": 120,
+    "cpu": {
+     "skeleton": 0.21166665554046632,
+     "rig": 0.06250000397364298,
+     "overlays": 0.005833332737286885,
+     "render": 1.0366666634877524
+    },
+    "fps": 60.04339270469325,
+    "gpu": 4.124719691666667,
+    "calls": 103,
+    "triangles": 657672,
+    "programs": 4,
+    "layers": {
+     "skeleton": {
+      "meshes": 0,
+      "vertices": 0,
+      "triangles": 0,
+      "drawn": false
+     },
+     "muscles": {
+      "meshes": 102,
+      "vertices": 216525,
+      "triangles": 433652,
+      "drawn": true
+     },
+     "skin": {
+      "meshes": 1,
+      "vertices": 111932,
+      "triangles": 224020,
+      "drawn": true
+     }
+    },
+    "materials": 2,
+    "uploads": {
+     "vertexBuffers": 0,
+     "boneTextures": 4608,
+     "uniforms": 0
+    },
+    "gpuBuffers": 45352596,
+    "heap": 296665847
+   },
+   "e-dbpress": {
+    "n": 120,
+    "cpu": {
+     "skeleton": 0.26583334306875867,
+     "rig": 0.07416666150093079,
+     "overlays": 0.0008333335320154826,
+     "render": 1.1824999978144963
+    },
+    "fps": 60.01916578258842,
+    "gpu": 4.157398708333333,
+    "calls": 103,
+    "triangles": 669308,
+    "programs": 4,
+    "layers": {
+     "skeleton": {
+      "meshes": 0,
+      "vertices": 0,
+      "triangles": 0,
+      "drawn": false
+     },
+     "muscles": {
+      "meshes": 102,
+      "vertices": 222287,
+      "triangles": 445288,
+      "drawn": true
+     },
+     "skin": {
+      "meshes": 1,
+      "vertices": 111932,
+      "triangles": 224020,
+      "drawn": true
+     }
+    },
+    "materials": 2,
+    "uploads": {
+     "vertexBuffers": 0,
+     "boneTextures": 4608,
+     "uniforms": 0
+    },
+    "gpuBuffers": 45920432,
+    "heap": 392141462
+   }
+  },
+  "muscles": {
+   "e-curl": {
+    "n": 120,
+    "cpu": {
+     "skeleton": 0.28416666984558103,
+     "rig": 0.07583333849906922,
+     "overlays": 0.004166665673255921,
+     "render": 1.1716666628917058
+    },
+    "fps": 60.00100842175217,
+    "gpu": 3.352114716666667,
+    "calls": 102,
+    "triangles": 429600,
+    "programs": 3,
+    "layers": {
+     "skeleton": {
+      "meshes": 0,
+      "vertices": 0,
+      "triangles": 0,
+      "drawn": false
+     },
+     "muscles": {
+      "meshes": 102,
+      "vertices": 214586,
+      "triangles": 429600,
+      "drawn": true
+     },
+     "skin": {
+      "meshes": 0,
+      "vertices": 0,
+      "triangles": 0,
+      "drawn": false
+     }
+    },
+    "materials": 1,
+    "uploads": {
+     "vertexBuffers": 0,
+     "boneTextures": 2304,
+     "uniforms": 0
+    },
+    "gpuBuffers": 36940484,
+    "heap": 396349157
+   },
+   "e-squat": {
+    "n": 120,
+    "cpu": {
+     "skeleton": 0.18333333134651184,
+     "rig": 0.04666666289170583,
+     "overlays": 0.0024999996026357015,
+     "render": 0.6074999968210856
+    },
+    "fps": 59.99798325818198,
+    "gpu": 3.0208140333333344,
+    "calls": 102,
+    "triangles": 433652,
+    "programs": 3,
+    "layers": {
+     "skeleton": {
+      "meshes": 0,
+      "vertices": 0,
+      "triangles": 0,
+      "drawn": false
+     },
+     "muscles": {
+      "meshes": 102,
+      "vertices": 216525,
+      "triangles": 433652,
+      "drawn": true
+     },
+     "skin": {
+      "meshes": 0,
+      "vertices": 0,
+      "triangles": 0,
+      "drawn": false
+     }
+    },
+    "materials": 1,
+    "uploads": {
+     "vertexBuffers": 0,
+     "boneTextures": 2304,
+     "uniforms": 0
+    },
+    "gpuBuffers": 37291620,
+    "heap": 434632444
+   },
+   "e-dbpress": {
+    "n": 120,
+    "cpu": {
+     "skeleton": 0.13416666487852733,
+     "rig": 0.025833332538604738,
+     "overlays": 0.0008333335320154826,
+     "render": 0.4783333331346512
+    },
+    "fps": 59.99798326178807,
+    "gpu": 2.9429786499999997,
+    "calls": 102,
+    "triangles": 445288,
+    "programs": 3,
+    "layers": {
+     "skeleton": {
+      "meshes": 0,
+      "vertices": 0,
+      "triangles": 0,
+      "drawn": false
+     },
+     "muscles": {
+      "meshes": 102,
+      "vertices": 222287,
+      "triangles": 445288,
+      "drawn": true
+     },
+     "skin": {
+      "meshes": 0,
+      "vertices": 0,
+      "triangles": 0,
+      "drawn": false
+     }
+    },
+    "materials": 1,
+    "uploads": {
+     "vertexBuffers": 0,
+     "boneTextures": 2304,
+     "uniforms": 0
+    },
+    "gpuBuffers": 37859456,
+    "heap": 480035379
+   }
+  },
+  "skeleton": {
+   "e-curl": {
+    "n": 120,
+    "cpu": {
+     "skeleton": 0.11666667064030965,
+     "rig": 0.03749999801317851,
+     "overlays": 0.0008333335320154826,
+     "render": 0.22833333710829418
+    },
+    "fps": 59.985885675400915,
+    "gpu": 1.4163096416666672,
+    "calls": 19,
+    "triangles": 430584,
+    "programs": 3,
+    "layers": {
+     "skeleton": {
+      "meshes": 19,
+      "vertices": 214853,
+      "triangles": 430584,
+      "drawn": true
+     },
+     "muscles": {
+      "meshes": 0,
+      "vertices": 0,
+      "triangles": 0,
+      "drawn": false
+     },
+     "skin": {
+      "meshes": 0,
+      "vertices": 0,
+      "triangles": 0,
+      "drawn": false
+     }
+    },
+    "materials": 1,
+    "uploads": {
+     "vertexBuffers": 0,
+     "boneTextures": 0,
+     "uniforms": 1900
+    },
+    "gpuBuffers": 12901716,
+    "heap": 504261463
+   },
+   "e-squat": {
+    "n": 120,
+    "cpu": {
+     "skeleton": 0.1075000007947286,
+     "rig": 0.03166666726271312,
+     "overlays": 0,
+     "render": 0.2266666720310847
+    },
+    "fps": 60.001008418145716,
+    "gpu": 1.4387467499999997,
+    "calls": 19,
+    "triangles": 435016,
+    "programs": 3,
+    "layers": {
+     "skeleton": {
+      "meshes": 19,
+      "vertices": 217039,
+      "triangles": 435016,
+      "drawn": true
+     },
+     "muscles": {
+      "meshes": 0,
+      "vertices": 0,
+      "triangles": 0,
+      "drawn": false
+     },
+     "skin": {
+      "meshes": 0,
+      "vertices": 0,
+      "triangles": 0,
+      "drawn": false
+     }
+    },
+    "materials": 1,
+    "uploads": {
+     "vertexBuffers": 0,
+     "boneTextures": 0,
+     "uniforms": 1900
+    },
+    "gpuBuffers": 13033596,
+    "heap": 509391208
+   },
+   "e-dbpress": {
+    "n": 120,
+    "cpu": {
+     "skeleton": 0.09833333293596903,
+     "rig": 0.0350000003973643,
+     "overlays": 0,
+     "render": 0.25500000019868213
+    },
+    "fps": 59.982862040138166,
+    "gpu": 1.4037398083333334,
+    "calls": 19,
+    "triangles": 432408,
+    "programs": 3,
+    "layers": {
+     "skeleton": {
+      "meshes": 19,
+      "vertices": 215718,
+      "triangles": 432408,
+      "drawn": true
+     },
+     "muscles": {
+      "meshes": 0,
+      "vertices": 0,
+      "triangles": 0,
+      "drawn": false
+     },
+     "skin": {
+      "meshes": 0,
+      "vertices": 0,
+      "triangles": 0,
+      "drawn": false
+     }
+    },
+    "materials": 1,
+    "uploads": {
+     "vertexBuffers": 0,
+     "boneTextures": 0,
+     "uniforms": 1900
+    },
+    "gpuBuffers": 12954744,
+    "heap": 534758633
+   }
+  },
+  "all": {
+   "e-curl": {
+    "n": 120,
+    "cpu": {
+     "skeleton": 0.15416666865348816,
+     "rig": 0.052499998609224954,
+     "overlays": 0.0024999986092249554,
+     "render": 0.5274999976158142
+    },
+    "fps": 59.99798326178807,
+    "gpu": 5.07016825,
+    "calls": 122,
+    "triangles": 1084204,
+    "programs": 5,
+    "layers": {
+     "skeleton": {
+      "meshes": 19,
+      "vertices": 214853,
+      "triangles": 430584,
+      "drawn": true
+     },
+     "muscles": {
+      "meshes": 102,
+      "vertices": 214586,
+      "triangles": 429600,
+      "drawn": true
+     },
+     "skin": {
+      "meshes": 1,
+      "vertices": 111932,
+      "triangles": 224020,
+      "drawn": true
+     }
+    },
+    "materials": 3,
+    "uploads": {
+     "vertexBuffers": 0,
+     "boneTextures": 4608,
+     "uniforms": 1900
+    },
+    "gpuBuffers": 45001460,
+    "heap": 577012498
+   },
+   "e-squat": {
+    "n": 120,
+    "cpu": {
+     "skeleton": 0.1391666700442632,
+     "rig": 0.0358333299557368,
+     "overlays": 0.0016666670640309651,
+     "render": 0.5966666708389918
+    },
+    "fps": 60.00100842175217,
+    "gpu": 5.0507241000000045,
+    "calls": 122,
+    "triangles": 1092688,
+    "programs": 5,
+    "layers": {
+     "skeleton": {
+      "meshes": 19,
+      "vertices": 217039,
+      "triangles": 435016,
+      "drawn": true
+     },
+     "muscles": {
+      "meshes": 102,
+      "vertices": 216525,
+      "triangles": 433652,
+      "drawn": true
+     },
+     "skin": {
+      "meshes": 1,
+      "vertices": 111932,
+      "triangles": 224020,
+      "drawn": true
+     }
+    },
+    "materials": 3,
+    "uploads": {
+     "vertexBuffers": 0,
+     "boneTextures": 4608,
+     "uniforms": 1900
+    },
+    "gpuBuffers": 45352596,
+    "heap": 656842506
+   },
+   "e-dbpress": {
+    "n": 120,
+    "cpu": {
+     "skeleton": 0.12083332836627961,
+     "rig": 0.04416666924953461,
+     "overlays": 0.0008333335320154826,
+     "render": 0.5333333333333333
+    },
+    "fps": 59.979838709677416,
+    "gpu": 4.936884175000002,
+    "calls": 122,
+    "triangles": 1101716,
+    "programs": 5,
+    "layers": {
+     "skeleton": {
+      "meshes": 19,
+      "vertices": 215718,
+      "triangles": 432408,
+      "drawn": true
+     },
+     "muscles": {
+      "meshes": 102,
+      "vertices": 222287,
+      "triangles": 445288,
+      "drawn": true
+     },
+     "skin": {
+      "meshes": 1,
+      "vertices": 111932,
+      "triangles": 224020,
+      "drawn": true
+     }
+    },
+    "materials": 3,
+    "uploads": {
+     "vertexBuffers": 0,
+     "boneTextures": 4608,
+     "uniforms": 1900
+    },
+    "gpuBuffers": 45920432,
+    "heap": 739231706
+   }
+  }
+ },
+ "regressions": [
+  ".views.skin over muscles.e-squat.cpu.rig: 0.05 → 0.06 (+25%)",
+  ".views.skin over muscles.e-squat.cpu.overlays: 0.00 → 0.01 (+250%)",
+  ".views.muscles.e-curl.cpu.overlays: 0.00 → 0.00 (+67%)",
+  ".views.muscles.e-curl.cpu.render: 0.94 → 1.17 (+25%)"
+ ],
+ "label": "p3-before",
+ "gl": "metal"
+}

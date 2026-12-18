@@ -905,7 +905,7 @@
       row("Bone", `${mm(r.bone)} deepest${r.boneName ? ` (${esc(r.boneName)})` : ""} · ${r.boneOver} points over 0.5 mm`, f.has("bone")) +
       row("Volume", `${Math.round(r.volume * 1e6)} of ${Math.round(r.target * 1e6)} ml (${r.ratio.toFixed(3)}×)${r.estimated ? " · target estimated (F39)" : ""}`, f.has("volume")) +
       row("Attachment", `worst point ${mm(r.reach)} from the muscle · pinned edge ${mm(r.pin)} off`, f.has("attachment")) +
-      row("Continuity", `${r.pinches} pinches · area jump ${(r.areaJump * 100).toFixed(0)}% · bend ${r.bend.toFixed(0)}°`, f.has("continuity")) +
+      row("Continuity", `${r.pinches} pinches · taper ${r.taper.toFixed(2)} (limit 1) · bend ${r.bend.toFixed(0)}°`, f.has("continuity")) +
       row("Overlap", it.overlap.length ? it.overlap.map((o) => `${esc(o.a === `${r.id}/${r.belly}` ? o.b : o.a)} ${mm(o.depth)}`).join("<br>") : "none over 1 mm", f.has("overlap")) +
       row("Fibre", `worst excess over pennation ${r.fibre.toFixed(0)}°`) +
       row("Build", it.report.buildMs != null ? `${Math.round(it.report.buildMs)} ms (wall, in the worker; approximate)` : "—") +
@@ -1107,12 +1107,14 @@
     if (name === "skin") {
       // One piece, meshed in the bind pose with the fat asked for.
       const extra = { fat: Number($("fat").value), female: $("female").checked ? 1 : 0 };
-      const key = await store.key(name, { sk: made.bind, ...extra, FAT }, 0.005);
-      return { name, h: 0.005, key, groups: [0], have: await store.get(key), extra };
+      // Mesh steps (F29): all three layers drawn together stay within 150,000 vertices (skeleton about 52k,
+      // muscles about 50k, skin about 42k on the reference body). Authored to the budget, not sourced.
+      const key = await store.key(name, { sk: made.bind, ...extra, FAT }, 0.008);
+      return { name, h: 0.008, key, groups: [0], have: await store.get(key), extra };
     }
     const layer = layerOf(name, made.sk);
     const by = name === "skeleton" ? layer.bone : layer.part;
-    const h = name === "skeleton" ? 0.003 : 0.005;
+    const h = name === "skeleton" ? 0.006 : 0.01;
     const size = new Map();
     for (const g of by) size.set(g, (size.get(g) ?? 0) + 1);
     const key = await store.key(name, layer, h);

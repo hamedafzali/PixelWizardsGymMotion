@@ -130,24 +130,47 @@ export function ringsOf(m: Pick<MuscleMesh, "position" | "along" | "around">): R
 export interface Continuity {
   /** Stations where the section pinches: smaller than 70% of both neighbours'. */
   pinches: number[];
-  /** The largest jump in section area between neighbouring stations, as a share of the largest section. */
+  /** The largest jump in section area between neighbouring stations, as a share of the largest section (reported only; it depends on the station spacing). */
   areaJump: number;
+  /**
+   * The fastest change of section area along the muscle, per unit length: the change of the section's equivalent
+   * radius √(A/π) per length of the centroid line, m/m (1 = a centimetre of radius per centimetre along). Pairs of
+   * stations both under 2% of the largest section (a tendon's end) are left out, as for the bend.
+   */
+  taper: number;
+  taperAt: number;
   /** The sharpest bend of the line of centroids, degrees between successive steps. */
   bend: number;
   bendAt: number;
 }
 
 /**
+ * The most a section's equivalent radius may change per length along the muscle, m/m (TAPER_LIMIT = 1: a surface
+ * sloping at 45° to the muscle's line). AUTHORED (2026-12-17, the user's ruling "option B"), not from a source:
+ * a section that widens or narrows faster than the muscle runs is a step, not a taper. It replaces the earlier
+ * per-station bound (an area jump over 25% of the largest section), which tightened or loosened with the number
+ * of stations. Measured on the round-4 tree (4 gate bodies, 228 bellies): median 0.61, 70th percentile 1.04;
+ * the worst are the known crumpled bellies (adductor magnus 4.9–5.2, gluteus minimus 3.2–4.5, trapezius 2.2–2.8).
+ */
+export const TAPER_LIMIT = 1;
+
+/**
  * Whether a muscle's sections change smoothly along it (§4.5). The design asks for a bounded second
  * difference without a number; the bounds used by the tests are: no pinches (a section under 70% of
- * both neighbours), no area jump between stations over 25% of the largest section, and no bend of the
+ * both neighbours), no change of section faster than TAPER_LIMIT per length, and no bend of the
  * centroid line sharper than 30° between successive stations. Stations where the section is under 2%
- * of the largest (a tendon's end) are left out of the bend, where a few tenths of a millimetre turn it.
+ * of the largest (a tendon's end) are left out of the bend and the taper, where a few tenths of a millimetre turn it.
  */
 export function continuity(r: Rings): Continuity {
   const { area, centroid } = r, n = area.length, big = Math.max(...area);
-  const out: Continuity = { pinches: [], areaJump: 0, bend: 0, bendAt: -1 };
-  for (let s = 1; s < n; s++) out.areaJump = Math.max(out.areaJump, Math.abs(area[s] - area[s - 1]) / big);
+  const out: Continuity = { pinches: [], areaJump: 0, taper: 0, taperAt: -1, bend: 0, bendAt: -1 };
+  for (let s = 1; s < n; s++) {
+    out.areaJump = Math.max(out.areaJump, Math.abs(area[s] - area[s - 1]) / big);
+    const ds = r.run[s - 1];
+    if (ds < 1e-5 || Math.max(area[s], area[s - 1]) < 0.02 * big) continue;
+    const t = Math.abs(Math.sqrt(area[s] / Math.PI) - Math.sqrt(area[s - 1] / Math.PI)) / ds;
+    if (t > out.taper) { out.taper = t; out.taperAt = s; }
+  }
   for (let s = 1; s + 1 < n; s++) {
     if (area[s] < 0.7 * Math.min(area[s - 1], area[s + 1])) out.pinches.push(s);
     if (Math.min(area[s - 1], area[s], area[s + 1]) < 0.02 * big) continue;

@@ -34,23 +34,6 @@ export const assist = (joint: JointId, dof: Dof, sign: 1 | -1, parts?: string[])
 const deg = (rad: number) => Math.round(((rad * 180) / Math.PI) * 10) / 10;
 
 /**
- * Rajagopal et al. 2016 full-body model, right-side muscles: max isometric force (N),
- * optimal fibre length (m), pennation at optimal fibre length (rad), as written in
- * Rajagopal2016.osim (opensim-models d9b05d4; checksum in the source registry).
- */
-const RAJAGOPAL: Record<string, [number, number, number]> = {
-  addbrev: [625.82, 0.1031, 0.1148], addlong: [916.8, 0.1082, 0.1378],
-  addmagDist: [597.3, 0.1772, 0.1947], addmagIsch: [597.3, 0.1562, 0.168], addmagMid: [597.3, 0.1377, 0.2073], addmagProx: [597.3, 0.1056, 0.3115],
-  bflh: [1313.18, 0.0976, 0.1759], bfsh: [557.11, 0.1103, 0.2642],
-  glmax1: [983.78, 0.147, 0.354], glmax2: [1406.05, 0.157, 0.3674], glmax3: [947.75, 0.167, 0.3824],
-  glmed1: [1093.47, 0.073, 0.3166], glmed2: [765.09, 0.073, 0.3166], glmed3: [871.2, 0.073, 0.3166],
-  glmin1: [374.05, 0.068, 0.1745], glmin2: [394.82, 0.056, 0], glmin3: [446.77, 0.038, 0.01745],
-  grac: [281.31, 0.2278, 0.172], iliacus: [1021.14, 0.1066, 0.2799], piri: [1029.79, 0.026, 0.1745], psoas: [1426.79, 0.1169, 0.2155],
-  recfem: [2191.74, 0.0759, 0.217], sart: [249.41, 0.403, 0.02614], semimem: [2200.99, 0.069, 0.2546], semiten: [591.3, 0.193, 0.2413],
-  tfl: [411.21, 0.095, 0.05236], vasint: [1697.36, 0.0993, 0.0631], vaslat: [5148.77, 0.0994, 0.2529], vasmed: [2747.82, 0.0968, 0.4222],
-};
-
-/**
  * Holzbaur et al. 2005 elbow muscles as packaged in OpenSim's Arm26 model (CC BY 3.0):
  * max isometric force (N), optimal fibre length (m), pennation (rad), from arm26.osim.
  */
@@ -61,7 +44,7 @@ const ARM26: Record<string, [number, number, number]> = {
 
 const q = (v: number, unit: Q["unit"], cite: Cite[]): Q => ({ v, unit, cite });
 
-function fromModel(table: Record<string, [number, number, number]>, src: "opensim-rajagopal2016" | "opensim-arm26", file: string, side: string, name: string): ArchitectureNumbers {
+function fromModel(table: Record<string, [number, number, number]>, src: "opensim-arm26", file: string, side: string, name: string): ArchitectureNumbers {
   const row = table[name];
   if (!row) throw new Error(`${src}: no muscle "${name}"`);
   const [f, lf, pen] = row;
@@ -69,27 +52,79 @@ function fromModel(table: Record<string, [number, number, number]>, src: "opensi
   return { maxForce: q(f, "N", at("max_isometric_force")), fibreLength: q(lf, "m", at("optimal_fiber_length")), pennation: q(deg(pen), "deg", at("pennation_angle_at_optimal", "radians in the file")) };
 }
 
-/** One Rajagopal muscle's numbers, as measured values from the model file. */
-export const rajagopal = (name: string): ArchitectureNumbers => fromModel(RAJAGOPAL, "opensim-rajagopal2016", "Rajagopal2016.osim", "_r", name);
 /** One Arm26 (Holzbaur 2005) muscle's numbers. */
 export const arm26 = (name: string): ArchitectureNumbers => fromModel(ARM26, "opensim-arm26", "arm26.osim", "", name);
 
+// ---- Architecture numbers from the literature: the hip and thigh (F15) -----
+
 /**
- * Several Rajagopal bundles pooled into one anatomical part: forces add; fibre
- * length and pennation are force-weighted means. Derived, and says from what.
+ * Ward et al. 2009, Table 3 (21 cadaveric lower limbs, means): mass (g), fibre length (cm) normalised to the
+ * optimal sarcomere length, pennation (deg). Read 2026-12-15 from PMC2650051. Ward gives no gluteus minimus,
+ * tensor fasciae latae or piriformis.
  */
-export function rajagopalPooled(names: string[]): ArchitectureNumbers {
-  const rows = names.map((n) => {
-    const r = RAJAGOPAL[n];
-    if (!r) throw new Error(`opensim-rajagopal2016: no muscle "${n}"`);
-    return r;
-  });
-  const F = rows.reduce((a, r) => a + r[0], 0);
-  const mean = (i: 1 | 2) => rows.reduce((a, r) => a + r[0] * r[i], 0) / F;
-  const at = (rule: string): Cite[] => [{ src: "opensim-rajagopal2016", where: `Rajagopal2016.osim, ${names.map((n) => `${n}_r`).join(", ")}`, basis: "derived", note: rule }];
+const WARD: Record<string, [number, number, number]> = {
+  psoas: [97.7, 11.69, 10.6], iliacus: [113.7, 10.66, 14.3], glmax: [547.2, 15.69, 21.9], glmed: [273.5, 7.33, 20.5],
+  sart: [78.5, 40.3, 1.3], recfem: [110.6, 7.59, 13.9], vaslat: [375.9, 9.94, 18.4], vasint: [171.9, 9.93, 4.5], vasmed: [239.4, 9.68, 29.6],
+  grac: [52.5, 22.78, 8.2], addlong: [74.7, 10.82, 7.1], addbrev: [54.6, 10.31, 6.1], addmag: [324.7, 14.44, 15.5],
+  bflh: [113.4, 9.76, 11.6], bfsh: [59.8, 11.03, 12.3], semiten: [99.7, 19.3, 12.9], semimem: [134.3, 6.9, 15.1],
+};
+const WARD_ROW: Record<string, string> = {
+  psoas: "psoas", iliacus: "iliacus", glmax: "gluteus maximus", glmed: "gluteus medius", sart: "sartorius", recfem: "rectus femoris", vaslat: "vastus lateralis",
+  vasint: "vastus intermedius", vasmed: "vastus medialis", grac: "gracilis", addlong: "adductor longus", addbrev: "adductor brevis", addmag: "adductor magnus",
+  bflh: "biceps femoris long head", bfsh: "biceps femoris short head", semiten: "semitendinosus", semimem: "semimembranosus",
+};
+
+/**
+ * Miller et al. 2024, Table 2: unilateral muscle volume (cm³), the male sprinters' means (n = 31, 1.78 m; Table 1).
+ * The reference body is a 1.78 m man, so the male cohort is the one used. Iliopsoas is psoas and iliacus together.
+ * Miller gives no piriformis, adductor longus or adductor brevis.
+ */
+const MILLER: Record<string, number> = {
+  iliopsoas: 631, sartorius: 224, "tensor fasciae latae": 94, "adductor magnus": 864, gracilis: 148, "gluteus maximus": 1344, "gluteus medius": 410,
+  "gluteus minimus": 173, "rectus femoris": 413, "vastus lateralis": 958, "vastus intermedius": 817, "vastus medialis": 542, semimembranosus: 332,
+  semitendinosus: 366, "biceps femoris long head": 279, "biceps femoris short head": 137,
+};
+
+const wardRow = (name: string) => {
+  const r = WARD[name];
+  if (!r) throw new Error(`ward2009: no muscle "${name}"`);
+  return r;
+};
+const millerRow = (name: string) => {
+  const v = MILLER[name];
+  if (v === undefined) throw new Error(`miller2024: no muscle "${name}"`);
+  return v;
+};
+const wardAt = (name: string, col: string): Cite[] => [{ src: "ward2009", where: `Table 3, ${WARD_ROW[name]}: ${col}`, basis: "measured" }];
+
+/** One muscle's fibre length and pennation from Ward 2009 (cadaveric; the cohort differs from Miller's, as ruled for F15). */
+export const ward = (name: string): ArchitectureNumbers => {
+  const [, lf, pen] = wardRow(name);
+  return { fibreLength: q(Math.round(lf * 100) / 10000, "m", wardAt(name, "fibre length (normalised), cm")), pennation: q(pen, "deg", wardAt(name, "pennation angle")) };
+};
+
+/** One muscle's volume from Miller 2024 (male sprinters' mean, cm³). */
+export const miller = (name: string): ArchitectureNumbers => ({
+  volume: q(millerRow(name), "cm3", [{ src: "miller2024", where: `Table 2, ${name}: absolute muscle volume, male sprinters (mean)`, basis: "measured" }]),
+});
+
+/**
+ * A volume Miller gives only for a group (or for a neighbour), shared out by Ward's masses: `whole`'s Miller volume
+ * × mass(name) ÷ Σ mass(of). Psoas and iliacus share Miller's iliopsoas this way, which is a derivation (the parts
+ * are the whole). Adductor longus and brevis, which Miller doesn't measure, are scaled from the adductor magnus by
+ * the same rule: that assumes the sprinters' adductors keep the cadavers' mass ratios, so it is an estimate,
+ * flagged and pending a measured volume.
+ */
+export function millerByWardMass(whole: string, name: string, of: string[], basis: "derived" | "estimated"): ArchitectureNumbers {
+  const m = wardRow(name)[0], total = of.reduce((a, n) => a + wardRow(n)[0], 0);
+  const v = Math.round((millerRow(whole) * m) / total * 10) / 10;
+  const note = basis === "derived"
+    ? `Miller's ${whole} volume shared by Ward's masses (${of.map((n) => `${WARD_ROW[n]} ${wardRow(n)[0]} g`).join(", ")})`
+    : `PENDING a measured volume: Miller's ${whole} volume × Ward's mass ratio ${WARD_ROW[name]} ${m} g / ${of.map((n) => `${WARD_ROW[n]} ${wardRow(n)[0]} g`).join(" + ")}`;
   return {
-    maxForce: q(Math.round(F * 100) / 100, "N", at("sum of the bundles' max_isometric_force")),
-    fibreLength: q(Math.round(mean(1) * 10000) / 10000, "m", at("force-weighted mean of the bundles' optimal_fiber_length")),
-    pennation: q(deg(mean(2)), "deg", at("force-weighted mean of the bundles' pennation_angle_at_optimal")),
+    volume: q(v, "cm3", [
+      { src: "miller2024", where: `Table 2, ${whole}: absolute muscle volume, male sprinters (mean)`, basis, note },
+      { src: "ward2009", where: `Table 3, mass: ${of.map((n) => WARD_ROW[n]).join(", ")}`, basis, note: "mass ratio only" },
+    ]),
   };
 }

@@ -66,7 +66,7 @@ export const SOURCES = {
     citation: "Rajagopal A, Dembia CL, DeMers MS, Delp DD, Hicks JL, Delp SL. Full-body musculoskeletal model for muscle-driven simulation of human gait. IEEE Trans Biomed Eng 2016;63(10):2068–2079. Model file Rajagopal2016.osim as distributed in opensim-org/opensim-models.",
     url: "https://github.com/opensim-org/opensim-models/tree/d9b05d470b1a481c222372c85b75772faf8f7792/Models/Rajagopal", doi: "10.1109/TBME.2016.2586891", licence: "MIT-Use-Agreement (SimTK's label for the project's downloads; agreement text not yet read; the opensim-models repository and the .osim file state no licence)", use: "ship-numbers", status: "in-hand", retrieved: "2026-11-07",
     pinned: { version: "opensim-models d9b05d470b1a481c222372c85b75772faf8f7792", file: "Models/Rajagopal/Rajagopal2016.osim", sha256: "3f5c5f23e486073f2ad2aa4a4967ffe2fcdd582b1e355512bc54f70c36376bf4" },
-    notes: "Hip and thigh muscles: max isometric force, optimal fibre length and pennation, read from the file (src/anatomy/reference/muscles/build.ts). Its fibre lengths follow Ward 2009 and its forces Handsfield 2014 volumes. Later: attachment, via and wrapping points; moment-arm comparisons (DESIGN.md §11.5). The file is not committed. This copy is opensim-models' modification of SimTK's FullBodyModel-4.0 (2018-10-12): converted to the OpenSim 4.5 file format, fiber_damping set to 0.1 (Models/Rajagopal/README.txt).",
+    notes: "No number from it is in the records or the code any more (F15, 2026-12-15: the hip and thigh numbers come from Miller 2024 and Ward 2009). Earlier local commits still hold its numbers. Was: hip and thigh max isometric force, optimal fibre length and pennation. Its fibre lengths follow Ward 2009 and its forces Handsfield 2014 volumes. Later: attachment, via and wrapping points; moment-arm comparisons (DESIGN.md §11.5). The file is not committed. This copy is opensim-models' modification of SimTK's FullBodyModel-4.0 (2018-10-12): converted to the OpenSim 4.5 file format, fiber_damping set to 0.1 (Models/Rajagopal/README.txt).",
     blocked: "F15: redistribution and derivative-data permissions not verified. SimTK (simtk.org/projects/full_body) labels the downloads \"MIT Use Agreement\" but its text has not been read; opensim-models has no LICENSE file and the .osim states none. Until the agreement is read and permits redistributing derived numbers (with its attribution terms met), no release ships these numbers.",
   },
   "opensim-arm26": {
@@ -77,8 +77,13 @@ export const SOURCES = {
   },
   ward2009: {
     citation: "Ward SR, Eng CM, Smallwood LH, Lieber RL. Are current measurements of lower extremity muscle architecture accurate? Clin Orthop Relat Res 2009;467(4):1074–1082.",
-    url: "https://doi.org/10.1007/s11999-008-0594-8", doi: "10.1007/s11999-008-0594-8", licence: "copyright (facts cited)", use: "ship-numbers", status: "to-verify",
-    notes: "Fibre length, pennation and PCSA for 27 lower-limb muscles from 21 cadavers.",
+    url: "https://doi.org/10.1007/s11999-008-0594-8", doi: "10.1007/s11999-008-0594-8", licence: "copyright (facts cited)", use: "ship-numbers", status: "in-hand", retrieved: "2026-12-15",
+    notes: "Fibre length, pennation and PCSA for 27 lower-limb muscles from 21 cadavers. Table 3 read from PMC2650051 (author manuscript). Shipped: the hip and thigh muscles' normalised fibre length and pennation, and mass ratios used to share a Miller 2024 volume (src/anatomy/reference/muscles/build.ts). Facts cited; no text or table reproduced.",
+  },
+  miller2024: {
+    citation: "Miller R, Balshaw TG, Massey GJ, Maeo S, Lanza MB, Haug B, Johnston M, Allen SJ, Folland JP. Sex differences in muscle morphology between male and female sprinters. J Appl Physiol 2024. PMC11365543.",
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11365543/", doi: "10.1152/japplphysiol.00009.2023", licence: "CC-BY-4.0", use: "ship-numbers", status: "in-hand", retrieved: "2026-12-15",
+    notes: "MRI muscle volumes of trained sprinters (31 men, 1.78 ± 0.06 m; 22 women, 1.68 ± 0.06 m; Table 1). Shipped: the men's mean unilateral volumes of the hip and thigh muscles (Table 2), in src/anatomy/reference/muscles/build.ts, and the men's mean stature as the volumes' reference stature. A trained cohort, accepted for F15 (2026-12-15 ruling); muscularity variation is Phase 5's.",
   },
   arnold2010: {
     citation: "Arnold EM, Ward SR, Lieber RL, Delp SL. A model of the lower limb for analysis of human movement. Ann Biomed Eng 2010;38(2):269–279.",
@@ -154,6 +159,11 @@ export const SOURCES = {
     citation: "U.S. National Library of Medicine. The Visible Human Project.",
     url: "https://www.nlm.nih.gov/research/visible/visible_human.html", licence: "NLM licence agreement", use: "reference-only", status: "to-verify",
     notes: "Cross-section references; agreement to check before any download.",
+  },
+  "vh-lower-limb-du": {
+    citation: "Andreassen TE, Hume DR, Hamilton LD, Walker KE, Higinbotham SE, Shelburne KB. Three-dimensional lower extremity musculoskeletal geometry of the Visible Human Female and Male. Sci Data 2023 (online 2022). University of Denver Center for Orthopaedic Biomechanics; segmentations and STL models of the NLM Visible Human cryosections.",
+    url: "https://doi.org/10.56902/COB.vh.2022.2", doi: "10.56902/COB.vh.2022.2", licence: "CC-BY-4.0", use: "reference-only", status: "in-hand", retrieved: "2026-12-15",
+    notes: "Article doi 10.1038/s41597-022-01905-2; the archive's README names the full dataset as 10.56902/COB.vh.2022.0. The male 'Final 3D STL Models' zip (smooth STLs, millimetres) was used on one machine to place the femur shaft (F27); the files are not in the repository or the package, and only derived scalars (section centroids as fractions of the hip-to-knee length) were taken, cited as basis 'derived' in code comments. Attribution is required if a value from it ever ships.",
   },
   "complete-anatomy": {
     citation: "Elsevier / 3D4Medical. Complete Anatomy.", url: "https://3d4medical.com/", licence: "proprietary", use: "view-only", status: "in-hand",

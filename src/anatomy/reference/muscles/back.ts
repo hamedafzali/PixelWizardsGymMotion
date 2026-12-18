@@ -17,15 +17,16 @@ export const BACK: MuscleRecord[] = [
       {
         id: "descending", arch: { type: "flat" },
         origin: [
-          line("head", [lm("inion"), lm("inion", [0.025, -0.002, 0.008])], "fleshy", "medial third of the superior nuchal line and the external occipital protuberance"),
-          line("neck", [pt(0, 0.15, -0.045), pt(0, 0.09, -0.06), lm("cervicale")], "aponeurosis", "ligamentum nuchae, down to the spinous process of C7"),
+          line("head", [lm("inion", [0, -0.00061, -0.00641]), lm("inion", [0.02854, -0.00295, 0.00007])], "fleshy", "medial third of the superior nuchal line and the external occipital protuberance"),
+          // Authored (2026-12-17, option (a)): the cervicale point moved 0.65 mm back so it sits 0.14-0.15 mm outside the C7 spinous process on all four gate bodies; fitted to clear the bone, not from a source.
+          line("neck", [pt(0, 0.14334, -0.04745), pt(0, 0.09, -0.0787), lm("cervicale", [0, 0, -0.00065])], "aponeurosis", "ligamentum nuchae, down to the spinous process of C7"),
         ],
         insertion: [line("scap", [btw("clavicleMid", "acJoint", 0.35, [0, 0.004, -0.01]), btw("clavicleMid", "acJoint", 0.95, [0, 0.004, -0.008])], "fleshy", "posterior border of the clavicle's lateral third")],
       },
       {
         id: "transverse", arch: { type: "flat" },
         origin: [line("torso", [pt(0, 0.5, -0.1), pt(0, 0.46, -0.106)], "aponeurosis", "spinous processes and supraspinous ligaments of T1–T3 (with C7 above)")],
-        insertion: [line("scap", [lm("acromion", [-0.012, 0.004, -0.008]), pt(0.14, 0.494, -0.093)], "fleshy", "medial margin of the acromion and upper lip of the scapular spine")],
+        insertion: [line("scap", [lm("acromion", [-0.01191, 0.00504, -0.00818]), pt(0.13925, 0.49479, -0.09237)], "fleshy", "medial margin of the acromion and upper lip of the scapular spine")],
       },
       {
         id: "ascending", arch: { type: "flat" },
@@ -45,7 +46,7 @@ export const BACK: MuscleRecord[] = [
       id: "latissimus-dorsi", arch: { type: "convergent", twist: { deg: 180, about: "insertion" } }, tendon: { distal: { shape: "band" } },
       origin: [
         line("torso", [lm("t7"), lm("t12")], "aponeurosis", "spinous processes of T7–T12"),
-        line("lumbar", [pt(0, 0.2, -0.097), lm("l4"), pt(0, 0.079, -0.0811)], "aponeurosis", "the thoracolumbar fascia over the lumbar spinous processes and sacrum"),
+        line("lumbar", [pt(0, 0.20036, -0.0976), lm("l4"), pt(0, 0.07812, -0.08105)], "aponeurosis", "the thoracolumbar fascia over the lumbar spinous processes and sacrum"),
         line("pelvis", [lm("psis", [0.01, 0.02, 0]), btw("psis", "iliacCrest", 0.45)], "aponeurosis", "posterior third of the iliac crest"),
         line("torso", [pt(0.1199, 0.2488, -0.0458), pt(0.1247, 0.2158, -0.0128), pt(0.1225, 0.1975, 0)], "fleshy", "the lowest three or four ribs", true),
         point("scap", lm("scapulaInferiorAngle", [0, 0.002, -0.006]), "fleshy", "a slip from the inferior angle, often", true),
@@ -60,13 +61,14 @@ export const BACK: MuscleRecord[] = [
     parts: [
       {
         id: "minor", arch: { type: "flat" },
-        origin: [point("neck", lm("cervicale"), "aponeurosis", "lower ligamentum nuchae and the spinous process of C7"), point("torso", pt(0, 0.5, -0.1), "aponeurosis", "spinous process of T1")],
+        // Authored (2026-12-17, option (a)): the cervicale point moved 0.65 mm back so it sits 0.14-0.15 mm outside the C7 spinous process on all four gate bodies; fitted to clear the bone, not from a source.
+        origin: [point("neck", lm("cervicale", [0, 0, -0.00065]), "aponeurosis", "lower ligamentum nuchae and the spinous process of C7"), point("torso", pt(0, 0.5, -0.1), "aponeurosis", "spinous process of T1")],
         insertion: [point("scap", lm("scapularSpineRoot", [-0.002, 0.006, 0]), "fleshy", "medial border at the root of the spine")],
       },
       {
         id: "major", arch: { type: "flat" },
         origin: [line("torso", [pt(0, 0.49, -0.102), pt(0, 0.43, -0.11)], "aponeurosis", "spinous processes and supraspinous ligaments of T2–T5")],
-        insertion: [line("scap", [lm("scapularSpineRoot", [-0.002, -0.006, 0]), lm("scapulaInferiorAngle", [-0.004, 0.004, 0])], "fleshy", "medial border from the spine's root to the inferior angle")],
+        insertion: [line("scap", [lm("scapularSpineRoot", [-0.002, -0.006, 0]), lm("scapulaInferiorAngle", [-0.00484, 0.00376, -0.00097])], "fleshy", "medial border from the spine's root to the inferior angle")],
       },
     ],
     relations: [{ kind: "deep-to", of: "trapezius" }],
@@ -76,7 +78,7 @@ export const BACK: MuscleRecord[] = [
     id: "levator-scapulae", kind: "muscle", name: "Levator scapulae", region: "back", compartment: "superficial-back", layer: 1, sided: true, cite: superficial, since: SINCE, approx: PENDING,
     parts: [{
       id: "levator-scapulae", arch: { type: "strap" },
-      origin: [line("neck", [pt(0.025, 0.15, -0.02), pt(0.025, 0.1, -0.025)], "tendon", "posterior tubercles of the transverse processes of C1–C4")],
+      origin: [line("neck", [pt(0.02566, 0.14927, -0.02029), pt(0.02521, 0.10131, -0.0237)], "tendon", "posterior tubercles of the transverse processes of C1–C4")],
       insertion: [line("scap", [lm("superiorAngle"), lm("scapularSpineRoot", [0, 0.006, 0])], "fleshy", "medial border from the superior angle to the root of the spine")],
     }],
     relations: [{ kind: "deep-to", of: "trapezius" }],
@@ -92,12 +94,13 @@ export const BACK: MuscleRecord[] = [
       },
       {
         id: "longissimus", arch: { type: "multipennate" },
-        origin: [line("pelvis", [lm("psis", [-0.01, 0, 0]), pt(0.0163, 0.0148, -0.0873)], "tendon", "common tendon from the sacrum and iliac crest"), line("lumbar", [pt(0.03, 0.2, -0.067), pt(0.03, 0.12, -0.06)], "tendon", "transverse processes of the lumbar vertebrae")],
+        // F16: the lumbar line's first point is re-snapped 0.8 mm out of the thicker lumbar transverse process along its surface normal (authored).
+        origin: [line("pelvis", [lm("psis", [-0.01, 0, 0]), pt(0.0163, 0.0148, -0.0873)], "tendon", "common tendon from the sacrum and iliac crest"), line("lumbar", [pt(0.02973, 0.20061, -0.06846), pt(0.03, 0.12, -0.06)], "tendon", "transverse processes of the lumbar vertebrae")],
         insertion: [line("torso", [pt(0.0425, 0.252, -0.0926), pt(0.035, 0.35, -0.105), pt(0.035, 0.47, -0.1)], "tendon", "transverse processes of the thoracic vertebrae and the ribs between tubercle and angle; capitis to the mastoid, left for the neck")],
       },
       {
         id: "spinalis", arch: { type: "fusiform" },
-        origin: [point("lumbar", pt(0, 0.2, -0.097), "tendon", "spinous processes of L1–L2"), point("torso", lm("t12"), "tendon", "spinous processes of T11–T12")],
+        origin: [point("lumbar", pt(0, 0.20036, -0.0976), "tendon", "spinous processes of L1–L2"), point("torso", lm("t12"), "tendon", "spinous processes of T11–T12")],
         insertion: [line("torso", [pt(0, 0.46, -0.106), lm("t7")], "tendon", "spinous processes of the upper thoracic vertebrae")],
       },
     ],
@@ -108,8 +111,9 @@ export const BACK: MuscleRecord[] = [
     id: "multifidus", kind: "muscle", name: "Multifidus", region: "back", compartment: "erector-spinae", layer: 1, sided: true, cite: deep, since: SINCE, approx: PENDING + "; written for its lumbar part, the bulk; the thoracic and cervical parts are left for later",
     parts: [{
       id: "lumbar", arch: { type: "multipennate" },
-      origin: [area("pelvis", [pt(0.015, 0.0, -0.095), pt(0.0394, 0.0519, -0.108), pt(0.0062, 0.0345, -0.0827)], "tendon", "back of the sacrum and the PSIS"), line("lumbar", [pt(0.02, 0.1, -0.06), pt(0.02, 0.2, -0.065)], "tendon", "mamillary processes of the lumbar vertebrae")],
-      insertion: [line("lumbar", [lm("l4"), pt(0, 0.2, -0.097)], "tendon", "spinous processes two to four levels above each origin")],
+      // F16: the lumbar line's upper point is re-snapped 1.1 mm out of the thicker lumbar transverse process along its surface normal (authored).
+      origin: [area("pelvis", [pt(0.015, 0.0, -0.095), pt(0.0394, 0.0519, -0.108), pt(0.0062, 0.0345, -0.0827)], "tendon", "back of the sacrum and the PSIS"), line("lumbar", [pt(0.02, 0.1, -0.06), pt(0.02138, 0.20158, -0.06788)], "tendon", "mamillary processes of the lumbar vertebrae")],
+      insertion: [line("lumbar", [lm("l4"), pt(0, 0.20036, -0.0976)], "tendon", "spinous processes two to four levels above each origin")],
     }],
     relations: [{ kind: "deep-to", of: "erector-spinae" }],
     activation: { group: "lower back", actions: [prime("spine", "flex", -1), assist("spine", "turn", -1)] },

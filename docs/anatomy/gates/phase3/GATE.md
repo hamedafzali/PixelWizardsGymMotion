@@ -2,7 +2,1442 @@
 
 This gate covers the corrective pass asked for in "Phase 3 — Correct the Anatomical Foundation Before Continuing" (§1–§10). It is not the Phase 3 completion gate: the muscle architecture stays on hold until you have reviewed this.
 
-**Status: NOT PASSED. Awaiting your review of the fifteenth pass (§0.105–§0.111, directly below).** All work is isolated prototypes; nothing is adopted. Production, the Phase 2 data and the demo default are unchanged.
+**Status: PASSED by your ruling of 2026-12-18; Phase 4 approved to start, with open items carried forward.** The star-section work is merged into the branch, uncommitted, and star sections are still opt-in. The items the 2026-12-17 criteria still record as open are listed in the next section. 42 suite failures remain, all pre-existing. F29 is met on both muscle paths.
+
+## Phase 3 gate: your ruling of 2026-12-18, and the merge
+
+**Your rulings (2026-12-18):**
+
+1. The 18 collide rounds for star sections are accepted as a compute-budget limit. The source comment now says the constant is tuned, capped to stay within the F29 +20 % CPU budget.
+2. The 82.0 mm limit applies to the unperturbed male body, the same way as every other +10 % overlap limit. Phase 3 is not held up on perturbed male seeds.
+3. With that, the fifth round's male-gap change "passes the full Phase 3 bar", and Phase 3 is recorded as passed.
+
+**Merged into the branch (uncommitted).** The star-section work is now in the repository's `src`, identical to the round's copy:
+
+- `src/anatomy/muscle/star.ts` (new);
+- changes to `collide.ts`, `fascicles.ts`, `mesh.ts`, `obstacles.ts` and `pack.ts` in `src/anatomy/muscle/`;
+- changes to `src/anatomy/index.ts` and `src/anatomy/validate/folds.ts`.
+
+What the merged code contains:
+
+- star sections (opt-in);
+- the thigh divider and a three-member hip divider (adductor brevis, pectineus, adductor longus);
+- the star collision step, with the collide fallback, the keep slack, the ring mend and 18 rounds;
+- the sheet and hip-crossing muscles kept on the old sections.
+
+No test file changed.
+
+**Star sections stay opt-in** (`sections: "star"`). The default output is bit-identical to before the merge. Making star sections the default is not part of this ruling.
+
+**Checks on the merged tree.** The checks ran on a fresh copy of the repository, never in the repository itself.
+
+| Check | Switch off | Switch on |
+|---|---|---|
+| Overlap totals, ref / male / female / varied (mm) | 123.3 / 74.5 / 96.7 / 92.4 | 97.1 / **77.7** / 81.1 / 81.9 |
+| +10 % limits | — | 135.6 / 82.0 / 106.4 / 101.6, all met |
+| Inverted sections | 0 | 0, and 0 on seeds 1–8 (ref and varied) |
+| Volume misses | 0 | 0, and 0 on seeds |
+| Attachment / pin failures | 0 / 0 | 0 / 0 |
+| Bone over / bellies | 51,058 / 364 | 46,726 / 358 |
+| Fold-free (of 228) | 23.5 | 135.5 |
+| Suite | 1013 tests, 971 pass, 42 fail: exactly the 42 baseline failures | the same |
+| Both budget tests, run alone | pass (28/28) | pass (28/28) |
+| Default-off hash | unchanged (`a090945b…`) | — |
+| CPU, timed alone | — | +14.3 % (37.7 s → 43.1 s) |
+
+**Carried forward into Phase 4 as open (your ruling of 2026-12-18: Phase 4 starts, and these items do not block it).** They are not closed, and they stay listed here until they are:
+
+- the 42 suite failures (folds, self-intersection, twist, steps backwards, continuity, the §4.5 overlap and bone tests, VL/GM thickness);
+- per-muscle folds and continuity on the bellies still built by the baseline builder;
+- the M9 inventory (57 muscles per side against about 120);
+- pennation and fibre-length comparisons;
+- the §11.5 motion checks;
+- your sign-off on a clean sheet;
+
+**Also in force:**
+
+- `sections: "star"` stays opt-in. The library default does not change yet.
+- **Separate public-release blocker:** the Rajagopal-derived numbers (F15/F23). Local commits 0142c45 and d7a085c, and the merge checkpoint after them, need their history rewritten before any push.
+- `package.json` (your F23 edit) stays uncommitted. The merge checkpoint commit therefore does not contain it. On its own, that commit fails the package test "contains the anatomy's assets and notices (F23)". With the working tree's `package.json` it gives the verified 42 baseline failures.
+
+## Where Phase 3 stands against its sign-off criteria (2026-12-17)
+
+The criteria are DESIGN.md §12 ("§11.1–11.5 for muscles; the audit's M1–M9 closed on the sheets") and the Phase 3 row of [AUDIT.md](../../AUDIT.md) ("no gaps or overlaps above 2 mm inside a compartment; fibre directions match the records"). The sheets were re-rendered on 2026-12-17 with `scripts/anatomy/shots.mjs --phase phase3` into [demo/](demo/), at round 3 + F29.
+
+**The 42 suite failures understate the gap.** Each per-body test lumps together many muscles. The demo's validation panel (reference body, final stage, [demo/01-page.jpg](demo/01-page.jpg)) counts per muscle:
+
+| Check | Bellies failing (of 114) |
+|---|---|
+| folds | 109 |
+| continuity | 112 |
+| bone | 88 |
+| overlap | 64 (89 pairs above 1 mm) |
+| attachment | 2 |
+| volume | 0 |
+| missing | 0 |
+| **pass every check** | **0** |
+
+Only 14 of the 114 bellies come from the sheet builder (trapezius, latissimus dorsi, pectoralis major, gluteus maximus and serratus anterior). The other 100 still come from the baseline builder, which the panel marks incomplete.
+
+| Criterion | State | Blocking? |
+|---|---|---|
+| §11.1 geometric (closed, no inversions, no self-intersection, symmetry) | Inversions are 0 on all bodies. Self-intersections and folds fail on every body: the folded, self-intersect, twist and steps-backwards tests, 4 bodies each. | Yes |
+| §11.2 anthropometric | Skeleton and landmarks pass (Phase 2, plus F6/F7/F16/F27). Muscle girths against ANSUR are not tested yet. | Yes, for muscles |
+| §11.3 anatomical: attachments and sources | Pass. | No |
+| §11.3: volume shares | Pass. F15 data is Miller 2024 + Ward 2009, release-blocked. | No (release-blocked) |
+| §11.3: layer and compartment | Pass. | No |
+| §11.3: §4.5 collision, ≤ 2 mm inside a compartment | Fail. The worst overlap is 6.24–6.98 mm. The §4.5 overlap test fails on 5 bodies and bone-in-muscle on 13 tests. | Yes |
+| §11.3: continuity | Fail on all 4 bodies. | Yes |
+| §11.3: VL/GM thickness | Above mean + 2 SD on 4 bodies. | Yes |
+| §11.3: pennation ±3°, fibre length ±10 %, BodyParts3D distances, cross-section composition | No comparison exists yet. Only the record values are tested. | Yes |
+| §11.4 visual: M1 flat ribbons, M3 pennation | Open. The baseline-builder tubes are still round tubes with no pennation. | Yes |
+| §11.4 visual: M2 gaps, M4 folds, M6 knee blocks, M7 tendons | Open. On sheets 04/05 the thighs are lumpy and crumpled. On sheet 02 the gluteus maximus has a spike and the serratus anterior barely shows. | Yes |
+| §11.4 visual: M5, M8 | Open. Not yet shown on a sheet. | Yes |
+| §11.4 visual: M9 inventory | 57 muscles per side, against about 120 in the inventory. | Yes |
+| §11.4 visual: your sign-off | Not requested. The sheets are not ready. | Yes |
+| §11.5 biomechanical | The measures exist (`validate/motion.ts`: moment arm, volume change, strain). Muscles are built at the rest pose only, so there is no moment-arm comparison against OpenSim and no ±3 % volume check over a joint's range. | Yes |
+| F29 budget | Met on both paths: 146,540 vertices on the library path and 142,925 on the demo path. | No |
+| Sensitivity (18 stations) | base vs `enS`: 2 new and 3 fixed failing muscles, sum 5. That compares with 19 at 32 stations on the round-3 tree. No regression. | No |
+| Release | Rajagopal-derived numbers (F15/F23) are blocked from push. Local commits 0142c45 and d7a085c need rewriting before any push. | For release |
+
+Other gaps the gate does not test:
+- The demo's layers view still draws the old primitive muscles (`layerOf("muscles")`). The Phase 3 builder appears only in the experimental view. Switching the layers view over belongs to Phase 7 integration.
+- The builder dropdown labels in the demo are stale ("eleventh-pass", "twelfth-pass candidate").
+
+**What closing Phase 3 takes.** Fixing the 42 tests alone won't close the gate. These also have to happen:
+1. Move the remaining 100 bellies onto a builder that passes folds and continuity per muscle.
+2. Bring the inventory up to M9.
+3. Add pennation and fibre-length comparisons.
+4. Add the §11.5 motion checks.
+5. Get your sign-off on a clean sheet.
+
+That is a body of work, not a cleanup. Phase 4 should not start until the decision below is made (see "Decisions for you" in round 4).
+
+## Round 5: your rulings of 2026-12-17, in progress
+
+- **Phase 3 is finished by redesigning the muscle builder and the compartment packing solver.** The gate is not narrowed, and Phase 4 does not start with Phase 3 open. The work goes group by group, highest impact first (shoulder, chest and back; thigh and hamstrings). Per-belly pass rates must move clearly above 0/114 before the rest are migrated.
+- **The `clearBone` candidate is not merged.** Bone clearance moves into the redesigned builder.
+- **teres major, trapezius and rhomboid minor attachment points** move out of the bone, to 0.1–0.5 mm outside on all 4 bodies. These are authored data changes, logged in a before/after table. The strict 0.5 mm test stays unchanged.
+- **Subagents running:**
+  1. the attachment moves;
+  2. a prototype of the clean builder on the medial and posterior thigh (adductors, gracilis, pectineus, hamstrings). It is opt-in by record id, and every other muscle stays bit-identical.
+
+### Thigh segment, end to end: where the damage happens (diagnosis; no change made)
+
+The lead's hypothesis was that the plane packing is clean and the passes after it (settle, collide) do the damage. **It was wrong.**
+
+Measured on 16 thigh bellies × 2 sides × 4 bodies, inside the packed range [0.2, 0.9] / outside it:
+
+| Stage | Crossing pairs | Crossed sections | Bone vertices > 0.5 mm (worst in range) | Overlap incidences > 1 mm (worst in range) |
+|---|---|---|---|---|
+| raw | 16,745 / 14,662 | 590 / 82 | 24 / 3 (1.05 mm) | 803 / 231 (24.9 mm) |
+| after packing | 24,012 / 17,845 | 330 / 86 | 365 / 3 (8.81 mm) | 625 / 211 (19.0 mm) |
+| final | 81,802 / 80,075 | 960 / 341 | 10 / 6 (5.75 mm) | 334 / 87 (6.87 mm) |
+
+- **The plane solver itself is sound.** Cells reach their target areas (plane sums 1.0000, minimum 0.996), and the cell outlines do not overlap in-plane.
+- **The damage is in turning cells into meshes:**
+  - non-convex cells are read back as 13 chords;
+  - flat, wide and pinned stations are only partly rewritten;
+  - stations 12–20 mm apart are blended between 5 mm planes;
+  - the bone is modelled as an equal-area disc, so cells enter real bone;
+  - the fade bands at the range ends pile up crossings.
+- Freezing the packed output would freeze these defects. The per-belly pass count was 0/128.
+
+**Next (running):** an opt-in `cohesive` switch for the thigh. It works in steps and stops at the first failed check:
+1. an exact read-back, where each station ring is the cell outline (possible in the existing mid/normal/half representation by pairing outline points);
+2. a plane solver that uses the real bone cross-section;
+3. the range frozen against settle and collide, with the ends regularised.
+
+### Thigh, second attempt: exact slice outlines (step 1 of 3); fails the merge bar, not merged
+
+This adds an opt-in `cohesive` switch for the thigh, default off. With it off the output is bit-identical (field hash on 4 bodies; the same 42 failures). With it on, each mesh station is rebuilt from the exact cell outline, and the packed nodes are frozen against settle and collide.
+
+Inside the packed range, at the packed stage, over 128 belly-sides:
+
+| Measure | Raw | Packed, today | Packed, exact outlines |
+|---|---|---|---|
+| Crossing pairs | 16,745 | 24,012 | 2,943 |
+| Overlap incidences > 1 mm | 803 | 625 | 357 |
+| Worst overlap | 24.9 mm | 19.0 mm | 19.1 mm |
+| Bone vertices > 0.5 mm | 24 | 365 | 50 |
+
+Against the merge bar (lead-verified):
+
+- **Thigh bellies passing every check: 0/128 → 0/128.**
+  - folds 128 → 128
+  - continuity 128 → 124
+  - bone 101 → 106
+  - overlap 117 → 79
+  - new failures: attachment 24, volume 3
+- **Suite: 42 → 54 failures.** None of the 42 is fixed. The 12 new failures are:
+  - closed/layout (4)
+  - the 3 % volume test (1)
+  - inverted cross-sections (4 bodies)
+  - 3 vastus origins
+- **Overlap per body, pairs / sum / worst:**
+
+| Body | Off | On |
+|---|---|---|
+| ref | 44 / 123.3 / 6.87 | 23 / 50.7 / 6.00 |
+| male | 34 / 74.5 / 6.54 | 34 / 88.9 / 6.49 (sum +19 %, over the +10 % bar) |
+| female | 38 / 96.7 / 4.99 | 25 / 59.7 / 6.31 |
+| varied | 39 / 92.4 / 5.42 | 24 / 60.1 / 10.39 |
+
+- Inversions appear on every body: vastus medialis obliquus, adductor brevis, adductor longus and pectineus.
+
+Why overlap remains:
+
+- Muscles that cross the planes (adductor brevis, pectineus, vastus medialis obliquus) have no cells, so they overlap their neighbours' cells.
+- Each muscle times its stations from its own centroid, so neighbouring muscles sample the planes at different positions.
+- Deep pins inside the range were dropped, which breaks attachments.
+- The ends of the range invert.
+- Denser stations did not help: core vertices over 1 mm went 209 at 18 stations, 228 at 36 and 202 at 72.
+
+Steps 2 and 3 (real femur section; frozen range with a blended end) were not started. The patch is kept outside the repository.
+
+### Thigh, third attempt: cells for crossing muscles, one shared set of planes; fails the merge bar, not merged
+
+This builds on the second attempt, still opt-in and bit-identical when off (the same 42 failures when off).
+
+- **Kept:**
+  - Muscles that cut a plane without owning a cell now block that space as obstacles.
+  - All muscles sample one shared set of planes.
+- **Tried and reverted:** holding deep attachment pins as cell constraints. Overlap got clearly worse.
+- **Not started:** blending the range ends.
+
+Lead-verified, with the switch on:
+
+- **Thigh bellies passing every check: 0/128.**
+  - folds 128
+  - bone 105
+  - continuity 124
+  - overlap 78
+  - attachment 25
+  - volume 5
+- **Suite: 57 failures**, plus one timing flake under load. None of the 42 is fixed. The 15 new failures are:
+  - layout/closed (5)
+  - volume (2)
+  - inverted cross-sections (4 bodies)
+  - origins of the biceps femoris short head, vastus intermedius, vastus lateralis and vastus medialis longus
+- **Overlap sum within +10 % on every body: met.** Pairs / sum / worst:
+  - ref 70.7 / 10.96
+  - male 70.1 / 6.58
+  - female 63.3 / 8.61
+  - varied 59.4 / 9.35
+  - The worst depth is higher than baseline on three bodies.
+- **Bone vertices in range: 4**, down from 365 under today's packing.
+- **Still failing:**
+  - inversions (vastus medialis obliquus 4, adductor brevis 3)
+  - adductor brevis volume (0.18 male, 0.85 female)
+
+**Lead's reading.** The per-belly pass is all-or-nothing over the whole belly, and the fold check fails a belly on a single self-crossing anywhere. Three changes confined to the packed range improved what they touched, but none moved a belly to a full pass. The next step is a diagnosis of where and at which stage the fold failures arise, across all bellies, before any further packing work.
+
+### Where the fold failures come from (diagnosis on the baseline; no change made)
+
+Measured on the 4 gate bodies, one side, 57 bellies each, 228 pooled. The stage tables are in the lead's scratch report.
+
+- **The muscles are already folded as first built, before packing.**
+  - At the first-built stage, 214 of 228 bellies fail folds.
+  - 212 self-intersect.
+  - 196 have sections that cross themselves.
+  - None has an inverted section.
+  - Twist and backward steps never fail on their own.
+- **The folds are in the middle of the belly, not at its ends.**
+  - 82 % of crossing pairs involve a triangle in the core of the belly.
+  - 90 % are between neighbouring rings.
+  - Cleaning the first and last 1–3 stations would clear at most 8 of 221 bellies.
+- **Collide doubles the crossings, but does not start them.** Self-intersection pairs at each stage:
+
+| Stage | Pairs |
+|---|---|
+| first built | 82,323 |
+| after packing | +5,758 |
+| after settle | +209 |
+| after the remaining muscles are laid in | 0 |
+| after collide | +87,927 |
+| final | 176,217 |
+
+- **The worst bellies:**
+  - the hip short rotators (obturator internus and inferior gemellus) already have 1,200–2,400 crossing pairs before collide;
+  - collide takes adductor brevis from about 150 pairs to about 2,900.
+- **By region, at the final stage:**
+  - thigh 64/64 bellies fail; hip 44/44; back 38/40; arm 32/32; chest 22/24; shoulder 21/24;
+  - the thigh and hip together hold 78 % of all crossing pairs.
+
+**Consequence.** The fault lies in how each muscle's sections are first built, so packing work on a single region cannot clear folds. The next prototype (running) rebuilds every belly's sections so that by construction they cannot cross. Each section is drawn as a star shape around its own centre, in a plane square to a smoothed muscle line, with neighbouring planes kept from intersecting inside the muscle, and each belly keeps its target volume. It is measured first on the muscles as first built; only if that passes is it run through the whole pipeline. If collide then folds the sections again, collide is the next redesign.
+
+### Star-shaped sections at the first-built stage: first attempt; the volume bar is not met, not merged
+
+This is an opt-in `sections: "star"` switch. With it off, the output is bit-identical.
+
+When on, it rebuilds every belly's rings:
+- each ring is a star shape around its centroid, in a plane square to a smoothed muscle line;
+- where neighbouring planes would meet, the radii are shrunk;
+- each belly is rescaled to its target volume;
+- attachment pins are kept exactly.
+
+Measured at the first-built stage, before settle and packing: 4 bodies, one side, 228 bellies.
+
+| | Today | Star, every pin kept | Star, pins ignored (for comparison only) |
+|---|---|---|---|
+| Bellies passing every fold check | 22 | 71 | 151 |
+| Self-intersection pairs | 76,972 | 10,324 | 1,371 |
+| Bellies with a crossed section | 194 | 55 | 0 |
+| Twist over 45° | 76 | 27 | 23 |
+| Backward steps | 67 | 105 | 13 |
+| Volume off by more than 3 % | 1 | 9 | 9 |
+| Attachment failures | 0 | 0 | — |
+
+The earlier fold diagnosis counted 214 failing at this stage because it mixed in later stages for bellies that are not packed. The true count before settle is 206 of 228 failing, so 22 pass today.
+
+Findings:
+
+- **The construction works.** Ignoring pins, crossed sections fall to 0 of 228.
+- **Pins are the main conflict.** Bellies passing every fold check by which pins are kept:
+
+| Pins kept | Bellies passing |
+|---|---|
+| none | 151 |
+| deep pins only | 110 |
+| end pins only | 97 |
+| all | 71 |
+
+- **End rings that hold attachment pins sit at an angle to the muscle line.** This causes the backward steps at the ends.
+- **Deep pins break the order of the ring in 57 rings.**
+- **Volume falls short on bent bellies.** Shrinking radii where the planes would meet costs too much volume: gluteus minimus is at 0.75–0.80 of its target and vastus medialis obliquus at 0.85–0.92.
+
+The full pipeline and the suite were not run, because the first-built stage did not meet its bar.
+
+**Next (running), with the fold test unchanged.** No end stations are excluded:
+
+- bend the line near each end so it runs square to the attachment ring;
+- space each pinned ring's rays so the pins fall on rays in order;
+- use bisector planes on bent lines in place of shrinking radii, then restore volume;
+- triangulate the caps as fans, if the fixed-layout tests allow it.
+
+### Star-shaped sections, second attempt: 118/228 fold-free at the first-built stage; three volumes miss, not merged
+
+The fold test and its thresholds are unchanged. Measured on the 4 bodies, one side, 228 bellies, with one script throughout. On that script the first attempt scores 74, not 71.
+
+Each change is cumulative on the one before it:
+
+| Change | Bellies passing every fold check |
+|---|---|
+| Rays start at the outline's mean | 77 |
+| Line bent square to the attachment ring at each end | 108 |
+| Bisector planes on bends (volume restored on all but 1) | 93 |
+| Rays through the deep pins, with anchor rays | 100 |
+| Limit on how far the across direction turns per station | 109 |
+| Undulation carried along the belly | 109 |
+| Rings recentred | **118** |
+
+Three variants were tried and reverted because they broke an attachment or a volume, even though some passed more bellies.
+
+**Lead-verified against the bar** (more than 71 fold-free, 0 attachment failures, every volume within 3 %):
+
+- **Fold-free bellies:** 118 of 228 (22 today). Met.
+- **Attachment failures:** 0, and pin distance 0. Met.
+- **Every volume within 3 %:** **not met.** Three bellies miss:
+  - male vastus lateralis at 0.969. This one misses identically today.
+  - male gluteus minimus at 0.965.
+  - female teres major at 1.043.
+- With the switch off, the output is bit-identical.
+
+The 110 bellies that still fail break down as:
+
+- self-intersection: 102
+- crossed sections: 32
+- twist: 23
+- backward steps: 50
+
+Most of the failures sit beside rings that hold deep pins: 74 of the 108 bellies with deep pins fail, against 36 of the 120 without. Caps account for a small share of the crossing pairs.
+
+**Next (running).** Close out the volume misses without losing fold-free bellies. Only if that holds, run the whole pipeline and the suite. If collide folds the sections again, stop there; collide is the next redesign.
+
+### Star-shaped sections, third attempt: the first-built bar met; the pipeline folds the sections again; not merged
+
+**Volume close-out.** The star rescale had been aiming at the volume the builder left, not at the target. It now aims at the target when the builder misses it by more than 3 %. The stop tolerance of 0.5 % is authored; at 0.2 % and at 1 % one marginal belly (male iliacus) flips.
+
+| Belly | Before | After |
+|---|---|---|
+| male vastus lateralis | 0.969 | 1.000 |
+| male gluteus minimus | 0.965 | 0.999 |
+| female teres major | 1.043 | 1.000 |
+
+**The first-built bar, lead-verified.** Met on every item:
+
+- 118 of 228 bellies fold-free
+- every volume within 3 % (worst 1.9 %)
+- 0 attachment failures
+- pin distance 0
+- bit-identical with the switch off
+
+**Whole pipeline with the switch on**, 228 bellies, side 0. Today's figures are in brackets:
+
+| Stage | Fold-free bellies | Self-intersection pairs |
+|---|---|---|
+| first built | 118 [22] | 13,293 [76,972] |
+| after the builder's own settle | 4 [14] | 64,146 [82,323] |
+| after packing | — | 66,518 [88,081] |
+| laid | 4 [13] | 67,352 [88,290] |
+| final, after collide | 0 [7] | 202,589 [176,217] |
+
+What happens to the star rings:
+
+- **The builder's own settle undoes them first**, before packing and before collide:
+  - it adds 50,853 crossing pairs;
+  - fold-free bellies fall from 118 to 4.
+- **Collide then adds 135,237 pairs**, against 87,927 today.
+- **Overlap pairs per body rise 40–90 %.** Sums with the switch on:
+  - ref 160.4
+  - male 164.8
+  - female 170.1
+  - varied 195.8
+- **Inversions** appear on the male deltoid and on vastus medialis longus.
+
+Following the stop rule, the per-belly report and the suite were not run.
+
+**Consequence.** Rebuilding collide alone would not be enough. The builder's settle also has to keep the sections it is given.
+
+**Next (running).** Settle and then collide work only on each ring's radii, along its own rays, when the star switch is on:
+
+- each ring keeps its line point, its frame and its plane;
+- each ring stays star-shaped by construction;
+- volume is restored on the free radii;
+- the inversion guard and per-pair damping keep their present rulings.
+
+Settle is measured first. Collide follows only if settle keeps the fold-free bellies.
+
+### Star-shaped sections, fourth attempt: settle keeps them; the settle bar is not met (bone); not merged
+
+With the star switch on, settle now works only on each ring's 24 radii, along fixed rays:
+
+- the end and pinned nodes are frozen;
+- ring centres move rigidly within their own plane, by up to 0.3 of the mean radius;
+- each ray moves by at most ±50 %;
+- volume is restored on the radii that settle did not move.
+
+With the switch off, the output is bit-identical.
+
+Lead-verified, 228 bellies, side 0. Today's figures are in brackets:
+
+| Stage | Fold-free | Crossing pairs | Bellies failing bone | Bone vertices over | Volume > 3 % | Attachment failures |
+|---|---|---|---|---|---|---|
+| first built | 118 [22] | 13,595 [76,972] | 222 [201] | 53,543 [29,469] | 0 [1] | 0 |
+| after the builder's settle | 98 [14] | 15,008 [82,323] | 188 [186] | 42,233 [26,317] | 0 [10] | 0 |
+| after packing | 45 [14] | 29,773 [88,081] | 215 [192] | 44,003 [27,420] | 10 [26] | 0 |
+| final, after collide (today's) | 0 [7] | 194,485 [176,217] | 188 [185] | 26,827 [25,501] | 70 [0] | 40 [0] |
+
+Against the bar for settle:
+
+- **Fold-free after settle: 98.** The bar was at least 100, so this is not met. Tuning runs gave 91–100, and the differences are single bellies flipping, so 100 was not counted.
+- **Bone no worse than today: not met.** The cause sits upstream of settle:
+  - the star construction itself puts muscle deeper into bone than today's builder, with a mean depth of 4.96 mm against 3.93;
+  - deltoid and adductor magnus go 12–17 mm into bone, against 5–7 mm;
+  - settle cannot move a ring whose centre sits against the bone.
+- **Volume and attachments: met.**
+
+Two more findings:
+
+- **Packing is the next stage to break the sections.** It takes fold-free bellies from 98 to 45.
+- **The tolerance remains tuned.** The 0.5 % volume stop tolerance is still a tuned value (see the third attempt).
+
+**Next (running).**
+
+- Fold bone clearance into the star construction, as you ruled. Ring centres are kept out of bone, each ray is capped at its clear distance, and volume is restored on the free rays.
+- Stop thin, tapering bellies folding between neighbouring rings during settle.
+
+The bar is:
+
+- bone no worse than today, both when first built and after settle;
+- at least 100 bellies fold-free after settle;
+- volumes and attachments unchanged.
+
+Packing and collide follow only after that.
+
+### Star-shaped sections, fifth attempt: bone clearance inside the builder; first-built and settle bars met; not merged
+
+Two changes, both on the opt-in star path. With the switch off the output is bit-identical (lead re-hashed).
+
+1. **Bone clearance in the star construction.** As you ruled, it sits inside the builder:
+   - ring centres move rigidly within their plane, away from bone only;
+   - each free ray goes to its clear radius, with a build margin of 0.4 mm (tuned);
+   - volume is restored to the target on the unlimited rays.
+   - Clearing against the muscles already built pushed rings into bone, so this clears against bone only.
+2. **Rules that keep settle from folding thin bellies:**
+   - a radius is not taken below the in-plane offset of neighbouring centres;
+   - centre moves ramp up over 3 stations from the end rings;
+   - settle no longer moves centres.
+
+Lead-verified, 228 bellies, side 0. Today's figures are in brackets:
+
+| Stage | Fold-free | Bellies failing bone | Bone vertices over | Mean depth (mm) | Volume > 3 % | Attachment failures |
+|---|---|---|---|---|---|---|
+| first built | 115 [22] | 194 [201] | 26,832 [29,469] | 3.33 [3.93] | 0 [1] | 0 |
+| after the builder's settle | 104 [14] | 162 [186] | 26,076 [26,317] | 3.24 [3.81] | 0 [10] | 0 |
+| after packing (not yet changed) | 49 [14] | 205 [192] | 28,523 [27,420] | 4.01 | 11 [26] | 0 |
+| final, after today's collide | 0 [7] | 188 [185] | 24,134 [25,501] | — | 71 [0] | 46 [0] |
+
+**Both bars are met, at the first-built stage and after settle:**
+
+- bone no worse than today on all three measures;
+- at least 110 fold-free when first built (115), and at least 100 after settle (104);
+- volumes within 3 %;
+- 0 attachment failures and pin distance 0.
+
+Caveats:
+
+- **The values are tuned.** The margin, ramp and shift values were fitted on these same 228 bellies, and results move by ±1–2 bellies.
+- **New inversions.** Four bellies now show an inverted section when first built; there were none before this change.
+- **Not yet run.** The suite has not been run on this path.
+
+**Next (running).** Make packing keep the star rings:
+
+- the plane solver's cells are used only as targets for each ring's centre and radii;
+- radii are capped by the bone and by the neighbouring-ring rule;
+- the range ends are blended.
+
+Collide comes after that.
+
+### Star-shaped sections, sixth attempt: packing keeps the rings; the packing bar is not met (overlap); not merged
+
+With the star switch on, packing uses the plane solver's cells only as targets:
+
+- ring centres move toward their cell centroid, by up to 0.5 of the mean radius;
+- ray radii are set to the cell boundary, then capped by the bone and by the neighbouring-ring rule;
+- volume is restored;
+- the range ends are blended over a width of 0.1;
+- rings that have no cell are left as built.
+
+With the switch off the output is bit-identical (lead re-hashed).
+
+Lead-verified, 228 bellies, side 0. Today's figures are in brackets:
+
+| Stage | Fold-free | Bellies failing bone | Volume > 3 % | Attachment failures | Passing every check except overlap |
+|---|---|---|---|---|---|
+| after the builder's settle | 103 [14] | 162 [186] | 1 | 0 | 29 |
+| after packing | 100 [14] | 162 [192] | 1 [26] | 0 | 26 |
+| final, after today's collide | 79 [7] | 168 [185] | 19 [0] | 11 [0] | 20 [2] |
+
+The "passing every check except overlap" column comes from the stage-capture report, which does not compute overlap. It is **not** the gate's per-belly pass.
+
+The 20 bellies that pass at the final stage:
+
+- subclavius, brachialis and coracobrachialis (3 bodies each)
+- triceps long head (2)
+- quadratus femoris (2)
+- adductor magnus ischiocondylar part (3)
+- vastus medialis longus (3)
+- biceps femoris short head (1)
+
+Against the bar after packing:
+
+- **Met:**
+  - fold-free 100 (the bar was at least 95);
+  - bone better than today;
+  - 0 attachment failures;
+  - no new inversions.
+- **Not met: volume.** One belly is off by more than 3 %: female trapezius at 0.969. It already misses after settle.
+- **Not met: overlap inside the packed range,** which is worse than today's packing.
+  - Thigh: 352 incidences over 1 mm with a worst depth of 29.7 mm, against 315 and 18.5 mm today.
+  - Arm: 58 incidences with a worst depth of 12.9 mm, against 53 and 7.4 mm.
+  - The cause: some bellies are built 50–100 mm from their cells, and a centre move large enough to reach the cell folds the sections. Cells notched by bone are only about 70 % fillable by a star ring.
+
+**Lead's reading.** Even with today's collide, which does not know about star rings, fold-free bellies at the final stage rise from 7 to 79. Overlap has to be resolved in collide in any case, so the next step is a collide that keeps the star rings.
+
+**Next (running).** It resolves overlaps by changing only ray radii and bounded centre moves, and it keeps per-pair damping, the L1m volume hold and the inversion guard.
+
+It is judged at the final stage:
+
+- at least 95 fold-free;
+- overlap within +10 % of today on every body (ev);
+- volumes within 3 %;
+- 0 attachment failures;
+- bone no worse than today;
+- the full per-belly report including overlap;
+- the suite run with the switch on and with it off.
+
+### Fifth parallel round from the three-member divider with both fixes: the male gap and the seed spread (male under 82.0 unperturbed only; not merged)
+
+Base: the fourth round's three-member combination ("base"), with totals 97.9 / 86.7 / 92.3 / 87.0. Two agents worked in parallel on separate copies. The lead then combined their changes, ran extra seeds checks, and timed CPU alone on a quiet machine.
+
+- **Male gap (sa49).**
+  - The male body's largest pairs are iliocostalis × longissimus (8.2 mm), adductor magnus × the ischiocondylar part (7.4), gluteus maximus × semimembranosus (5.8) and multifidus × longissimus (5.3).
+  - Collide is still converging when it stops. The male total is 86.7 at 16 rounds, 77.7 at 18, 76.0 at 20, 73.1 at 24 and 53.6 at 32.
+  - The iliocostalis × longissimus pair stalls near 8.4 mm from round 10. The volume hold hands volume back to rays in contact, and longissimus ends with fin-like rays of 85–183 mm.
+  - Capping ray growth made male worse (143 and 110), so it was rejected.
+  - Change: `STAR_ROUNDS = 18` collide rounds when any field is a star section. The star-off path keeps 16 rounds and stays bit-identical.
+  - **This constant is tuned:** it was chosen from the round counts above as the most the CPU bar leaves room for. Its source comment says "authored" and would need correcting before any merge.
+- **Seed spread (sa50).** Diagnosis only; no change was kept.
+  - The harness draws 14–18 collide rounds per seed, and the total is still falling 7–10 % per round when collide stops. Most of the ref spread is the round count.
+  - Most of the varied spikes come from rounds that are not kept. Inferior gemellus and obturator internus swing between 0.83 and 1.09 of their volume, because the volume hold's final settle moves the volume after the rescale. A later, better round therefore cannot be kept. Varied seed 7 kept round 10 (165.9) when its last round would have scored 115.8.
+  - Attempt 1 repeats the rescale and settle up to three times while the volume is more than half the hold margin off (star only). It cut the varied spread from 63.4 to 33.4, but raised the unperturbed totals to 107.9 / 90.2 / 91.8 / 91.6. Not kept.
+  - Attempt 2, at the full margin, inverted obturator internus on male. Not kept.
+
+Seeds checks added by the lead:
+
+- **The 18-round default never reaches the seeds run.** The harness passes its own round count, so sa49's seeds equal the base's to the decimal. The lead re-ran the seeds with the harness's draw centred on 18 rounds instead of 16 (18 ± 2).
+- **The harness only perturbs ref and varied.** The lead added the male body (sex male, stature 1.756, as in the evaluation script) in a copy of the harness.
+
+| Copy | Totals | Seeds 1–8, ref: mean, spread | Seeds 1–8, varied: mean, spread | Seeds 1–8, male: mean, range | Bone over / bellies | Fold-free | CPU, alone |
+|---|---|---|---|---|---|---|---|
+| Base, 16 ± 2 rounds | 97.9 / 86.7 / 92.3 / 87.0 | 128.8, 78.8 | 127.1, 63.4 | 132.8, 105.7–165.1 | 46,560 / 358 | 134.5 | +13.8 % |
+| sa49, 18 ± 2 rounds | 97.1 / **77.7** / 81.1 / 81.9 | 118.4, 60.7 | 110.3, 46.6 | 124.5, 103.6–155.6 | 46,726 / 358 | 135.5 | +14.3 % |
+| Lead: sa49 + attempt 1, 18 ± 2 rounds | 89.9 / 82.6 / 80.3 / 83.2 | 115.6, 62.9 | 102.8, 40.1 | not run | 46,951 / 360 | 134.5 | +14.7 % |
+| Two-member path, for comparison (16 ± 2) | 93.7 / 99.6 / 90.3 / 86.3 | 126.7, 55.0 | 102.7, 30.1 | not run | 48,949 / 348 | 138.0 | +10.6 % |
+
+Other checks:
+
+- **All copies:**
+  - 0 inversions and 0 volume misses, unperturbed and on every seed, male seeds included;
+  - 0 attachment and pin failures;
+  - default-off hash unchanged;
+  - suite failures exactly the 42 baseline failures, plus at most the "builds within budget" flake, which passes alone (28/28 off and on for sa49).
+- **Brevis × pectineus:** at most 5.68 mm on any seed.
+- **The male target is met only unperturbed.** sa49's male total is 77.7 mm. Under perturbation, every male seed is above 82.0, even at 18 rounds (103.6–155.6). The perturbation adds overlap on every body, so the seeds totals are not directly comparable with the unperturbed limit. The star-off path has not been run under the same seeds.
+
+Nothing from this round is merged into the repository.
+
+### Fourth parallel round from the two-member divider: the varied seed-5 spike, the three-member divider's inversion, and the bone rise; the lead combined all three (two combinations meet the bar, not merged)
+
+Bases: the third round's two-member divider with the collide fallback ("two-member base"), and its three-member counterpart ("three-member base"). Three agents worked in parallel on separate copies. The lead then built and checked the combinations, and timed CPU alone on a quiet machine. Overlap totals are in mm, summed over pairs, for ref / male / female / varied. The male target is 82.0.
+
+Causes found:
+
+- **The varied seed-5 spike (sa42).** On seed 5, collide's deepest overlap stalls on one stuck pair, gluteus maximus × vastus lateralis, while the summed overlap keeps falling. Round 10 was kept because its deepest overlap was 0.4 mm lower than round 18's, but it carried 174.6 mm of overlap against 99.7.
+  - Fix, star sections only: a later round that holds every volume replaces the kept one if its deepest overlap is within `KEEP_SLACK` = 0.5 mm of the least any held round reached.
+  - `KEEP_SLACK` is authored as half the bone threshold. It was not tuned.
+- **The three-member divider's inversion (sa43).** Gluteus maximus station 15 on ref seed 6 is first inverted at the laid stage. The cause is the harness's perturbation: it re-fits the normals of a star ring from the mid-surface. The ring is at the muscle's nearly degenerate tapering end. Collide could never undo the inversion, because its guards only reject new ones.
+  - Fix, star only: a star field's flipped inner rings are blended from their nearest sound neighbours before round 0. The blend is kept only if fewer rings are turned over.
+  - It never triggers unperturbed.
+- **The bone rise (sa44).** Nearly all of the rise from the second round's combination to the two-member base is pectineus: +4,954 points. Pectineus goes from about 50 to 745–931 points per side on male, female and varied.
+  - Mechanism: the hip pass's packing planes treat bone as a disc, which near the femoral neck and pubis it is not. Without adductor longus in the pass, pectineus ring centres end 2–4.5 mm inside bone at t 0.06–0.14.
+  - Fix: a ring centre the packing shift moved to within the margin of bone is pushed back out along the bone's normal.
+  - It only partly recovers the rise.
+- **The collide fallback** triggered in none of the instrumented runs: the second round's combination, both bases, four bodies unperturbed, and seeds 1–8.
+
+| Copy | Change | Totals | Seeds 1–8, ref: mean, spread | Seeds 1–8, varied: mean, spread | Inversions (seeds) | Bone over / bellies | Fold-free | CPU, alone | Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| Two-member base | — | 103.9 / 104.9 / 97.1 / 98.8 | 131.3, 33.4 | 115.1, 79.6 | 0 | 50,206 / 351 | 135.5 | +10.0 % | bar met |
+| Three-member base | — | 97.9 / 86.7 / 92.3 / 87.0 | 130.9, 78.8 | 127.7, 63.4 | 1 | 46,551 / 358 | 134.5 | +10.5 % | fails |
+| sa42 | keep slack | 96.2 / 104.9 / 97.1 / 86.2 | 127.3, 42.5 | 105.3, 29.8 | 0 | 50,249 / 351 | 134.5 | +11.4 % | bar met |
+| sa43 | ring mend (three-member) | 97.9 / 86.7 / 92.3 / 87.0 | 130.3, 78.8 | 127.7, 63.4 | 0 | 46,551 / 358 | 134.5 | +11.3 % | bar met |
+| sa44 | bone push | 93.7 / 99.6 / 90.3 / 86.3 | 128.4, 54.8 | 105.6, 30.3 | 0 | 48,942 / 348 | 138.0 | +10.1 % | bar met; bone only partly recovered |
+| Lead: all three, three-member | | 98.3 / **116.4** / 83.5 / 95.9 | 124.8, 73.2 | 119.6, 44.6 | 0 | 46,486 / 356 | 137.0 | not timed | rejected. Checked alone, the bone push raises male from 86.7 to 116.4 on this divider |
+| Lead: all three, two-member | | 93.7 / 99.6 / 90.3 / 86.3 | 126.7, 55.0 | **102.7, 30.1** | 0 | 48,949 / 348 | 138.0 | +10.6 % | bar met |
+| Lead: slack + mend, three-member | | 97.9 / **86.7** / 92.3 / 87.0 | 128.8, 78.8 | 127.1, 63.4 | 0 | 46,560 / 358 | 134.5 | +13.8 % | bar met; seeds spread wide |
+
+Other checks:
+
+- **Every copy:**
+  - 0 inversions and 0 volume misses, unperturbed and on every seed;
+  - 0 attachment and pin failures;
+  - bone no worse than off (off: 51,058 / 364);
+  - the default-off hash unchanged.
+- **The lead's combinations:** suite failures are exactly the 42 baseline failures, with the flag off and on. The agents' suite runs, made under parallel load, also showed the two budget tests, which pass when run alone.
+- **Brevis × pectineus:** no seed is worse than the base range of 3.0–6.0 mm. With the two-member divider, a few varied seeds fall to about 1.5 mm.
+- **The male gap is not closed.** The best male total is 86.7 mm (three-member divider, 4.7 over the target), but that path's seed spreads are about double. The two-member path with all three fixes has the tightest seeds and the lowest bone of the two-member runs, with male at 99.6.
+
+Nothing from this round is merged into the repository.
+
+### Third parallel round from the combined code: hip divider again, adductor magnus slot, collide fallback; the lead combined the divider and the fallback (one combination meets the bar, not merged)
+
+Base: the second round's combination (the hip-crossing and deltoid changes). Three agents worked in parallel on separate copies. The lead then built two combinations, verified every number, and timed CPU alone on a quiet machine. Overlap totals are in mm, summed over pairs, for ref / male / female / varied. The off totals are 123.3 / 74.5 / 96.7 / 92.4. The male target is 82.0.
+
+| Copy | Change | Totals | Seeds 1–8, ref: mean, spread | Seeds 1–8, varied: mean, spread | Inversions (seeds) | Bone over / bellies | CPU, alone | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| Base | — | 108.3 / 107.2 / 101.5 / 97.3 | 148.8, 108.4 | 113.5, 25.4 | 0 | 45,237 / 349 | +9.6 % | bar met |
+| Magnus slot (sa38) | the earlier thigh-shape slot fix | 120.6 / 127.6 / 138.6 / 105.5 | 146.7, 172.1 | 139.0, 38.9 | 0 | 45,224 / 346 | +8.7 % | worse on every body; not kept |
+| Collide fallback (sa39) | keeps the best valid round when round 0 would be kept | the same as the base | the same as the base | the same as the base | 0 | the same as the base | +9.3 % | bar met; the reproduction falls from 826.4 to 184.4; it never triggers on the base |
+| Divider, three members, + fallback (lead) | hip divider over brevis, pectineus, longus | 97.9 / **86.7** / 92.3 / 87.0 | 130.9, 78.8 | 127.7, 63.4 | **1** (ref seed 6: gluteus maximus, 1 section) | 46,551 / 358 | +10.5 % | fails: an inversion under perturbation; male 4.7 over the target |
+| Divider, two members, + fallback (lead) | hip divider over brevis, pectineus | 103.9 / 104.9 / 97.1 / 98.8 | 131.3, 33.4 | 115.1, 79.6 | 0 | 50,206 / 351 | +10.0 % | bar met; male over the target; varied seed 5 is 174.6 |
+
+Other checks:
+
+- **Both combinations:**
+  - 0 inversions and 0 volume misses unperturbed;
+  - 0 attachment and pin failures;
+  - fold-free 134.5 (three members) and 135.5 (two members), both ≥ 95;
+  - bone no worse than off (off: 51,058 / 364);
+  - default-off output bit-identical (hash checked);
+  - suite failures exactly the 42 baseline failures, with the flag off and on;
+  - both budget tests pass when run alone.
+- **Brevis × pectineus, deepest per seed:** about halved by the divider. On the base it was 7.5–11.2 mm. With the divider it is 3.0–6.0 mm on both bodies.
+- **The fallback in the combinations:** it never triggered. The three-member combination's results equal the divider agent's own results to the decimal, perturbed seeds included.
+- **Harness order, checked:** the divider agent's seeds harness ran the hip pass before the thigh divider, but the library runs it after. Re-run in library order, the results are identical to the decimal. The hip pass and the thigh divider work on separate stretches of the thigh (the hip range fades out where the divider fades in), so the order does not matter. The earlier seeds results stand.
+
+Nothing from this round is merged into the repository.
+
+### Second parallel round: hip-crossing muscles, a hip-region divider, and small fixes; the lead combined the hip and deltoid changes (bar met, not merged)
+
+Following your ruling of 2026-12-18, three tasks ran in parallel on separate scratch copies. Each started from the base: the eleventh attempt plus the tendon-end fix. The lead checked each result and timed CPU with nothing else running, switch off against on for the same code. All copies leave the switch-off output unchanged (the same hash as today's code). Run alone, both budget tests pass on every copy.
+
+**Hip-crossing muscles on today's sections (bar met).**
+- iliopsoas (so psoas and iliacus together), the short rotators (the gemelli, obturator internus and quadratus femoris), piriformis and gluteus minimus now keep today's sections with the switch on. The ids are muscle record ids, because one record is built as one field.
+- Leaving iliopsoas on star sections was clearly worse, so it moves with the others.
+- Overlap by body (reference / male / female / varied):
+  - totals 109.4 / 108.0 / 108.0 / 100.4 mm, against the base's 122.7 / 123.4 / 135.9 / 130.4;
+  - the rest group fell by 19.5 / 15.4 / 25.9 / 25.3 mm.
+- Fold-free sections: 137, down from 162, because more muscles use today's sections. Bone points: 45,774. Bellies touching bone: 349.
+- No inversions, no volume misses, no attachment or pin failures. Both suites equal the 42 baseline failures.
+- CPU: +9.5 % and +8.9 %.
+- Seeds 1–8 (mean / minimum / maximum, spread, mm):
+  - reference: 152.1 / 107.5 / 222.1, spread 114.6 (base 187.0, spread 116.3);
+  - varied: 119.6 / 109.0 / 131.7, spread 22.7 (base 172.7, spread 155.2).
+
+**Hip-region divider for adductor brevis and pectineus (bar not met, not kept).**
+- A second packing pass over the top of the thigh (t 0.02–0.32), for brevis and pectineus only.
+- Brevis × pectineus dropped in every seed: reference from 6.2–10.8 mm to 3.5–5.5; varied from 7.1–11.0 to 1.4–6.2. Seeds 1–8 became much steadier: spread 52.2 mm on reference, 38.3 on varied.
+- Not met:
+  - the unperturbed totals rose on reference, male and varied (132.7 / 133.7 / 148.3 mm);
+  - so did the thigh (packed) group;
+  - brevis × longus rose in 4 of the 8 reference seeds;
+  - bone points rose to 50,222, still within the switch-off limit but worse than the base.
+- Adding longus, magnus or gracilis made results unstable. One run reached an overlap sum of 826 mm, because the collision step falls back to the laid state when no round keeps every volume.
+- CPU: +14.8 % and +14.2 %.
+
+**Piriformis and obturator internus ends, and deltoid (partly met).**
+- Piriformis/obturator internus: the obturator internus end ring, which is fixed at its attachment, lay 2.5–4.6 mm inside piriformis's flared section. An authored, tuned weight on the push from a fixed end ring (8×) cut this to 2.5 / 3.0 / 0 / 0 mm.
+- Deltoid on today's sections: removed its pairs with triceps and infraspinatus from the top 15 on every body.
+- Combined: the reference total rose by 1.0 mm, and the rest group got worse on reference and male, so the targets were not met.
+- Once the hip-crossing muscles keep today's sections, the end-ring weight no longer applies to this pair.
+
+**Hip-crossing muscles plus deltoid, combined by the lead (bar met).**
+- The hip-crossing change plus deltoid on today's sections. The end-ring weight and the hip divider are left out.
+- Overlap totals: 108.3 / 107.2 / 101.5 / 97.3 mm.
+- Group split (thigh / back / rest):
+  - reference 71.2 / 16.3 / 20.8;
+  - male 65.6 / 15.9 / 25.8;
+  - female 71.2 / 9.9 / 20.3;
+  - varied 53.7 / 12.0 / 31.5.
+- Fold-free sections: 136.5. Bone points: 45,237. Bellies touching bone: 349.
+- No inversions, no volume misses, no attachment or pin failures. Both suites equal the 42 baseline failures.
+- CPU, timed alone: 37.6 → 41.2 s and 38.0 → 41.2 s, +9.6 % and +8.4 %.
+- Seeds 1–8:
+  - reference: 148.8 / 106.1 / 214.5, spread 108.4;
+  - varied: 113.5 / 101.5 / 126.9, spread 25.4.
+  - No inversions and no volume misses in all 16 runs.
+- Against the switch off (123.3 / 74.5 / 96.7 / 92.4 mm), the totals are now lower on reference, and within 5 mm on female and varied. Male is still 33 mm higher. Nearly all of what remains is in the adductor region: the top reference pairs are adductor magnus × gracilis 9.3 mm, brevis × pectineus 8.8, and adductor magnus's two parts against each other 8.0.
+
+The 25 mm site limit is unchanged. Nothing goes into the repository.
+
+### Three parallel attempts from the eleventh attempt's code: thigh shape, tendon ends, and a diagnosis of the remaining pairs (none merged)
+
+You asked for three independent tasks to run side by side on separate scratch copies. Each started from the eleventh attempt's code, and the lead checked each one. The switch-off output is unchanged in both copies with code changes (the same hash as today's code).
+
+**Tendon ends (bar met, not merged).**
+- Cause: a star field's settle step made its end rows flush with the bone, but the collision rounds and the final thinning then moved them again.
+- Fix: the collision step now makes the end rows flush once more as its last action. The change is in `collide.ts` and `fascicles.ts`.
+- Result: the four "tendon ends lie flush" tests now pass and no other test is newly failing. Switch off: the same 42 failures. Switch on: 42, down from 46.
+- Run alone, "builds within budget" passes. It had only failed while the three agents were sharing the CPU.
+- Unchanged against the eleventh attempt: no inversions, volumes within ±3 %, no attachment or pin failures. Overlap is essentially the same (reference 122.7 mm against 122.6).
+- Fold-free sections: 162. Bone points: 46,227.
+- CPU, timed by the lead with nothing else running, switch off against on for the same code: 38.1 → 42.0 s and 37.7 → 42.0 s. That is +10.2 % and +11.4 %, within the +20 % limit.
+
+**Thigh shape and stability (bar not met, not merged).**
+- Cause: the thigh divider estimated a muscle's area in the plane as its volume divided by how far its centre line runs along the bone. A muscle that fans out at a slant, such as adductor magnus, covers more of the bone than its line runs along, so its cell came out too large. On the reference body at t = 0.30: 97.5 cm² against about 79 cm².
+- Fix (star fields only): each slab's area now uses the stretch of bone that slab actually covers. This adds one constant, `FACE_SHARE = 0.5`, which is authored and tuned.
+- What improved:
+  - Reference body, seeds 1–8: the spread of the total halved (57.9 mm against 116.3), and the mean improved (170.8 against 187.0).
+  - Varied body: the spread fell to 94.7 mm (from 155.2).
+  - All 16 perturbed runs: no inversions and no volume misses.
+  - Fold-free sections: 167. Bone points: 46,272. Bellies touching bone: 344.
+  - The suite matches the eleventh attempt in both states.
+  - CPU, lead-timed: +11.2 % and +12.2 %.
+- Not met:
+  - The varied body's mean total got worse: 181.9 mm against 172.7.
+  - Adductor brevis, pectineus and the vastus medialis obliquus still do not have their own space. Brevis × pectineus overlaps by 8.1–8.9 mm. Both muscles sit mostly above the start of the divider's range (t = 0.2). Pectineus has none of its volume inside the range, and brevis only 6–11 of its 145 cm³. Starting the range at 0.15 or 0.1 made the result unstable (a 465 mm outlier and an extra inversion), so that change was rejected.
+- What remains of the run-to-run variation comes from hip muscles outside the divider: iliacus against the short rotators and gluteals, and gluteus maximus against the long head of biceps femoris.
+
+**Remaining pairs outside the thigh and back (read-only diagnosis).**
+- Which pairs these are: any pair with a hip or shoulder member. Adductor pairs are counted in the thigh (packed) group, because membership follows the compartment.
+- Extra overlap with the switch on, against off, by body (reference / male / female / varied): 30.0 / 30.5 / 37.1 / 49.0 mm. By cause:
+  - Star build where the muscles cross the hip (iliacus, obturator internus, gemelli, piriformis, gluteus minimus): 11.7 / 17.8 / 11.5 / 23.0.
+  - Knock-on effects of the collision step: 9.5 / 3.7 / 13.8 / 9.8.
+  - Gluteus maximus against the hamstrings and vastus: 5.0 / 9.3 / 4.4 / 6.5.
+  - Piriformis against obturator internus, where their end rings meet at the greater trochanter: 6.2 / 3.9 / 0 / 3.0.
+  - Deltoid against triceps and infraspinatus: 1.9 / −1.2 / 7.4 / 4.0.
+  - Thigh divider: 0 / 1.8 / 4.4 / 8.3.
+  - Back sheets against star muscles: 0.
+- How classes were assigned: by the diagnosis agent's own rules, inferred from where and when each pair appears. The lead spot-checked them.
+
+**Not changed:** the 25 mm site limit stays as it is, because the thigh's run-to-run variation is only partly resolved. Nothing goes into the repository: the whole star chain is still on scratch copies.
+
+### Star-shaped sections, eleventh attempt: the four back sheets keep today's sections (bar met, not merged)
+
+Your ruling of 2026-12-18: keep trapezius, latissimus dorsi, rhomboids and serratus anterior on today's sections with the switch on, keep star sections for the rest, and check the 25 mm thigh site limit on perturbed runs. Starts from the tenth attempt's code (verified identical). Scratch only; the default-off output is unchanged (hash checked).
+
+What changed: one authored list of the four sheet muscles in fascicles.ts. Those fields never become star fields, so every later star-only step treats them as with the switch off. Collisions between star and non-star muscles were already handled.
+
+Final result, switch on (lead-verified):
+
+| Body | Pairs / sum (mm) | Tenth attempt | Baseline | +10 % limit |
+|---|---|---|---|---|
+| Reference | 36 / 122.6 | 47 / 149.7 | 44 / 123.3 | 135.6 |
+| Male | 36 / 123.4 | 50 / 159.5 | 34 / 74.5 | 82.0 |
+| Female | 43 / 135.9 | 59 / 173.1 | 38 / 96.7 | 106.4 |
+| Varied | 43 / 130.4 | 55 / 177.2 | 39 / 92.4 | 101.6 |
+
+Where it is (sum in mm, switch on against off): packed limbs 64.9/102.7, 65.2/57.2, 73.1/79.2, 58.3/79.1; back and trunk 16.3/9.2, 16.9/6.5, 10.5/2.3, 12.3/2.5; rest 41.4/11.4, 41.3/10.8, 52.2/15.1, 59.8/10.8.
+
+Bar items:
+- No inverted sections on all eight body sides.
+- Fold-free 162 of 228 (the tenth attempt had 171).
+- Volumes within 3 % in the evaluator, the full run and the perturbed runs.
+- Attachments 0; pins 0.
+- Bone points 46,253 against 51,058 off. Bone bellies 347 against 364.
+- Processing time against the same code switched off: evaluator +12.0 % (41.9 s against 37.4 s), full run +8.4 % (82.7 s against 76.3 s).
+
+All met. The overlap total is within the +10 % limit on the reference body only.
+
+Suite: off, the same 42 failures. On, 46. Spinalis winding and serratus anterior ×4 are fixed. Tendon ends flush ×4 still fail: star end rings of subscapularis, gluteus medius, obturator internus and psoas sit 0.1–1.0 mm deeper than their end nodes. No new failures.
+
+Thigh site limit on perturbed runs (the suite's perturbation, seeds 1–8, reference and varied bodies, switch on; total overlap sum mean / min / max in mm; no inversions and no volume misses in any of the 48 runs):
+
+| Limit | Reference | Varied |
+|---|---|---|
+| 15 mm | 168.5 / 140.7 / 253.6 | 165.3 / 144.8 / 203.2 |
+| 25 mm | 187.0 / 137.6 / 253.9 | 172.7 / 120.1 / 275.3 |
+| 40 mm | 165.3 / 127.4 / 183.9 | 157.8 / 127.2 / 218.3 |
+
+Unperturbed at 40 mm (lead run): reference 49 / 156.1, male 55 / 187.5, female 42 / 121.4, varied 47 / 129.3. This is worse than 25 mm on the reference and male bodies, better on female, and about even on varied.
+
+No limit value is stable. A 0.2 mm jitter moves the reference total between about 128 and 254 mm whichever limit is used. The limit is left at 25 mm.
+
+Not merged.
+
+### Star-shaped sections, tenth attempt: the thigh divider keeps each muscle near where it is built (bar met on this run, not merged)
+
+Your ruling of 2026-12-18: rework the thigh space divider around adductor magnus, starting from the ninth attempt's code (verified identical). Processing time and bone points were added to the bar. Scratch only; the default-off output is unchanged (hash checked).
+
+Diagnosis (reference body, t = 0.30):
+- Adductor magnus is given about 97 cm² because its built sections are that large (40–80 cm² per station, peaking at 125 cm²), not because of the divider.
+- The divider then moved its neighbours' assigned spots to about 126–128 mm from the femur (semimembranosus, semitendinosus, biceps femoris long head), against built positions 9–40 mm out.
+- Adductor brevis, pectineus and vastus medialis obliquus have almost no volume in the packed range and get no space.
+
+What changed (authored constants):
+- **Site leash:** each star muscle's assigned spot stays within 25 mm of where it is built. Authored; 15 mm and 40 mm were each tried once and were worse overall. Neighbours now sit 25–70 mm out and none lies outside the limb.
+- **Final thinning:** an over-large star muscle is now thinned to its volume by bisection on the remeasured volume, not by one linear scale. Star sections are not linear in thickness, so the single scale had overshot.
+- **Speed:** the ray-clearance memo is kept across collide rounds, and collide shares the builder's bone-distance cache. Output is identical with and without these.
+
+Correction: the seed-7 volume failure with the switch on was trapezius at 0.891, not adductor magnus. The test's title still names adductor magnus from the earlier baseline failure, and the eighth and ninth attempts were reported from that title. Every collide step on trapezius was refused by the inversion guard, and the old final scale then overshot. The bisection fixes it.
+
+Final result, switch on (lead-verified):
+
+| Body | Pairs / sum (mm) | Ninth attempt | Baseline |
+|---|---|---|---|
+| Reference | 47 / 149.7 | 58 / 188.5 | 44 / 123.3 |
+| Male | 50 / 159.5 | 59 / 190.5 | 34 / 74.5 |
+| Female | 59 / 173.1 | 68 / 207.5 | 38 / 96.7 |
+| Varied | 55 / 177.2 | 64 / 205.0 | 39 / 92.4 |
+
+Where it is (sum in mm, switch on against off): packed limbs 64.6/102.7, 64.9/57.2, 73.0/79.2, 56.6/79.1; back and trunk 44.0/9.2, 53.5/6.5, 47.9/2.3, 62.2/2.5; rest 41.2/11.4, 41.0/10.8, 52.2/15.1, 58.4/10.8.
+
+Bar items:
+- No inverted sections on any of the eight body sides.
+- Fold-free 171 of 228.
+- Volumes within 3 % in the evaluator, the full run and the perturbation harness.
+- Attachments 0; pins 0.
+- Bone points 49,401 against 51,058 off. Bone bellies 347 against 364 off.
+- Processing time against the same code switched off: evaluator +15.9 % (43.7 s against 37.7 s), full run +14.6 % (84.7 s against 73.9 s).
+- Suite: off, the same 42 failures. On, 51: the seed-7 failure is gone, and nine remain over the off list (closed mesh, serratus anterior ×4, tendon ends ×4).
+
+All met on this run. Not met: the overlap totals are still 1.2–2.1 times the +10 % limit. The back is unchanged and left open.
+
+Caveats:
+- The 25 mm leash was chosen from three values with large swings between them (female packed sum 106 at 15 mm, 73 at 25 mm, 60 at 40 mm), so the packed result may be a favourable draw.
+- Adductor magnus's oversized build and the three muscles without space are unchanged.
+
+Not merged.
+
+### Star-shaped sections, ninth attempt: a collision step that moves both muscles (partly met, not merged)
+
+Your ruling of 2026-12-17: rebuild the star collision step ahead of the thigh divider. It started from the eighth attempt's code, verified identical. Scratch only; the default-off output is unchanged (hash checked).
+
+What changed (authored constants):
+- A step that would flip a section is retried with the flipping stations and their neighbours held, up to two tries, then falls back to a smaller share.
+- Each muscle in an overlapping pair takes its share of the push weighted by how free its rays are, so a pinned or held muscle gives way less.
+- Cheaper ray clearance (skips rays whose neighbourhood barely moved, and rings clear of obstacles), a stop for the build's centre shift, and a faster obstacle lookup with identical values.
+- Letting pinned and end rings move within a bound was tried and made the reference body worse (202.7–209.3 mm against 188.5), so it is not kept.
+
+Final result, switch on (lead-verified):
+
+| Body | Pairs / sum (mm) | Eighth attempt | Baseline |
+|---|---|---|---|
+| Reference | 58 / 188.5 | 60 / 213.2 | 44 / 123.3 |
+| Male | 59 / 190.5 | 64 / 219.0 | 34 / 74.5 |
+| Female | 68 / 207.5 | 55 / 194.5 | 38 / 96.7 |
+| Varied | 64 / 205.0 | 60 / 195.3 | 39 / 92.4 |
+
+Where it is (sum in mm, switch on against off): packed limbs 105.1/102.7, 85.3/57.2, 107.6/79.2, 78.5/79.1; back and trunk 43.5/9.2, 62.0/6.5, 53.3/2.3, 64.1/2.5; rest 39.9/11.4, 43.2/10.8, 46.5/15.1, 62.5/10.8.
+
+- Met: no inverted sections, on both sides of all bodies. Fold-free 169 of 228. Volumes within 3 % in the evaluator and full run. Attachments 0, pins 0. Bone bellies 341 against 364 off.
+- Not met:
+  - Bone points 51,977 against 51,058 off (+1.8 %).
+  - The varied body's seed-7 test still fails with the switch on. (Corrected in the tenth attempt: the muscle out of range is trapezius at 0.891, not adductor magnus; the test's title still names the muscle from the earlier, baseline failure.)
+  - Moving pinned and end rings was not delivered.
+  - Processing time is over by a small margin, see below.
+  - The overlap totals are still 1.5–2.2 times the +10 % limit.
+- Processing time (CPU, evaluator, run alone):
+  - Switch on is +21.6 to +21.9 % over the same code with the switch off. The faster obstacle lookup speeds up the off path too.
+  - Against today's unchanged code it is +10.9 % (47.9 s against 43.2 s).
+  - The full run is +19.7 %.
+- Suite: off, the same 42 failures. On, the same 52 as the eighth attempt.
+
+Not merged.
+
+### Back and trunk layering step (stopped, nothing kept, not merged)
+
+Your ruling of 2026-12-17: lay the back and trunk muscles in depth order, judged at the final result under the same limits. Scratch only; the default-off output is unchanged (hash checked).
+
+Where the back overlap comes from (sum in mm, switch off against on, lead-verified from the stage data):
+
+| Body | First build | Laid | Final |
+|---|---|---|---|
+| Reference | 77.6 against 161.0 | 78.9 against 146.0 | 9.2 against 68.3 |
+| Male | 73.2 against 151.2 | 69.1 against 138.4 | 6.5 against 75.9 |
+| Female | 71.2 against 175.2 | 70.9 against 157.9 | 2.3 against 60.0 |
+| Varied | 68.7 against 155.4 | 68.7 against 134.1 | 2.5 against 66.9 |
+
+- The star build about doubles the back overlap before anything is laid.
+- Laying changes little in either mode.
+- With the switch off, collide closes it almost entirely by moving mesh points freely. With it on, collide moves radii and bounded centres only, and leaves 60–76 mm.
+
+Tried and dropped:
+- Clearing the build against deeper muscles as well as bones. Final back fell to 42.7 / 60.9 / 59.5 / 63.0, but totals stayed at or above the eighth attempt (53/185.2, 65/206.1, 61/194.3, 68/229.4) and the varied body got worse. This change is not limited to the back.
+- A depth-ordered laying pass for the back (authored order, radial moves under the inversion guard). It cut laid back overlap on the reference body from 146 to 114, but final back was 72.7–73.0 against 68.3, and the rest got worse.
+
+What blocks it: the deepest remaining pairs (longissimus and iliocostalis inside trapezius, about 10 mm each) sit at the deeper muscles' end rings. The iliocostalis pins sit on rib edges, and the latissimus dorsi origin is pinned over multifidus and erector spinae. Moving only the shallower muscle radially can't clear them, and larger trapezius and latissimus moves were refused because they inverted a section.
+
+Not merged.
+
+### Star-shaped sections, eighth attempt: packing re-aimed at the final overlap (not met, not merged)
+
+Sent back to packing under your ruling that overlap is held at the final result. Scratch only; the switch is off by default and the default-off output is byte-identical (hash checked).
+
+What changed (all authored constants in the scratch star code): the packing shift and ray caps were effectively lifted (0.5 to 10), and the builder's bone-clearance centre shift now backs off (shares 1, 0.5, 0.25, 0) to the largest share that adds no inverted section.
+
+Why "build the stars through the packing cells" was not done: the plane solver itself places small thigh muscles outside the limb. Adductor magnus gets a cell of about 97 cm² that pushes semimembranosus, semitendinosus and adductor longus cell sites about 126 mm from the femur axis, against built rings about 20 mm out. Adductor brevis, pectineus and part of vastus medialis have almost no volume inside the packed range and get no cell. An elliptical-reach variant cut packed overlap but inverted adductor magnus at final; it was dropped.
+
+Final result, switch on (lead-verified):
+
+| Body | Pairs / sum (mm) | Earlier attempt | Baseline | Worst (mm) |
+|---|---|---|---|---|
+| Reference | 60 / 213.2 | 66 / 205.3 | 44 / 123.3 | 10.66 |
+| Male | 64 / 219.0 | 74 / 229.1 | 34 / 74.5 | 8.33 |
+| Female | 55 / 194.5 | 66 / 187.5 | 38 / 96.7 | 10.55 |
+| Varied | 60 / 195.3 | 68 / 206.9 | 39 / 92.4 | 6.93 |
+
+- Overlap bar (+10 % per body): missed by 1.6 to 2.9 times.
+- Inverted sections: none on any body (the trapezius inversion is fixed; it came from the builder's bone-clearance shift).
+- Fold-free 172 of 228 (23 off). Volumes all within 3 % in the main runs; attachments 0; pins 0; bone 173 bellies / 25,074 points against 185 / 25,501 off.
+- Bellies passing every check including overlap: 5 of 114 against 2 off.
+
+Where the overlap is (final, switch on against off, sum in mm):
+
+| Body | Packed limb pairs | Back and trunk pairs | Rest |
+|---|---|---|---|
+| Reference | 102.1 against 102.7 | 68.3 against 9.2 | 42.8 against 11.4 |
+| Male | 88.6 against 57.2 | 75.9 against 6.5 | 54.5 against 10.8 |
+| Female | 106.2 against 79.2 | 60.0 against 2.3 | 28.2 against 15.1 |
+| Varied | 81.8 against 79.1 | 66.9 against 2.5 | 46.7 against 10.8 |
+
+The back group (trapezius, erector spinae, multifidus, latissimus dorsi, quadratus lumborum, serratus anterior, rhomboids and their gluteus maximus pairs) goes from 2–9 mm to 60–76 mm with the switch on, which alone breaks the bar. Packed limb overlap is back to baseline on two bodies.
+
+Suite: off, the same 42 failures. On, 52 failures: 10 new, 0 fixed (the earlier attempt had 14 new).
+- Fixed: inverted cross-section ×4; builds within budget.
+- Still failing: closed, consistently wound mesh (erector spinae spinalis wound inward); serratus anterior settled no more folded than raw ×4; tendon ends lie flush ×4 (star settle and collide move radii only, so end rings are not flushed).
+- New: varied body seed 7, a volume miss at 0.891. (Corrected in the tenth attempt: the muscle is trapezius, not adductor magnus as first reported from the test's title, and the packing caps were not the cause.)
+
+Processing time (CPU, run alone): +99 % on the full run (164.5 s against 82.5 s), +92 to +96 % on the evaluator. The F29 limit is 20 %. Most of the cost is the star collide (about 7 s per body per side), then bone clearance in the build.
+
+Not merged.
+
+### Your ruling of 2026-12-17: overlap is held at the final result
+
+- **Where overlap is judged.** The overlap requirement is judged at the final result, not after packing. Packing's in-range overlap miss (thigh worst 29.7 mm against 18.5 mm today) is passed on to the collide rebuild.
+- **If collide cannot meet the overlap bar.** The packing step goes back for a targeted overlap pass. The bar is overlap within +10 % of today on every body at the final stage.
+- **The trapezius volume miss.** The female trapezius volume miss (0.969 after packing) must end within 3 % at the final stage.
+
+### Star-shaped sections, seventh attempt: a collide that keeps the rings; the overlap bar is not met; not merged
+
+With the star switch on, collide changes only ray radii and makes bounded in-plane centre moves. It keeps:
+
+- per-pair damping (0.7);
+- the L1m volume hold;
+- the inversion guard;
+- pinned rings fixed.
+
+With the switch off the output is bit-identical (lead re-hashed; the off suite gives the same 42 failures).
+
+Lead-verified at the final stage. Today's figures are in brackets:
+
+| Criterion | Result | Verdict |
+|---|---|---|
+| Overlap, pairs / sum / worst (ev) | ref 66 / 205.3 / 7.49 (44 / 123.3 / 6.87); male 74 / 229.1 / 7.63 (34 / 74.5 / 6.54); female 66 / 187.5 / 7.66 (38 / 96.7 / 4.99); varied 68 / 206.9 / 6.24 (39 / 92.4 / 5.42) | **fails**: 1.5–3× today, against a +10 % bar |
+| Fold-free | 181 of 228 [7] | met (bar 95) |
+| Volume within 3 % | all bellies, both sides | met |
+| Female trapezius volume | 0.987 after packing, 0.999 final | met (your ruling) |
+| Attachment failures | 0 | met |
+| Bone | within today's figures | met |
+| Inversions | 1 per body (trapezius) | **fails** |
+| Bellies passing every check, including overlap, of 114 per body | ref 3, male 4, female 1, varied 3 [2 / 1 / 0 / 0] | **fails**; overlap is the main failing check |
+| CPU, 4 bodies | +70 % against the switch off | **over the F29 20 % budget** |
+| Suite with the switch on | 0 of the 42 fixed; 14 new | **fails** |
+
+The 14 new suite failures are:
+
+- builds within budget
+- closed, fixed layout
+- no cross-section inverted (×4)
+- serratus anterior "settled no more folded than raw" (×4)
+- tendon ends lie flush (×4)
+
+The worst overlaps are mostly the adductor part of adductor magnus engulfing its neighbours:
+
+- biceps femoris long head 13.1 mm
+- semitendinosus 10.5 mm
+- adductor brevis 9.2 mm
+- adductor longus 8.7 mm
+- semimembranosus 8.6 mm
+
+Back pairs follow: trapezius × iliocostalis 9.0 mm, and latissimus dorsi × multifidus and longissimus. Overlap was already higher than today before collide (laid-stage sum about 970 against 636), and no collide setting brought it under about 160 per body.
+
+**Next, per your ruling.** Packing goes back for a targeted overlap pass, which is running. The plane solution is fed into the star construction for packed muscles:
+
+- each packed muscle's line runs through its cell centroids;
+- its radii come from the cell boundaries;
+- muscles without cells become obstacles or get their own cells.
+
+This removes the post-hoc moves of 50–100 mm and the engulfment. It is judged at the final stage against the same bar.
+
+### Continuity restated per length (your option B, applied)
+
+**What changed.** The per-station bound ("no area jump between stations over 25 % of the largest section") is replaced by a bound on how fast the section changes per length along the muscle.
+
+The measure is the change of the section's equivalent radius √(A/π) per length of the centroid line: `taper`, in m/m. 1 means a centimetre of radius per centimetre along, a surface at 45° to the muscle's line. This is the area change per centimetre, expressed through the radius. On a raw area or area-share scale, the same bound would be loose for big muscles or tight for short ones.
+
+**The bound: `TAPER_LIMIT = 1`, AUTHORED** (validate/muscles.ts, with the reasoning in its comment): a section that widens faster than the muscle runs is a step, not a taper.
+- As for the bend, pairs of stations both under 2 % of the largest section (a tendon's very end) are left out.
+- The pinch (70 %) and bend (30° per station) bounds are unchanged. The bend is still per station, so it still depends on the station spacing, but your ruling did not cover it.
+- `areaJump` is still reported, but no longer fails a muscle.
+- Changed: the continuity test in `muscle-foundation.test.mjs`, the demo panel's check (`validate/report.ts`) and its label in `examples/anatomy.html`.
+
+**Tight enough?** On the round-4 tree (4 bodies, 228 belly cases), the median taper is 0.61 and the 70th percentile 1.04. The worst are the known crumpled bellies:
+- adductor magnus 4.9–5.2;
+- gluteus minimus 3.2–4.5;
+- trapezius 2.2–2.8 (its pinch);
+- adductor brevis 2.4–2.7.
+
+**Suite:** 1013 tests, 42 fail, the same 42. The 4 continuity tests still fail; only their names changed.
+
+**Which failures were artefacts of the station count:**
+
+| | Belly cases failing continuity (of 228) |
+|---|---|
+| Old rule | 224 |
+| New rule | 155 |
+| Failed only on the 25 % per-station jump, now passing | 69 |
+| Still failing | 155: pinches 65, bend > 30° 119, taper > 1 72 (a case can fail on more than one) |
+
+Per body, continuity passes on ref 18/57, male 19/57, female 17/57 and varied 19/57 bellies. It was 1/57 or fewer before. The rest are real geometry defects.
+
+### Attachment moves: cervicale merged; teres major went to the builder redesign
+
+See [attachments-before-after.md](attachments-before-after.md), "Round 5". The cervicale point (trapezius and rhomboid minor) moved 0.65 mm. It is now 0.14–0.15 mm outside the bone on all 4 bodies, and the mesh vertex depth there is 0.00–0.19 mm.
+
+- **Suite:** unchanged at 42 failures.
+- **Overlap:** the male body's worst overlap rose from 4.62 to 6.54 mm, at the erector spinae pair. This comes from the solver's order sensitivity, not from contact with the moved muscles.
+
+Teres major was not moved. The only fix was a 7.5 mm move fitted to an erratic response, and the cause is the builder settling interior nodes into bone.
+
+### Clean-builder prototype (medial and posterior thigh): did not move the pass count; not merged
+
+This builder is opt-in (`builder: "clean"`, 8 record ids). With the option off, every field is bit-identical. There are 80 belly-sides over the 4 bodies.
+
+| Stage | Builder | Crossing pairs | Crossed sections | Twist > 45° | Backward steps | Continuity fails | Bone worst mm / bellies > 0.5 | Volume off > 3 % |
+|---|---|---|---|---|---|---|---|---|
+| raw | baseline | 14,966 | 247 | 48 | 134 | 80 | 7.76 / 80 | 0 |
+| raw | clean | 2,767 | 22 | 7 | 47 | 80 | 4.88 / 17 | 44 |
+| final | baseline | 110,637 | 875 | 54 | 323 | 80 | 13.07 / 77 | 0 |
+| final | clean | 107,005 | 796 | 18 | 271 | 80 | 14.20 / 63 | 33 |
+
+**Pass every check:** 0/80 before and 0/80 after.
+
+**Whole-body overlap (pairs / sum / worst):**
+
+| Body | Baseline | Clean |
+|---|---|---|
+| ref | 44 / 123.6 / 6.87 | 71 / 257.7 / 8.78 |
+| male | 34 / 71.0 / 4.62 | 57 / 194.3 / 7.10 |
+| female | 38 / 97.2 / 4.99 | 67 / 195.3 / 6.82 |
+| varied | 39 / 92.5 / 5.42 | 59 / 208.0 / 7.88 |
+
+CPU was 1.9× baseline. The suite showed no real new failures and none fixed.
+
+The one allowed collide change (re-cleaning after each round) raised the overlap sum by 29–113 %, so it was rejected.
+
+**What it shows:**
+1. The builder alone cannot fix this. Pack and collide undo the clean raw shape: 2,767 crossing pairs at raw become 107,005 at final. The redesign has to put packing and collision inside the same parametrisation.
+2. The curvature cap and the 3 % volume target cannot both hold on these records. Biceps heads, semimembranosus and adductor brevis reach only 16–73 % of target.
+3. **Continuity fails 80/80 even at raw on the smoothed builder.** The area jump per station is 0.40–0.71, against the 0.25 bound. The bound is authored (§0.57): "no area jump between stations over 25 % of the largest section". It is set per station, so it depends on the station count, and it counts the tendon-to-belly ramp at the musculotendinous junction. At 32 stations, 52–54 muscles per run failed it; at 18 stations, 56. You ruled option B on 2026-12-17 (next section).
+
+## Round 4: the 42 failures diagnosed; nothing merged (2026-12-17)
+
+Three subagents each worked in their own copy of the round-3 + F29 tree, with R4-FAILS (42) as the baseline. **No source change was merged. The tree is still at round 3 + F29: 1013 tests, 971 pass, 42 fail.**
+
+### Bone (13 failures): partial fix, held as a candidate
+
+**Diagnosis.** The vertex tests (strict, Decision A, architecture) fail on 22 muscle-body cases. Most are 1–4 mid-belly vertices, 0.5–3.2 mm deep. Decision A matches strict exactly, so no enthesis exception applies. The boneCrossing test (surface, interior and edges) is a different scale: 46–49 muscles per body, up to 16 mm.
+
+**Mechanism.**
+- `settle` runs once, and the repin/normal update after it pulls faces back into bone, especially on concave bones (obturator internus, iliacus, adductor brevis).
+- Its inversion guard falls back to no push.
+- Nodes held to an attachment cannot move.
+
+**Candidate.** `clearBone`, at the end of `collide`, re-settles each muscle up to 6 times and keeps the clearest state. It then thins deep interior nodes with the existing `flushHalf`, skipping pinned and end nodes. The result is kept only if the muscle is no deeper and volume stays within 2.5 %. Constants are authored. The 0.5 mm limit is unchanged.
+- Offenders fall from 22 to 11. Obturator internus, inferior gemellus, psoas, adductor magnus, adductor brevis and rectus femoris are cleared.
+- **None of the 13 tests passes.** There are no new failures, inversions stay at 0 and volumes are OK.
+- Overlap is slightly worse: pairs 45/34/39/40 against 44/34/38/39, and sum +1.6 mm on ref, +1.7 on female and +1.3 on varied. Worst overlap is unchanged.
+- **Not merged.** It fixes no test and costs a little overlap. It is held for your decision.
+
+**What remains is mostly data, not the builder.**
+- **teres major (all 4 bodies):** its pinned nodes' mid-surface lies 1.6–2.8 mm inside the scapula, which points to the attachment points.
+- **trapezius (ref, male) and rhomboid minor (ref):** the attachment point itself sits 0.50–0.51 mm inside bone.
+- **Not yet diagnosed:** iliacus (ref, male, varied) and longissimus (varied, pinned node 0.62 mm).
+- **varied semimembranosus:** the fix was refused by the volume guard.
+
+### Section shape (20) and VL/GM thickness (4): systemic, no fix
+
+**Diagnosis.** Almost every belly fails one of the five shape checks on every body, and continuity fails for every belly. The 4×6 tests are the union of failures spread over the whole set. Only infraspinatus, rhomboid major, pectoralis minor and quadratus lumborum are nearly clean.
+
+**Mechanism.**
+1. **The raw builder output is already folded** (obturator internus 1668 crossing pairs and 13 crossed sections; gluteus maximus 1105 and 17; TFL 1507 and 14). Edge paths wander 10–40 mm sideways between stations about 25 mm apart. A half thickness of 6–9 mm offset from a mid-surface that curves more tightly than that crosses itself. At tendon ends, paths converge to a few-mm cluster with no consistent order.
+2. **collide makes many muscles worse** (pectineus 1 → 642 crossing pairs, adductor brevis 198 → 2148, semimembranosus 158 → 1681), because its only shape guard is on inversion.
+
+**Tried and rejected:** extending collide's guard to also reject crossed sections, backward steps and twist above 45°. It kept the shapes at their laid state, but overlap roughly quadrupled (ref 89 pairs, sum 476 mm, worst 17.8 mm) and CPU rose to 118 s. It cleared no test, because the raw folds remain.
+
+**Conclusion:** the fix is a builder design change. Either the thickness is limited by the mid-surface's across-curvature, or the paths are smoothed across before offsetting. Both interact with the 3 % volume targets and with the pinned attachments. This is not a tweak. VL/GM thickness was not reached.
+
+### Overlap above 1 mm (5): slow convergence in crowded compartments, no fix
+
+**Diagnosis.** The deep pairs are almost all in the medial thigh and the hamstrings: adductor magnus parts against vastus medialis, adductor longus and brevis; and semimembranosus against its neighbours, 3.7–6.9 mm. The erector spinae columns reach 3.5–5.4 mm. The deepest points are mid-belly, not at pins. Only the adductor magnus × adductor brevis contact at the shared pubic origin is anatomically shared space.
+
+**Mechanism.** Overlap is still falling at round 16. At 32 rounds every body improves, but the worst stays at 3.7–6.6 mm with 30–39 pairs above 1 mm. With the volume hold switched off (diagnostic only) the sum halves, but the worst is still 3.3–8.2 mm. These compartments do not have room for the target volumes at the current attachments.
+
+**Tried and rejected:** adaptive extra rounds (up to +16 while still improving).
+- The suite was unchanged and no test was fixed.
+- The matrix: total failures 181 → 180, body self-intersections up (median 44,776 → 48,169), and enS new/fixed 2/3 → 3/2.
+- It costs collide time for nothing that counts.
+
+### Sensitivity at 18 stations
+
+From the matrix, 4 runs each:
+- base vs `enS`: 2 new and 3 fixed failing muscles, sum 5. That compares with 19 at 32 stations on the round-3 tree and 24 on the round-3 base.
+- Base failing-muscle median is 181 per run: bone 44, overlap 23, folds 55, continuity 56.
+- Body worst overlap: 6.24 / 6.28 / 6.98 mm.
+
+**No regression from F29.**
+
+### Decisions for you
+
+1. **How to finish Phase 3.** The 42 failures and the sheet criteria point to the same two root causes: the baseline builder (100 of 114 bellies, folded at the raw stage) and crowded compartments under the volume targets. Closing them is a redesign of the builder and the solver, not a cleanup. The other options are to narrow the gate, or to start Phase 4 with Phase 3 open, which goes against the standing rule.
+2. **The `clearBone` candidate:** merge (halves the bone offenders, fixes no test, about +1.5 mm overlap sum) or keep on hold.
+3. **teres major, trapezius and rhomboid minor attachment points inside bone (0.5–2.8 mm):** move the points out of the bone (an authored data change, recorded per point), or keep them and treat it as a known limit of the simplified bones.
+
+## Round 3: local volume hold, obturator internus, F29 plan (2026-12-15)
+
+Everything here is uncommitted. Nothing is pushed. Each change was made by a subagent in its own copy of the round-3 base, then merged into the working tree and re-checked by the lead.
+
+**Suite on the merged tree:** 1013 tests, 971 pass, 42 fail. The failures are the earlier 43 minus "fitted male 1.756 m: no cross-section is inverted". No test that passed before now fails.
+
+### Local volume hold, tighter "free" rule (L1m): adopted
+- **Change:** collide gives back squeezed-out volume to "free" nodes first. It is in [collide.ts](../../../../src/anatomy/muscle/collide.ts).
+  - A node is not free if it was pushed itself in this round (the raw push, before smoothing), or if any of its 8 grid neighbours was.
+  - Any remainder the free nodes cannot take, within the same 0.9–1.1 bound, goes over the whole muscle as before.
+  - There are no new constants and no per-muscle cases. The sa1c inversion guard is kept.
+- **The no-margin form (L1t) was rejected.** It raised the reference overlap sum from 111.9 to 129.8 mm and the worst overlap from 6.36 to 8.28 mm.
+
+### Obturator internus section-14 inversion: fixed in the builder
+- **Cause:** the wrap pulls 7 of its 13 paths onto one spot of the lesser sciatic notch, for stations 11–15. There they advance only 0–0.7 mm per two stations, so the cross(ds, du) normal is noise and the ring winds backwards. The ring frame and the waypoint order were ruled out.
+- **Change:** in `normalAt` in [fascicles.ts](../../../../src/anatomy/muscle/fascicles.ts), at interior stations, a path whose step is under 0.8 mm and under 30 % of its station's mean step uses the station's mean direction instead.
+  - It is one rule for every muscle and body.
+  - **Both limits are authored and were picked empirically** from the variants that broke other checks: 40 %, 0.75 mm, 0.6 mm and 0.9 mm. This is the same chaotic sensitivity as before, and it is disclosed rather than hidden.
+- **Result:** inverted sections are 0 on all four bodies, both in the raw build and after settle. The female body's raw section-16 inversion is gone too.
+- **Costs:** the obturator internus's overlap with the inferior gemellus deepens on every body: ref 1.5 → 2.7, male 2.2 → 4.1, female 1.2 → 1.7, varied 2.6 → 3.4 mm. Its bone depth on the varied body goes from 0.95 to 2.89 mm. The muscle stays heavily folded, with crossed sections 5–29 and a 136° twist on the female body.
+
+### Overlap and sensitivity, all measured with the same scripts
+Reading the table:
+- **Pairs / sum / worst:** the number of muscle pairs overlapping by more than 1 mm, the total overlap, and the worst single overlap.
+- **TM:** the teres major's worst overlap.
+- **Matrix new + fixed:** sheet builder, enS against base, over 4 runs. Lower means less chaotic.
+
+| | Base (round 3) | L1m only | OI fix only | **Both (merged)** |
+|---|---|---|---|---|
+| ref pairs / sum / worst / TM | 45 / 111.9 / 6.36 / 0.30 | 38 / 93.8 / 6.02 / 0.27 | 42 / 121.6 / 7.22 / 0.46 | **49 / 117.6 / 5.63 / 1.27** |
+| male sum / worst | 94.2 / 7.00 | 98.8 / 5.18 | 104.8 / 5.27 | **94.0 / 5.88** |
+| female sum / worst | 115.0 / 7.23 | 102.3 / 8.49 | 107.7 / 6.04 | **145.4 / 7.56** |
+| varied sum / worst | 146.3 / 7.44 | 102.2 / 6.57 | 277.0 / 11.48 | **122.1 / 7.55** |
+| sum over 4 bodies | 467.4 | 397.1 | 611.1 | **479.1** |
+| inverted sections | 1 (male OI) | 1 (male OI) | 0 | **0** |
+| matrix new + fixed | 12 + 12 | 5 + 15 | 9 + 12 | **7 + 12** |
+
+- **Why both were kept:**
+  - The OI fix is a correctness fix: the normals were noise.
+  - On its own, though, it raises the overlap badly on the varied body.
+  - L1m applied on top of the OI fix satisfies your keep rule against that tree. The 4-body sum drops from 611 to 479 mm, the varied worst from 11.48 to 7.55 mm, and the matrix from 21 to 19. It adds no new failures or inversions.
+- **Against the pre-round base:** the merged tree is about level on overlap (479 against 467 mm), lower in sensitivity (19 against 24), and has no inversions.
+- **Two regressions:**
+  - The reference teres major goes to 1.27 mm.
+  - The female overlap sum goes to 145.4 mm.
+- **The matrix is not comparable with earlier rounds.** These runs use a copy of `diag.mjs` restored by the subagent. On the same code they read 12 / 12, where sa4 read 5 / 15 last round, so they are compared only with each other.
+- **CPU:** the 4-body field build takes 68.2 s on the merged tree, against 68.5 s on the base.
+
+### F29: applied (your ruling of 2026-12-17)
+Your rulings:
+- Apply the plan as proposed, and don't build a skin-reduction tool.
+- The 150k budget covers all visible layers drawn together, on both the library muscle path and the demo muscle path.
+
+- **What changed:**
+  - `ALONG` goes from 32 to 18 in [fascicles.ts](../../../../src/anatomy/muscle/fascicles.ts).
+  - In [anatomy.html](../../../../examples/anatomy.html), the demo sets the skeleton step to 0.006 and the skin step to 0.008. The library's `envelopeOf` default stays at 0.005.
+- **An extra change the plan missed:** the demo does not draw the `musclesOf` tubes. It meshes `layerOf("muscles")` parts with `meshField` at 0.005, and that path alone drew 214,430 vertices.
+  - Within the skeleton and skin steps you approved, the only setting that fits is a demo muscle step of 0.010.
+  - Measured steps were 0.006: 149,894; 0.007: 108,200; 0.008: 81,236; 0.009: 63,218 (total 157.5k, over); 0.010: 50,250. These are authored to the budget, not sourced.
+  - **Cost:** no part vanishes, but thin muscles lose surface area against the 0.005 mesh. Masseter keeps 0.52 of its area, coracobrachialis 0.63, sternocleidomastoid 0.63, sartorius 0.64 and rhomboids 0.68. The bulky muscles keep 0.98 or more.
+- **Vertices, all layers drawn:**
+
+  | Path | Skeleton | Muscles | Skin | Total |
+  |---|---|---|---|---|
+  | library (`musclesOf` tubes, reference body) | 52,313 | 52,212 | 42,015 | **146,540** |
+  | demo as drawn (bench, all layers, curl) | 51,794 | 49,116 | 42,015 | **142,925** |
+  | demo, largest view or exercise in the bench | | | | **145,265** |
+  | before (demo as drawn, `p3-after`) | 217,973 | 214,430 | 111,936 | 544,339 |
+
+- **Suite (quiet machine):** 1013 tests, 971 pass, 42 fail. It is the same set as round 3, and both wall-clock tests pass.
+- **Desktop benchmark** (`p3-f29` against `p3-after`):
+
+  | | Build cold | Build cached | Frame CPU | Frame GPU | Triangles | fps |
+  |---|---|---|---|---|---|---|
+  | `p3-after` | 7,640 ms | 122 ms | 0.70 ms | 4.99 ms | 1,090,116 | 60 |
+  | `p3-f29` | 3,061 ms | 104 ms | 0.69 ms | 2.07 ms | 290,132 | 60 |
+
+  Draw calls stay at 122. The only row flagged is an overlay at 0.00 ms.
+- **Short-rotator guardrail:** at 18 stations every short rotator is within 1 % of its target on all four bodies (0.994–1.008), so no station floor or cap was needed. The 0.79–2.37× in the plan compared the mesh against the old 32-station shape, not against the target.
+- **Collide at 18 stations** (the round-3 script):
+
+  | Body | Pairs / sum / worst | Teres major |
+  |---|---|---|
+  | ref | 44 / 123.6 / 6.87 | 0.20 |
+  | male | 34 / 71.0 / 4.62 | 1.20 |
+  | female | 38 / 97.2 / 4.99 | 0.21 |
+  | varied | 39 / 92.5 / 5.42 | 0.15 |
+
+  - The 4-body sum is 384.3 mm, against 479.1 mm at 32 stations.
+  - There are no inverted sections and every volume is held.
+  - The 4-body field build takes 41.8 s of CPU, against 68.2 s.
+  - The teres major worst moves from the reference body (1.27 mm) to the male body (1.20 mm).
+  - The female overlap sum falls from 145.4 to 97.2 mm.
+  - The sensitivity matrix was not rerun at 18 stations.
+
+#### The plan as proposed (kept for the record)
+Error is the mean / max distance from the coarse mesh to the current one.
+
+| Layer | Now | Proposed | Vertices | Error (mean / max) |
+|---|---|---|---|---|
+| skeleton (demo `meshField` h) | 0.003 → 219,735 | 0.006 | 52,313 | 0.10 / 3.5 mm |
+| muscles (`ALONG` stations) | 32 → 90,516 | 18 | 52,212 | median volume ratio 1.000 |
+| skin (demo `envelopeOf` h) | 0.005 → 111,936 | 0.008 | 42,015 | 1.6 / 15.5 mm |
+| **total** | **422,187** | | **146,540** (measured end to end) | |
+
+- **Skeleton:** the bone-depth tests use the analytic bone field, not the render mesh, so coarsening the demo skeleton cannot move them.
+- **Skin at h = 0.008 is the main compromise.** Its max error comes from thin features. A fallback is to decimate the 0.005 skin to about 36k vertices (0.08 / 2.5 mm), but no decimator exists in src yet.
+- **`ALONG` = 18:**
+  - It gave no new real failure in a run under load, and it fixed the male inversion test.
+  - The short rotators' volumes change 0.79–2.37×, and the pectoralis major's about 1.14×.
+  - It needs a quiet-machine full suite. 16 stations broke the varied body's adductor magnus volume check.
+- **Open question:** the F29 count uses `musclesOf` tubes, but the demo worker meshes muscles through `meshField` at h = 0.005. Which one does the budget mean?
+
+## F6, F7, F16, F27 and collide (2026-12-15, later)
+
+Everything in this section is uncommitted in the working tree. Nothing is pushed. Each change was made by a subagent in an isolated copy, and checked by the lead against the baseline failure list before it was merged.
+
+**Suite on the merged tree:** 1013 tests, 970 pass, 43 fail. Before this round it was 1005 / 958 / 47.
+- No test that passed before now fails.
+- Fixed: "every muscle holds its volume to 3% of its target" (×2), "fitted female 1.63 m: no cross-section is inverted" and "reference bodyOf({}): no cross-section is inverted".
+- 8 new tests: C7 height (3), the knee landmarks (2), the femur shaft against Visible Human (2) and the Visible Human registration (1).
+- The two wall-clock tests ("builds within budget", "meshes within budget") failed in some runs under load. They pass when run alone.
+
+### F7: C7 and the upper spine (applied, your option 1)
+- **Target:** ANSUR II (`ansur2`), cervicale − suprasternale 78.7 mm (male) and 66.0 mm (female).
+- **What changed:**
+  - C7 is raised 15 mm. The C6–C3 levels are re-spaced.
+  - T1–T3 are lifted 12, 8 and 4 mm. The heads of ribs 1–3 move with their vertebrae, and the anterior ends stay put.
+  - The C7 spinous tip now sits 2 mm below its vertebral body, instead of 12 mm.
+  - A trapezius nuchal point moved 18.7 mm onto the line from the occiput to cervicale.
+- **Result:** cervicale − suprasternale and z-score, before → after:
+
+  | Body | Before | After | z before | z after |
+  |---|---|---|---|---|
+  | male | 44.5 mm | 69.1 mm | −3.09 | −0.90 |
+  | female | 41.5 mm | 64.7 mm | −2.18 | 0.01 |
+  | varied | 41.4 mm | 64.5 mm | −2.96 | −0.57 |
+
+  No other landmark z-score moves by more than 0.05.
+- **Cervical compression, accepted as an interim estimate:**
+  - Vertebral body height drops from 11.6 to 9.0 mm, disc height from 3.2 to 2.8 mm, and the level pitch from 16 to 12.5 mm.
+  - These values came from fitting ANSUR II with the head fixed. Your ruling (2026-12-15): accept it as an estimate citing ANSUR II, and stop searching for a vertebral geometry source.
+  - `CERVICAL_LEVELS` in skeleton.ts is labelled ESTIMATED.
+  - Male is still 9.6 mm short of the ANSUR mean, inside ±1 SD.
+
+### F6: patella and tibial plateau (applied)
+- **What changed:**
+  - The femoral condyles and the tibial head, menisci and fibular head are raised 12.5 mm. The patella is lowered 33 mm.
+  - The trochlear groove blend `k` goes from 0.003 to 0.008, an authored value. This keeps the vastus-intermedius sampled distance error at 0.59 mm.
+  - The knee centre and segment lengths are unchanged.
+- **Result:** ANSUR II gives mid-patella − tibiale of 20.2 mm (male) and 11.2 mm (female).
+
+  | Body | Mid-patella − tibiale | z mid-patella, before → after |
+  |---|---|---|
+  | male | 63.8 → 17.9 mm | 2.88 → −0.01 |
+  | female | 60.1 → 16.8 mm | 3.59 → 0.56 |
+  | varied | 65.9 → 18.4 mm | 5.54 → 0.68 |
+
+- **A guard was needed:** the fitted thigh/shin split changes by about 1 cm. That inverted sections in `settle` (obturator internus) and in collide (TFL). `settle` in [fascicles.ts](../../../../src/anatomy/muscle/fascicles.ts) now backs off its push (¾, ½, ¼, 0) rather than invert a section.
+
+### F16: rib front, lumbar transverse processes, supraspinous fossa (applied, authored sizes)
+- **Costal cartilage, ribs 2–7:** the radius goes to 6.5 mm. Front rays hitting bone go from 32/96 to 41/96. No published dimension was found.
+- **Lumbar transverse processes:**
+  - The base radius goes to 6.5 mm and the L5 tip moves out to x = 0.041.
+  - Maximum bone x at L1–L5 goes from .029/.041/.048/.041/.041 to .033/.042/.049/.042/.045 m.
+  - Bonczar et al. 2024 (doi:10.1007/s00276-024-03509-4) gives tip-to-tip widths of 68–86 mm, so the bone was already wide enough.
+  - The QL and psoas attachments sit near x ≈ 2 cm because of their own authored data. That is not a bone problem.
+- **Supraspinous fossa:** now a 6 mm hollow, about 5.4 mm deep at the probe, where it was convex before. No published depth was found.
+- **Attachments re-snapped to the new surfaces:** seven points, each 0.8–2.1 mm, with comments in chest.ts, back.ts and shoulder.ts:
+  - pectoralis major ×4;
+  - erector spinae ×1;
+  - multifidus ×1;
+  - subscapularis ×1.
+
+### F27: femur shaft against Visible Human Male (applied)
+- **Source:** "Final 3D STL Models" from the DU Center for Orthopaedic Biomechanics (Sci Data 2023, doi:10.56902/COB.vh.2022.2, CC BY 4.0).
+  - It is kept outside the repository, used for reference only, and never shipped.
+  - It is registered as `vh-lower-limb-du` in [sources.ts](../../../../src/anatomy/reference/sources.ts).
+- **Finding:** our mid-shaft sat 11 mm too lateral and 5 mm too posterior.
+  - Visible Human right and left agree within 1.5 mm medial-laterally.
+  - Anterior-posteriorly the two sides differ by about 8 mm. The smaller, right-side value was used.
+  - This contradicts the Phase 2 note that the femur "sits medial and anterior".
+- **Applied:**
+  - The shaft chain moves medially 8 / 11.4 / 10.7 / ~4 mm and forward 1 / 3.5 / 6.7 / 3 mm. The reference body now matches Visible Human right within about 1 mm at f = 0.2–0.7.
+  - The hip centre, knee centre and segment lengths are unchanged.
+- **Flags:**
+  - **Attachments moved with the shaft:** vastus intermedius, vastus lateralis, vastus medialis, pectineus and gluteus maximus points moved with the shaft by its own shift of 8–11 mm. That is more than the 5 mm re-snap allowance, but it is a rigid follow rather than a re-snap. The `lineAspera` landmark was re-snapped.
+  - **One chosen sub-millimetre value:** the last chain point's x (0.002) was chosen from three variants within 0.6 mm of each other, because the other two tripped a "tendon ends lie flush" check on the varied body. That is chaotic sensitivity, and it is noted here rather than hidden.
+- **Femur ends, deferred by your ruling (2026-12-15):**
+  - Proximally (f ≤ 0.15, neck and trochanter) we are 20–25 mm more medial than Visible Human. Distally (f ≥ 0.8) the AP position differs by 11–16 mm.
+  - Both ends are left as they are, so the hip and knee centres and the segment lengths stay put.
+  - Revisit only if a later joint or skin-fit check needs it.
+
+### Collide: inversion guard merged (your option c); local volume hold not adopted
+- **Merged:** collide undoes any muscle's step that would add an inverted section, and still holds the volume. There is no decay and no change to which round is kept.
+  - Before the merge, on the reference body side 0, >1 mm pairs went from 60 to 49, the overlap sum from 154.5 to 123.7 mm, the worst overlap from 6.84 to 6.36 mm and the teres major worst from 0.22 to 0.07 mm.
+  - On the merged tree (sa4) these read 50 / 114.8 / 5.84 / 0.46 mm.
+- **Sensitivity:**
+  - **Collide guard alone, before the merge:** enS against base gave 18 new / 11 fixed, against 7 / 7 without the guard. Per the diagnosis, it is driven by the whole-muscle volume hold re-thickening a muscle by up to 10 % per round. The pairs that oscillate are the semimembranosus, biceps femoris, semitendinosus, adductor magnus and sartorius cluster. Semimembranosus and inferior gemellus never touch.
+  - **Merged tree (sa4):** the same comparison gives 5 / 15.
+- **Local volume hold, not adopted:** neither variant met the keep rule (lower sensitivity than sa4, no new failures, no rise in the reference overlap sum or worst).
+
+  | | sa4 | L1 (re-thicken free nodes first) | L2 (L1 + growth cap 3 × gap) |
+  |---|---|---|---|
+  | ref pairs / sum / worst | 50 / 114.8 / 5.84 | 46 / 119.5 / 5.51 | 43 / 113.1 / 5.07 |
+  | male / female / varied sum (mm) | 153.3 / 132.0 / 82.8 | 145.9 / 97.3 / 76.9 | 103.8 / 126.3 / 80.3 |
+  | matrix new / fixed | 5 / 15 | 10 / 11 | 19 / 7 |
+  | suite fails | 45 (timing) | 44 | 45 (timing) |
+
+  - L1 is the better lead: it tightens the "free node" test, and today the uniform residual does most of the work. The patches are kept in scratch.
+- **Inverted sections on the merged tree:**
+  - the male body's obturator internus, section 14 (already inverted in the raw build);
+  - none on the reference, female or varied bodies.
+
+### F29: vertices and desktop timing (measured on the merged tree)
+- **Vertices:** 422,187 at demo resolutions (skeleton 219,735, muscles 90,516, skin 111,936), against a 150k budget. **Not met.** Before the round it was 419,146.
+- **CPU:** the muscle build takes 34.9 s, against 31.9 s before (+9 %, with the machine under load).
+- **Desktop benchmark** (`p3-after` against `p3-before`; the build is under 1 % slower):
+
+  | | Build cold | Build cached | Frame CPU (all layers, curl) | Frame GPU |
+  |---|---|---|---|---|
+  | `p3-before` | 7,409 ms | 119 ms | 0.74 ms | 5.07 ms |
+  | `p3-after` | 7,640 ms | 122 ms | 0.70 ms | 4.99 ms |
+
+  - Frame rate is 60 fps, with 122 draw calls and 1,090,116 triangles.
+  - The only rows flagged above +20 % are overlays at 0.00 ms.
+  - An earlier run taken while subagents were running showed +26 % cold and +109 % cached. That was load, and this clean rerun replaces it.
+
+## Sixteenth pass and F-item work (2026-12-15)
+
+Everything in this section is uncommitted in the working tree. Nothing is pushed.
+
+**Production field hash:** `b16b0176…abcf4c8` (57 fields).
+
+### F15: applied
+- **New source:** the hip and thigh numbers now come from Miller et al. 2024 (doi:10.1152/japplphysiol.00009.2023, CC-BY 4.0; male volumes), paired with Ward 2009 Table 3 for fibre length and pennation.
+- **Rajagopal:**
+  - No Rajagopal number remains in the records or the code. Its registry entry and its `blocked` flag are kept, with their tests.
+  - `NOTICE.md` lists miller2024 and ward2009 and drops Rajagopal.
+- **Shares that are estimated or pending:**
+  - The split of a whole-muscle volume into its parts is labelled estimated or derived.
+  - The adductor longus and adductor brevis shares are estimated and PENDING.
+  - The gluteus minimus and TFL fibre lengths, and all piriformis values, are PENDING.
+- **Suite:** 995 tests / 949 pass / 46 fail.
+- **Strict bone failures** (reference / female / male / varied): 8 / 6 / 1 / 8, against 9 / 4 / 2 / 7 before.
+
+### F1/F2: applied and baseline-diffed
+Details: [f1-f2-joint-centres.md](f1-f2-joint-centres.md).
+- **Joint centres:** the knee and elbow sit at their ISB centres. Segment lengths:
+  - thigh 0.4125 m and shin 0.4575 m;
+  - upper arm 0.274 m and forearm 0.316 m.
+- **Re-tunes:** devices and motion patterns were re-tuned for the new lengths.
+- **`audit-baseline.json`:** re-recorded. 89 cells changed, 49 better and 40 worse; none crossed the notice level.
+- **Suite:** 1005 / 958 pass / 47 fail. Against F15:
+  - fixed: the varied body's inverted section;
+  - new: 2 sartorius volume tests at 0.938, left side, default builder. The cause is that collide no longer converges: semimembranosus and inferior gemellus oscillate.
+- **Solver finding, documented and not fixed:** `solveBody` has no symmetry term. A symmetric device that is a few millimetres infeasible slides the body centimetres sideways.
+
+### F20: resolved (misattributed)
+- **The 29 mm was not the skeleton.** It was the hm08 template map's line miss before E35.
+- **Skeleton, re-measured after F1/F2:** the inferior-angle landmark lies 0.14 / 0.09 / 0.29 / 0.42 mm from the drawn scapula (reference / male / female / varied).
+- **hm08:** its miss is 6.3 mm after E35 (Phase 2, F35).
+- **Register:** the Phase 2 register entry is marked resolved.
+
+### Sixteenth pass: nothing adopted
+Details and tables: [sixteenth-pass/pass16-results.md](sixteenth-pass/pass16-results.md).
+- **Noise floor after F1/F2** (enS vs base, 20 runs): 46 new / 58 fixed. It was 39 / 42 in the F15 era.
+- **Thickness-aware collide (tA, vH, tAvH):**
+  - Each churns 73–100 new failures against the floor's 46, without moving the total.
+  - Male teres major's overlap failures go from 1 of 5 runs to 2–3.
+  - They do fix the sartorius volume on the default builder (0.996–1.007), but not at an acceptable cost.
+- **Bone-following rows (rows13):**
+  - Whole body: 94 new / 86 fixed failures.
+  - Trapezius: its worst bone crossing goes from 4.72 mm (scapula) to 14.23 mm (head). The crossing is already in the raw builder output.
+  - Ruled out as causes, because their results are bit-identical: the projection reach (rows13b) and the centroid order (rows13c).
+  - Gluteus maximus is worse too.
+- **Infraspinatus:** within noise in every variant.
+- **Open:** the 2 sartorius volume failures stay as real failures. The next collide candidate should target the semimembranosus / inferior gemellus non-convergence.
+
+### Still open for this gate
+- F6, F7, F16 and F27 were applied later the same day (section above). What remains open from them:
+  - nothing for the gate. The cervical compression is accepted as an estimate, and the femur ends are deferred; both rulings are recorded above.
+- **F29:** met on 2026-12-17. The library path draws 146,540 vertices and the demo path 142,925 (145,265 at most in any view). The cost is the thin-muscle surface in the demo (above).
+- **Collide:** L1m was adopted in round 3. The reference teres major (1.27 mm) and the female overlap sum went up.
+- **Male obturator internus:** fixed in round 3. It stays folded, and its inferior gemellus overlap is deeper.
+- **42 suite failures** remain, all pre-existing.
+- **Release blockers:** F15 (licence and history) and F23.
+- **Solver symmetry (F11b):** recorded in the Phase 2 register under Phase 7, with the F10/F11 device refit ([phase2 GATE.md](../phase2/GATE.md), §7).
+- **Push hygiene:** local commits `0142c45` and `d7a085c` contain Rajagopal numbers; they must be squashed or rewritten before any push ([phase2 GATE.md](../phase2/GATE.md), §8).
+
+## Fifteenth pass summary (2026-11-23)
+
+**Previous status line: Awaiting your review of the fifteenth pass (§0.105–§0.111, below).** All work is isolated prototypes; nothing is adopted. Production, the Phase 2 data and the demo default are unchanged.
 - **Thin tendon ends (§0.106):**
   - **Source:** about 57 % of the final tendon-end crossings already exist before collide, so they come from the builders. Collide adds the other 43 %, through its move step (the faces are pushed separately, and `smoothed` keeps a node's own push) and through refit (normals taken from a kinked mid-surface).
   - **Prototypes:** thinAvg and thinBoth cut the crossings by 7–9 %, but each adds about twice as many new failures as it fixes, mostly overlap, so they are rejected. thinNormals is neutral. keepEnds (H1) is rejected.

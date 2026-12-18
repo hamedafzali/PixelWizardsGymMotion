@@ -44,6 +44,62 @@ export function frontFor(axis: V3, hint: V3, sk: Skeleton): V3 {
   return norm(add(mul(hn, w), mul(fall, 1 - w)));
 }
 
+/**
+ * The limbs' content (the shapes, landmarks and records written in a limb
+ * bone's frame) was authored about the rig's earlier joints. The knee and
+ * elbow now sit at the ISB joint centres instead: the midpoint of the femoral
+ * epicondyles (Wu et al. 2002) and of the humeral epicondyles (Wu et al.
+ * 2005). Each limb frame therefore carries a fixed rigid transform of its
+ * content, so the bones keep their shape and only the joints move.
+ * Tests tie these points to the kneeCentre and elbowCentre landmarks.
+ */
+export const JOINT_CONTENT = {
+  /** Knee centre in the thigh's content, metres on the reference figure. */
+  kneeInThigh: [-0.0015, 0.4125, -0.009] as V3,
+  /** The same point in the shin's content, at the reference figure's bind pose (measured). */
+  kneeInShin: [-0.0015, -0.02418, -0.01589] as V3,
+  /** Elbow centre in the upper arm's content. */
+  elbowInUpper: [-0.0055, 0.274, -0.005] as V3,
+  /** The same point in the forearm's content, at the bind pose (measured). */
+  elbowInFore: [-0.0055, -0.01601, 0.00498] as V3,
+  /** The earlier joints in the content: the knee down the thigh, the elbow down the upper arm, the ankle down the shin, the grip down the forearm; and the radial styloid's level down the forearm. */
+  knee: 0.44,
+  elbow: 0.29,
+  ankle: 0.43,
+  grip: 0.3,
+  wrist: 0.222,
+} as const;
+
+/** How the forearm's bone (elbow to wrist) stretches along its length: the hand past the wrist keeps its own size. */
+export function foreStretch(body: Body): number {
+  const C = JOINT_CONTENT;
+  const bone = C.wrist + (BODY.forearm - C.grip);
+  return (body.forearm - (C.grip - C.wrist) * body.scale) / bone;
+}
+
+/** Applies the rotation taking unit `u` onto unit `t` to `w` (Rodrigues). */
+function turn(u: V3, t: V3, w: V3): V3 {
+  const v = cross(u, t);
+  const c = dot(u, t);
+  return add(add(mul(w, c), cross(v, w)), mul(v, dot(v, w) / (1 + c)));
+}
+
+/**
+ * A limb's content frame from its joint frame: the content is slid `d` along
+ * the bone, then turned about the point `pivot` along the bone so that the
+ * joint centre `c` (content, stretched) lies on the bone's axis, towards `dir`.
+ * Local coordinates in the result are content coordinates.
+ */
+function content(f: BoneFrame, c: V3, d: number, pivot: number, dir: 1 | -1): BoneFrame {
+  const P: V3 = [0, pivot, 0];
+  const u = norm(sub(add(c, [0, d, 0]), P));
+  const t: V3 = [0, dir, 0];
+  const R = (w: V3) => turn(u, t, w);
+  const world = (l: V3) => add(add(mul(f.x, l[0]), mul(f.y, l[1])), mul(f.z, l[2]));
+  const off = add(sub(P, R(P)), R([0, d, 0]));
+  return { o: add(f.o, world(off)), x: world(R([1, 0, 0])), y: world(R([0, 1, 0])), z: world(R([0, 0, 1])) };
+}
+
 /** Lateral axis for a limb on side `s` (mirrored, so authored shapes mirror too). */
 const lateral = (y: V3, z: V3, s: number): V3 => mul(cross(z, y), s);
 
@@ -68,6 +124,15 @@ export function boneFrames(sk: Skeleton): BoneFrame[] {
   const hz = frontFor(hy, sk.headFwd, sk);
   out[BONE.head] = { o: sk.head, x: cross(hy, hz), y: hy, z: hz };
 
+  // Limb content: stretched to this body as the layers stretch it, then set on the ISB joint centres.
+  const { body } = sk;
+  const g = body.scale;
+  const C = JOINT_CONTENT;
+  const at = (p: V3, k: number): V3 => [p[0] * g, p[1] * k, p[2] * g];
+  const kUpper = body.upperArm / BODY.upperArm;
+  const kFore = foreStretch(body);
+  const kThigh = body.thigh / BODY.thigh;
+  const kShin = body.shin / BODY.shin;
   for (const i of [0, 1] as const) {
     const s = sideSign(i);
     const limb = (o: V3, to: V3, hint: V3): BoneFrame => {
@@ -75,11 +140,12 @@ export function boneFrames(sk: Skeleton): BoneFrame[] {
       const z = frontFor(y, hint, sk);
       return { o, x: lateral(y, z, s), y, z };
     };
-    out[BONE.upper[i]] = limb(sk.shoulder[i], sk.elbow[i], sub(sk.hand[i], sk.elbow[i]));
+    out[BONE.upper[i]] = content(limb(sk.shoulder[i], sk.elbow[i], sub(sk.hand[i], sk.elbow[i])), at(C.elbowInUpper, kUpper), 0, 0, 1);
     const fore = limb(sk.elbow[i], sk.hand[i], sub(sk.shoulder[i], sk.elbow[i]));
-    out[BONE.fore[i]] = fore;
-    out[BONE.thigh[i]] = limb(sk.hip[i], sk.knee[i], mul(sub(sk.ankle[i], sk.knee[i]), -1));
-    out[BONE.shin[i]] = limb(sk.knee[i], sk.ankle[i], mul(sub(sk.hip[i], sk.knee[i]), -1));
+    out[BONE.fore[i]] = content(fore, at(C.elbowInFore, kFore), (BODY.forearm - C.grip) * kFore, body.forearm, -1);
+    out[BONE.thigh[i]] = content(limb(sk.hip[i], sk.knee[i], mul(sub(sk.ankle[i], sk.knee[i]), -1)), at(C.kneeInThigh, kThigh), 0, 0, 1);
+    const shin = limb(sk.knee[i], sk.ankle[i], mul(sub(sk.hip[i], sk.knee[i]), -1));
+    out[BONE.shin[i]] = content(shin, at(C.kneeInShin, kShin), (BODY.shin - C.ankle) * kShin, body.shin, -1);
     out[BONE.foot[i]] = limb(sk.ankle[i], sk.toe[i], sub(sk.knee[i], sk.ankle[i]));
     out[BONE.hand[i]] = handFrame(sk, i, fore);
   }

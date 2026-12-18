@@ -77,7 +77,10 @@ const hipsFacing = (pose: Pose): Frame => (pose.twist ? frameOf([pose.torso[0], 
 /** Hip flexion in degrees of a thigh on a pelvis frame: 0 hanging straight down, 90 forwards, − behind. */
 export function hipFlexion(f: Frame, hip: V3, knee: V3): number {
   const t = sub(knee, hip);
-  return (Math.atan2(dot(t, f.fwd), -dot(t, f.up)) * 180) / Math.PI;
+  const a = (Math.atan2(dot(t, f.fwd), -dot(t, f.up)) * 180) / Math.PI;
+  // Folded past the thigh pointing straight up the pelvis reads on from 180,
+  // not round to −180: no hip extends 120° behind (as shoulderFlex in audit.ts).
+  return a < -120 ? a + 360 : a;
 }
 
 /** How far the hips flex and extend before the lower back has to help (degrees). */

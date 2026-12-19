@@ -125,6 +125,41 @@ export const SOURCES = {
     url: "https://doi.org/10.1079/BJN19740060", doi: "10.1079/BJN19740060", licence: "copyright (facts cited)", use: "ship-numbers", status: "to-verify",
     notes: "Skinfold sites and their relation to body fat; soft-tissue depths over trunk and limb landmarks.",
   },
+  "perez-chirinos2018": {
+    citation: "Pérez-Chirinos Buxadé C, et al. Assessing subcutaneous adipose tissue by simple and portable field instruments: skinfolds versus A-mode ultrasound measurements. PLoS ONE 2018;13(11):e0205226 (65 men, 19 women; Table 3: skinfold and ultrasound thickness by site; regressions of ultrasound on skinfold).",
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6264474/", doi: "10.1371/journal.pone.0205226", licence: "CC-BY (open access; numbers cited as facts)", use: "ship-numbers", status: "in-hand", retrieved: "2026-12-18",
+    notes: "Numbers read from the PMC page text by a fetch tool (Table 1, Table 3), not yet checked against the PDF. Subcutaneous thickness (A-mode ultrasound, no compression) at triceps, subscapular, iliac crest, abdominal, front thigh and medial calf.",
+  },
+  freedman2016: {
+    citation: "Freedman DS, Zemel BS, Ogden CL. Secular trends for skinfolds differ from those for BMI and waist circumference among adults examined in NHANES from 1988–1994 through 2009–2010. Am J Clin Nutr 2016;105(1):169–176 (Table 2: age-standardised mean triceps and subscapular skinfolds by sex).",
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5310687/", doi: "10.3945/ajcn.116.135574", licence: "copyright (facts cited)", use: "ship-numbers", status: "in-hand", retrieved: "2026-12-18",
+    notes: "NHANES US-civilian adult skinfold means (a published summary of the NHANES data, in place of the XPT files). Numbers read from the PMC page text by a fetch tool.",
+  },
+  shen2009: {
+    citation: "Shen W, Punyanitya M, Silva AM, Chen J, Gallagher D, Sardinha LB, Allison DB, Heymsfield SB. Sexual dimorphism of adipose tissue distribution across the lifespan: a cross-sectional whole-body magnetic resonance imaging study. Nutr Metab (Lond) 2009;6:17 (adults: 164 men, 188 women; subcutaneous and visceral adipose tissue volumes).",
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2678136/", doi: "10.1186/1743-7075-6-17", licence: "copyright (facts cited)", use: "ship-numbers", status: "in-hand", retrieved: "2026-12-18",
+    notes: "Whole-body MRI: SAT 16.5 ± 6.9 L (men), 23.7 ± 11.1 L (women); VAT 2.1 ± 1.8 and 1.4 ± 1.2 L; BMI 25.6 ± 3.7 and 25.5 ± 5.4. Numbers read from the PMC page text by a fetch tool.",
+  },
+  heo2012: {
+    citation: "Heo M, Faith MS, Pietrobelli A, Heymsfield SB. Percentage of body fat cutoffs by sex, age, and race-ethnicity in the US adult population from NHANES 1999–2004. Am J Clin Nutr 2012;95(3):594–602 (DXA body-fat percentage at BMI 18.5, 25, 30, 35, 40).",
+    url: "https://pubmed.ncbi.nlm.nih.gov/22301924/", doi: "10.3945/ajcn.111.025171", licence: "copyright (facts cited)", use: "ship-numbers", status: "in-hand", retrieved: "2026-12-18",
+    notes: "At BMI 25: 22.6–28.0% (men) and 35.0–40.2% (women) across age and race-ethnicity groups. Numbers read from the abstract through Europe PMC.",
+  },
+  finnoff2015: {
+    citation: "Finnoff JT, Hall MM, Sayeed YA, Smith J. Sonographic evaluation of the plantar heel in asymptomatic endurance runners. J Ultrasound Med 2015;34(10):1861–1871.",
+    url: "https://stacks.cdc.gov/view/cdc/203697", licence: "copyright (facts cited)", use: "ship-numbers", status: "in-hand", retrieved: "2026-12-18",
+    notes: "Uncompressed heel pad 13.8 / 13.7 mm (right / left) in runners; compressibility index 0.51 / 0.53. The paper also quotes an earlier reference range of 12–28 mm (average 18 mm) and compressibility 0.45–0.75; that earlier study was not itself read.",
+  },
+  sanchez2025: {
+    citation: "Sánchez-Rodríguez R, Ponce-Barrero A, Fontán-Jiménez M, Cáceres-Madrid MV, Fragua-Blanca R, García-Maqueda V. Preliminary reference values for plantar fat pad thickness beneath the metatarsal heads and its relationship with body mass index. Healthcare 2025;13(24):3219.",
+    url: "https://www.mdpi.com/2227-9032/13/24/3219", doi: "10.3390/healthcare13243219", licence: "CC-BY (open access; numbers cited as facts)", use: "ship-numbers", status: "in-hand", retrieved: "2026-12-18",
+    notes: "Ultrasound, non-weight-bearing, 35 young adults (18 women, 17 men): metatarsal-head plantar pad 5.8–7.1 mm overall, men a little thicker. Numbers read from the page text by a fetch tool.",
+  },
+  muller2016: {
+    citation: "Müller W, Lohman TG, Stewart AD, et al. Subcutaneous fat patterning in athletes: selection of appropriate sites and standardisation of a novel ultrasound measurement technique. Br J Sports Med 2016;50(1):45–54.",
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4717413/", doi: "10.1136/bjsports-2015-095641", licence: "copyright (facts cited)", use: "ship-numbers", status: "in-hand", retrieved: "2026-12-18",
+    notes: "Defines the eight standard ultrasound sites (upper and lower abdomen, erector spinae, distal triceps, brachioradialis, lateral and front thigh, medial calf). Only single-athlete site values are printed in the text read (one gymnast: lower abdomen 8.30 mm, upper abdomen 4.26 mm); no group means by sex. Störchle et al.'s group tables were not obtainable.",
+  },
   "grays-anatomy": {
     citation: "Standring S (ed.). Gray's Anatomy: The Anatomical Basis of Clinical Practice, 42nd ed. Elsevier, 2020.",
     url: "https://www.elsevier.com/", licence: "copyright (facts cited)", use: "ship-numbers", status: "to-verify",

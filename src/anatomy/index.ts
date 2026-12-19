@@ -47,3 +47,15 @@ export { hipSegmentsOf, inSegment, packSegment, segmentsOf, type PlaneReport, ty
 export { anthropometricPose, FITTED, fitSkeleton, MEASURED_AS, measuresOf, type FitSpec, type SkeletonFit } from "./fit.js";
 export { encodeTemplate, parseTemplate, quadNeighbours, quadNormals, quadTriangles, TEMPLATE_FORMAT, vertexAt, type Template, type TemplateHeader } from "./template.js";
 export * from "./validate/index.js";
+export { fasciaOf, meshReport, type Fascia, type FasciaOptions } from "./fascia.js";
+// Fat (DESIGN.md §7.5): depots as data, and the thickness field built on them. Opt-in; nothing existing calls it.
+export { ADIPOSITY_GROWTH, BACKGROUND, DEEP_PADS, DEPOT_LIST, DEPOTS, FAT_STRUCTURES, SKINFOLD_TO_SUBCUTANEOUS, THIN, THIN_LIST, VISCERAL, type DeepPadRecord, type DepotRecord, type FatMaterial, type FatPlace, type FatPoint, type ThinAreaRecord, type VisceralRecord } from "./reference/fat.js";
+export { fatDetail, fatFieldOf, fatThickness, padsOf, subcutaneousVolume, visceralPush, visceralVolume, type FatDetail, type FatField, type FatOptions, type PadPlacement } from "./fat.js";
+export { weightFieldOf, type WeightField, type WeightFieldOptions, type WeightSample } from "./skin/weights.js";
+// The skin-fit spike (DESIGN.md §6.2 steps 1–2, §6.4): opt-in, reached only through these.
+export { fitTemplate, FIT_DEFAULTS, regionsOf, type FitMap, type FitOptions, type FitReport, type FitResult, type StageReport, type Summary } from "./skin/fit.js";
+export { align, bonesOf, distanceWeights, type BoneWeights, type FitBone, type WeightSource } from "./skin/align.js";
+export { Guard, INVERT_BELOW, REGION_LIST, STRETCH_LIMITS, type Distortion } from "./skin/safeguards.js";
+export { envelopeTarget, MeshTarget, type TargetHit, type TargetSurface } from "./skin/target.js";
+export { Bvh } from "./skin/bvh.js";
+export { thinPlate } from "./skin/warp.js";

@@ -582,7 +582,7 @@ export class ClearMemo {
   constructor(n1: number) { this.lb = new Float64Array(n1 * ARO).fill(NaN); this.snap = new Float64Array(n1 * ARO * 5); this.ctr = new Float64Array(n1 * ARO * 9); }
 }
 
-export function clearRadii(R: Rays, r: number[][], ob: Obstacles, margin: number, limited: boolean[][], edges = false, fresh = false, memo?: ClearMemo): void {
+export function clearRadii(R: Rays, r: number[][], ob: Obstacles, margin: number, limited: boolean[][], edges = false, fresh = false, memo?: ClearMemo, cap?: number[][]): void {
   const n1 = R.C.length, cur = new Float64Array(5);
   const ex = new Float64Array(4 * 3);
   // the point at radius x along ray c of ring s, written into out[o..o+2]
@@ -634,7 +634,7 @@ export function clearRadii(R: Rays, r: number[][], ob: Obstacles, margin: number
       continue;
     }
     if (memo) memo.lb[i] = NaN;
-    const top = Math.min(R.rmax[s][c], R.r[s][c] * (1 + RAY_SHARE)), bot = Math.max(MIN_RADIUS, R.r[s][c] * (1 - RAY_SHARE), R.fl ? R.fl[s][c] : 0);
+    const top = Math.min(R.rmax[s][c], R.r[s][c] * (1 + RAY_SHARE), cap ? Math.max(r0, cap[s][c]) : Infinity), bot = Math.max(MIN_RADIUS, R.r[s][c] * (1 - RAY_SHARE), R.fl ? R.fl[s][c] : 0);
     let best = r0, bestD = d0, found = -1;
     for (let k = 1; ; k++) {
       const lo = r0 - k * RAY_STEP, hi = r0 + k * RAY_STEP;
@@ -882,6 +882,10 @@ const COLLIDE_SMOOTH = 2;
 const COLLIDE_RAY_SHARE = 0.5;
 /** A push whose angle to the ray is under this cosine is not read along the ray (it would need an unbounded change of radius); above it the radius gives way by the push over the cosine, the distance along the ray to leave a flat surface. Authored (sa24). */
 const COLLIDE_COS_MIN = 0.05;
+/** The most a ray's radius may reach in a collision round's volume restoring, as a multiple of its station's mean radius at the round's start (never below the radius it has). Authored (sa57), tuned against the spike test: the restoring hands what touched rays cannot take to rays nothing touches, and a ray beside near-parallel station planes has a plane limit of metres (24 cm spikes on adductor longus and magnus). 2, 3 and 4 were tried: 2 raised the overlap sums by 15-40 mm, 3 and 4 did not. */
+export const COLLIDE_MEAN_CAP = 4;
+/** The most the bone clearance may move a ray out in collision, as a multiple of the radius the ray began collision with (never below the radius it has). Authored (sa57), tuned against the spike test: a ray grazing a bone was pushed out a little more every round (gluteus maximus station 1: 43 mm to 172 mm). 1.5, 2 and 3 were tried: 3 leaves 94-130 mm gluteus spikes, 1.5 raised the female overlap. */
+export const COLLIDE_CLEAR_GROWTH = 2;
 /** Times a collision step that flips a section is made again with the stations it flipped (and their neighbours) held. Authored (sa27). */
 export const COLLIDE_HOLD_TRIES = 2;
 /** Share of a round's pushes a star field takes (collide.ts' DAMP for the others is 0.7; 0.9 and 1.0 gave overlap sums within the run-to-run spread of 0.7's: no better). Authored (sa24). */
@@ -893,10 +897,10 @@ export const COLLIDE_DAMP = 0.7;
  * on the rays that were neither pushed nor limited. The rays are those the field began collision with (`st`, kept across the rounds):
  * the directions never change; the centres and radii a round ends with are returned for the caller to keep if it takes the round.
  */
-export interface StarState { C: V3[]; D: V3[][]; r: number[][]; free: number[][]; /** what the bones' clearance of each ray was when last measured, kept across rounds (the bones do not move) */ memo: ClearMemo; }
+export interface StarState { C: V3[]; D: V3[][]; r: number[][]; /** the radii the field began collision with */ r0: number[][]; free: number[][]; /** what the bones' clearance of each ray was when last measured, kept across rounds (the bones do not move) */ memo: ClearMemo; }
 export function starState(f: MuscleField): StarState {
   const R = raysOf(f);
-  return { C: R.C, D: R.D, r: R.r, free: R.free, memo: new ClearMemo(f.ns + 1) };
+  return { C: R.C, D: R.D, r: R.r, r0: R.r.map((rs) => rs.slice()), free: R.free, memo: new ClearMemo(f.ns + 1) };
 }
 export function collideStar(f: MuscleField, st: StarState, t: Float64Array, ctr: Float64Array, ob: Obstacles, margin: number, scale: number, hold?: boolean[]): StarState {
   const n1 = f.ns + 1, nu = f.nu;
@@ -958,8 +962,10 @@ export function collideStar(f: MuscleField, st: StarState, t: Float64Array, ctr:
       return Math.abs(own) > Math.abs(avg) && own * avg >= 0 ? own : avg;
     }));
   }
+  // the most a ray may reach this round: COLLIDE_MEAN_CAP times its station's mean radius in the volume restoring (bounds), COLLIDE_CLEAR_GROWTH times its collision-start radius in the bone clearance (cap)
+  const stationMean = R.r.map((rs) => rs.reduce((a, b) => a + b, 0) / rs.length), cap = st.r0.map((rs) => rs.map((x) => COLLIDE_CLEAR_GROWTH * x));
   const bounds = (s: number, c: number): [number, number] => {
-    let lo = Math.max(MIN_RADIUS, R.r[s][c] * (1 - COLLIDE_RAY_SHARE), R.fl ? R.fl[s][c] : 0), hi = Math.min(R.rmax[s][c], R.r[s][c] * (1 + COLLIDE_RAY_SHARE));
+    let lo = Math.max(MIN_RADIUS, R.r[s][c] * (1 - COLLIDE_RAY_SHARE), R.fl ? R.fl[s][c] : 0), hi = Math.min(R.rmax[s][c], R.r[s][c] * (1 + COLLIDE_RAY_SHARE), Math.max(R.r[s][c], COLLIDE_MEAN_CAP * stationMean[s]));
     return [lo, Math.max(lo, hi)];
   };
   const r = R.r.map((rs) => rs.slice()), limited = r.map((rs) => rs.map(() => false)), contact = r.map((rs) => rs.map(() => false)), memo = st.memo;
@@ -974,7 +980,7 @@ export function collideStar(f: MuscleField, st: StarState, t: Float64Array, ctr:
       if (ss >= 0 && ss < n1 && pushed[ss][(c + dc + ARO) % ARO]) contact[s][c] = true;
     }
   }
-  clearRadii(R, r, ob, margin, limited, true, false, memo);
+  clearRadii(R, r, ob, margin, limited, true, false, memo, cap);
   const goal = f.starGoal ?? starTarget(f);
   for (let round = 0; round < 2 * RADIAL_ROUNDS; round++) {
     putRadii(f, R, r);
@@ -983,10 +989,10 @@ export function collideStar(f: MuscleField, st: StarState, t: Float64Array, ctr:
     const wide = round >= RADIAL_ROUNDS;
     const k = Math.max(RADIAL_RESCALE[0], Math.min(RADIAL_RESCALE[1], Math.sqrt(goal / Math.max(f.volume, 1e-12))));
     for (let s = 0; s < n1; s++) for (let c = 0; c < ARO; c++) if (!limited[s][c] && (wide || !contact[s][c]) && R.free[s][c] > 0) { const [lo, hi] = bounds(s, c); r[s][c] = Math.max(lo, Math.min(hi, r[s][c] + (r[s][c] * k - r[s][c]) * R.free[s][c])); }
-    clearRadii(R, r, ob, margin, limited, true, true, memo);
+    clearRadii(R, r, ob, margin, limited, true, true, memo, cap);
   }
   putRadii(f, R, r);
   snapPins(f);
   f.volume = volumeOf(f.mid, f.normal, f.half, nu, n1);
-  return { C: R.C, D: st.D, r, free: st.free, memo };
+  return { C: R.C, D: st.D, r, r0: st.r0, free: st.free, memo };
 }

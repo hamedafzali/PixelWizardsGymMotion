@@ -237,3 +237,14 @@ The Observer rendered reference, male and female, in default and star mode: 103 
 ### 2026-12-24: F15 cleared
 
 The Rajagopal model's licence was read (MIT, Stanford University 2015) and credited in NOTICE.md, and the owner cleared the block. Earlier notes in the gate documents that say its numbers may not be pushed, or that commits 0142c45 and d7a085c need rewriting, no longer apply. See phase2/GATE.md §6.
+
+### 2026-12-24: the nine bone-depth failures fixed (43 known failures → 34)
+
+- **Change:** a last step after collision, `clearBones` in [clear.ts](../../../../src/anatomy/muscle/clear.ts). It touches only the columns (a node, its two faces and the line between them) that end over 0.4 mm inside a bone, on the exact distance. The face in the bone is drawn back along its own column. A column wholly inside is drawn in to the nearest clear column beside it. Attachment nodes are not moved, and a step that would invert a section is undone. Its constants are authored. Star fields are skipped.
+- **The 0.5 mm limit and the exception list are unchanged.**
+- **Result, all four bodies:** no muscle vertex deeper than 0.5 mm in a bone (before: 4–6 muscles a body, up to 3.2 mm). Volumes stay within 3 %, inverted sections stay at 0.
+- **Overlap, sum of pairs over 1 mm, before → after:** ref 123.3 → 123.5, male 74.5 → 73.3, female 96.7 → 96.7, varied 92.4 → 92.4 mm. Worst pair unchanged.
+- **Found on the way:** the foundation tests build the left side only. On the right, the edge of the psoas ran through the pelvis on every body (1.4–1.6 mm by the vertex measure, about 19 mm from the real outside). Fixed by the same step; [muscle-clear.test.mjs](../../../../test/muscle-clear.test.mjs) now checks the right side of all four bodies.
+- **Suite:** 1059 tests, 1025 pass, 34 fail; no new failure.
+- **The default field hash changes** (it was `a090945b…`), since the default muscles do.
+- **Still failing (34):** strict crossing 4 (bone passing between vertices), overlap over 1 mm 5, continuity 4, folds 16, thickness 4, star spike 1. All but the spike are the builder redesign described in phase3/GATE.md. The spike is accepted by ruling.

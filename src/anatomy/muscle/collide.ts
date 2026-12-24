@@ -1,3 +1,4 @@
+import { clearBones } from "./clear.js";
 import type { Prim } from "../../sdf.js";
 import type { V3 } from "../../types.js";
 import { GAP, flushStarEnds, refit, remeasure, settle, SETTLE_MARGIN, type MuscleField } from "./fascicles.js";
@@ -298,6 +299,8 @@ export function collide(fields: MuscleField[], bones: readonly Prim[], opts: Col
   }
   // Tendon ends lie flush on the bone as the last word: the collision rounds and the thinning above move the end rows' faces, and a star field's settle only flushed them before.
   for (const f of fields) if (f.star) flushStarEnds(f, bone);
+  // And the few vertices still in a bone are drawn out of it, each along its own column (clear.ts).
+  for (const f of fields) clearBones(f, bone);
   return best;
 }
 

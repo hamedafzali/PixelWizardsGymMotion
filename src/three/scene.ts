@@ -6,9 +6,9 @@ import { BODY, solve, type Skeleton } from "../rig.js";
 import { Spring, type SpringSpec } from "../spring.js";
 import { peakTime, sample, type Frame } from "../timeline.js";
 import type { Motion, MotionSpec, Part } from "../types.js";
-import { measureContacts, type ContactGap } from "./contact.js";
+import { measureContacts, type ContactGap, type ContactMark } from "./contact.js";
 import { buildPart, type Built } from "./equipment.js";
-import { buildFigure, type Figure } from "./figure.js";
+import { buildFigure, type Figure, type FigureMaker, type Grips } from "./figure.js";
 
 // One exercise as a three.js group: the figure, its equipment, and a clock.
 // It needs no renderer, so it can be stepped and inspected anywhere (tests,
@@ -22,6 +22,8 @@ export interface GymSceneOptions {
   highlight?: Highlight;
   /** How weight stacks follow the rep. A little underdamped so they settle. */
   loadSpring?: SpringSpec;
+  /** Makes the figure (default the built-in one, `buildFigure`). */
+  figure?: FigureMaker;
 }
 
 export interface Framing {
@@ -83,14 +85,14 @@ export class GymScene {
   private parts: Built[];
   private load: Spring;
 
-  constructor({ spec, body = BODY, highlight = {}, loadSpring = LOAD_SPRING }: GymSceneOptions) {
+  constructor({ spec, body = BODY, highlight = {}, loadSpring = LOAD_SPRING, figure = buildFigure }: GymSceneOptions) {
     this.spec = spec;
     this.body = body;
     const { motion, equipment } = resolveMotion(spec, body);
     this.motion = motion;
     this.equipment = equipment;
     this.framing = framingOf(motion, body);
-    this.figure = buildFigure(highlight, body);
+    this.figure = figure(highlight, body, spec);
     this.parts = equipment.map(buildPart);
     this.load = new Spring(loadSpring);
     this.root.add(this.figure.group, ...this.parts.map((p) => p.object));
@@ -123,10 +125,86 @@ export class GymScene {
     const sk = solve(f.pose, this.body);
     this.frame = f;
     this.skeleton = sk;
-    this.figure.update(sk, f.pulse);
     const ctx = { load: dt > 0 ? this.load.step(f.load, dt) : this.load.value };
     for (const p of this.parts) p.update?.(sk, ctx);
+    this.figure.update(sk, f.pulse, this.grips(sk));
     return f;
+  }
+
+  private rods?: [THREE.Mesh, number, number][];
+
+  /** Every cylinder thin enough to close a hand round, with its ends along y. */
+  private slimRods(): [THREE.Mesh, number, number][] {
+    const list: [THREE.Mesh, number, number][] = [];
+    const x = new THREE.Vector3();
+    for (const p of this.parts)
+      p.object.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh || m.geometry.type !== "CylinderGeometry") return;
+        m.geometry.computeBoundingBox();
+        const box = m.geometry.boundingBox!;
+        m.updateWorldMatrix(true, false);
+        if (x.setFromMatrixColumn(m.matrixWorld, 0).length() * box.max.x <= 0.023) list.push([m, box.min.y, box.max.y]);
+      });
+    return list;
+  }
+
+  /** The way each hand's handle runs this frame (unit, either sense), or null with nothing to hold within a hand's reach. */
+  private grips(sk: Skeleton): Grips {
+    const out: Grips = [null, null];
+    const near = [0.05, 0.05];
+    const a = new THREE.Vector3();
+    const b = new THREE.Vector3();
+    const h = new THREE.Vector3();
+    for (const p of this.parts)
+      p.object.traverse((o) => {
+        const rope = o.userData.holds as "handL" | "handR" | undefined;
+        if (rope) {
+          o.updateWorldMatrix(true, false);
+          b.setFromMatrixColumn(o.matrixWorld, 1).normalize();
+          out[rope === "handL" ? 0 : 1] = [b.x, b.y, b.z];
+        }
+        const marks = o.userData.contacts as ContactMark[] | undefined;
+        if (!marks) return;
+        for (const i of [0, 1] as const)
+          for (const m of marks) {
+            if (m.box || !m.limbs.includes(i ? "handR" : "handL")) continue;
+            o.updateWorldMatrix(true, false);
+            a.set(...m.a).applyMatrix4(o.matrixWorld);
+            b.set(...m.b).applyMatrix4(o.matrixWorld);
+            h.set(...sk.hand[i]);
+            b.sub(a);
+            const l = b.length();
+            if (l < 1e-4) continue;
+            const t = Math.min(l, Math.max(0, h.clone().sub(a).dot(b) / l));
+            const d = h.sub(a).addScaledVector(b, -t / l).length();
+            if (d < near[i]) {
+              near[i] = d;
+              out[i] = [b.x / l, b.y / l, b.z / l];
+            }
+          }
+      });
+    // Handles a machine draws without marking them: any slim rod in the hand.
+    if (!out[0] || !out[1]) {
+      this.rods ??= this.slimRods();
+      for (const [o, y0, y1] of this.rods) {
+        o.updateWorldMatrix(true, false);
+        for (const i of [0, 1] as const) {
+          if (out[i] && near[i] === 0.05) continue; // a rope, held already
+          a.set(0, y0, 0).applyMatrix4(o.matrixWorld);
+          b.set(0, y1, 0).applyMatrix4(o.matrixWorld).sub(a);
+          h.set(...sk.hand[i]).sub(a);
+          const l = b.length();
+          if (l < 1e-4) continue;
+          const d = h.addScaledVector(b, -Math.min(1, Math.max(0, h.dot(b) / (l * l)))).length();
+          if (d < 0.035 && d < near[i]) {
+            near[i] = d;
+            out[i] = [b.x / l, b.y / l, b.z / l];
+          }
+        }
+      }
+    }
+    return out;
   }
 
   /**

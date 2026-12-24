@@ -103,3 +103,8 @@ First release.
   - The leg extension starts where a long-legged body's feet still clear the floor.
   - A standing body's foot that never moves, such as one on a step-up box, stays where it stands. Before, it slid about 4.5 cm across the box top on long legs.
 - An arm meeting the trunk swings clear of it from rest. Before, the elbow started moving at full speed the moment the arm touched the trunk, which made a jolt. The upright row's worst jolt fell from 0.59 to 0.14 m/s, the T-bar row's from 0.29 to 0.08 and the cable lateral raise's from 0.34 to 0.06. On long arms the elbow spikes in the kettlebell swing and upright row are gone.
+- Both hands of the figure have the thumb on the correct side. Before, it sat where the little finger belongs.
+- Machines fit the user better: the bike's saddle, bars, console and pedals and the stair climber's rails are set to the rider, paired pads share a post clear of the knees, and grips are marked where the hands close.
+- Exercises that work both sides alike are solved alike on both sides, so the body no longer slides sideways on the preacher curl, curl machine, triceps machine, cable curl or pushdown.
+- `GymScene` and `GymViewer` take a `figure` maker, to show another body in place of the built-in one.
+- `demo/`: a body in layers (bones, muscles, fat, dressed skin) that works on every machine, with sliders for height, shoulders, hips, limb lengths, muscle and body fat, and six face styles. See `demo/README.md`.

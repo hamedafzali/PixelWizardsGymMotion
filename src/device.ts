@@ -185,6 +185,22 @@ function seedFor(p: Pose, d: Device, body: Body): Pose {
   return { ...p, pelvis: ahead(tall(p.pelvis, by)), hands: d.grips ?? [hand(p.hands[0]), hand(p.hands[1])], feet: [foot(p.feet[0]), foot(p.feet[1])] };
 }
 
+/** Whether a device asks the same of the left and right sides, so a body in it stays square to it. */
+function evenIn(d: Device): boolean {
+  const near = (a: V3, b: V3) => a.every((v, k) => Math.abs(v - b[k]) < 1e-6);
+  const twin = (p?: [V3, V3]) => !p || near(p[1], flip(p[0]));
+  const level = (p: Partial<Pose>) =>
+    (!p.pelvis || Math.abs(p.pelvis[0]) < 1e-6) && (!p.torso || (!p.torso[1] && !p.torso[2])) && [p.hands, p.feet, p.toes, p.elbowPole, p.kneePole].every((v) => twin(v as [V3, V3] | undefined));
+  const matched = d.surfaces.every((s) => {
+    if (!/[LR]$/.test(s.site)) return Math.abs(s.normal[0]) < 1e-6;
+    const other = s.site.slice(0, -1) + (s.site.endsWith("L") ? "R" : "L");
+    return d.surfaces.some((o) => o.site === other && near(o.normal, flip(s.normal)) && Math.abs(dot(sub(o.at, flip(s.at)), o.normal)) < 1e-6);
+  });
+  const l = d.lever;
+  const pads = !l || l.pads.every((n) => !/[LR]$/.test(n) || l.pads.includes((n.slice(0, -1) + (n.endsWith("L") ? "R" : "L")) as SiteName));
+  return level(d.posture) && level(d.finish ?? {}) && twin(d.grips) && !d.handsOn && !l?.yoke && matched && pads;
+}
+
 /** Where the task has the body that nothing else decides, `u` of the way through the range. */
 function seedAt(d: Device, body: Body, u: number): Pose {
   const start = seedFor(d.posture, d, body);
@@ -332,6 +348,7 @@ function fitAngle(d: Device, body: Body): number {
 export function fitDevice(device: Device, body: Body = BODY): Fit {
   const angle = fitAngle(device, body);
   const pose = solveBody({
+    even: evenIn(device),
     body,
     seed: seedAt(device, body, progress(device, angle)),
     goals: goalsAt(device, angle),
@@ -377,6 +394,7 @@ function seedIn(fit: Fit, angle: number): Pose {
 export function poseIn(fit: Fit, angle: number, from: Pose = fit.pose): Pose {
   const d = fit.device;
   return solveBody({
+    even: evenIn(d),
     body: fit.body,
     seed: seedIn(fit, angle),
     from,
@@ -413,7 +431,8 @@ export function deviceParts(fit: Fit): Part[] {
  * The part of the range the body can take the lever through: a press ends,
  * and a pulldown starts, where the arms straighten, and a leg press where the
  * legs do, sooner for a short body than the machine's stop; and a leg
- * extension starts where long legs' feet still clear the floor.
+ * extension starts where long legs' feet still clear the floor. A curl ends
+ * while the elbows are still down on their pad.
  */
 function reachable(fit: Fit): [number, number] {
   const d = fit.device;
@@ -449,6 +468,10 @@ function reachable(fit: Fit): [number, number] {
       })
     );
   };
+  // Elbows on a lever's axis rest on its pads: the curl ends before the
+  // forearms meet the chest and wing them out (5 cm sideways, authored).
+  const rest = d.lever?.align?.includes("elbow") ? solve(pose, body).elbow : undefined;
+  const settled = (p: Pose) => !rest || solve(p, body).elbow.every((e, i) => Math.abs(e[0] - rest[i][0]) <= 0.05 * body.scale);
   /** Bisects between a reachable angle and one that is not. */
   const edge = (good: number, bad: number, ok: (a: number) => boolean, steps: number) => {
     for (let k = 0; k < steps; k++) {
@@ -463,7 +486,7 @@ function reachable(fit: Fit): [number, number] {
   const quick = (a: number) => reaches(a, pose);
   const solved = (a: number) => {
     const p = poseIn(fit, a);
-    return reaches(a, p) && clear(p);
+    return reaches(a, p) && clear(p) && settled(p);
   };
   const end = (e: number, other: number) => {
     const q = quick(e) ? e : edge(other, e, quick, 30);
@@ -515,7 +538,7 @@ const backPad: Surface = {
   pad: [0.4, 0.56, 0.08],
 };
 const frame: Part[] = [
-  { kind: "seat", at: [0, seatAt, 0] },
+  { kind: "seat", at: [0, seatAt, 0], handles: true },
   { kind: "stack", at: [-0.62, 0, -0.35] },
 ];
 const grips: [V3, V3] = [
@@ -579,7 +602,7 @@ const HIP_SEAT: Pose = {
 };
 const hipSeatAt = 0.472;
 const hipFrame = (pad: number): Part[] => [
-  { kind: "seat", at: [0, hipSeatAt, 0] },
+  { kind: "seat", at: [0, hipSeatAt, 0], handles: true },
   { kind: "pad", to: "kneeL", size: [0.05, 0.2, 0.26], offset: [pad, 0, 0] },
   { kind: "pad", to: "kneeR", size: [0.05, 0.2, 0.26], offset: [-pad, 0, 0] },
   ...(["footL", "footR"] as const).map((to): Part => ({ kind: "pad", to, size: [0.12, 0.03, 0.24], offset: [0, -0.1, 0.05] })),
@@ -734,7 +757,7 @@ const armPad = (d: Omit<Device, "surfaces" | "lever" | "tempo"> & { wide?: boole
       // down the arm from its site (authored, F1/F2; was 12): the shorter ISB
       // upper arm leans the trunk 1.6° further into the pad at the top of the
       // curl, which pressed the chest 55 mm in (47 mm before; 50 mm allowed).
-      ...(wide ? [stand(add([0, pads[0].at[1], pads[0].at[2]], mul(norm([0, arm[1], arm[2]]), 0.14)), [0.5, 0.05, 0.24])] : pads.map((s) => stand(s.at, [0.14, 0.05, 0.22]))),
+      ...(wide ? [stand(add([0, pads[0].at[1], pads[0].at[2]], mul(norm([0, arm[1], arm[2]]), 0.14)), [0.62, 0.05, 0.24])] : pads.map((s) => stand(s.at, [0.14, 0.05, 0.22]))),
       ...(d.parts ?? []),
     ],
   };
@@ -1200,7 +1223,7 @@ export const DEVICES = {
     goals: [{ kind: "limits" }],
     cues: ["Press", "Lower"],
     tempo: [1.1, 0.3, 2, 0.3],
-    parts: [{ kind: "seat", at: [0, 0.4, 0], back: 48 }, { kind: "sled", to: "feet", angle: SLED, offset: [0, 0.1, 0.05] }],
+    parts: [{ kind: "seat", at: [0, 0.4, 0], back: 48, handles: true }, { kind: "sled", to: "feet", angle: SLED, offset: [0, 0.1, 0.05] }],
   },
   pushdown: station({
     name: "Triceps pushdown",

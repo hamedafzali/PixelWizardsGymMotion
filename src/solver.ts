@@ -33,6 +33,8 @@ export interface Problem {
   from?: Pose;
   /** The hands are unknowns too, rather than staying where the seed has them. */
   freeHands?: boolean;
+  /** The task is the same left and right: the body is kept square to it, so it cannot slide or twist to one side. */
+  even?: boolean;
   /** Sets what the situation decides on each trial pose: handles the hands hold, the toes' turn. */
   place?: (pose: Pose) => Pose;
   /** Further residuals the situation measures on the solved body. */
@@ -95,22 +97,35 @@ export function goalResiduals(sk: Skeleton, goals: Goal[], pose?: Pose): number[
   return r;
 }
 
+/** The unknowns of an even task: the pelvis' height and depth, the torso's lean, and the left side's foot and hand. */
+const packEven = (p: Pose, hands: boolean): number[] => [p.pelvis[1], p.pelvis[2], p.torso[0], ...p.feet[0], ...(hands ? p.hands[0] : [])];
+const both = (v: V3): [V3, V3] => [v, [-v[0], v[1], v[2]]];
+const unpackEven = (seed: Pose, x: number[], hands: boolean): Pose => ({
+  ...seed,
+  pelvis: [0, x[0], x[1]],
+  torso: [x[2], 0, 0],
+  feet: both(v3(x, 3)),
+  ...(hands && { hands: both(v3(x, 6)) }),
+});
+
 /** The body that best meets a problem's goals. */
 export function solveBody(p: Problem): Pose {
   const hands = !!p.freeHands;
-  const s0 = pack(p.seed, hands);
-  const pose = (x: number[]) => (p.place ? p.place(unpack(p.seed, x, hands)) : unpack(p.seed, x, hands));
+  const [into, out] = p.even ? [packEven, unpackEven] : [pack, unpack];
+  const s0 = into(p.seed, hands);
+  const pose = (x: number[]) => (p.place ? p.place(out(p.seed, x, hands)) : out(p.seed, x, hands));
+  // Light enough to bend only what nothing else decides; angles count 20° as a metre, and an even task's limbs count for both sides.
+  const pull = (k: number) => (p.even ? (k === 2 ? 0.02 / 20 : k > 2 ? 0.02 * Math.SQRT2 : 0.02) : k >= 3 && k < 6 ? 0.02 / 20 : 0.02);
   const f = (x: number[]) => {
     const q = pose(x);
     const sk = solve(q, p.body);
     const r = goalResiduals(sk, p.goals, q);
     if (p.more) r.push(...p.more(sk, q));
-    // Light enough to bend only what nothing else decides; angles count 20° as a metre.
-    x.forEach((v, k) => r.push((v - s0[k]) * (k >= 3 && k < 6 ? 0.02 / 20 : 0.02)));
+    x.forEach((v, k) => r.push((v - s0[k]) * pull(k)));
     return r;
   };
   const sq = (x: number[]) => f(x).reduce((a, v) => a + v * v, 0);
-  const x = leastSquares(f, pack(p.from ?? p.seed, hands));
+  const x = leastSquares(f, into(p.from ?? p.seed, hands));
   // Started from a nearby pose, the search can settle somewhere worse than the seed itself: then start again from the seed.
   return pose(p.from && sq(x) > sq(s0) ? [x, leastSquares(f, s0)].reduce((a, b) => (sq(b) < sq(a) ? b : a)) : x);
 }

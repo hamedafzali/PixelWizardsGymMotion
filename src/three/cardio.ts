@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { anchorPoint, type Skeleton } from "../rig.js";
 import type { V3 } from "../types.js";
-import { add, mid } from "../vec.js";
-import { BOTH, touch } from "./contact.js";
+import { siteOf } from "../sites.js";
+import { add, mid, mul } from "../vec.js";
+import { AXIS, BOTH, touch } from "./contact.js";
 import { G, M, beam, cushion, mesh, rbox, rod, roundedGeo, span, v, xRod, type Built } from "./equipment.js";
 
 // Cardio machines. Each is laid out around the path its exercise drives (the
@@ -81,11 +82,13 @@ export function bike(): Built {
   g.add(stabiliser(-0.42, 0.52), stabiliser(0.72, 0.5));
   // Main tube from the rear foot up through the crank to the head tube.
   g.add(beam([0, 0.06, -0.42], crank, 0.07), beam(crank, [0, 0.06, 0.72], 0.07));
-  g.add(beam([0, 0.3, 0.37], [0, 0.98, 0.5], 0.075));
   // Seat post with an adjust knob, and the saddle.
-  g.add(beam([0, 0.38, 0.12], [0, 0.72, -0.08], 0.06), beam([0, 0.69, -0.07], [0, 0.72, -0.08], 0.05));
+  const seatPost = mesh(roundedGeo([1, 1, 1], 0.1), m.frame);
+  g.add(seatPost);
   g.add(rbox([0, 0.55, 0.06], [0.03, 0.03, 0.05], m.accent, 0, 0.01));
-  g.add(touch(cushion([0, 0.75, -0.1], [0.2, 0.06, 0.16]), "seat", { box: [0.1, 0.03, 0.08] }), cushion([0, 0.75, 0.02], [0.1, 0.05, 0.14]));
+  const saddle = new THREE.Group();
+  saddle.add(touch(cushion([0, -0.03, -0.05], [0.2, 0.06, 0.16]), "seat", { box: [0.1, 0.03, 0.08] }), cushion([0, -0.03, 0.07], [0.1, 0.05, 0.14]));
+  g.add(saddle);
   // Flywheel under a shroud, in front of the crank.
   const fly = xRod(0.08, 0.26, m.shroud, G().disc);
   fly.position.set(0, 0.44, 0.56);
@@ -94,10 +97,18 @@ export function bike(): Built {
   const hubCap = xRod(0.09, 0.05, m.cap, G().disc);
   hubCap.position.copy(fly.position);
   g.add(fly, flyRim, hubCap);
-  // Bars: a stem and a curved bullhorn with grips.
-  g.add(beam([0, 0.98, 0.5], [0, 1.02, 0.58], 0.05));
-  for (const s of [1, -1]) g.add(rod([0, 1.02, 0.58], [s * 0.2, 1.02, 0.52], 0.018, m.frame), rod([s * 0.2, 1.02, 0.52], [s * 0.2, 1.06, 0.38], 0.02, m.grip));
-  g.add(console_([0, 1.08, 0.62], 0.2, -30));
+  // Bars: a straight bar across both palms on a stem, with the console ahead
+  // of it. The head, like the saddle, is set to the rider.
+  const head = new THREE.Group();
+  const bar = rod([-0.29, 0, 0], [0.29, 0, 0], 0.014, m.frame);
+  head.add(bar, beam([0, -0.05, 0.03], [0, 0, 0], 0.045), console_([0, 0.06, 0.13], 0.2, -30));
+  const grips = ([1, -1] as const).map((s) => {
+    const grip = touch(rod([0, 0, 0], [0, 1, 0], 0.017, m.grip), s === 1 ? "handL" : "handR", AXIS);
+    g.add(grip);
+    return { s, grip };
+  });
+  const mast = mesh(roundedGeo([1, 1, 1], 0.1), m.frame);
+  g.add(head, mast);
   // Crank arms and pedals ride the feet.
   const hub = xRod(0.12, 0.05, m.steel, G().disc);
   hub.position.copy(v(crank));
@@ -114,15 +125,30 @@ export function bike(): Built {
   return {
     object: g,
     update(sk) {
-      feet(sk).forEach((f, i) => {
-        const p = add(f, [0, -0.06, 0.04]);
+      const hands = mid(sk.hand[0], sk.hand[1]);
+      head.position.set(0, hands[1], hands[2]);
+      grips.forEach(({ s, grip }, i) => span(grip, add(sk.hand[i]!, [s * -0.065, 0, 0]), add(sk.hand[i]!, [s * 0.065, 0, 0]), 0.017));
+      const top: V3 = [0, hands[1] - 0.04, hands[2] + 0.03];
+      span(mast, crank, top, 0.075);
+      const seat: V3 = [0, sk.pelvis[1] - 0.12 * sk.body.scale, sk.pelvis[2]];
+      saddle.position.copy(v(seat));
+      span(seatPost, [0, 0.38, 0.12], add(seat, [0, -0.05, -0.03]), 0.06);
+      // The pedals sit opposite each other, so the crank turns midway between them.
+      const axle = mid(siteOf(sk, "soleL").at, siteOf(sk, "soleR").at);
+      hub.position.set(0, axle[1], axle[2]);
+      chainring.position.set(-0.07, axle[1], axle[2]);
+      feet(sk).forEach((_f, i) => {
+        // Under the sole, and level with it.
+        const sole = siteOf(sk, i === 0 ? "soleL" : "soleR");
+        const p = add(sole.at, mul(sole.normal, 0.0125));
         const s = i === 0 ? 1 : -1;
-        const a: V3 = [s * 0.09, crank[1], crank[2]];
+        const a: V3 = [s * 0.09, axle[1], axle[2]];
         const b: V3 = [s * 0.09, p[1], p[2]];
         const arm = arms[i]!;
         span(arm, a, b, 1);
         arm.scale.set(0.022, Math.hypot(b[1] - a[1], b[2] - a[2]), 0.034);
-        pedals[i]!.position.set(s * 0.13, p[1], p[2]);
+        pedals[i]!.position.set(p[0], p[1], p[2]);
+        pedals[i]!.rotation.x = Math.atan2(-sole.normal[2], -sole.normal[1]);
       });
     },
   };
@@ -174,10 +200,13 @@ export function stairs(): Built {
   g.add(rbox([0, 0.18, 0.5], [0.5, 0.3, 0.2], m.shroud, 0, 0.06));
   g.add(beam([0, 0.3, 0.52], [0, 1.36, 0.46], 0.1));
   g.add(console_([0, 1.42, 0.46], 0.42, -30));
-  for (const s of [1, -1]) {
-    g.add(beam([s * 0.12, 1.3, 0.46], [s * 0.3, 1.32, 0.38], 0.04));
-    g.add(rod([s * 0.3, 1.32, 0.38], [s * 0.3, 1.32, -0.05], 0.022, m.grip));
-  }
+  // The rails are set to the height and width of the rider's hands.
+  const rails = ([1, -1] as const).map((s) => {
+    const brace = mesh(roundedGeo([1, 1, 1], 0.1), m.frame);
+    const rail = touch(rod([0, 0, 0], [0, 1, 0], 0.022, m.grip), s === 1 ? "handL" : "handR", AXIS);
+    g.add(brace, rail);
+    return { s, brace, rail };
+  });
   // Stepper pedals hinge at the front; a damper cylinder under each.
   const arms = [mesh(roundedGeo([1, 1, 1], 0.2), m.frame), mesh(roundedGeo([1, 1, 1], 0.2), m.frame)];
   const cyl = [mesh(G().cyl, m.chrome), mesh(G().cyl, m.chrome)];
@@ -186,6 +215,11 @@ export function stairs(): Built {
   return {
     object: g,
     update(sk) {
+      rails.forEach(({ s, brace, rail }, i) => {
+        const [x, y] = sk.hand[i]!;
+        span(brace, [s * 0.04, y - 0.02, 0.47], [x, y, 0.38], 0.04);
+        span(rail, [x, y, 0.38], [x, y, -0.05], 0.022);
+      });
       feet(sk).forEach((f, i) => {
         const s = i === 0 ? 1 : -1;
         const hinge: V3 = [s * 0.11, 0.24, 0.48];

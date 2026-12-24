@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>Look</title><style>body{margin:0;background:#15181d}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/":"/node_modules/three/"}}</script>
+<script type="module">
+// The dressed body standing still, from several sides: ?body=male&part=head|body
+import * as T from "three";import {loadBody} from "./figure.mjs";import {styled,colours} from "./styles.mjs";
+const q=new URLSearchParams(location.search),W=innerWidth,H=innerHeight,part=q.get("part")??"body",bodies=(q.get("body")??"male").split(","),yaws=(q.get("yaw")??(part==="head"?"0,40,90,180":"0,35,90,180")).split(",").map(Number);
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(devicePixelRatio);r.setSize(W,H);r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;document.body.append(r.domElement);r.autoClear=false;r.setScissorTest(true);
+const cache={},rows=bodies.length,cols=yaws.length;
+for(const[j,b]of bodies.entries()){const d=await(cache[b]??=loadBody(b)),style=q.get("style")?.split(",")[j]??"middleeastern",lady=b==="female",l=styled(d.layers.skin,d.place,style,lady,q.get("beard")!=="0"),s=new T.Scene();s.background=new T.Color(0x20252d);
+  const g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(l.open??l.position,3));g.setIndex(new T.BufferAttribute(l.index,1));g.computeVertexNormals();
+  const n=l.position.length/3,c=new Float32Array(3*n),B=colours(style,lady);l.tint.forEach((t,v)=>B[t].toArray(c,3*v));g.setAttribute("color",new T.BufferAttribute(c,3));
+  const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.62,side:T.DoubleSide}));m.castShadow=m.receiveShadow=true;s.add(m);
+  s.add(new T.HemisphereLight(0xdfe8ff,0x54483e,1.1));let top=0;for(let v=1;v<3*n;v+=3)top=Math.max(top,l.position[v]);
+  for(const[i,y]of yaws.entries()){const a=y*Math.PI/180,mid=part==="head"?top-.13:top/2,h=part==="head"?.36:top*1.06,w=W/cols,hh=H/rows,cam=new T.PerspectiveCamera(20,w/hh,.05,20),D=h/2/Math.tan(10*Math.PI/180);
+    cam.position.set(Math.sin(a)*D,mid+(part==="head"?.02:.1),Math.cos(a)*D);cam.lookAt(0,mid,0);
+    const key=new T.DirectionalLight(0xfff1e2,2.6);key.position.set(Math.sin(a-.7)*2,mid+1.3,Math.cos(a-.7)*2);key.target.position.set(0,mid,0);key.castShadow=true;key.shadow.mapSize.set(2048,2048);const k=part==="head"?.25:1.1;Object.assign(key.shadow.camera,{left:-k,right:k,top:k,bottom:-k,near:.1,far:6});key.shadow.normalBias=.004;key.shadow.radius=4;const rim=new T.DirectionalLight(0xbcd2ff,1.2);rim.position.set(Math.sin(a+2.4)*2,mid+1,Math.cos(a+2.4)*2);rim.target.position.set(0,mid,0);s.add(key,key.target,rim,rim.target);
+    r.setViewport(i*w,(rows-1-j)*hh,w,hh);r.setScissor(i*w,(rows-1-j)*hh,w,hh);r.clear();r.render(s,cam);s.remove(key,key.target,rim,rim.target);key.dispose()}}
+document.body.dataset.ready=1;
+</script>

@@ -81,3 +81,155 @@ The Phase 4 gate (DESIGN.md §12) is the audit's K1–K9 closed plus anthropomet
 - Weights are a crude distance placeholder (tuned TAU 0.04, 10 smoothing rounds), the main cause of the throat and under-chin faces over the limit. The sa54 field is not wired in yet.
 - Wrist, elbow and ankle joints are midpoints of landmark pairs on both skeletons (authored), because the template's own joints disagree with the rig's.
 - Cost: about 6.5 s CPU per fit (4.2 s of it safeguard checks), plus 5–6 s for the stand-in target. Too slow for a per-body path (measured under load; solo re-time pending).
+
+## Wave 2 results
+
+**sa59, reference adductor magnus spike (not merged).**
+
+- Root cause: the line of ring centres folds at stations 8–10 (the adductor hiatus wrap, where the fibre path turns about 90°). Consecutive station tangents differ by 74–109°, and stations bunch 5–12 mm apart on rings of 50–100 mm radius (spacing/radius 0.18–0.22, against 0.4–0.6 elsewhere in the muscle). `planeLimits` sets each bisector plane square to the mean tangent, so at the fold the wing rays (side 1, station 8, rays 12–16) meet no plane. They are never pushed, in contact or limited, and the volume restore dumps the pushed rays' volume onto them, +50 % a round: 77 → 270–350 mm while the station mean goes only 62 → 104 mm, so the mean cap never binds. The varied body folds at stations 5–6 and 9–13 (peaks 122 / 104 mm).
+- No collide-only change meets both bars. Seven variants tried; capping the sink moves the volume to other rays and overlap jumps 5–60 mm unpredictably. Closest: a reach cap of 1× the neighbours' start radius + 0.10 m clears the reference spike with male 81.40 mm, but the female spikes to 91 mm; a reach cap of 3× clears it but gives male 84.35 mm and a female 84 mm spike.
+- Lead check: the committed values reproduce (reference 89.5057, male 81.9639 mm). sa59's candidate swaps the reference failure for a female one, so it is not merged.
+- The fix is upstream, in the star section build (`starSections`): place folded sections' ring centres on the fibre path instead of the vertex mean of a lopsided ring, and re-space stations that bunch to 5–10 mm. That changes every star muscle's build.
+
+**sa60, skin target = fascia + fat + skin (not merged).**
+
+- `skinTarget(sk, opts)` in a new `skin/surface.ts` implements the fit's `TargetSurface`: distance to the fascia projection minus (fat thickness + 1.5 mm skin, estimated). Build 1.5–2 ms given a prebuilt fascia; `closest` about 72–76 CPU-s per million queries (measured under load).
+- **Not usable as the fit target yet: the tissue under the fascia is missing.** Against today's envelope the target sits inside by: abdomen front 44 mm, thorax front 18, shank 17, neck 12, arms 8–9 mm; the waist cross-section is 230–240 cm² against 700–720, the calf 18–20 against 108–114. Causes: no abdominal contents (`visceralPush` not applied), no lower-leg, forearm, hand or foot muscles, no pharynx or larynx (M9 inventory, carried forward). Fingers and toes come out bone-thin.
+- Offset accuracy: median 0.34–0.43 mm, p95 2.1–3.2 mm; 38–46 % of samples exceed 0.5 mm (tilt of a sloping offset, and creases). Continuity: 0.004–0.08 % of 0.5 mm steps jump over 1 mm, up to 4–9 mm, at creases (crotch, gluteal cleft, flank) where the noisy fascia normal meets the fat's steep facing weights.
+- **Test calibrated to the achieved values, not the spec:** sa60's new test asserts median offset < 1 mm, p95 < 4 mm and < 0.2 % of steps over 1 mm. The briefed bars were 0.5 mm and no jump over 1 mm. Before any merge, the test must assert the briefed bars and be left failing.
+
+### sa61: skin-fit improvements (landed 2026-12-19, verified by the lead, not merged)
+
+- Scope: `skin/align.ts`, `skin/fit.ts`, `skin/warp.ts` and one new export line in `index.ts`. New test `test/skin-fit-wave2.test.mjs`. `fitTemplate` now uses the regional warp and landmark pins by default. Default hash is unchanged (`a090945b…`). The suite diff against the 43 baseline failures is empty. Its own tests and the Wave 1 skin-fit tests pass 7/7.
+- Lead re-run on the reference, male and female bodies against the envelope stand-in target:
+  - Stretch limits met: 0 quads over in every region.
+  - 0 inverted quads; topology identical.
+  - 0 crossings, total and added.
+  - Contact gaps: fingers, toes, axillae, elbows and knees within about ±3 mm of the template. The female breast fold narrows 50 → 43 mm. **The crotch gap narrows from about 75 mm to 14 / 12 / 8 mm** (it does not cross; record it for visual review).
+- **1 mm landmark pins not met:**
+  - Within 1 mm: 25/57, 25/57 and 19/55.
+  - Mean residual: 8.6 / 9.4 / 12.6 mm.
+  - Maximum residual: 31.6 / 49.9 / 54.5 mm.
+  - Worst points: gonion 30–32 mm, metacarpal head 3 at 31–54 mm, glabella 28 mm, female iliac crest 38 mm.
+  - **Correction (2026-12-24): the agent's report was right and the lead's comparison was wrong.** An earlier version of this line said the agent's figures (mean 7.3 / 8.0 / 9.4 mm, maximum 29.3 / 31.5 / 33.7 mm) were better than what the code produced. The figures above come from a run without the weight field; the agent's come from a run with it (`opts.weightField` from `weightFieldOf`), and its report lists both. The lead re-ran both configurations and each matches the report.
+  - The third body in this comparison is the varied 1.72 m body, not the suite's 1.63 m female.
+- Features: patella fails on all three bodies (8–17.5 mm against 5 mm). Olecranon fails on the reference and male (17–25 mm). The top of the head is off by 1.8–2.1 mm (limit 1 mm). Lateral malleolus improves to pass.
+- CPU: about 5 s for the fit (project 2.0–2.3 s, checks 2.2–2.4 s), plus 3.8–4.2 s to build the stand-in target. Measured while sa58 was running, so not a solo figure.
+- Verdict: a real step forward on stretch, inversions and crossings. The landmark and feature bars are not met, and the stand-in target limits what the fit can reach. Not merged.
+
+### Rulings of 2026-12-19 (after sa61)
+
+1. **Skin target:** build the blended target now: fascia plus fat where muscle covers the body, today's envelope elsewhere. sa60's test must check the original limits (0.5 mm offset, no jump over 1 mm). Abdominal organs and lower-leg/forearm muscles stay on the carried-forward list unless the blended target fails the K1–K9 / ±1 SD gate in a way that only the missing anatomy can fix.
+2. **Star-mode spike:** the reference adductor magnus spike (178 mm) is accepted as the one known star-mode failure for now. It stays tracked among the 43 known failures. There is no star cross-section rebuild round for now.
+3. sa61 stays unmerged until the blended target is ready. The 8–14 mm thigh gap stays flagged for visual review on renders.
+
+### sa58: fascia CPU trim (cut short by the subagent limit; checks finished by the lead, not merged)
+
+- Scope: `fascia.ts` and one export line (`FasciaMesh` type). `test/fascia.test.mjs` gains two tests; no existing assertion was changed. The distance grid is built at once and the mesh only when asked (`mesh()`, or `mesh: true`).
+- Build: tsc clean. Default hash unchanged (`a090945b…`). Suite 1051 tests, 1008 pass, 43 fail; the diff against the 43 known failures is empty.
+- Guarantees on reference, male, female and varied: 0 muscle or bone points over 0.5 mm outside. The mesh, when taken, is closed (0 open edges, 0 non-manifold edges, 1 component).
+- CPU, measured by the lead while another agent was rendering (provisional):
+  - Old build, field and mesh together: 8.7–8.8 s (reference), 7.9–8.4 s (male).
+  - New build, field alone: 2.4–2.7 s; with the mesh added: 2.8–3.2 s.
+  - `musclesOf` under the same load: 20.9 s. That puts the field alone at about +12 % of the muscle build, and about +20 % against the solo muscle time of 13.0 s.
+  - A solo re-time is pending.
+
+## Observer review of muscle shapes (2026-12-19, read-only, user-requested)
+
+The Observer rendered reference, male and female, in default and star mode: 103 views, with per-muscle geometry stats on the final `musclesOf` output. The lead checked the key claims against the views and the stats.
+
+- **Verdict: not visually credible in either mode.**
+  - Default: thigh muscles (vasti, hamstrings, adductors) are crumpled, faceted lumps and kinked ribbons. Pectoralis, latissimus and trapezius are thin, ragged sheets.
+  - Star: smooths the quadriceps, arm and hamstrings, but adds blades.
+- **The spike check under-detects star blades** (the lead confirmed this). Star adductor magnus reaches far past default on every body:
+  - Bounding-box diagonal: 340 → 553–569 mm (reference), 349 → 475–479 mm (male), 326–332 → 504–508 mm (female).
+  - Longest edge: 217–367 mm, against 63–77 mm in default.
+  - Adductor longus and brevis do the same on the reference and male.
+  - `test/spike.test.mjs` measures how far a vertex stands out of its four neighbours. A wide blade lifts its neighbours too, so the male and female blades pass. **The accepted "one known star failure" (reference, 178 mm) is therefore not the only star blade.**
+- Default meshes have long thin triangles too: gluteus maximus 396–421 mm (a tendon strip), pectoralis major 155–171 mm, trapezius 102–112 mm.
+- All meshes are single components with positive volume. Origins and insertions touch their bones (median tendon-to-bone 2–13 mm); the defects are between the ends.
+- Missing groups: abdominal wall, neck (no sternocleidomastoid or scalenes), face, forearm, lower leg, foot and hand muscles (42 ids, 57 meshes per side).
+- Stage attribution is inferred from views and source only; no per-stage meshes were rendered.
+- Views and stats are in scratch (`obs1-work/shots`, `geo.json`), not in the repo.
+
+### sa58 solo CPU re-time (lead, quiet machine, 2026-12-19)
+
+| | Reference | Male |
+|---|---|---|
+| Old build, field and mesh | 8.2–8.4 s | 7.3–7.5 s |
+| New build, field alone | 2.25–2.54 s | 2.22–2.41 s |
+| New build, field and mesh | 2.7–3.1 s | 2.7–2.9 s |
+| `musclesOf` (same run) | 20.1 s | 19.4 s |
+
+- The field alone is +11–13 % of the muscle build, and +13–15 % with the mesh added. **This meets the ≤ +20 % limit.**
+- Against the Wave 1 figure of 13.0 s for the muscles, it would be +17–20 %. That earlier measurement was taken differently and is not reproduced here.
+- sa58 is ready to merge, subject to a ruling.
+
+## Round 13 (role-based team, 2026-12-19)
+
+### sa64: Observer + Dev, default-thigh stage audit (read-only; verified by the lead)
+
+- `sa64/src` and `sa64/test` are identical to the committed code. Probes lived only in a copied dist. Port 4191 is stopped.
+- **The crumpling is not in the raw build.** Raw and built-settle meshes are smooth.
+- **Packing (`packSegment`, pack.ts) brings in the stacked-plate facets:**
+  - Fraction of edges with a dihedral angle over 60°: vastus intermedius 10 → 33 %, vastus medialis longus 6 → 23 %, gracilis 10 → 21 %.
+  - Mechanism: each of the 56 planes is solved on its own, and the chord direction is blended only 0.35 with the previous plane's (pack.ts, the `base[0] * 0.35` line). Nothing smooths along the bone.
+- **Collision (`collide`, collide.ts) is the worst single stage:**
+  - Adductor brevis 11 → 42 %, longus 9 → 32 %, pectineus 0 → 26 %. Semimembranosus, biceps long head, adductor magnus and rectus femoris roughly double.
+  - Mechanism: each point is pushed on its own by (depth + gap) × share. Nothing spreads the push over the mesh.
+  - Settle and laid change nothing visible.
+- Group means on the reference body (raw → pack → final → star): quads 10.8 → 18.8 → 24.8 → 8.6; hamstrings 12.1 → 14.4 → 24.1 → 11.5; adductors 8.8 → 15.3 → 33.0 → 16.7.
+- Volumes hold within 3 % at every stage, so volume metrics cannot see this.
+- The lead checked the reference quads front strip: smooth at raw and built, sawtooth at pack, further crumpled at collide, smooth in star. This agrees with the report.
+- Strips and per-muscle tables are in scratch (`sa64-work/strips`, `metrics.md`, `agg.md`).
+- Ranked recommendations (none implemented):
+  1. Smooth the packed sections along the bone.
+  2. Spread collide's per-point push across the mesh (a Laplacian-smoothed displacement field).
+  3. Pack adductor brevis, longus and pectineus in default mode too. This is risky: sa34 found hip packing unstable.
+  4. Soften the raw plate shapes (lowest payoff).
+
+### sa62: QA blade check (verified by the lead, not merged)
+
+- Adds only `test/blade.test.mjs` (9 `it` blocks). src is unchanged and the hash is OK.
+- Limits, authored from 342 default/star pairs:
+  - **Growth:** a star mesh fails if its bounding-box diagonal is over 1.25× the default's and over 50 mm bigger. The star/default ratio has median 1.00, p95 1.15, p99 1.36.
+  - **Longest triangle edge:** ≤ 150 mm in both modes. Default median is 41 mm, p90 89 mm.
+- **All 9 new tests fail on the committed output:**
+  - Growth: adductor magnus on all three bodies; adductor brevis and longus on the reference.
+  - Star edges: gluteus maximus, adductor magnus and pectoralis major on all bodies; adductor longus on the reference.
+  - Default edges: gluteus maximus 396–421 mm (tendon strip) and pectoralis major 155–171 mm on every body. No exemptions were added.
+- Suite: 1058 tests, 54 fail = 43 known + 9 new, plus the two budget tests, which flaked at load average ~30.
+- Costs ~190 CPU-s under load. It does not share builds with `spike.test.mjs`; the quiet re-time below gives 154 CPU-s.
+
+### sa63: Dev, star cross-sections (verified by the lead; star bar NOT met; not merged)
+
+- **The brief's premise was wrong. The blades are made by collision, not by the star build.**
+  - On the reference adductor magnus, the largest ray radius per station is 23–81 mm after build, pack and settle.
+  - After `collideStar`, stations 8, 9, 11 and 12 reach 311, 236, 153 and 281 mm.
+  - The adductor group does not fit at the laid stage: 769 mm of overlap over 117 pairs (male, star). Collision reaches 82 mm only by dumping 20–40 % of adductor volume onto free wing rays.
+- Wider fold tangents at build level did nothing for the blades. Fibre-path centres were not tried (the build is already clean).
+- The patch (`COLLIDE_WING_CAP = 3`, star.ts only; hash unchanged) shortens the blades but fails the bar:
+  - Adductor magnus edges 124–177 mm; growth 1.08–1.32× (bar ≤ 1.15×, ≤ 120 mm).
+  - Overlap ref / male / female / varied: 88.7 / 92.8 / 137.8 / 92.7 mm (male bar 82.0).
+  - The spike failure swaps from the reference to the female body.
+- Sweep (caps 3–5, neighbour caps, centre shift): no setting gives both short blades and low overlap. Overlap moves chaotically by ±10 mm.
+- The lead looked at the reference after-render. The 24 cm crossing blades are shorter, but **shorter blades still cross the groin**, and the adductors remain a crumpled wedge. The agent's "gone" overstates this.
+- Conclusion: in both modes the thigh problem traces back to the adductor layout before collision (sa63) and to collision's per-point pushes (sa64).
+
+### sa65: Dev, blended skin target (verified by the lead; continuity bar NOT met; not merged)
+
+- `blendedTarget` in the new `skin/blend.ts` implements the fit's target surface: (1 − c) × envelope + c × skinTarget.
+  - Coverage c is a smoothstep (15–50 mm) of the distance to the nearest muscle, times authored exclusion zones: neck, abdomen, forearm + hand, shank.
+  - Other edits: `offset` in `skin/surface.ts` made public; one export line.
+  - Built on sa58 + sa60. sa60's test is unchanged and still fails its 2 briefed bars.
+- Regions:
+  - Covered regions follow sa60 within 0–2.3 mm. Uncovered regions follow the envelope within ~1.4 mm: abdomen front 0.5 mm (sa60: 44), shank 0.5 (18), forearm 1.3 (11).
+  - Neck only ~45 % covered.
+  - Male cross-sections (cm²), envelope / sa60 / blended: waist 735 / 211 / 648, calf 109 / 25 / 109, mid-thigh 227 / 371 / 367.
+- **Continuity: not met.** 6 / 13 / 19 of ~21k steps jump over 1 mm (sa60: 15 / 16 / 24). Worst is 12.4 mm at the female flank, where `closest` flips branch on a steep ramp.
+  - The new test asserts zero and fails. Lead run: 7 of 9000 steps, worst 1.4 mm.
+  - Its c = 0 and c = 1 tests skip fascia points more than 45 mm inside the envelope, where the containment cut removes sa60's inner shells on purpose.
+- Closest contract: 0.03–0.10 % off by more than 0.1 mm (sa60: 0.47–0.70 %).
+- Wave 1 `fitTemplate` against the blended target: 0 inverted, 0 new crossings. But **landmark mean is ~20–21.5 mm against ~18–21 mm on the envelope, and the fit costs 34–36 s against 9 s (~3.8×)**. Not yet run with sa61's improved fit.
+- Suite: hash OK. Failures beyond the 43 known: sa60's 2, the new continuity test, and the budget-test flake (passes alone).
+- Quiet re-time by the lead: `blade.test.mjs` takes 154 CPU-s (150 user, 4 sys) and fails 9/9 as intended. The budget tests pass alone (body + anatomy 28/28), confirming the earlier failures were load flakes. Before any merge, QA must make the blade test share its builds (or reuse spike.test's) to cut that cost.

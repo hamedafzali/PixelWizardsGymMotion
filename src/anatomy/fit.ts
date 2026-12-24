@@ -29,6 +29,34 @@ export function anthropometricPose(body: Body): Pose {
   return { ...pose, hands: [hand(1), hand(-1)] };
 }
 
+/** How far the arms are held from the body in the fitting pose, degrees from hanging (AUTHORED: near the template's own stance). */
+const FITTING_ARMS = 32;
+/** The ankles' distance from the midline in the fitting pose, as a multiple of the hips' (AUTHORED). */
+const FITTING_FEET = 1.9;
+
+/**
+ * The pose the fat and the skin are built in: standing with the arms and the
+ * feet held apart, so no layer closes over the gap between arm and flank or
+ * between the thighs. Posed bodies carry the finished layers from here.
+ */
+export function fittingPose(body: Body): Pose {
+  const pose = bindPose(body);
+  const sc = body.scale, a = (FITTING_ARMS * Math.PI) / 180;
+  const sy = pose.pelvis[1] + body.torso - 0.03 * sc;
+  const reach = (body.upperArm + body.forearm) * 0.985;
+  const hand = (s: number): V3 => [s * (body.shoulderHalf + reach * Math.sin(a)), sy - reach * Math.cos(a), 0.06 * sc];
+  const x = body.hipHalf * FITTING_FEET, leg = pose.pelvis[1] - pose.feet[0][1], out = x - Math.abs(pose.feet[0][0]);
+  const drop = leg - Math.sqrt(leg * leg - out * out);
+  const [px, py, pz] = pose.pelvis;
+  const at = hand(1), other = hand(-1);
+  return {
+    ...pose,
+    pelvis: [px, py - drop, pz],
+    hands: [[at[0], at[1] - drop, at[2]], [other[0], other[1] - drop, other[2]]],
+    feet: [[x, pose.feet[0][1], pose.feet[0][2]], [-x, pose.feet[1][1], pose.feet[1][2]]],
+  };
+}
+
 type Landmarks = Record<string, V3>;
 const dist = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 

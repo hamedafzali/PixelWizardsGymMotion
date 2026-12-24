@@ -2,10 +2,10 @@ import type { Skeleton } from "../../rig.js";
 import type { V3 } from "../../types.js";
 import { landmarkPositions } from "../reference/landmarks.js";
 import { quadNeighbours, quadNormals, type Template } from "../template.js";
-import { align, smoothWeightsAt, bonesOf, distanceWeights, type BoneWeights, type FitBone, type WeightSource } from "./align.js";
+import { align, smoothWeightsAt, bonesOf, distanceWeights, fieldWeights, restrictWeights, mixWeights, type BoneWeights, type FitBone, type WeightSource } from "./align.js";
 import { Guard, REGION_LIST, STRETCH_LIMITS, type Distortion, type Region } from "./safeguards.js";
 import type { TargetSurface } from "./target.js";
-import { thinPlate } from "./warp.js";
+import { applyAffine, ridgeAffine, thinPlate } from "./warp.js";
 
 // Template fitting, DESIGN.md §6.2 steps 1 and 2, with the §6.4 safeguards
 // built into the solver, and an optional few rounds of step 3's projection
@@ -32,6 +32,18 @@ export interface FitOptions {
   projection?: boolean;
   /** Laplacian-detail weight per level, coarse to fine. Tuned on the three test bodies, see REPORT. */
   levels?: number[];
+  /** The shared weight field (weightFieldOf(sk)): when given, it replaces the placeholder weights, sampled where the placeholder alignment puts the vertices. */
+  weightField?: Parameters<typeof fieldWeights>[0];
+  /** Landmark warp: "regional" (default: ridge affine per bone group), "global" (the Wave 1 thin-plate) or "both" (regional, then a thin-plate on the rest). */
+  warp?: "regional" | "global" | "both";
+  /** Ridge of the regional warp (default RIDGE). */
+  ridge?: number;
+  /** Run the landmark pin stage (default true). */
+  pins?: boolean;
+  /** Fraction of the field in the weights, the rest the placeholder distance weights (TUNED, see REPORT). */
+  fieldMix?: number;
+  /** Probe passes of the field (default FIELD_PASSES). */
+  fieldPasses?: number;
   /** Projection iterations per level. */
   iterations?: number;
   ws?: number;
@@ -47,11 +59,34 @@ export interface FitOptions {
 }
 
 /** Placeholder defaults. TUNED on the reference, male and female test bodies against the stand-in target (see REPORT.md); they are not sourced. */
-/** Rounds of local rollback in advance() before the global line search (TUNED). */
-const ROLLBACK = 10;
+/** A ridge so stiff that the affine fit is a translation. */
+const RIGID = 1e6;
+/** Rounds of smoothing the step's own movement round the faults in advance(), before any of it is rolled back (TUNED). */
+const RELAX = 12;
+/** Rings the smoothed patch reaches past a fault, and averaging passes a round (TUNED). */
+const RELAX_RINGS = 3, RELAX_PASSES = 6;
+/** Then rounds of taking less of the step round the faults: how much less a round, and over how many rings it fades (TUNED). */
+const EASE = 48, EASE_STEP = 0.12, EASE_RINGS = 16;
 /** Weight repair after alignment: at most this many passes, smoothing the offending vertices and REPAIR_RING rings around them for REPAIR_ROUNDS rounds each (all TUNED). */
 /** Quads over their stretch limit that a stage may leave (TUNED: the throat's neck/head blend keeps a few face and crotch quads just over their limits; 12 is about 0.1% of the 13,378 quads); they are counted in the report, never hidden. */
 const OVER_TOLERANCE = 12;
+/** Landmarks whose target lies farther than this from the target surface disagree with it: they are left out of the warp and the pins and reported (the brief: report rather than force; the 20 mm is the brief's). */
+const DISAGREE_MM = 20;
+const DISAGREE_SEARCH = 0.2;
+/** Ridge of the per-group affine warp, as a share of the group's mean squared landmark spread (TUNED on the three bodies against the stage's own stretch and residuals; see REPORT). */
+const RIDGE = 0.1;
+/** Stretch repair: at most this many rounds, each moving the offending quads and two rings of neighbours this fraction of the way to their neighbours' mean (TUNED). */
+const REPAIR_STAGE_ROUNDS = 6, REPAIR_STEP = 0.5;
+/** Pin stage: at most PIN_STAGES guarded stages (while they still bring the mean residual 0.2 mm closer), each PIN_APPROACH capped solves (cap PIN_CAP metres) then an exact one (TUNED). */
+const PIN_STAGES = 4, PIN_APPROACH = 1, PIN_CAP = 0.02;
+/** The per-stage distance to the target is measured on every STAGE_STRIDE-th vertex (cost); the final report uses all of them. */
+const STAGE_STRIDE = 4;
+/** Passes of probing the weight field at the previous alignment's positions (TUNED: 2 so the probe is already close to the body's surface). */
+const FIELD_PASSES = 1;
+/** A stage may leave the worst stretch ratio this factor above where the stage started, never compounding (curWorst only falls): a rolled-back vertex lands on the previous state to float noise, so a strict test rejects a step that changes nothing (TUNED, 0.1%; not a loosening of STRETCH_LIMITS: ratios above 1 still may not rise beyond the starting value). */
+const WORST_SLACK = 1.001;
+/** Share of the field in the weights (TUNED on the reference, male and female bodies: 0.25 is the value at which all three keep zero faces over limit with the field; see REPORT). */
+const FIELD_MIX = 0.25;
 /** Regions whose landmarks the warp leaves to the alignment and the final pin: they carry the tight stretch limits and the stand-in target has no detail there (authored). Region ids index REGION_LIST. */
 const WARP_SKIP = new Set([0, 1]);
 /** The worst stretch (against its limit) the alignment stage may leave, as a ratio (TUNED: the throat's neck/head blend); later stages may not exceed what they start from. */
@@ -64,7 +99,56 @@ export const FIT_DEFAULTS = { levels: [4, 1, 0.25], iterations: 2, stepCap: 0.01
 const HOLD: Record<Region, number> = { face: 1000, hand: 1000, foot: 1000, genital: 1000, head: 1000, neck: 1, trunk: 1, arm: 1, leg: 1 };
 
 /** Data weight per region (the design's a_i): high where the anatomy defines the surface, low where the template's own detail is kept. AUTHORED. */
-const DATA_WEIGHT: Record<Region, number> = { face: 0, hand: 0, foot: 0, genital: 0, head: 1, neck: 1, trunk: 1, arm: 1, leg: 1 };
+const DATA_WEIGHT: Record<Region, number> = { face: 0, hand: 0, foot: 0, genital: 0, head: 0, neck: 1, trunk: 1, arm: 1, leg: 1 };
+
+/** Rings of vertices over which a held region's hold fades into the skin beside it (AUTHORED): a hard edge leaves a step at the wrist, the ankle and the jaw. The scalp's is short, so the neck takes its width from the muscles. */
+const FEATHER = 9, FEATHER_HEAD = 4;
+/** Per vertex, how far it is from being held: 0 in the held regions, 1 from FEATHER rings away, smooth between. */
+function freedom(regionOf: Uint8Array, nbr: number[][]): Float64Array {
+  const held = (head: boolean) => { const out: number[] = []; regionOf.forEach((r, v) => { const n = REGION_LIST[r]; if (DATA_WEIGHT[n] === 0 && (n === "head") === head) out.push(v); }); return out; };
+  const a = nearRings(held(false), nbr, FEATHER), b = nearRings(held(true), nbr, FEATHER_HEAD);
+  return Float64Array.from(a, (x, v) => 1 - Math.max(x, b[v]));
+}
+
+/** The same on the plain skin of the trunk and limbs (TUNED by eye, about 2 cm): the template is one average body, whose chest and waist would show through on every other. */
+const FINE = 6;
+/** And how much of its detail finer than that stays there. */
+const PLAIN_DETAIL = 0.5;
+/** Features that keep the template's form up to BROAD, and how many rings around them. */
+const FEATURE_RINGS: Record<string, number> = { omphalion: 5 };
+/** Rings about the cleft between the buttocks and thighs that keep it too. */
+const CLEFT_RINGS = 5;
+/** Per vertex, 1 where the template's own form is a feature to keep, 0 on plain skin. */
+function featured(map: FitMap, free: Float64Array, nbr: number[][]): Float64Array {
+  const near = Object.entries(FEATURE_RINGS).map(([k, n]) => nearRings(map.landmarks[k] === undefined ? [] : [map.landmarks[k]], nbr, n));
+  if (map.contacts.crotch) near.push(nearRings([...map.contacts.crotch.a, ...map.contacts.crotch.b], nbr, CLEFT_RINGS));
+  return Float64Array.from(free, (f, v) => 1 - f * (1 - Math.max(0, ...near.map((x) => x[v]))));
+}
+
+/** 1 at the seed vertices, falling smoothly to 0 at `n` rings from them. */
+function nearRings(seeds: number[], nbr: number[][], n: number): Float64Array {
+  const out = new Float64Array(nbr.length), seen = new Uint8Array(nbr.length);
+  let front = seeds;
+  for (const v of front) seen[v] = 1;
+  for (let k = 0; k < n && front.length; k++) {
+    const t = 1 - k / n, next: number[] = [];
+    for (const v of front) { out[v] = t * t * (3 - 2 * t); for (const u of nbr[v]) if (!seen[u]) { seen[u] = 1; next.push(u); } }
+    front = next;
+  }
+  return out;
+}
+
+/** Averaging passes that part the template's broad form from its detail (TUNED: about 6 cm; what is broader comes from the layers beneath). */
+const BROAD = 40;
+/** A field over the vertices (three values each) averaged over its neighbours `n` times. */
+function broad(f: Float64Array, nbr: number[][], n: number): Float64Array {
+  let a = Float64Array.from(f), b = new Float64Array(f.length);
+  for (let k = 0; k < n; k++) {
+    for (let v = 0; v < nbr.length; v++) for (let c = 0; c < 3; c++) { let m = 0; for (const u of nbr[v]) m += a[3 * u + c]; b[3 * v + c] = 0.5 * a[3 * v + c] + (0.5 * m) / nbr[v].length; }
+    [a, b] = [b, a];
+  }
+  return a;
+}
 
 const capped = (p: V3, t: V3, cap: number): V3 => {
   const d = Math.hypot(t[0] - p[0], t[1] - p[1], t[2] - p[2]);
@@ -106,8 +190,10 @@ export interface FitReport {
   stretch: Record<Region, { over: number; quads: number; maxArea: number; maxAniso: number; limitArea: number; limitAniso: number; authoredLimit: boolean }>;
   intersections: { templateOwn: number; total: number; added: number; byRegion: Partial<Record<Region, number>>; byContact: Record<string, number> };
   contactGaps: Record<string, { templateMm: number; fittedMm: number }>;
-  landmarks: { name: string; residualMm: number; toSurfaceMm: number }[];
-  landmarkSummary: { n: number; maxMm: number; meanMm: number; pinnedMaxMm: number };
+  /** Per landmark: where the fit leaves it against the body's position, the target's distance to the surface at the body's position (negative inside), and whether the pin stage forced it (false: target and body landmark disagree by more than DISAGREE_MM, reported only). */
+  landmarks: { name: string; residualMm: number; toSurfaceMm: number; forced: boolean }[];
+  /** pinned*: the landmarks the pin stage was asked to reach; withinMm: how many of those sit within 1 mm. */
+  landmarkSummary: { n: number; maxMm: number; meanMm: number; pinnedN: number; pinnedMaxMm: number; pinnedMeanMm: number; pinnedWithin1mm: number };
   features: FeatureCheck[];
   toTarget: Record<Region | "all", Summary>;
   /** Faces flagged over a limit or inverted at the end (the heat map's source), per quad. */
@@ -167,17 +253,25 @@ export function fitTemplate(template: Template, map: FitMap, sk: Skeleton, targe
   // ── Bones, weights, regions, guard ──
   let tc = clock();
   const bones = bonesOf(template, sk, map.landmarks);
-  const weights = (opts.weights ?? distanceWeights)(template, bones);
+  let weights = (opts.weights ?? distanceWeights)(template, bones);
+  if (opts.weightField) {
+    // The field is in body space: probe it where the placeholder alignment puts each vertex, twice (second pass probes where the field's own alignment puts them).
+    const id = (n: string) => bones.findIndex((b) => b.name === n);
+    // Regions that ride their limb: a hand follows its forearm, a foot its foot bone and shin (the field is a smooth volume and would hand a fingertip held beside the thigh to the thigh). AUTHORED.
+    const rules = (["L", "R"] as const).flatMap((S) => { const s = S === "L" ? "l" : "r"; return [{ vertices: map.masks[`hand${S}`] ?? [], allowed: [id(`fore${s}`)] }, { vertices: map.masks[`foot${S}`] ?? [], allowed: [id(`foot${s}`), id(`shin${s}`)] }]; });
+    const w0 = weights, mix = opts.fieldMix ?? FIELD_MIX;
+    for (let pass = 0; pass < (opts.fieldPasses ?? FIELD_PASSES); pass++) weights = restrictWeights(mixWeights(w0, fieldWeights(opts.weightField, align(template, bones, weights, { cross: opts.crossScale }).positions)(template, bones), mix), rules);
+  }
   const regionOf = regionsOf(template, map, bones, weights);
   const guard = new Guard(template.positions, template.quads, regionOf);
   cpuMs.checks += cpu(tc);
 
   const f32 = (x: ArrayLike<number>) => Float32Array.from(x as ArrayLike<number>);
   const stages: StageReport[] = [];
-  const toTarget = (x: Float32Array, band = Infinity) => {
+  const toTarget = (x: Float32Array, band = Infinity, stride = 1) => {
     const d: number[] = [], sg: number[] = [], by = new Map<number, number[]>();
     const sgBy = new Map<number, number[]>();
-    for (let v = 0; v < nv; v++) {
+    for (let v = 0; v < nv; v += stride) {
       const h = target.closest([x[3 * v], x[3 * v + 1], x[3 * v + 2]], band);
       if (!h) continue;
       d.push(Math.abs(h.signed) * 1000); sg.push(h.signed * 1000);
@@ -187,12 +281,17 @@ export function fitTemplate(template: Template, map: FitMap, sk: Skeleton, targe
     }
     return { all: summary(d, sg), by, sgBy };
   };
-  const record = (stage: string, x: Float32Array, taken: number, accepted: boolean, note?: string) => {
+  // The safeguard results of the last accepted state: a stage's record reuses what accept() already computed instead of running the checks again.
+  let last: { dis: Distortion; ix: ReturnType<Guard["intersections"]> } | null = null;
+  let lastTT: Summary | null = null;
+  const record = (stage: string, x: Float32Array, taken: number, accepted: boolean, note?: string, stats?: { dis: Distortion; ix: ReturnType<Guard["intersections"]> }) => {
     tc = clock();
-    const dis = guard.distortion(x), ix = guard.intersections(x);
-    const tt = toTarget(x).all;
+    last = stats ?? last ?? { dis: guard.distortion(x), ix: guard.intersections(x) };
+    // The distance to the target is evaluated for the stages that move the surface by more than a step's worth (not for the repair and pin rounds); the others carry the previous value.
+    const fresh = !/^(3b|4) /.test(stage) || !lastTT;
+    const tt = fresh ? (lastTT = toTarget(x, Infinity, STAGE_STRIDE).all) : lastTT!;
     cpuMs.checks += cpu(tc);
-    stages.push({ stage, taken, accepted, inverted: dis.inverted, minDet: dis.minDet, overLimit: dis.overTotal, newCrossings: ix.added, toTarget: tt, note });
+    stages.push({ stage, taken, accepted, inverted: last.dis.inverted, minDet: last.dis.minDet, overLimit: last.dis.overTotal, newCrossings: last.ix.added, toTarget: tt, note });
   };
 
   // ── The state that is always valid: the template, scaled to the body's stature and set on its pelvis ──
@@ -210,44 +309,66 @@ export function fitTemplate(template: Template, map: FitMap, sk: Skeleton, targe
   record("0 similarity to stature (the fail-closed floor)", cur, 1, true);
 
   const nbrAll = quadNeighbours(nv, template.quads);
+  const triVerts = (tri: number) => { const q = tri >> 1; const Q = template.quads; return tri & 1 ? [Q[4 * q], Q[4 * q + 2], Q[4 * q + 3]] : [Q[4 * q], Q[4 * q + 1], Q[4 * q + 2]]; };
   /**
-   * Move from the current state toward `cand` as far as the safeguards allow. Each vertex has its own step
-   * fraction (starting at 1); quads that come out inverted or over their limit have their vertices' fractions
-   * halved and the fraction field smoothed (so the rollback is local and smooth), up to ROLLBACK rounds. If
-   * that still does not pass, the whole step is halved (global line search); if nothing passes the state is kept.
+   * Move from the current state toward `cand` as far as the safeguards allow: the whole step; else the step eased
+   * round its faults (its movement averaged there, RELAX rounds); else less of it there (EASE rounds); else the whole
+   * step halved (global line search). If nothing passes the state is kept.
    */
-  const advance = (stage: string, cand: Float32Array, note?: string, ceiling = 1): boolean => {
+  const advance = (stage: string, cand: Float32Array, note?: string, ceiling = 1, strict = false): boolean => {
     const mix = (tv: Float32Array): Float32Array => {
       const x = new Float32Array(3 * nv);
       for (let v = 0; v < nv; v++) for (let c = 0; c < 3; c++) x[3 * v + c] = cur[3 * v + c] + tv[v] * (cand[3 * v + c] - cur[3 * v + c]);
       return x;
     };
+    let crossed: [number, number][] | null = null;
     const accept = (x: Float32Array, d: ReturnType<Guard["distortion"]>, tTaken: number): boolean => {
+      crossed = null;
       tc = clock();
-      let ok = d.inverted === 0 && d.overTotal <= Math.max(curOver, OVER_TOLERANCE) && d.worstRatio <= Math.max(curWorst, ceiling);
-      let added = 0;
-      if (ok) { added = guard.intersections(x).added; ok = added <= curAdded; }
+      let ok = d.inverted === 0 && d.overTotal <= (strict ? curOver : Math.max(curOver, OVER_TOLERANCE)) && d.worstRatio <= Math.max(curWorst * WORST_SLACK, ceiling);
+      let added = 0, ixr: ReturnType<Guard["intersections"]> | null = null;
+      if (ok) { ixr = guard.intersections(x); added = ixr.added; ok = added <= curAdded; if (!ok) crossed = ixr.pairs; }
       cpuMs.checks += cpu(tc);
-      if (ok) { cur = x; curOver = d.overTotal; curWorst = d.worstRatio; curAdded = added; record(stage, cur, tTaken, true, note); }
+      if (ok) { cur = x; curOver = d.overTotal; curWorst = d.worstRatio <= curWorst * WORST_SLACK ? Math.min(curWorst, d.worstRatio) : d.worstRatio; curAdded = added; record(stage, cur, tTaken, true, note, { dis: d, ix: ixr! }); }
       return ok;
     };
-    const tv = new Float32Array(nv).fill(1);
-    for (let round = 0; round <= ROLLBACK; round++) {
+    // First, ease the step: where it folds, over-stretches or crosses, the movement (not the shape) is averaged with its neighbours', which spreads the fault out instead of tearing it off from the vertices round it.
+    const asked = cand;
+    const move = new Float32Array(3 * nv);
+    for (let i = 0; i < 3 * nv; i++) move[i] = asked[i] - cur[i];
+    for (let round = 0; round < RELAX; round++) {
       tc = clock();
-      const x = mix(tv);
+      const x = new Float32Array(3 * nv);
+      for (let i = 0; i < 3 * nv; i++) x[i] = cur[i] + move[i];
       const d = guard.distortion(x);
       cpuMs.checks += cpu(tc);
-      if (accept(x, d, tv.reduce((a, b) => a + b, 0) / nv)) return true;
-      if (round === ROLLBACK) break;
-      // Roll the step back around the offending quads (and, when crossings are the trouble, around nothing: the global search below handles those).
-      let any = false;
-      for (let q = 0; q < d.flag.length; q++) if (d.flag[q]) { any = true; for (let c = 0; c < 4; c++) tv[template.quads[4 * q + c]] *= 0.5; }
-      if (!any) break;
-      for (let r = 0; r < 3; r++) {
-        const nt = new Float32Array(nv);
-        for (let v = 0; v < nv; v++) { let m = tv[v]; for (const u of nbrAll[v]) m = Math.min(m, tv[u] + 0.25); nt[v] = 0.5 * tv[v] + 0.5 * m; }
-        tv.set(nt);
+      if (accept(x, d, 1)) return true;
+      let patch = new Set<number>();
+      for (let q = 0; q < d.flag.length; q++) if (d.flag[q]) for (let c = 0; c < 4; c++) patch.add(template.quads[4 * q + c]);
+      for (const pair of (crossed ?? []) as [number, number][]) for (const tri of pair) for (const v of triVerts(tri)) patch.add(v);
+      if (!patch.size) break;
+      for (let r = 0; r < RELAX_RINGS; r++) { const wider = new Set(patch); for (const v of patch) for (const u of nbrAll[v]) wider.add(u); patch = wider; }
+      const ids = [...patch], next = new Float32Array(3 * ids.length);
+      for (let k = 0; k < RELAX_PASSES; k++) {
+        ids.forEach((v, i) => { for (let c = 0; c < 3; c++) { let m = 0; for (const u of nbrAll[v]) m += move[3 * u + c]; next[3 * i + c] = 0.5 * move[3 * v + c] + 0.5 * m / nbrAll[v].length; } });
+        ids.forEach((v, i) => { for (let c = 0; c < 3; c++) move[3 * v + c] = next[3 * i + c]; });
       }
+    }
+    // Then, where that is not enough, take less of the eased step round each fault, fading out over a wide patch so its edge does not fold.
+    const share = new Float32Array(nv).fill(1);
+    for (let round = 0; round < EASE; round++) {
+      tc = clock();
+      const x = new Float32Array(3 * nv);
+      for (let v = 0; v < nv; v++) for (let c = 0; c < 3; c++) x[3 * v + c] = cur[3 * v + c] + share[v] * move[3 * v + c];
+      const d = guard.distortion(x);
+      cpuMs.checks += cpu(tc);
+      if (accept(x, d, share.reduce((a, b) => a + b, 0) / nv)) return true;
+      const seeds = new Set<number>();
+      for (let q = 0; q < d.flag.length; q++) if (d.flag[q]) for (let c = 0; c < 4; c++) seeds.add(template.quads[4 * q + c]);
+      for (const pair of (crossed ?? []) as [number, number][]) for (const tri of pair) for (const v of triVerts(tri)) seeds.add(v);
+      if (!seeds.size) break;
+      const near = nearRings([...seeds], nbrAll, EASE_RINGS);
+      for (let v = 0; v < nv; v++) share[v] *= 1 - EASE_STEP * (1 + round / 12) * near[v];
     }
     for (let t = 0.5, k = 0; k < 6; t /= 2, k++) {
       tc = clock();
@@ -285,63 +406,132 @@ export function fitTemplate(template: Template, map: FitMap, sk: Skeleton, targe
   const lmTarget = lm.map((n) => Lm[n]);
   const P = (x: Float32Array, v: number): V3 => [x[3 * v], x[3 * v + 1], x[3 * v + 2]];
 
-  // ── Step 2: landmark warp ──
+  // Landmarks the body and the target agree on: where the landmark's target lies more than DISAGREE_MM from the target surface (or no surface within DISAGREE_SEARCH), the two disagree and the landmark is reported, not forced.
+  const disagree = lm.map((_, i) => { const h = target.closest(lmTarget[i], DISAGREE_SEARCH); return !h || Math.abs(h.signed) * 1000 > DISAGREE_MM; });
+  const use = lm.map((_, i) => i).filter((i) => !disagree[i]);
+  const dominant = (v: number): number => { let b = 0, bw = -1; for (let s = 0; s < wts.k; s++) if (wts.weight[v * wts.k + s] > bw) { bw = wts.weight[v * wts.k + s]; b = wts.index[v * wts.k + s]; } return b; };
+
+  // ── Step 2: landmark warp, per region ──
   tc = clock();
-  {
-    // Control points: the landmarks with their residuals; and zero-displacement anchors on the hands, feet and face (every 40th mask vertex) so the warp doesn't drag them.
+  const warpMode = opts.warp ?? "regional";
+  const tw = tc;
+  if (warpMode !== "global") {
+    // One ridge-regularised affine displacement per bone group from that group's usable landmarks, blended over the skin by the bone weights.
+    const byBone = new Map<number, number[]>();
+    for (const i of use) { const b = dominant(lmVertex[i]); (byBone.get(b) ?? byBone.set(b, []).get(b)!).push(i); }
+    const fits = new Map<number, ReturnType<typeof ridgeAffine>>();
+    for (const [b, ids] of byBone) {
+      const pts = ids.map((i) => P(cur, lmVertex[i]));
+      fits.set(b, ridgeAffine(pts, ids.map((i, k) => [lmTarget[i][0] - pts[k][0], lmTarget[i][1] - pts[k][1], lmTarget[i][2] - pts[k][2]] as V3), bones[b].name === "head" ? RIGID : opts.ridge ?? RIDGE)); // the head keeps the template's face: moved as one
+    }
+    const cand = new Float32Array(3 * nv);
+    for (let v = 0; v < nv; v++) {
+      const p = P(cur, v);
+      const d: V3 = [0, 0, 0];
+      for (let s = 0; s < wts.k; s++) {
+        const f = fits.get(wts.index[v * wts.k + s]), w = wts.weight[v * wts.k + s];
+        if (!f || w <= 0) continue;
+        const a = applyAffine(f, p);
+        d[0] += w * a[0]; d[1] += w * a[1]; d[2] += w * a[2];
+      }
+      for (let c = 0; c < 3; c++) cand[3 * v + c] = p[c] + d[c];
+    }
+    cpuMs.warp += cpu(tw);
+    advance("2a regional warp (ridge affine per bone group)", cand);
+  }
+  const tw2 = clock();
+  if (warpMode !== "regional") {
+    // Control points: the usable landmarks with their residuals; and zero-displacement anchors on the hands, feet and face (every 40th mask vertex) so the warp doesn't drag them.
     const centres: V3[] = [], disp: V3[] = [];
-    lm.forEach((n, i) => { if (WARP_SKIP.has(regionOf[lmVertex[i]])) return; const p = P(cur, lmVertex[i]); centres.push(p); disp.push([lmTarget[i][0] - p[0], lmTarget[i][1] - p[1], lmTarget[i][2] - p[2]]); });
+    for (const i of use) { if (warpMode === "global" && WARP_SKIP.has(regionOf[lmVertex[i]])) continue; const p = P(cur, lmVertex[i]); centres.push(p); disp.push([lmTarget[i][0] - p[0], lmTarget[i][1] - p[1], lmTarget[i][2] - p[2]]); }
     const isLm = new Set(lmVertex);
     for (const m of ["handL", "handR", "footL", "footR", "face"]) (map.masks[m] ?? []).forEach((v, i) => { if (i % 40 === 0 && !isLm.has(v)) { centres.push(P(cur, v)); disp.push([0, 0, 0]); } });
     const w = thinPlate(centres, disp, cfg.lambda);
     const cand = new Float32Array(3 * nv);
     for (let v = 0; v < nv; v++) { const d = w.at(P(cur, v)); for (let c = 0; c < 3; c++) cand[3 * v + c] = cur[3 * v + c] + d[c]; }
-    cpuMs.warp = cpu(tc);
-    advance("2 landmark warp (thin-plate)", cand);
+    cpuMs.warp += cpu(tw2);
+    advance("2b residual warp (thin-plate)", cand);
   }
 
-  // ── Step 3 (spike): projection rounds with a Laplacian detail term ──
-  tc = clock();
+  // ── Step 3 (spike): projection rounds with a Laplacian detail term; the safeguards run at the end of each level, not per iteration ──
+  const timedSolve: typeof solve = (...a) => { const t = clock(); const r = solve(...a); cpuMs.project += cpu(t); return r; };
+  const nbr = quadNeighbours(nv, template.quads);
   if (opts.projection !== false) {
-    const nbr = quadNeighbours(nv, template.quads);
     const x0 = Float64Array.from(cur);
     const lap0 = laplacian(x0, nbr);
     const n0 = quadNormals(cur, template.quads);
-    const aReg = (v: number) => DATA_WEIGHT[REGION_LIST[regionOf[v]]];
-    const pinned = new Uint8Array(nv);
-    const pw = Float64Array.from({ length: nv }, (_, v) => HOLD[REGION_LIST[regionOf[v]]]);
+    const free = freedom(regionOf, nbr);
+    const aReg = (v: number) => DATA_WEIGHT[REGION_LIST[regionOf[v]]] * free[v];
+    const pw = Float64Array.from({ length: nv }, (_, v) => 1000 ** (1 - free[v]));
+    const kept = featured(map, free, nbr);
+    // The broad part of a Laplacian: averaged finely on plain skin, widely at the features.
+    const form = (l: Float64Array) => { const fine = broad(l, nbr, FINE), wide = broad(fine, nbr, BROAD - FINE); return fine.map((x, i) => x + kept[Math.floor(i / 3)] * (wide[i] - x)); };
+    const broad0 = form(lap0);
     cfg.levels.forEach((wr, level) => {
-      const last = level === cfg.levels.length - 1;
-      if (last) for (const v of lmVertex) pinned[v] = 1;
+      let work: Float32Array = cur;
       for (let it = 0; it < cfg.iterations; it++) {
-        const x = Float64Array.from(cur);
-        const nrm = quadNormals(cur, template.quads);
+        const nrm = quadNormals(work, template.quads);
         const nu = new Float64Array(3 * nv), q = new Float64Array(3 * nv), a = new Float64Array(nv);
         for (let v = 0; v < nv; v++) {
-          const h = target.closest(P(cur, v), cfg.band);
+          const h = target.closest(P(work, v), cfg.band);
           if (!h) continue;
           if (h.normal[0] * nrm[3 * v] + h.normal[1] * nrm[3 * v + 1] + h.normal[2] * nrm[3 * v + 2] < 0.2) continue;
           a[v] = cfg.ws * aReg(v);
           for (let c = 0; c < 3; c++) nu[3 * v + c] = h.normal[c];
-          const cp = capped(P(cur, v), h.point, cfg.stepCap);
+          const cp = capped(P(work, v), h.point, cfg.stepCap);
           for (let c = 0; c < 3; c++) q[3 * v + c] = cp[c];
         }
-        // Detail: the aligned state's Laplacian, turned with the surface normal.
+        // Detail: the aligned state's Laplacian less its broad part, turned with the surface normal; the broad part is the surface's own as it settles onto the layers beneath. Held regions keep all of the template's.
+        const now = form(laplacian(Float64Array.from(work), nbr));
         const delta = new Float64Array(3 * nv);
         for (let v = 0; v < nv; v++) {
           const R = turn([n0[3 * v], n0[3 * v + 1], n0[3 * v + 2]], [nrm[3 * v], nrm[3 * v + 1], nrm[3 * v + 2]]);
-          for (let c = 0; c < 3; c++) delta[3 * v + c] = R[c][0] * lap0[3 * v] + R[c][1] * lap0[3 * v + 1] + R[c][2] * lap0[3 * v + 2];
+          const own = [0, 1, 2].map((c) => (PLAIN_DETAIL + (1 - PLAIN_DETAIL) * kept[v]) * (lap0[3 * v + c] - free[v] * broad0[3 * v + c]));
+          for (let c = 0; c < 3; c++) delta[3 * v + c] = R[c][0] * own[0] + R[c][1] * own[1] + R[c][2] * own[2] + free[v] * now[3 * v + c];
         }
-        // Landmarks: soft before the last level, exact in it.
+        // Landmarks (the ones the target agrees with): a soft pull, exact only in the pin stage.
         const wl = new Float64Array(nv), lt = new Float64Array(3 * nv);
-        lmVertex.forEach((v, i) => { wl[v] = cfg.wlSoft; const cp = capped(P(cur, v), lmTarget[i], cfg.stepCap); for (let c = 0; c < 3; c++) lt[3 * v + c] = cp[c]; });
-        if (last) lmVertex.forEach((v, i) => { for (let c = 0; c < 3; c++) x[3 * v + c] = lt[3 * v + c]; });
-        const sol = solve(x, x0.length / 3, nbr, { a, nu, q, wr, wp: cfg.wp, pw, delta, wl: last ? null : wl, lt, pinned: last ? pinned : null, cur: Float64Array.from(cur) });
-        advance(`3 projection level ${level + 1}.${it + 1} (detail weight ${wr})`, f32(sol));
+        for (const i of use) { const v = lmVertex[i]; wl[v] = cfg.wlSoft; const cp = capped(P(work, v), lmTarget[i], cfg.stepCap); for (let c = 0; c < 3; c++) lt[3 * v + c] = cp[c]; }
+        work = f32(timedSolve(Float64Array.from(work), nv, nbr, { a, nu, q, wr, wp: cfg.wp, pw, delta, wl, lt, pinned: null, cur: Float64Array.from(work) }));
       }
+      advance(`3 projection level ${level + 1} (detail weight ${wr}, ${cfg.iterations} iterations)`, work);
     });
   }
-  cpuMs.project = cpu(tc);
+
+  // ── Step 3b: stretch repair. Quads still over a limit: relax them (and their ring) toward their neighbours' mean; each round must lower the count ──
+  for (let r = 0; r < REPAIR_STAGE_ROUNDS && curOver > 0; r++) {
+    const d = guard.distortion(cur);
+    const mask = new Uint8Array(nv);
+    for (let q = 0; q < d.flag.length; q++) if (d.flag[q]) for (let c = 0; c < 4; c++) mask[template.quads[4 * q + c]] = 1;
+    for (let k = 0; k < 2; k++) { const m2 = Uint8Array.from(mask); for (let v = 0; v < nv; v++) if (mask[v]) for (const u of nbrAll[v]) m2[u] = 1; mask.set(m2); }
+    const cand = Float32Array.from(cur);
+    for (let v = 0; v < nv; v++) if (mask[v]) for (let c = 0; c < 3; c++) { let m = 0; for (const u of nbrAll[v]) m += cur[3 * u + c]; cand[3 * v + c] = cur[3 * v + c] + REPAIR_STEP * (m / nbrAll[v].length - cur[3 * v + c]); }
+    if (!advance(`3b stretch repair round ${r + 1}`, cand, undefined, 1, true)) break;
+  }
+
+  // ── Step 4: landmark pins. Approach in capped steps, then the exact positions, every step through the safeguards (a pin the guard will not take stays short and is reported) ──
+  if (opts.pins !== false) {
+    const pinned = new Uint8Array(nv);
+    for (const i of use) pinned[lmVertex[i]] = 1;
+    const pw = Float64Array.from({ length: nv }, (_, v) => HOLD[REGION_LIST[regionOf[v]]]);
+    const z = new Float64Array(3 * nv);
+    const lapCur = (c: Float32Array) => laplacian(Float64Array.from(c), nbr);
+    const dist = (c: Float32Array) => { let m = 0; for (const i of use) { const p = P(c, lmVertex[i]); m += Math.hypot(lmTarget[i][0] - p[0], lmTarget[i][1] - p[1], lmTarget[i][2] - p[2]); } return m / Math.max(1, use.length); };
+    for (let stage = 0; stage < PIN_STAGES; stage++) {
+      const before = dist(cur);
+      if (before < 1e-4) break;
+      // The approach: capped solves on a scratch state (cheap, unchecked); the last solve is exact. The guard sees only the end of the stage and line-searches back along the whole displacement if it fails.
+      let work: Float32Array = cur;
+      for (let round = 0; round < PIN_APPROACH + 1; round++) {
+        const exact = round === PIN_APPROACH;
+        const x = Float64Array.from(work);
+        for (const i of use) { const v = lmVertex[i]; const t = exact ? lmTarget[i] : capped(P(work, v), lmTarget[i], PIN_CAP); for (let c = 0; c < 3; c++) x[3 * v + c] = t[c]; }
+        work = f32(timedSolve(x, nv, nbr, { a: new Float64Array(nv), nu: z, q: z, wr: 1, wp: cfg.wp, pw, delta: lapCur(cur), wl: null, lt: z, pinned, cur: Float64Array.from(work) }));
+      }
+      if (!advance(`4 landmark pins (${PIN_APPROACH} approach solves capped at ${PIN_CAP * 1000} mm, then exact)`, work, undefined, 1, true)) break;
+      if (before - dist(cur) < 2e-4) break;
+    }
+  }
 
   // ── Final report ──
   tc = clock();
@@ -353,7 +543,6 @@ export function fitTemplate(template: Template, map: FitMap, sk: Skeleton, targe
   // Which contact a crossing belongs to.
   const byContact: Record<string, number> = {};
   const sets = Object.fromEntries(Object.entries(map.contacts).map(([k, c]) => [k, [new Set(c.a), new Set(c.b)]]));
-  const triVerts = (tri: number) => { const q = tri >> 1; const Q = template.quads; return tri & 1 ? [Q[4 * q], Q[4 * q + 2], Q[4 * q + 3]] : [Q[4 * q], Q[4 * q + 1], Q[4 * q + 2]]; };
   for (const [a, b] of ix.pairs) {
     const va = triVerts(a), vb = triVerts(b);
     let name = "other";
@@ -371,7 +560,7 @@ export function fitTemplate(template: Template, map: FitMap, sk: Skeleton, targe
     const p = P(out, lmVertex[i]);
     const e = Math.hypot(p[0] - lmTarget[i][0], p[1] - lmTarget[i][1], p[2] - lmTarget[i][2]) * 1000;
     const h = target.closest(p, 0.2);
-    return { name: n, residualMm: e, toSurfaceMm: h ? h.signed * 1000 : NaN };
+    return { name: n, residualMm: e, toSurfaceMm: h ? h.signed * 1000 : NaN, forced: !disagree[i] };
   });
   const feats = features(template.positions, out, map, lmVertex.length ? Object.fromEntries(lm.map((n, i) => [n, lmVertex[i]])) : {});
   const tt = toTarget(out);
@@ -380,13 +569,13 @@ export function fitTemplate(template: Template, map: FitMap, sk: Skeleton, targe
   REGION_LIST.forEach((r, i) => { per[r] = summary(tt.by.get(i) ?? [], tt.sgBy.get(i) ?? []); });
   cpuMs.checks += cpu(tc);
   cpuMs.total = cpu(t0);
-  const pin = lms.filter((l) => lmVertex.length && true);
+  const pin = lms.filter((l) => l.forced);
   const report: FitReport = {
     vertices: nv, quads: nq, topologyIdentical, topologyHash: [hashBefore, fnv(template.quads)], failedClosed: failures.length > 0, failures, stages, bones: al.bones,
     inverted: dis.inverted, minDet: dis.minDet, stretch,
     intersections: { templateOwn: guard.templateCrossings, total: ix.total, added: ix.added, byRegion: ix.regions, byContact },
     contactGaps, landmarks: lms,
-    landmarkSummary: { n: lms.length, maxMm: Math.max(...lms.map((l) => l.residualMm)), meanMm: lms.reduce((a, l) => a + l.residualMm, 0) / Math.max(1, lms.length), pinnedMaxMm: Math.max(...pin.map((l) => l.residualMm)) },
+    landmarkSummary: { n: lms.length, maxMm: Math.max(...lms.map((l) => l.residualMm)), meanMm: lms.reduce((a, l) => a + l.residualMm, 0) / Math.max(1, lms.length), pinnedN: pin.length, pinnedMaxMm: Math.max(0, ...pin.map((l) => l.residualMm)), pinnedMeanMm: pin.reduce((a, l) => a + l.residualMm, 0) / Math.max(1, pin.length), pinnedWithin1mm: pin.filter((l) => l.residualMm <= 1).length },
     features: feats, toTarget: per, flag: dis.flag, regionOf, cpuMs,
   };
   return { positions: out, report };

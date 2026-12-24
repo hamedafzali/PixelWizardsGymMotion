@@ -52,3 +52,52 @@ export function thinPlate(centres: readonly V3[], displacement: readonly V3[], l
   };
   return { at, fitted: centres.map(at) };
 }
+
+/** A ridge-regularised affine displacement about a centre: d(p) = t + D (p - centre). */
+export interface AffineDisplacement {
+  centre: V3;
+  D: number[][];
+  t: V3;
+  n: number;
+  /** Largest |D| entry-wise singular value proxy: the Frobenius norm of D. */
+  strain: number;
+}
+
+/**
+ * The displacement field of one body region from its landmarks: the mean displacement plus the linear part that
+ * best explains the rest, shrunk toward zero by a ridge of `rho` times the mean squared spread of the points
+ * (so a region with few or collinear landmarks gets a translation, and a well-spread one a gentle scale,
+ * shear or turn). Fewer than 3 points give a translation only.
+ */
+export function ridgeAffine(points: readonly V3[], disp: readonly V3[], rho: number): AffineDisplacement {
+  const n = points.length;
+  const centre: V3 = [0, 0, 0], t: V3 = [0, 0, 0];
+  for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) { centre[c] += points[i][c] / n; t[c] += disp[i][c] / n; }
+  const D = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  if (n < 3) return { centre, D, t, n, strain: 0 };
+  const S = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], M = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  let tr = 0;
+  for (let i = 0; i < n; i++) {
+    const c: V3 = [points[i][0] - centre[0], points[i][1] - centre[1], points[i][2] - centre[2]];
+    const e: V3 = [disp[i][0] - t[0], disp[i][1] - t[1], disp[i][2] - t[2]];
+    for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) { S[a][b] += c[a] * c[b]; M[a][b] += e[a] * c[b]; }
+    tr += c[0] * c[0] + c[1] * c[1] + c[2] * c[2];
+  }
+  const mu = (rho * tr) / 3 + 1e-9;
+  for (let a = 0; a < 3; a++) S[a][a] += mu;
+  // D = M S^-1 (S symmetric positive definite): solve S x = row of M per row of D.
+  const det = S[0][0] * (S[1][1] * S[2][2] - S[1][2] * S[2][1]) - S[0][1] * (S[1][0] * S[2][2] - S[1][2] * S[2][0]) + S[0][2] * (S[1][0] * S[2][1] - S[1][1] * S[2][0]);
+  const inv = [
+    [(S[1][1] * S[2][2] - S[1][2] * S[2][1]) / det, (S[0][2] * S[2][1] - S[0][1] * S[2][2]) / det, (S[0][1] * S[1][2] - S[0][2] * S[1][1]) / det],
+    [(S[1][2] * S[2][0] - S[1][0] * S[2][2]) / det, (S[0][0] * S[2][2] - S[0][2] * S[2][0]) / det, (S[0][2] * S[1][0] - S[0][0] * S[1][2]) / det],
+    [(S[1][0] * S[2][1] - S[1][1] * S[2][0]) / det, (S[0][1] * S[2][0] - S[0][0] * S[2][1]) / det, (S[0][0] * S[1][1] - S[0][1] * S[1][0]) / det],
+  ];
+  let f = 0;
+  for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) { D[a][b] = M[a][0] * inv[0][b] + M[a][1] * inv[1][b] + M[a][2] * inv[2][b]; f += D[a][b] * D[a][b]; }
+  return { centre, D, t, n, strain: Math.sqrt(f) };
+}
+
+export const applyAffine = (f: AffineDisplacement, p: V3): V3 => {
+  const c: V3 = [p[0] - f.centre[0], p[1] - f.centre[1], p[2] - f.centre[2]];
+  return [f.t[0] + f.D[0][0] * c[0] + f.D[0][1] * c[1] + f.D[0][2] * c[2], f.t[1] + f.D[1][0] * c[0] + f.D[1][1] * c[1] + f.D[1][2] * c[2], f.t[2] + f.D[2][0] * c[0] + f.D[2][1] * c[1] + f.D[2][2] * c[2]];
+};

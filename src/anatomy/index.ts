@@ -26,7 +26,7 @@ export function landmarksOf(sk: Skeleton, body: Body = sk.body): Record<string, 
 export { CLOSE, envelopeOf, FAT, SHARP, SOFT, type Envelope, type EnvelopeOptions } from "./envelope.js";
 export { MUSCULATURE } from "./muscles.js";
 export { SKELETAL_LANDMARKS, SKELETON } from "./skeleton.js";
-export { F, K, S, fibresOf, sinewOf, skinOf, TISSUES, type BoneName, type Landmark, type Part, type Placed, type Shape, type Tissue } from "./layer.js";
+export { builtLike, F, K, S, fibresOf, sinewOf, skinOf, TISSUES, type BoneName, type Landmark, type Part, type Placed, type Shape, type Tissue } from "./layer.js";
 
 // Reference data (DESIGN.md §5, §8, §9): sources, populations and landmarks.
 export { depthOf, LANDMARKS, landmarkPositions, namesOf, type BonyLandmark, type ConstructedLandmark, type Construction, type DepthModel, type LandmarkDef, type LandmarkType, type SoftTissue, type SurfaceLandmark } from "./reference/landmarks.js";
@@ -44,7 +44,7 @@ export { DEEPER, deeperCycle, sheetOrder, type DeeperNeighbour, type SheetDeps }
 export { buildOrder, fieldsInOrder, meshOf, musclesOf, obstacleOf, type MuscleMesh, type MusclesOptions } from "./muscle/mesh.js";
 export { Obstacles } from "./muscle/obstacles.js";
 export { hipSegmentsOf, inSegment, packSegment, segmentsOf, type PlaneReport, type Segment } from "./muscle/pack.js";
-export { anthropometricPose, FITTED, fitSkeleton, MEASURED_AS, measuresOf, type FitSpec, type SkeletonFit } from "./fit.js";
+export { anthropometricPose, FITTED, fitSkeleton, fittingPose, MEASURED_AS, measuresOf, type FitSpec, type SkeletonFit } from "./fit.js";
 export { encodeTemplate, parseTemplate, quadNeighbours, quadNormals, quadTriangles, TEMPLATE_FORMAT, vertexAt, type Template, type TemplateHeader } from "./template.js";
 export * from "./validate/index.js";
 export { fasciaOf, meshReport, type Fascia, type FasciaOptions } from "./fascia.js";

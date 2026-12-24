@@ -11,7 +11,7 @@ import { Spring } from "../spring.js";
 import { cycleLength, type Frame } from "../timeline.js";
 import type { ExerciseInput, MotionSpec } from "../types.js";
 import { PALETTE } from "./equipment.js";
-import { bodyReady, dualQuaternionSkinning, preloadBody } from "./figure.js";
+import { bodyReady, dualQuaternionSkinning, preloadBody, type FigureMaker } from "./figure.js";
 import { GymScene } from "./scene.js";
 import { floorTexture } from "./textures.js";
 
@@ -56,6 +56,8 @@ export interface GymViewerOptions {
   label?: string;
   /** The coaching cue changed, e.g. "Press". */
   onCue?(cue: string): void;
+  /** Makes the figure (default the built-in one). With one given, the built-in body is never built. */
+  figure?: FigureMaker;
   /** Every rendered frame. */
   onFrame?(frame: Frame): void;
 }
@@ -134,7 +136,7 @@ export class GymViewer {
     const first = () => {
       if (this.scene && reduce && options.playing === undefined) this.scene.seek(this.scene.peakTime);
     };
-    if (bodyReady()) {
+    if (options.figure || bodyReady()) {
       this.setContent(options);
       first();
       this.ready = Promise.resolve();
@@ -174,7 +176,7 @@ export class GymViewer {
     const t = exercise?.primaryMuscle ? { primary: exercise.primaryMuscle, secondary: exercise.secondaryMuscles ?? [] } : musclesFor(s);
     const h = highlight ?? highlightFor(t.primary, t.secondary);
     this.scene?.dispose();
-    this.scene = new GymScene({ spec: s, body, highlight: h });
+    this.scene = new GymScene({ spec: s, body, highlight: h, figure: this.opts.figure });
     this.three.add(this.scene.root);
     const name = exercise?.name ?? "the exercise";
     this.canvas.setAttribute(

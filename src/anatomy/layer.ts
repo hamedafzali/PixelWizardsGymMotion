@@ -91,6 +91,18 @@ export const F = (path: Pt[], w: number[], t: number[], about: [Pt, Pt], o: Comm
 /** Mirrored: the shape and its mirror image across the midline. */
 export const M = (s: Shape): Shape => ({ ...s, mirror: true });
 
+/** Parts with their muscles thinner or thicker: `upper` times the thickness above the pelvis, `lower` below; sheets and bellies only, on the same lines. */
+export function builtLike(parts: readonly Part[], upper: number, lower: number): Part[] {
+  const legs = new Set<BoneName>(["pelvis", "thigh", "shin", "foot"]);
+  return parts.map((part) => {
+    const b = legs.has(part.bone) ? lower : upper;
+    return {
+      ...part,
+      shapes: part.shapes.map((s): Shape => ("sheet" in s ? { ...s, t: s.t.map((r) => r.map((x) => x * b)) } : "belly" in s ? { ...s, w: s.w.map((x) => x * Math.sqrt(b)), t: s.t.map((x) => x * b) } : s)),
+    };
+  });
+}
+
 export interface Part {
   bone: BoneName;
   shapes: Shape[];

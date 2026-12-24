@@ -680,7 +680,7 @@ function barbell(style: "straight" | "ez" | "trap", length: number, plates: bool
   };
 }
 
-function dumbbell(to: "handL" | "handR" | "hands", kg = 12): Built {
+function dumbbell(to: "handL" | "handR" | "hands", neutral = false, kg = 12): Built {
   const m = M();
   const g = new THREE.Group();
   const r = 0.06;
@@ -727,6 +727,8 @@ function dumbbell(to: "handL" | "handR" | "hands", kg = 12): Built {
         axis = v(sk.frame.left).addScaledVector(fore, -v(sk.frame.left).dot(fore));
         if (axis.length() < 0.1) axis = new THREE.Vector3(0, 0, 1);
         axis.normalize();
+        // Palms facing the body: the handle runs front to back, still square to the forearm.
+        if (neutral) axis.cross(fore).normalize();
       }
       g.quaternion.setFromUnitVectors(X, axis);
     },
@@ -822,6 +824,8 @@ function cableHandle(kind: "bar" | "rope" | "single" | "none", to: Anchor) {
   if (vee) vGrips.forEach((k, i) => touch(k, i === 0 ? "handL" : "handR", AXIS));
   else touchAt(dGrip, to, "grip", AXIS);
   knobs.forEach((k, i) => touch(k, i === 0 ? "handL" : "handR", { r: 0.024 }));
+  // A rope is held along its length, just above the knob.
+  ropes.forEach((k, i) => (k.userData.holds = i === 0 ? "handL" : "handR"));
   if (kind === "bar") g.add(shaft, ...grips);
   if (kind === "single" && !vee) g.add(dRing, dGrip);
   const world = new THREE.Group();
@@ -1219,7 +1223,24 @@ function seat(p: Part & { kind: "seat" }): Built {
     g.add(pad);
     g.add(beam([at[0], at[1] - 0.08, at[2] - 0.05], add(c, mul([0, Math.sin(b), Math.cos(b)], -0.07)), 0.05));
   }
-  return { object: g };
+  if (!p.handles) return { object: g };
+  // Grab handles stand where the hands rest, each on a strut from under the cushion.
+  const grabs = ([0, 1] as const).map((i) => {
+    const bar = touch(mesh(G().cyl, m.grip), i ? "handR" : "handL", AXIS);
+    const strut = mesh(G().cyl, m.chrome);
+    g.add(bar, strut);
+    return { bar, strut };
+  });
+  return {
+    object: g,
+    update(sk) {
+      grabs.forEach(({ bar, strut }, i) => {
+        const h = sk.hand[i];
+        span(bar, add(h, [0, 0, -0.065]), add(h, [0, 0, 0.065]), 0.017);
+        span(strut, add(h, [0, 0, -0.06]), [at[0] + (i ? -1 : 1) * (w / 2 - 0.05), at[1] - 0.07, h[2] - 0.06], 0.012);
+      });
+    },
+  };
 }
 
 function pad(p: Part & { kind: "pad" }): Built {
@@ -1335,7 +1356,7 @@ export function buildPart(p: Part): Built {
     case "barbell":
       return barbell(p.style ?? "straight", p.length ?? 2.0, p.plates ?? true);
     case "dumbbell":
-      return dumbbell(p.to);
+      return dumbbell(p.to, p.neutral);
     case "kettlebell":
       return kettlebell(p);
     case "cable":

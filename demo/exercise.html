@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gym Motion Studio</title>
+<script type="importmap">
+{ "imports": {
+  "three": "/node_modules/three/build/three.module.js",
+  "three/examples/jsm/": "/node_modules/three/examples/jsm/"
+} }
+</script>
+<style>
+  :root { --bg: #0A1119; --panel: #111A25; --ink: #E8EDF5; --muted: #8A97AB; --accent: #C3E201; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.4 system-ui, sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 20px; margin: 0 0 12px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+  select, button { background: var(--panel); color: var(--ink); border: 1px solid #243042; border-radius: 999px; padding: 8px 14px; font: inherit; min-height: 40px; }
+  button[aria-pressed="true"] { background: var(--accent); color: #0A1119; border-color: var(--accent); }
+  #stage { position: relative; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; background: var(--bg); }
+  .tag { position: absolute; padding: 4px 12px; border-radius: 999px; background: #0A1119b3; font-size: 13px; pointer-events: none; }
+  #cue { top: 12px; left: 12px; color: var(--accent); text-transform: uppercase; letter-spacing: .05em; font-weight: 700; }
+  #device { bottom: 12px; left: 12px; }
+  #tempo { top: 12px; right: 12px; color: var(--muted); }
+  details { display: block !important; } summary { cursor: pointer; color: var(--muted); } output { min-width: 4ch; }
+  label { color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Gym Motion Studio</h1>
+  <div class="bar">
+    <select id="pick" aria-label="Exercise"></select>
+    <select id="who" aria-label="Body"><option value="reference">Reference body</option><option value="male">Male</option><option value="female">Female</option></select>
+    <select id="style" aria-label="Style"></select>
+    <label><input type="checkbox" id="beard" /> Beard</label>
+    <select id="look" aria-label="Layers"><option value="skin">Skin</option><option value="see">See-through skin</option><option value="muscles">Muscles and bones</option><option value="fat">Fat</option><option value="bones">Bones</option></select>
+    <label><input type="checkbox" id="machines" checked /> Machines only</label>
+  </div>
+  <details class="bar" id="shape"><summary>Body shape</summary><div class="bar" id="factors"></div><button id="reset">Reset shape</button></details>
+  <div id="stage">
+    <p id="cue" class="tag" aria-live="polite"></p>
+    <p id="device" class="tag"></p>
+    <p id="tempo" class="tag"></p>
+  </div>
+  <div class="bar">
+    <button id="play" aria-pressed="true">Pause</button>
+    <button id="speed">1×</button>
+    <span style="flex:1"></span>
+    <button data-view="front">Front</button>
+    <button data-view="angle" aria-pressed="true">3/4</button>
+    <button data-view="side">Side</button>
+  </div>
+</main>
+<script type="module">
+  import { DEVICE, EXERCISE_IDS, MOTIONS } from "../dist/index.js";
+  import { GymViewer } from "../dist/three/index.js";
+  import { loadBody, layeredFigure } from "./figure.mjs";
+  import { STYLES } from "./styles.mjs";
+  import { resize, sliders, read, write } from "./factors.mjs";
+
+  const $ = (id) => document.getElementById(id);
+  const stage = $("stage");
+  const nice = (id) => id.replace(/^e-/, "").replace(/-/g, " ");
+  const q = new URLSearchParams(location.search);
+  const show = window.show = { bones: true, muscles: true, fat: false, skin: true, opacity: 1, style: STYLES[q.get("style")] ? q.get("style") : "middleeastern" };
+  show.beard = q.has("beard") ? q.get("beard") === "1" : STYLES[show.style].beard;
+  const bodies = {};
+  const get = (b) => (bodies[b] ??= loadBody(b));
+  const which = q.get("body") ?? "reference";
+  $("cue").textContent = "Loading…";
+  let built = await get(which);
+  const shape = sliders($("factors"), () => { bodies.now = resize(built, shape.values); write(q, shape.values); restyle(); });
+  shape.set(built, read(q));
+  const data = resize(built, shape.values);
+  const ids = new Map();
+  bodies.now = data;
+  const viewer = new GymViewer(stage, { body: data.body, figure: (h, who, spec) => layeredFigure(bodies.now, show, (s) => s.id)(h, who, spec), spec: { ...MOTIONS[q.get("id") ?? "e-legpress"], id: q.get("id") ?? "e-legpress" }, onCue: (c) => ($("cue").textContent = c) , playing: q.has("still") ? false : undefined});
+  stage.prepend(viewer.canvas);
+  window.viewer = viewer;
+  $("cue").textContent = viewer.scene ? "" : "Loading…";
+
+  function fill() {
+    const only = $("machines").checked;
+    const ids = EXERCISE_IDS.filter((id) => !only || DEVICE[id]);
+    $("pick").innerHTML = ids.map((id) => `<option value="${id}">${DEVICE[id] ? `${DEVICE[id]} — ` : ""}${nice(id)}</option>`).join("");
+    $("pick").value = ids.includes(current) ? current : ids[0];
+  }
+  let current = new URLSearchParams(location.search).get("id") ?? "e-legpress";
+  function showExercise(id) {
+    current = id;
+    viewer.setContent({ spec: { ...MOTIONS[id], id, device: DEVICE[id] }, label: `Animated 3D guide: ${nice(id)}` });
+    $("device").textContent = DEVICE[id] ?? "";
+    $("device").hidden = !DEVICE[id];
+    viewer.ready.then(() => {
+      const r = viewer.repSeconds;
+      $("tempo").textContent = r ? `${r.toFixed(1)}s / rep` : "";
+      $("tempo").hidden = !r;
+    });
+    q.set("id", id);
+    history.replaceState(null, "", "?" + q);
+  }
+  $("machines").onchange = () => { fill(); showExercise($("pick").value); };
+  $("pick").onchange = (e) => showExercise(e.target.value);
+  $("play").onclick = (e) => {
+    const on = viewer.toggle();
+    e.target.textContent = on ? "Pause" : "Play";
+    e.target.setAttribute("aria-pressed", on);
+  };
+  $("speed").onclick = (e) => {
+    const half = e.target.textContent === "1×";
+    viewer.setSpeed(half ? 0.5 : 1);
+    e.target.textContent = half ? "½×" : "1×";
+  };
+  for (const b of document.querySelectorAll("[data-view]"))
+    b.onclick = () => {
+      viewer.setView(b.dataset.view);
+      for (const o of document.querySelectorAll("[data-view]")) o.setAttribute("aria-pressed", o === b);
+    };
+  $("look").onchange = (e) => {
+    const v = e.target.value;
+    Object.assign(show, { bones: v !== "fat" && v !== "skin", muscles: v === "muscles" || v === "see", fat: v === "fat", skin: v === "skin" || v === "see", opacity: v === "see" ? 0.35 : 1 });
+    viewer.setSpeed(viewer.speed);
+    viewer.setView(viewer.view);
+  };
+  $("who").value = which;
+  $("who").onchange = async (e) => {
+    const d = await get(e.target.value);
+    built = d;
+    shape.set(d);
+    bodies.now = d;
+    write(q, {});
+    q.set("body", e.target.value);
+    restyle();
+  };
+  const restyle = () => { $("beard").disabled = $("who").value === "female"; q.set("style", show.style); q.set("beard", show.beard ? "1" : "0"); history.replaceState(null, "", "?" + q); viewer.setContent({ spec: { ...MOTIONS[current], device: DEVICE[current], id: current }, body: bodies.now.body }); };
+  $("reset").onclick = () => { shape.set(built); bodies.now = built; write(q, {}); restyle(); };
+  $("style").innerHTML = Object.entries(STYLES).map(([k, s]) => `<option value="${k}">${s.label} style</option>`).join("");
+  $("style").value = show.style;
+  $("beard").checked = show.beard;
+  $("beard").disabled = which === "female";
+  $("style").onchange = (e) => { show.style = e.target.value; show.beard = $("beard").checked = STYLES[show.style].beard; restyle(); };
+  $("beard").onchange = (e) => { show.beard = e.target.checked; restyle(); };
+  $("look").value = q.get("look") ?? "skin";
+  $("look").onchange({ target: $("look") });
+  fill();
+  showExercise(current);
+  document.body.dataset.ready = "1";
+</script>
+</body>
+</html>

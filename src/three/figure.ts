@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { MUSCLES, type Highlight } from "../muscles.js";
 import type { Body } from "../body.js";
 import { BODY, type Skeleton } from "../rig.js";
+import type { MotionSpec, V3 } from "../types.js";
 import { BONE_COUNT, boneFrames, buildBody, fitBody, FLEX_CHANNELS, HELPERS, MAIN_BONES, PAINT_COUNT, PAINTS, type BodyMesh, type BoneFrame } from "./body.js";
 
 // The figure: one skinned mesh of the procedural body (see body.ts), driven
@@ -59,6 +60,12 @@ vec3 dqRotate(vec4 q, vec3 v) {
   return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v);
 }
 void dqAdd(mat4 m, float w, vec4 r0, inout vec4 real, inout vec4 dual) {
+  // A bone may hold its move as a dual quaternion (real, dual, zeros), its sense already settled against its neighbours.
+  if (m[3][3] == 0.0) {
+    real += w * m[0];
+    dual += w * m[1];
+    return;
+  }
   vec4 r = dqQuat(m);
   if (dot(r, r0) < 0.0) w = -w;
   real += w * r;
@@ -308,11 +315,17 @@ function paintColours(b: BodyMesh, highlight: Highlight) {
 
 // ── Figure ─────────────────────────────────────────────────────────────────
 
+/** The way the handle in each hand runs (left, right), or null for an empty hand. */
+export type Grips = [V3 | null, V3 | null];
+
 export interface Figure {
   group: THREE.Group;
-  update(sk: Skeleton, pulse: number): void;
+  update(sk: Skeleton, pulse: number, grips?: Grips): void;
   dispose(): void;
 }
+
+/** Makes a figure of `who` for an exercise: pass one to `GymScene` or `GymViewer` to show another body. */
+export type FigureMaker = (highlight: Highlight, who: Body, spec: MotionSpec) => Figure;
 
 /** A figure of `who` (the reference body by default): its mesh is fitted to the body's lengths and built on first use. */
 export function buildFigure(highlight: Highlight, who: Body = BODY): Figure {

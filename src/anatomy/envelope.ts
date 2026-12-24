@@ -94,6 +94,8 @@ export const FAT: Record<string, [number, number]> = {
   semitendinosus: [8, 14],
   semimembranosus: [8, 14],
   "patellar ligament": [3, 4],
+  "popliteal fat": [6, 10],
+  breast: [4, 4],
   shin: [3, 4],
   gastrocnemius: [5, 9],
   soleus: [5, 8],
@@ -143,6 +145,9 @@ export const CLOSE: Record<string, number> = {
  */
 export const SHARP = new Set(["nose", "lips", "ears", "eyes", "hand", "foot"]);
 
+/** Extra smoothing passes over the soft parts (tuned by eye: the muscles still read, the ripple doesn't). */
+const EVEN = 30;
+
 /** The skin itself, over the fat. */
 const SKIN = 0.0015;
 
@@ -171,6 +176,8 @@ export const SOFT: Part[] = [
       E([0, -0.07, 0.058], [0.028, 0.042, 0.026]), // the groin between the thighs, as a mannequin's: one smooth form
     ],
   },
+  // The fat of the popliteal fossa: the hollow behind the knee between the hamstrings, up to where they part.
+  { bone: "thigh", name: "popliteal fat", shapes: [C([0.0, 0.23, -0.047], [0.0, 0.33, -0.041], 0.013, 0.021), C([0.0, 0.33, -0.041], [0.0, 0.42, -0.027], 0.021, 0.017)] },
   {
     bone: "head",
     name: "nose",
@@ -222,7 +229,14 @@ export const SOFT: Part[] = [
   },
 ];
 
+/** A woman's breasts: gland and fat over the pectoral, an average size (AUTHORED, by eye). */
+export const BREASTS: Part[] = [
+  { bone: "torso", name: "breast", shapes: [M(E([0.079, 0.292, 0.094], [0.05, 0.05, 0.036], { rot: [12, 18, 0] })), M(E([0.092, 0.335, 0.078], [0.04, 0.055, 0.022], { rot: [-18, 24, 0] }))] },
+];
+
 export interface EnvelopeOptions {
+  /** The muscles beneath (default MUSCULATURE; see `builtLike`). */
+  muscles?: readonly Part[];
   /** Grid step, metres. */
   h?: number;
   /** Fat against the average: 0.5 lean, 2 heavy. */
@@ -249,7 +263,7 @@ export function envelopeOf(sk: Skeleton, o: EnvelopeOptions = {}): Envelope {
   const h = o.h ?? 0.005;
   const r = o.close ?? 0.025;
   const female = o.female ?? 0;
-  const layers = [place(SKELETON, sk), place(MUSCULATURE, sk), place(SOFT, sk)];
+  const layers = [place(SKELETON, sk), place(o.muscles ?? MUSCULATURE, sk), place(female > 0.5 ? [...SOFT, ...BREASTS] : SOFT, sk)];
   // Every solid shape, its fat and the frame it follows.
   const prims: Prim[] = [];
   const fatOf: number[] = [];
@@ -367,6 +381,13 @@ export function envelopeOf(sk: Skeleton, o: EnvelopeOptions = {}): Envelope {
   // ── 4. Surface ──
   const m = surfaceNets(s, near, [nx, ny, nz], lo, h);
   taubin(m.position, m.index, 6);
+  // Fat evens out what it covers, so away from the SHARP parts the skin is smoothed further (this also takes out the ripple of the voxel steps).
+  const soft = new Float32Array(m.position.length / 3);
+  for (let i = 0; i < soft.length; i++) {
+    const [x, y, z] = [0, 1, 2].map((k) => Math.min([nx, ny, nz][k] - 1, Math.max(0, Math.round((m.position[i * 3 + k] - lo[k]) / h))));
+    soft[i] = Math.max(0, 1 - 2 * sharp[at(x, y, z)]);
+  }
+  taubin(m.position, m.index, EVEN, soft);
   const n = m.position.length / 3;
   const normal = normals(m.position, m.index);
 
@@ -532,13 +553,14 @@ function rings(n: number, index: Uint32Array): number[][] {
 }
 
 /** Taubin smoothing (shrink-free): the voxel steps go, the shape stays. */
-function taubin(pos: Float32Array, index: Uint32Array, passes: number): void {
+function taubin(pos: Float32Array, index: Uint32Array, passes: number, weight?: Float32Array): void {
   const n = pos.length / 3;
   const ring = rings(n, index);
   const tmp = new Float32Array(pos.length);
   for (let k = 0; k < passes * 2; k++) {
-    const f = k % 2 ? -0.53 : 0.5;
+    const fk = k % 2 ? -0.53 : 0.5;
     for (let i = 0; i < n; i++) {
+      const f = weight ? fk * weight[i] : fk;
       const nb = ring[i];
       if (!nb.length) continue;
       for (let a = 0; a < 3; a++) {

@@ -30,6 +30,8 @@ export interface FitBone {
   bEnd: V3;
   /** Direction both skeletons agree on, to fix the twist about the axis (template, body). */
   hint: V3;
+  /** Scale across the bone, when it is known (a foot grows as a whole); else AlignOptions.cross. */
+  cross?: number;
 }
 
 const J = (t: Template, n: string): V3 => {
@@ -78,7 +80,13 @@ export function bonesOf(t: Template, sk: Skeleton, landmarks: Record<string, num
     add_({ name: `fore${s}`, parent: upper, tStart: tElbow, tEnd: tWrist, tExtra: [J(t, `${s}-finger-3-4`), J(t, `${s}-finger-1-4`), J(t, `${s}-finger-5-4`)], fan: tWrist, bStart: bElbow, bEnd: bWrist, hint: fwd });
     const thigh = add_({ name: `thigh${s}`, parent: torso, tStart: J(t, `${s}-upper-leg`), tEnd: J(t, `${s}-knee`), tExtra: [], fan: J(t, `${s}-upper-leg`), bStart: sk.hip[i], bEnd: sk.knee[i], hint: fwd });
     const shin = add_({ name: `shin${s}`, parent: thigh, tStart: J(t, `${s}-knee`), tEnd: tAnkle, tExtra: [], fan: J(t, `${s}-knee`), bStart: sk.knee[i], bEnd: bAnkle, hint: fwd });
-    add_({ name: `foot${s}`, parent: shin, tStart: tAnkle, tEnd: J(t, `${s}-foot-2`), tExtra: [J(t, `${s}-toe-1-3`), J(t, `${s}-toe-5-4`)], fan: J(t, `${s}-foot-2`), bStart: bAnkle, bEnd: sk.toe[i], hint: up });
+    // The foot keeps the template's pitch, so its sole stays on the floor (the rig's toe is a point level with the ankle), turns the way the rig's foot points,
+    // and is scaled as a whole by heel to ball. The fit is made standing, which is what makes the pitch the template's.
+    const tToe = J(t, `${s}-foot-2`), ball = (h: V3, m: V3) => Math.hypot(h[0] - m[0], h[2] - m[2]);
+    const grow = ball(bv("heelSkin" + S), bv("firstMetatarsalHeadSkin" + S)) / ball(tv("heelSkin" + S), tv("firstMetatarsalHeadSkin" + S));
+    const h = sub(sk.toe[i], sk.ankle[i]), hl = Math.hypot(h[0], h[2]) || 1, run = grow * Math.hypot(tToe[0] - tAnkle[0], tToe[2] - tAnkle[2]);
+    const bToe: V3 = [bAnkle[0] + (h[0] / hl) * run, bAnkle[1] + grow * (tToe[1] - tAnkle[1]), bAnkle[2] + (h[2] / hl) * run];
+    add_({ name: `foot${s}`, parent: shin, tStart: tAnkle, tEnd: tToe, tExtra: [J(t, `${s}-toe-1-3`), J(t, `${s}-toe-5-4`)], fan: tToe, bStart: bAnkle, bEnd: bToe, hint: up, cross: grow });
   }
   return out;
 }
@@ -147,6 +155,69 @@ export const distanceWeights: WeightSource = (t, bones) => {
   return { bones: nb, k, index, weight };
 };
 
+/**
+ * The shared weight field (skin/weights.ts, DESIGN §6.3) as the fit's weights. The field lives in the body's
+ * space, so each template vertex is sampled where `probe` (body-space positions, 3 per vertex, e.g. an earlier
+ * alignment of the template) puts it. The field's 19 frames fold onto the fit's 13 bones: pelvis, lumbar and
+ * scapulae ride the torso, the hand rides the forearm (the template has no hand bone, see bonesOf).
+ */
+export function fieldWeights(field: { frames: number; sampleInto(x: number, y: number, z: number, index: Uint16Array, weight: Float32Array, at: number): void }, probe: ArrayLike<number>): WeightSource {
+  return (t, bones) => {
+    const nv = t.header.vertices, nb = bones.length, K = 4;
+    const byName = new Map(bones.map((b, i) => [b.name, i]));
+    const at = (n: string): number => { const i = byName.get(n); if (i === undefined) throw new Error(`fit bone ${n} missing`); return i; };
+    // Frame order of BONE (frames.ts): torso neck head upper[2] fore[2] hand[2] thigh[2] shin[2] foot[2] pelvis lumbar scap[2]; index 0 is the figure's left.
+    const names = ["torso", "neck", "head", "upperl", "upperr", "forel", "forer", "forel", "forer", "thighl", "thighr", "shinl", "shinr", "footl", "footr", "torso", "torso", "torso", "torso"];
+    const frameBone = names.map(at);
+    const fi = new Uint16Array(4), fw = new Float32Array(4);
+    const index = new Uint16Array(nv * K), weight = new Float32Array(nv * K);
+    for (let v = 0; v < nv; v++) {
+      field.sampleInto(probe[3 * v], probe[3 * v + 1], probe[3 * v + 2], fi, fw, 0);
+      const acc = new Map<number, number>();
+      for (let s = 0; s < 4; s++) if (fw[s] > 0) acc.set(frameBone[fi[s]], (acc.get(frameBone[fi[s]]) ?? 0) + fw[s]);
+      const top = [...acc.entries()].sort((a, b) => b[1] - a[1]);
+      const sum = top.reduce((a, [, x]) => a + x, 0) || 1;
+      for (let s = 0; s < K; s++) { index[v * K + s] = top[s]?.[0] ?? top[0]?.[0] ?? 0; weight[v * K + s] = top[s] ? top[s][1] / sum : 0; }
+      if (!top.length) weight[v * K] = 1;
+    }
+    return { bones: nb, k: K, index, weight };
+  };
+}
+
+/**
+ * Keep each listed vertex's weights on its allowed bones only (renormalised; a vertex with none of its weight
+ * on an allowed bone goes wholly to the first allowed one). Used so a field that is a smooth volume does not
+ * hand a fingertip held beside the thigh to the thigh.
+ */
+export function restrictWeights(w: BoneWeights, rules: { vertices: readonly number[]; allowed: readonly number[] }[]): BoneWeights {
+  const K = w.k, index = Uint16Array.from(w.index), weight = Float32Array.from(w.weight);
+  for (const { vertices, allowed } of rules) {
+    const ok = new Set(allowed);
+    for (const v of vertices) {
+      const acc = new Map<number, number>();
+      for (let s = 0; s < K; s++) if (ok.has(w.index[v * K + s]) && w.weight[v * K + s] > 0) acc.set(w.index[v * K + s], (acc.get(w.index[v * K + s]) ?? 0) + w.weight[v * K + s]);
+      if (!acc.size) acc.set(allowed[0], 1);
+      const top = [...acc.entries()].sort((a, b) => b[1] - a[1]);
+      const sum = top.reduce((a, [, x]) => a + x, 0);
+      for (let s = 0; s < K; s++) { index[v * K + s] = top[s]?.[0] ?? top[0][0]; weight[v * K + s] = top[s] ? top[s][1] / sum : 0; }
+    }
+  }
+  return { bones: w.bones, k: K, index, weight };
+}
+
+/** (1 - t) a + t b, top-k kept and renormalised (a convex blend, so weights stay in [0,1] and sum to 1). */
+export function mixWeights(a: BoneWeights, b: BoneWeights, t: number): BoneWeights {
+  const K = a.k, nv = a.index.length / K, index = new Uint16Array(nv * K), weight = new Float32Array(nv * K);
+  for (let v = 0; v < nv; v++) {
+    const acc = new Map<number, number>();
+    for (let s = 0; s < K; s++) { acc.set(a.index[v * K + s], (acc.get(a.index[v * K + s]) ?? 0) + (1 - t) * a.weight[v * K + s]); acc.set(b.index[v * K + s], (acc.get(b.index[v * K + s]) ?? 0) + t * b.weight[v * K + s]); }
+    const top = [...acc.entries()].sort((x, y) => y[1] - x[1]).slice(0, K);
+    const sum = top.reduce((q, [, x]) => q + x, 0) || 1;
+    for (let s = 0; s < K; s++) { index[v * K + s] = top[s]?.[0] ?? top[0][0]; weight[v * K + s] = top[s] ? top[s][1] / sum : 0; }
+  }
+  return { bones: a.bones, k: K, index, weight };
+}
+
 /** Smooth the weights of the masked vertices and `ring` rings of their neighbours: `rounds` rounds of half own, half neighbour mean, on the sparse top-k fields. */
 export function smoothWeightsAt(w: BoneWeights, nbr: number[][], mask: Uint8Array, ring: number, rounds: number): BoneWeights {
   const nv = mask.length, K = w.k;
@@ -214,7 +285,7 @@ export function align(t: Template, bones: readonly FitBone[], weights: BoneWeigh
   const nb = bones.length;
   const axis = bones.map((b) => norm(sub(b.tEnd, b.tStart)));
   const k = bones.map((b) => len(sub(b.bEnd, b.bStart)) / len(sub(b.tEnd, b.tStart)));
-  const c = k.map((s) => (o.cross ? o.cross(s) : 1));
+  const c = k.map((s, i) => bones[i].cross ?? (o.cross ? o.cross(s) : 1));
   // The scaled template's joints: each bone's start follows its parent's scaling.
   const sStart: V3[] = [];
   const scaleBy = (i: number, v: V3): V3 => {

@@ -170,11 +170,11 @@ bony("deltoidTuberosity", "arm", "upper", [0.0192, 0.12, 0.004], [1, 0, 0.05], "
 bony("radiale", "forearm", "fore", [0.027, 0.01, 0.002], [1, -0.01, 0], "Radiale: the most proximal and lateral point of the head of the radius.", "isak");
 bony("radialTuberosity", "forearm", "fore", [0.0131, 0.03, 0.01], [-0.48, -0.02, 0.88], "The radial tuberosity, where biceps brachii inserts.", "grays-anatomy");
 bony("ulnarTuberosity", "forearm", "fore", [-0.009, 0.0162, 0.0159], [0, 0.59, 0.81], "The ulnar tuberosity below the coronoid process, where brachialis inserts.", "grays-anatomy");
-bony("pisiform", "hand", "hand", [0.014, -0.067, -0.0025], [0, 0, 1], "The pisiform bone, at the heel of the hand on the little-finger side.", "grays-anatomy");
+bony("pisiform", "hand", "hand", [-0.014, -0.067, -0.0025], [0, 0, 1], "The pisiform bone, at the heel of the hand on the little-finger side.", "grays-anatomy");
 // Hand
-bony("metacarpalHead1", "hand", "hand", [-0.0412, -0.0462, -0.0273], [-0.14, -0.13, -0.98], "Dorsal point of the head of the first metacarpal.", "grays-anatomy");
-for (const [k, x, z] of [[2, -0.03, -0.0329], [3, -0.01, -0.0332], [4, 0.01, -0.0329], [5, 0.029, -0.0324]] as const) bony(`metacarpalHead${k}`, "hand", "hand", [x, 0, z], [0, -0.1, -0.99], `Dorsal point of the head of the ${["", "", "second", "third", "fourth", "fifth"][k]} metacarpal: the knuckle.`, "grays-anatomy");
-bony("dactylion", "hand", "hand", [-0.01, -0.0159, 0.0239], [0, -0.48, 0.88], "Tip of the middle finger (the gripping hand's curled fingertip).", "isak", { approx: "the hand is modelled gripping; the stretched-finger dactylion comes from the hand template" });
+bony("metacarpalHead1", "hand", "hand", [0.0212, -0.0303, -0.0072], [0.14, 0.47, -0.87], "Dorsal point of the head of the first metacarpal.", "grays-anatomy");
+for (const [k, x, y, z] of [[2, 0.033, 0.0134, -0.0355], [3, 0.009, 0.0173, -0.0346], [4, -0.011, 0.0144, -0.0364], [5, -0.031, 0.0084, -0.035]] as const) bony(`metacarpalHead${k}`, "hand", "hand", [x, y, z], [0, -0.1, -0.99], `Dorsal point of the head of the ${["", "", "second", "third", "fourth", "fifth"][k]} metacarpal: the knuckle.`, "grays-anatomy");
+bony("dactylion", "hand", "hand", [0.007, -0.0054, 0.0271], [-0.05, -0.99, 0.15], "Tip of the middle finger (the gripping hand's curled fingertip).", "isak", { approx: "the hand is modelled gripping; the stretched-finger dactylion comes from the hand template" });
 // Hip and thigh
 bony("aiis", "hip", "pelvis", [0.108, 0.022, 0.0456], [-0.06, -0.12, 0.99], "The anterior inferior iliac spine, origin of rectus femoris's straight head.", "grays-anatomy");
 bony("lesserTrochanter", "hip", "thigh", [0.0117, 0.0642, -0.0246], [-0.43, 0.29, -0.86], "The lesser trochanter, where iliopsoas inserts.", "grays-anatomy");

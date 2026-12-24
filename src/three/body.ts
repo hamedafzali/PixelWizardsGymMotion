@@ -272,7 +272,8 @@ const FOREARM: Shape[] = [
   C([0, 0.195, 0], [0, 0.25, 0], 0.0265, 0.0265, { k: 0.01 }), // wrist
 ];
 
-// Hand: origin at the grip point, y along the forearm, x along the bar, z = palm.
+// Hand: origin at the grip point, y along the forearm, x along the bar towards the thumb, z = palm.
+// The two hand frames are mirror images, so one shape serves both.
 const HAND: Shape[] = (() => {
   const r = 0.026; // finger centreline radius around the bar
   const arc = (deg: number): [number, number] => {
@@ -292,22 +293,22 @@ const HAND: Shape[] = (() => {
   return [
     C([0, -0.088, 0], [0, -0.06, -0.008], 0.0265, 0.025, { k: 0.016 }),
     { box: [[0, -0.034, -0.028], [0.031, 0.03, 0.003], 0.011], k: 0.016 },
-    E([0.002, -0.036, -0.032], [0.04, 0.038, 0.013], { k: 0.012 }), // domed back of the hand
-    E([-0.03, -0.045, -0.018], [0.02, 0.03, 0.016], { k: 0.015 }), // thumb pad
+    E([-0.002, -0.036, -0.032], [0.04, 0.038, 0.013], { k: 0.012 }), // domed back of the hand
+    E([0.03, -0.045, -0.018], [0.02, 0.03, 0.016], { k: 0.015 }), // thumb pad
     // Fingers packed side by side, as in a real grip: no gaps between them.
-    ...finger(-0.03, 62, 0.0104),
-    ...finger(-0.01, 72, 0.0108),
-    ...finger(0.01, 66, 0.0105),
-    ...finger(0.029, 50, 0.0095),
+    ...finger(0.03, 62, 0.0104),
+    ...finger(0.01, 72, 0.0108),
+    ...finger(-0.01, 66, 0.0105),
+    ...finger(-0.029, 50, 0.0095),
     // Flesh between the curled fingers, so the joints meet without pockets.
     // Straight phalanges sag inside the arc between joints; pad each span
     // back out to it so the wrap reads as round flesh, not a polygon.
     ...[35, 110].map((deg) => {
       const [y, z] = arc(deg);
-      return C([-0.029, y, z], [0.028, y, z], 0.0094, 0.0086, { k: 0.008 });
+      return C([0.029, y, z], [-0.028, y, z], 0.0094, 0.0086, { k: 0.008 });
     }),
-    C([-0.04, -0.05, -0.024], [-0.048, -0.014, 0.0], 0.013, 0.011, { k: 0.012 }), // thumb
-    C([-0.048, -0.014, 0.0], [-0.028, 0.002, 0.03], 0.011, 0.0095, { k: 0.01 }),
+    C([0.04, -0.05, -0.024], [0.048, -0.014, 0.0], 0.013, 0.011, { k: 0.012 }), // thumb
+    C([0.048, -0.014, 0.0], [0.028, 0.002, 0.03], 0.011, 0.0095, { k: 0.01 }),
   ];
 })();
 

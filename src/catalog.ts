@@ -14,6 +14,8 @@ const dbs: Part[] = [
   { kind: "dumbbell", to: "handL" },
   { kind: "dumbbell", to: "handR" },
 ];
+/** The same, palms facing the body. */
+const dbsIn: Part[] = dbs.map((p) => ({ ...p, neutral: true }) as Part);
 const db1: Part[] = [{ kind: "dumbbell", to: "hands" }];
 const flatBench = (at: V3 = [0, 0.46, 0.08]): Part => ({ kind: "bench", at, incline: 0, length: 0.95 });
 // The backrest stands behind the seated glutes: the pelvis sits at z = 0.
@@ -73,16 +75,16 @@ export const MOTIONS: Record<string, MotionSpec> = {
   "e-gobletsquat": { pattern: "squat", params: { load: "goblet" }, equipment: db1 },
   "e-rdl": { pattern: "hinge", equipment: [bar()] },
   "e-dbrdl": { pattern: "hinge", params: { grip: 0.18 }, equipment: dbs },
-  "e-lunge": { pattern: "lunge", params: { style: "walking" }, equipment: dbs },
+  "e-lunge": { pattern: "lunge", params: { style: "walking" }, equipment: dbsIn },
   "e-splitsquat": {
     pattern: "lunge",
     params: { style: "bulgarian" },
-    equipment: [...dbs, { kind: "benchBox", at: [-0.08, 0.22, -0.83], size: [0.4, 0.44, 0.42] }],
+    equipment: [...dbsIn, { kind: "benchBox", at: [-0.08, 0.22, -0.83], size: [0.4, 0.44, 0.42] }],
   },
   "e-stepup": {
     pattern: "lunge",
     params: { style: "step", box: 0.42 },
-    equipment: [...dbs, { kind: "benchBox", at: [0, 0.21, 0.34], size: [0.6, 0.42, 0.44] }],
+    equipment: [...dbsIn, { kind: "benchBox", at: [0, 0.21, 0.34], size: [0.6, 0.42, 0.44] }],
   },
   "e-hipthrust": { pattern: "hipThrust", equipment: [thrustBench, bar()] },
   "e-kbswing": { pattern: "swing", equipment: [{ kind: "kettlebell", to: "hands", offset: [0, -0.1, 0] }] },
@@ -155,7 +157,7 @@ export const MOTIONS: Record<string, MotionSpec> = {
       { kind: "station", type: "hyper" },
     ],
   },
-  "e-shrug": { pattern: "shrug", equipment: dbs },
+  "e-shrug": { pattern: "shrug", equipment: dbsIn },
   "e-facepull": { pattern: "machine", params: { device: "facePull" }, camera: { yaw: 55, pitch: 18 } },
 
   // Shoulders
@@ -169,8 +171,10 @@ export const MOTIONS: Record<string, MotionSpec> = {
     params: { plane: "frontal", posture: "seated", from: 10, to: 80, bend: 70 },
     equipment: [
       seat(),
-      { kind: "pad", to: "elbowL", size: [0.07, 0.07, 0.2], offset: [0.04, 0, 0] },
-      { kind: "pad", to: "elbowR", size: [0.07, 0.07, 0.2], offset: [-0.04, 0, 0] },
+      { kind: "pad", to: "elbowL", size: [0.07, 0.07, 0.2], offset: [0.04, 0, 0.03] },
+      { kind: "lever", pivot: [0.2, 0.98, -0.22], to: "elbowL", offset: [0.07, 0, -0.04], end: "none" },
+      { kind: "pad", to: "elbowR", size: [0.07, 0.07, 0.2], offset: [-0.04, 0, 0.03] },
+      { kind: "lever", pivot: [-0.2, 0.98, -0.22], to: "elbowR", offset: [-0.07, 0, -0.04], end: "none" },
       stack([-0.1, 0, -0.55]),
     ],
     camera: { yaw: 15 },
@@ -193,7 +197,7 @@ export const MOTIONS: Record<string, MotionSpec> = {
 
   // Arms
   "e-curl": { pattern: "elbow", equipment: dbs },
-  "e-hammercurl": { pattern: "elbow", equipment: dbs },
+  "e-hammercurl": { pattern: "elbow", equipment: dbsIn },
   "e-bbcurl": { pattern: "elbow", params: { out: 10 }, equipment: [bar("straight", 1.4)] },
   "e-ezcurl": { pattern: "elbow", params: { out: 10 }, equipment: [bar("ez", 1.3)] },
   "e-preacher": { pattern: "machine", params: { device: "preacherCurl" } },
@@ -220,7 +224,7 @@ export const MOTIONS: Record<string, MotionSpec> = {
   "e-closebench": { pattern: "machine", params: { device: "closeBench" } },
   "e-benchdip": { pattern: "dip", params: { style: "bench" }, equipment: [{ kind: "benchBox", at: [0, 0.22, -0.435], size: [0.9, 0.44, 0.36] }] },
   "e-wristcurl": { pattern: "elbow", params: { posture: "seated", upperArm: 35, lean: 25, from: 85, to: 110 }, equipment: [flatBench([0, 0.43, 0.2]), ...dbs] },
-  "e-farmer": { pattern: "carry", equipment: dbs },
+  "e-farmer": { pattern: "carry", equipment: dbsIn },
 
   // Core
   "e-abs": { pattern: "machine", params: { device: "absMachine" } },

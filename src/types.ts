@@ -68,11 +68,11 @@ export type Anchor =
  */
 export type Part =
   | { kind: "bench"; at?: V3; /** back-rest incline in degrees, 0 = flat */ incline?: number; height?: number; length?: number }
-  | { kind: "seat"; at: V3; /** back-rest recline from vertical in degrees; omit for no back */ back?: number; width?: number }
+  | { kind: "seat"; at: V3; /** back-rest recline from vertical in degrees; omit for no back */ back?: number; width?: number; /** grab handles beside the seat, where the hands rest */ handles?: boolean }
   | { kind: "box"; at: V3; size: V3; /** rotation about X in degrees */ tilt?: number; tone?: Tone }
   | { kind: "pad"; to: Anchor; size: V3; offset?: V3; tilt?: number; roller?: boolean }
   | { kind: "barbell"; style?: "straight" | "ez" | "trap"; length?: number; plates?: boolean }
-  | { kind: "dumbbell"; to: "handL" | "handR" | "hands" }
+  | { kind: "dumbbell"; to: "handL" | "handR" | "hands"; /** Held front to back, palms facing the body, instead of across. */ neutral?: boolean }
   | { kind: "kettlebell"; to: Anchor; offset?: V3 }
   | { kind: "cable"; from: V3; to: Anchor; handle?: "bar" | "rope" | "single" | "none"; tower?: boolean }
   /** Cable crossover frame bridging the tower at `from` and its mirror across x. */

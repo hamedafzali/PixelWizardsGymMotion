@@ -129,6 +129,8 @@ In the viewer, `examples/anatomy.html?mode=template`, hovering a vertex shows it
 
 ### Rajagopal 2016 (F15): numbers release-blocked
 
+**Cleared 2026-12-24.** The agreement was read on simtk.org/projects/full_body. It is the standard MIT licence, "Copyright (c) 2015, Stanford University", which permits redistribution and modification if the notice is included. NOTICE.md now carries it, and the owner cleared the block. The opensim-models copy we read states no licence of its own; we take the original's to cover it. The history no longer needs rewriting for this reason (§8). The rest of this section is the record as it stood before.
+
 | | |
 |---|---|
 | Model | Rajagopal A, Dembia CL, DeMers MS, Delp DD, Hicks JL, Delp SL. *Full-body musculoskeletal model for muscle-driven simulation of human gait.* IEEE Trans Biomed Eng 2016;63(10):2068–2079, doi:10.1109/TBME.2016.2586891 |
@@ -180,7 +182,7 @@ Each finding is listed with:
 | F12 | DESIGN §3.1 layer order is the reverse of schema.ts | Low | Open (records follow schema.ts) | DESIGN revision 3 | No | No | schema.ts |
 | F13 | Muscle record deviations from §3.1, on purpose | Info | **Accepted limitation** (your decision, 2026-11-13) | 3 | No | No | records; 03 |
 | F14 | 35 of 69 parts await numbers (shoulder, chest, back) | Medium | Open | 3 | No | Phase 3 gate | test/muscles.test.mjs (report) |
-| F15 | Rajagopal licence unverified | High (legal) | Open: **release-blocked** (§6) | You (licence) | No; **not pushed** while unverified (§8) | **Release** | sources.ts `blocked`; todo test |
+| F15 | Rajagopal licence unverified | High (legal) | **Resolved 2026-12-24**: MIT licence read, credited, block cleared (§6) | You (licence) | No | No | NOTICE.md; test/muscles.test.mjs |
 | F16 | Rib cage front thin, lumbar transverse processes short, shallow supraspinous fossa | Medium | Open | 3 (proposed) | No | Phase 3 (attachments); release | 03 |
 | F17 | Anconeus with the arm, pectineus medial | Info | **Accepted limitation** (your decision, 2026-11-13) | – | No | No | records; 03 |
 | F18 | Rig `hand` is the grip, not the wrist | Info | Accepted limitation (documented convention) | – | No | No | layer.ts |
@@ -320,6 +322,8 @@ Everything else you asked for before the checkpoint is done: F31, F33–F38 reso
 
 ### Commit and push hygiene
 
+**2026-12-24:** the two Rajagopal rules below are lifted (§6). They stay as the record.
+
 - **No push of the Rajagopal numbers.** The repository is public. `src/anatomy/reference/muscles/build.ts` holds the 28 hip and thigh parts' numbers from Rajagopal 2016 (F15). A local checkpoint commit may include them, but no branch containing them is pushed to GitHub until redistribution rights are verified. The blocking mechanism stays: `blocked` in `sources.ts`, `releaseBlockers()`, NOTICE.md, and the tests in `test/muscles.test.mjs`.
 - **History must be rewritten before any push (2026-12-15).** Since F15 the working tree holds no Rajagopal number (the hip and thigh numbers come from Miller 2024 and Ward 2009), but the local commits `0142c45` (Phase 2 checkpoint) and `d7a085c` (Phase 3 checkpoint) still contain them. Before any branch is pushed to a remote, those commits must be squashed or rewritten so that no pushed commit contains a Rajagopal-derived number, and the pushed history must be checked for them. Until redistribution rights are verified, a branch that still contains either commit as-is is never pushed.
 - **`package.json` is not modified and not included** in the checkpoint commit.
@@ -343,6 +347,6 @@ These must be cleared before a release ships, or before the gate named.
 | Owners: F19, F22, F26 → Phase 4; F27 → Phase 3 (§7) | ☑ your decision |
 | Renders (01, 02, 06, 07 re-rendered; 03–05 unchanged) and findings F1–F38 accepted (§3, §7) | ☑ approved 2026-11-13 |
 | Phone benchmarks deferred to the Phase 8 performance gate (§5) | ☑ your instruction |
-| Rajagopal's numbers release-blocked and not pushed until verified (§6, §8) | ☑ your instruction; clearing it is ☐ |
+| Rajagopal's numbers release-blocked and not pushed until verified (§6, §8) | ☑ your instruction; cleared by you 2026-12-24 ☑ |
 | Package contents requirement (F23) kept as a release blocker, with its test (§6) | ☑ your instruction; meeting it is ☐ |
 | Phase 2 checkpoint commit (excludes `package.json`; not pushed while it holds Rajagopal's numbers) | ☑ approved 2026-11-13; local only |

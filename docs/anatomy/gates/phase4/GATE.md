@@ -233,3 +233,7 @@ The Observer rendered reference, male and female, in default and star mode: 103 
 - Wave 1 `fitTemplate` against the blended target: 0 inverted, 0 new crossings. But **landmark mean is ~20–21.5 mm against ~18–21 mm on the envelope, and the fit costs 34–36 s against 9 s (~3.8×)**. Not yet run with sa61's improved fit.
 - Suite: hash OK. Failures beyond the 43 known: sa60's 2, the new continuity test, and the budget-test flake (passes alone).
 - Quiet re-time by the lead: `blade.test.mjs` takes 154 CPU-s (150 user, 4 sys) and fails 9/9 as intended. The budget tests pass alone (body + anatomy 28/28), confirming the earlier failures were load flakes. Before any merge, QA must make the blade test share its builds (or reuse spike.test's) to cut that cost.
+
+### 2026-12-24: F15 cleared
+
+The Rajagopal model's licence was read (MIT, Stanford University 2015) and credited in NOTICE.md, and the owner cleared the block. Earlier notes in the gate documents that say its numbers may not be pushed, or that commits 0142c45 and d7a085c need rewriting, no longer apply. See phase2/GATE.md §6.

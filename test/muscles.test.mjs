@@ -197,16 +197,27 @@ describe("release blocks", () => {
   const cites = () => MUSCLE_LIST.flatMap((m) => [...m.cite, ...m.parts.flatMap((p) => quantities(p).flatMap(([, q]) => q.cite)), ...quantities(m.whole ?? {}).flatMap(([, q]) => q.cite)]);
 
   it("records which sources are release-blocked, and what of ours cites them (F15)", () => {
-    assert.deepEqual(Object.keys(REGISTRY).filter((id) => REGISTRY[id].blocked), ["opensim-rajagopal2016"]);
-    // F15 cleared 2026-12-15: the hip and thigh numbers come from Miller 2024 and Ward 2009. The block stays registered.
+    // F15: the hip and thigh numbers have come from Miller 2024 and Ward 2009 since 2026-12-15. The Rajagopal model's
+    // licence was read on 2026-12-24 (MIT, in NOTICE.md) and the owner cleared its block. No source is blocked now.
+    assert.deepEqual(Object.keys(REGISTRY).filter((id) => REGISTRY[id].blocked), []);
     assert.deepEqual(releaseBlockers(cites()), []);
     const held = parts.filter(({ m, p }) => releaseBlockers([...quantities(p), ...quantities(m.whole ?? {})].flatMap(([, q]) => q.cite)).length).map(({ m, p }) => `${m.id}.${p.id}`);
     assert.deepEqual(held, []);
   });
 
+  it("still reports a source that is blocked", () => {
+    const source = REGISTRY.ward2009;
+    source.blocked = "for this test";
+    try {
+      assert.deepEqual(releaseBlockers(cites()), ["ward2009"]);
+    } finally {
+      delete source.blocked;
+    }
+  });
+
   it("release: no muscle number cites a release-blocked source", () => {
     assert.deepEqual(releaseBlockers(cites()), []);
-    // And no copy of the blocked model's numbers is left in the code that builds the records.
+    // And no copy of the Rajagopal model's numbers is left in the code that builds the records.
     const build = readFileSync(new URL("../src/anatomy/reference/muscles/build.ts", import.meta.url), "utf8");
     assert.doesNotMatch(build, /RAJAGOPAL|Rajagopal2016\.osim/);
   });
@@ -217,5 +228,12 @@ describe("notice", () => {
     const notice = readFileSync(new URL("../NOTICE.md", import.meta.url), "utf8");
     const srcs = new Set(parts.flatMap(({ m, p }) => [...quantities(p), ...quantities(m.whole ?? {})].flatMap(([, q]) => q.cite.map((c) => c.src))));
     for (const id of srcs) assert.match(notice, new RegExp(`\\*\\*${id}\\*\\*`), `${id} missing from NOTICE.md`);
+  });
+
+  it("carries the Rajagopal model's licence, which its numbers in the history need", () => {
+    const notice = readFileSync(new URL("../NOTICE.md", import.meta.url), "utf8");
+    assert.match(notice, /\*\*opensim-rajagopal2016\*\*/);
+    assert.match(notice, /Copyright \(c\) 2015, Stanford University/);
+    assert.match(notice, /The above copyright notice and this permission notice shall be included/);
   });
 });

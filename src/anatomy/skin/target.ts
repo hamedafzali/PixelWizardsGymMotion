@@ -25,7 +25,7 @@ export interface TargetSurface {
 /** A triangle mesh with vertex normals as a target. The sign comes from the interpolated normal at the closest point. */
 export class MeshTarget implements TargetSurface {
   private readonly bvh: Bvh;
-  constructor(private readonly position: ArrayLike<number>, private readonly normal: ArrayLike<number>, index: ArrayLike<number>) {
+  constructor(position: ArrayLike<number>, private readonly normal: ArrayLike<number>, index: ArrayLike<number>) {
     this.bvh = new Bvh({ pos: position, idx: index });
   }
 

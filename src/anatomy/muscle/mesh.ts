@@ -4,11 +4,9 @@ import type { V3 } from "../../types.js";
 import { MUSCLE_LIST } from "../reference/muscles/index.js";
 import type { MuscleRecord } from "../reference/muscles/types.js";
 import { collide, type CollideOptions } from "./collide.js";
-import { DEEPER, sheetOrder } from "./deeper.js";
 import { capTriangles, fieldsOf, settle, U, type FieldOptions, type MuscleField, type Span } from "./fascicles.js";
 import { Obstacles } from "./obstacles.js";
-import { hipSegmentsOf, inSegment, packSegment, segmentsOf } from "./pack.js";
-import { SHEETS } from "./sheet.js";
+import { inSegment, packSegment, segmentsOf } from "./pack.js";
 
 // From a fascicle field to a muscle mesh of fixed topology (DESIGN.md §4.3):
 // a closed tube of (stations along) × (points around), the same for every body
@@ -282,11 +280,6 @@ export interface MusclesOptions extends FieldOptions {
   alone?: boolean;
   /** Leave the limb segments unpacked (each muscle laid over the ones before it only). */
   unpacked?: boolean;
-  /**
-   * Sheet builder only: called as each sheet is laid, with the records whose geometry it was laid over (its deeper
-   * neighbours, deeper.ts) and the ones it lists that were not built (only with `alone`).
-   */
-  onLaidOver?: (id: string, side: 0 | 1, over: readonly string[], absent: readonly string[]) => void;
   /** For the gate's perturbation runs (scripts/anatomy/phase3/report.mjs): each record's fields as fieldsOf returns them. */
   perturb?: (fields: MuscleField[]) => void;
   /** Called with every field once packed and laid, before collide: the "laid" stage. */
@@ -302,11 +295,7 @@ export interface MusclesOptions extends FieldOptions {
  */
 export function* fieldsInOrder(sk: Skeleton, bones: readonly Prim[], side: 0 | 1, opts: MusclesOptions = {}): Generator<MuscleField> {
   const ob = new Obstacles(bones);
-  const base = buildOrder().filter((r) => !opts.alone || opts.ids?.includes(r.id));
-  // The sheet builder lays each sheet over its deeper neighbours, so they go first (deeper.ts); the baseline's
-  // order is untouched.
-  const sheets = opts.builder === "sheet";
-  const order = sheets && !opts.alone ? sheetOrder(base) : base;
+  const order = buildOrder().filter((r) => !opts.alone || opts.ids?.includes(r.id));
   const packed = new Map<string, MuscleField[]>();
   if (!opts.unpacked) {
     const bare = new Obstacles(bones);
@@ -315,10 +304,6 @@ export function* fieldsInOrder(sk: Skeleton, bones: readonly Prim[], side: 0 | 1
       const fields = members.map((r) => fieldsOf(r, sk, side, bare, opts));
       if (opts.perturb) for (const fs of fields) opts.perturb(fs);
       packSegment(fields.flat(), seg, bare);
-      // Star sections: the top of the thigh is packed again, over what the thigh divider left (pack.ts, hipSegmentsOf).
-      if (seg.region === "thigh" && fields.some((fs) => fs.some((f) => f.star))) {
-        for (const hip of hipSegmentsOf(sk, side)) packSegment(members.flatMap((r, i) => (inSegment(r, hip) ? fields[i] : [])), hip, bare);
-      }
       for (const f of fields.flat()) settle(f, bare);
       members.forEach((r, i) => packed.set(r.id, fields[i]));
     }
@@ -326,26 +311,9 @@ export function* fieldsInOrder(sk: Skeleton, bones: readonly Prim[], side: 0 | 1
   // The packed muscles are placed already: everything else is laid over them, whatever its order.
   for (const fs of packed.values()) for (const f of fs) ob.add(obstacleOf(f));
   const all: MuscleField[] = [];
-  const built = new Map<string, MuscleField[]>();
   for (const rec of order) {
     const was = packed.get(rec.id);
     let fs = was;
-    if (!fs && sheets && SHEETS[rec.id]) {
-      // Over the bones and its deeper neighbours' actual geometry only.
-      const own = new Obstacles(bones), over: string[] = [], absent: string[] = [];
-      for (const n of DEEPER[rec.id]?.deeper ?? []) {
-        const nf = built.get(n.id);
-        if (!nf) {
-          absent.push(n.id);
-          continue;
-        }
-        for (const f of nf) own.add(obstacleOf(f));
-        over.push(n.id);
-      }
-      opts.onLaidOver?.(rec.id, side, over, absent);
-      fs = fieldsOf(rec, sk, side, own, opts);
-      opts.perturb?.(fs);
-    }
     if (!fs) {
       fs = fieldsOf(rec, sk, side, ob, opts);
       opts.perturb?.(fs);
@@ -354,7 +322,6 @@ export function* fieldsInOrder(sk: Skeleton, bones: readonly Prim[], side: 0 | 1
       if (!was) ob.add(obstacleOf(f));
       all.push(f);
     }
-    built.set(rec.id, fs);
   }
   // Then what still meets is pushed apart (§4.5: joint zones and the ends of the packed segments).
   opts.onLaid?.(all);

@@ -82,14 +82,6 @@ export function invertedSections(m: Mesh): number[] {
   return signed.flatMap((a, s) => (used[s] && Math.sign(a) !== own ? [s] : []));
 }
 
-/** The stations whose ring winds against the muscle's own winding, whatever its size: `invertedSections` leaves out the small rings (under SMALL of the biggest), which a collision step could otherwise turn inside out unseen. */
-export function flippedSections(m: Mesh): number[] {
-  const { signed, own } = ringFrame(m);
-  return signed.flatMap((a, s) => (Math.sign(a) !== own && Math.abs(a) > FLIP_MIN ? [s] : []));
-}
-/** Signed areas, m², below this are zero for `flippedSections` (a tendon's end drawn to a line). */
-const FLIP_MIN = 1e-10;
-
 /** Every check, on one mesh. */
 export function foldsOf(m: Mesh): Folds {
   const { position: p, along, around } = m;

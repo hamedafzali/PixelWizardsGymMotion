@@ -133,7 +133,7 @@ const SHEETS = {
   // The Phase 3 dev demo (examples/anatomy.html, its default view): experimental, not approved.
   phase3: {
     "demo/01-page": {
-      title: "Phase 3 dev demo as it opens (sheet builder candidate; red: sheet builder, grey-blue: baseline builder, incomplete)",
+      title: "Phase 3 dev demo as it opens",
       ui: true,
       panels: [
         ["opens on: all muscles, back", "", "body", 180],
@@ -143,7 +143,7 @@ const SHEETS = {
       ],
     },
     "demo/02-sheets": {
-      title: "The five sheet muscles as the sheet builder makes them (final stage, parts coloured; reference body)",
+      title: "The five broad sheet muscles (final stage, parts coloured; reference body)",
       panels: [
         ["trapezius, back", "view=muscle&paint=parts", UPPER_BACK, 180, { select: ["trapezius", 0] }],
         ["trapezius, left", "view=muscle&paint=parts", UPPER_BACK, 90, { select: ["trapezius", 0] }],
@@ -161,30 +161,8 @@ const SHEETS = {
         ["final, fibres", "view=fibres", UPPER_BACK, 180, { select: ["trapezius", 0] }],
       ],
     },
-    "demo/06-trapezius-candidates": {
-      title: "Trapezius, eleventh pass: one-chart baseline (top) and per-part candidate (bottom: ascending fibres converging on the tubercle, joins blended); parts, fibres, failures (red: fails a check)",
-      panels: [
-        ["one chart: parts", "view=muscle&paint=parts", UPPER_BACK, 180, { select: ["trapezius", 0] }],
-        ["one chart: fibres", "view=fibres", UPPER_BACK, 180, { select: ["trapezius", 0] }],
-        ["one chart: failures", "view=failures&paint=status", UPPER_BACK, 180, { select: ["trapezius", 0] }],
-        ["per part: parts", "trap=parts&view=muscle&paint=parts", UPPER_BACK, 180, { select: ["trapezius", 0] }],
-        ["per part: fibres", "trap=parts&view=fibres", UPPER_BACK, 180, { select: ["trapezius", 0] }],
-        ["per part: failures", "trap=parts&view=failures&paint=status", UPPER_BACK, 180, { select: ["trapezius", 0] }],
-      ],
-    },
-    "demo/07-latissimus-insertion": {
-      title: "Latissimus dorsi, twelfth pass: baseline (top: six insertion end nodes pushed through the humerus) and the nearest-surface candidate (bottom, ?lat=nearest); red: fails a check",
-      panels: [
-        ["baseline: status, front", "view=muscle&paint=status", "torso", 30, { select: ["latissimus-dorsi", 0] }],
-        ["baseline: fibres, back", "view=fibres", "torso", 150, { select: ["latissimus-dorsi", 0] }],
-        ["baseline: failures", "view=failures&paint=status", "torso", 30, { select: ["latissimus-dorsi", 0] }],
-        ["nearest: status, front", "lat=nearest&view=muscle&paint=status", "torso", 30, { select: ["latissimus-dorsi", 0] }],
-        ["nearest: fibres, back", "lat=nearest&view=fibres", "torso", 150, { select: ["latissimus-dorsi", 0] }],
-        ["nearest: failures", "lat=nearest&view=failures&paint=status", "torso", 30, { select: ["latissimus-dorsi", 0] }],
-      ],
-    },
     "demo/04-bodies": {
-      title: "All muscles on the four bodies (back; red: sheet builder, grey-blue: baseline builder, incomplete)",
+      title: "All muscles on the four bodies (back)",
       panels: [
         ["reference (bodyOf)", "", "body", 180],
         ["male (fitted)", "fit=male", "body", 180],

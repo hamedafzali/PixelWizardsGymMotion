@@ -3,28 +3,17 @@
 //
 // The checks and their limits are the existing validators' own (folds.ts, bone.ts, muscles.ts); nothing here
 // loosens or adds a limit. The volume tolerance (3 %) and the continuity bounds are the ones the Phase 3 gate
-// tables use (GATE.md §0.57). Which builder made a muscle is reported with it, so baseline geometry is never
-// shown as the new builder's.
+// tables use (GATE.md §0.57).
 import type { V3 } from "../../types.js";
 import type { Skeleton } from "../../rig.js";
-import { SHEETS } from "../muscle/sheet.js";
-import type { FieldOptions, MuscleField } from "../muscle/fascicles.js";
+import type { MuscleField } from "../muscle/fascicles.js";
 import { meshOf, type MuscleMesh } from "../muscle/mesh.js";
 import type { Obstacles } from "../muscle/obstacles.js";
 import type { MuscleRecord } from "../reference/muscles/index.js";
 import { attachmentPoints, attachmentsOf } from "../muscle/attachments.js";
 import { BONE_LIMIT, boneCrossing, type BoneNames } from "./bone.js";
 import { foldsOf, selfIntersections, TWIST_LIMIT } from "./folds.js";
-import { attachmentReach, continuity, fibreExcess, overlap, ringsOf, Solid, TAPER_LIMIT } from "./muscles.js";
-
-/** The builder that made a muscle's field: the sheet builder makes only the muscles it has a layout for. */
-export type BuiltBy = "baseline" | "sections" | "sheet";
-export function builtBy(id: string, builder: FieldOptions["builder"] = "baseline"): BuiltBy {
-  if (builder === "sheet") return SHEETS[id] ? "sheet" : "baseline";
-  return builder ?? "baseline";
-}
-/** The muscles the sheet builder has a layout for. */
-export const SHEET_IDS: readonly string[] = Object.keys(SHEETS);
+import { attachmentReach, BEND_LIMIT, continuity, fibreExcess, overlap, REVERSAL_LIMIT, ringsOf, Solid, TAPER_LIMIT } from "./muscles.js";
 
 /** Volume off its target by more than this share fails (GATE.md §0.57). */
 export const VOLUME_TOLERANCE = 0.03;
@@ -37,7 +26,6 @@ export interface MuscleReport {
   id: string;
   belly: string;
   side: 0 | 1;
-  builtBy: BuiltBy;
   /** Folds: any of the five fold checks. */
   fold: boolean;
   selfX: number;
@@ -72,7 +60,7 @@ export interface MuscleReport {
 const CAP = 400;
 
 /** One field's report. `rec` gives the attachment points; `names` the bones' names. */
-export function muscleReport(f: MuscleField, rec: MuscleRecord, sk: Skeleton, bones: Obstacles, opts: { builder?: FieldOptions["builder"]; names?: BoneNames; mesh?: MuscleMesh } = {}): MuscleReport {
+export function muscleReport(f: MuscleField, rec: MuscleRecord, sk: Skeleton, bones: Obstacles, opts: { names?: BoneNames; mesh?: MuscleMesh } = {}): MuscleReport {
   const m = opts.mesh ?? meshOf(f, false);
   const fo = foldsOf(m), c = continuity(ringsOf(m)), bc = boneCrossing(m, bones, opts.names);
   const hits = [bc.surface, bc.interior, bc.through].filter((h) => h !== null);
@@ -93,7 +81,7 @@ export function muscleReport(f: MuscleField, rec: MuscleRecord, sk: Skeleton, bo
       folds.push(...q);
     }
   const fold = !!(fo.selfIntersections || fo.crossedSections.length || fo.invertedSections.length || fo.twist > TWIST_LIMIT || fo.backward.length);
-  const cont = !!(c.pinches.length || c.taper > TAPER_LIMIT || c.bend > 30);
+  const cont = !!(c.pinches.length || c.taper > TAPER_LIMIT || c.crease > BEND_LIMIT || c.bend > REVERSAL_LIMIT);
   const fails: string[] = [];
   if (fold) fails.push("folds");
   if ((worst?.depth ?? 0) > BONE_LIMIT) fails.push("bone");
@@ -102,7 +90,7 @@ export function muscleReport(f: MuscleField, rec: MuscleRecord, sk: Skeleton, bo
   if (cont) fails.push("continuity");
   if (!(m.volume > 0) || ![...m.position].every(Number.isFinite)) fails.push("missing");
   return {
-    id: f.id, belly: f.belly, side: f.side, builtBy: builtBy(f.id, opts.builder),
+    id: f.id, belly: f.belly, side: f.side,
     fold, selfX: fo.selfIntersections, crossed: fo.crossedSections.length, inverted: fo.invertedSections.length, twist: fo.twist, backward: fo.backward.length,
     bone: worst?.depth ?? 0, boneName: worst?.bone ?? "", boneOver: bc.surfaceOver + bc.interiorOver + bc.throughEdges,
     volume: m.volume, target: f.target, ratio, estimated: f.estimated, reach, pin,

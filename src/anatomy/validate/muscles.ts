@@ -96,6 +96,8 @@ export interface Rings {
   centroid: V3[];
   /** Length along the muscle between successive centroids, m. */
   run: number[];
+  /** How far each ring reaches towards the inside of the line's bend there, m (0 at the two ends). */
+  inner: number[];
 }
 
 /** The mesh's rings, one per station: their areas and centroids. */
@@ -124,7 +126,16 @@ export function ringsOf(m: Pick<MuscleMesh, "position" | "along" | "around">): R
     area.push(Math.abs(A) / 2);
   }
   const run = centroid.slice(1).map((c, i) => Math.hypot(c[0] - centroid[i][0], c[1] - centroid[i][1], c[2] - centroid[i][2]));
-  return { area, centroid, run };
+  const inner = centroid.map((c, s) => {
+    if (s === 0 || s === along - 1) return 0;
+    const u = centroid[s - 1], v = centroid[s + 1], lu = run[s - 1] || 1, lv = run[s] || 1;
+    const w = [0, 1, 2].map((k) => (v[k] - c[k]) / lv - (c[k] - u[k]) / lu), l = Math.hypot(...w);
+    if (l < 1e-9) return 0;
+    let far = 0;
+    for (let i = 0; i < around; i++) { let d = 0; for (let k = 0; k < 3; k++) d += ((p[(s * around + i) * 3 + k] - c[k]) * w[k]) / l; far = Math.max(far, d); }
+    return far;
+  });
+  return { area, centroid, run, inner };
 }
 
 export interface Continuity {
@@ -142,6 +153,9 @@ export interface Continuity {
   /** The sharpest bend of the line of centroids, degrees between successive steps. */
   bend: number;
   bendAt: number;
+  /** The tightest bend for the muscle's size: how far the section reaches inwards over the bend's radius, m/m (BEND_LIMIT), and where. */
+  crease: number;
+  creaseAt: number;
 }
 
 /**
@@ -155,15 +169,29 @@ export interface Continuity {
 export const TAPER_LIMIT = 1;
 
 /**
+ * How tightly a muscle may bend for its size: how far the section reaches towards the inside of the bend, over the
+ * bend's radius. Geometry, not a tuned figure: past 1 the section reaches beyond the centre of the bend, and the
+ * inside of the muscle creases into itself. It replaces (2026-12-25) a bend of at most 30° between successive
+ * stations, which was a wrong measure: it depended on how many stations the mesh has, and it failed clean made-up
+ * tendons that turn as real ones do, obturator internus's about 90° round the ischium and gracilis's at the knee
+ * (test/muscle-limits.test.mjs), while a thick belly could crease under 30°.
+ */
+export const BEND_LIMIT = 1;
+/** Beyond this turn between successive steps the line doubles back on itself, however thin the muscle: degrees. */
+export const REVERSAL_LIMIT = 90;
+
+/**
  * Whether a muscle's sections change smoothly along it (§4.5). The design asks for a bounded second
  * difference without a number; the bounds used by the tests are: no pinches (a section under 70% of
- * both neighbours), no change of section faster than TAPER_LIMIT per length, and no bend of the
- * centroid line sharper than 30° between successive stations. Stations where the section is under 2%
- * of the largest (a tendon's end) are left out of the bend and the taper, where a few tenths of a millimetre turn it.
+ * both neighbours), no change of section faster than TAPER_LIMIT per length, no bend of the centroid line
+ * tighter than the section can follow (BEND_LIMIT), and no line that doubles back (REVERSAL_LIMIT). Stations where
+ * the section is under 2% of the largest (a tendon's end) are left out of the bend and the taper, where a few tenths
+ * of a millimetre turn it; a pinch is not counted beside such a station (its neighbour is a tendon's end, not a
+ * belly), but a belly that shrinks to nothing between two real sections is one.
  */
 export function continuity(r: Rings): Continuity {
   const { area, centroid } = r, n = area.length, big = Math.max(...area);
-  const out: Continuity = { pinches: [], areaJump: 0, taper: 0, taperAt: -1, bend: 0, bendAt: -1 };
+  const out: Continuity = { pinches: [], areaJump: 0, taper: 0, taperAt: -1, bend: 0, bendAt: -1, crease: 0, creaseAt: -1 };
   for (let s = 1; s < n; s++) {
     out.areaJump = Math.max(out.areaJump, Math.abs(area[s] - area[s - 1]) / big);
     const ds = r.run[s - 1];
@@ -172,7 +200,7 @@ export function continuity(r: Rings): Continuity {
     if (t > out.taper) { out.taper = t; out.taperAt = s; }
   }
   for (let s = 1; s + 1 < n; s++) {
-    if (area[s] < 0.7 * Math.min(area[s - 1], area[s + 1])) out.pinches.push(s);
+    if (area[s] < 0.7 * Math.min(area[s - 1], area[s + 1]) && Math.min(area[s - 1], area[s + 1]) >= 0.02 * big) out.pinches.push(s);
     if (Math.min(area[s - 1], area[s], area[s + 1]) < 0.02 * big) continue;
     const a = centroid[s - 1], b = centroid[s], c = centroid[s + 1];
     const u: V3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v: V3 = [c[0] - b[0], c[1] - b[1], c[2] - b[2]];
@@ -180,6 +208,8 @@ export function continuity(r: Rings): Continuity {
     if (lu < 1e-5 || lv < 1e-5) continue;
     const deg = (Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / (lu * lv)))) * 180) / Math.PI;
     if (deg > out.bend) { out.bend = deg; out.bendAt = s; }
+    const crease = (((deg * Math.PI) / 180) * r.inner[s]) / ((lu + lv) / 2);
+    if (crease > out.crease) { out.crease = crease; out.creaseAt = s; }
   }
   return out;
 }

@@ -107,7 +107,7 @@ function hack(): Built {
   car.add(cross, horns(0.4, [0, -0.18, -0.02]));
   g.add(car);
   // Handles beside the hips, on arms down from the carriage.
-  const grips = handles(mul(B, -1), (h, k) => {
+  const grips = handles(mul(B, -1), (_h, k) => {
     const c = car.position;
     return add([c.x + k * 0.3, c.y, c.z], mul(D, -0.1));
   });
@@ -288,7 +288,6 @@ function hyper(): Built {
 // ── Hip thrust ─────────────────────────────────────────────────────────────
 
 function hipThrust(): Built {
-  const m = M();
   const g = group(base(0.42, -0.78, 0.6));
   g.add(benchBox({ kind: "benchBox", at: [0, 0.22, -0.72], size: [0.9, 0.44, 0.36] }).object);
   g.add(standOn(deck([0, -0.003, 0.42], [0.7, 0.006, 0.42]), [0.7, 0.006, 0.42]));
@@ -374,7 +373,6 @@ function captain(): Built {
 // ── Seated cable row bench ─────────────────────────────────────────────────
 
 function rowBench(): Built {
-  const m = M();
   const g = new THREE.Group();
   g.add(touch(cushion([0, 0.295, 0.08], [0.32, 0.07, 1.0]), "seat", { box: [0.16, 0.035, 0.5] }));
   g.add(beam([0, 0.235, -0.42], [0, 0.235, 0.98], 0.08));

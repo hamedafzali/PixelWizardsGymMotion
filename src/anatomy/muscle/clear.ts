@@ -21,7 +21,6 @@ const COLUMN_STEPS = 64;
 const MIN_HALF = 0.0001;
 /** Draws every column of `f` that ends in a bone out of it. Returns how many columns it changed. End stations are left as they are (flush on the bone). */
 export function clearBones(f: MuscleField, bone: Obstacles, margin = SETTLE_MARGIN): number {
-  if (f.star) return 0;
   const n1 = f.ns + 1, deep = new Set(f.pins.filter((p) => p.deep).map((p) => p.node)), held = new Set(f.pins.filter((p) => !p.deep).map((p) => p.node));
   let changed = 0, inverted = -1;
   const at = (o: number, x: number): V3 => [f.mid[o] + f.normal[o] * x, f.mid[o + 1] + f.normal[o + 1] * x, f.mid[o + 2] + f.normal[o + 2] * x];

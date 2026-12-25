@@ -7,9 +7,6 @@ import { attachmentPoints } from "./attachments.js";
 import type { Obstacles } from "./obstacles.js";
 import { invertedSections } from "../validate/folds.js";
 import { meshOf } from "./mesh.js";
-import { sectionField } from "./sections.js";
-import { settleStar, starSections } from "./star.js";
-import { SHEETS, sheetField } from "./sheet.js";
 
 // From a muscle record to its fascicle field (DESIGN.md §4.1): the surface the
 // muscle's fibres lie about, how thick the muscle is over it, and which way
@@ -90,17 +87,6 @@ export interface MuscleField {
   pins: Pin[];
   /** Per node (nu × (ns + 1)): 1 at a pin, falling to 0 a few nodes away; how little later passes may move it. */
   hold: Float64Array;
-  /**
-   * The builder's rule for the end rows' normals, where it has one (Phase 3, experimental: the sheet builder's
-   * "inner": each end row takes the normal of the station next to it, as one-sided differences along an irregular
-   * attachment line turn 35–75° and cross the faces). Settling in fieldsOf keeps it when it sets normals again
-   * (GATE.md §0.69); collide does not (its behaviour is unchanged until it is reviewed). Absent: no rule.
-   */
-  endNormals?: "inner";
-  /** Star field (star.ts, opt-in): settling changes only the radii along the rings' own rays. */
-  star?: true;
-  /** Star field: the volume its build brought it to, which collision holds (star.ts). */
-  starGoal?: number;
 }
 
 export interface Pin {
@@ -352,10 +338,6 @@ export interface FieldOptions {
   ns?: number;
   /** Volume scale on top of the body's size: muscularity, later (Phase 5). */
   volume?: number;
-  /** Which section construction builds the field: the existing one (default) or the architecture-specific sections (seventh pass, scratch). */
-  builder?: "baseline" | "sections" | "sheet";
-  /** Star-shaped sections (star.ts, scratch prototype): each belly's raw field regularised so no section can fold. Default off. */
-  sections?: "star";
   /** Called with a copy of each field as built, before anything (settling included) moves it: the raw stage. */
   onRaw?: (f: MuscleField) => void;
 }
@@ -452,20 +434,6 @@ function fieldOf(rec: MuscleRecord, parts: MusclePart[], sk: Skeleton, side: 0 |
   let outer: 1 | -1 = 1;
   const q = NARROWING[arch.type];
   const pointEnd = [parts.every((p) => p.origin.every((a) => a.kind === "point")), parts.every((p) => p.insertion.every((a) => a.kind === "point"))];
-  if (opts.builder === "sheet" && SHEETS[rec.id]) {
-    const f = sheetField({ rec, parts, sk, side, ob: obstacles, opts, nu, ns, ends, spans, spanAt, arch, pins, cover, tO, tI, flesh, fleshMid, target, estimated, pointEnd }, SHEETS[rec.id]);
-    if (starOn(opts, rec.id)) starSections(f, obstacles);
-    opts.onRaw?.(cloneField(f));
-    settle(f, obstacles, undefined, f.endNormals === "inner");
-    return f;
-  }
-  if (opts.builder === "sections") {
-    const f = sectionField({ rec, parts, sk, side, ob: obstacles, opts, nu, ns, ends, spans, spanAt, arch, pins, cover, tO, tI, flesh, fleshMid, target, estimated, pointEnd });
-    if (starOn(opts, rec.id)) starSections(f, obstacles);
-    opts.onRaw?.(cloneField(f));
-    settle(f, obstacles);
-    return f;
-  }
   let k0 = 0.008, volume = 0;
 
   for (let round = 0; round < 4; round++) {
@@ -579,21 +547,10 @@ function fieldOf(rec: MuscleRecord, parts: MusclePart[], sk: Skeleton, side: 0 |
   }
 
   const f: MuscleField = { id: rec.id, belly: parts.length > 1 ? rec.id : parts[0].id, side, nu, ns, mid, normal, outer, half, flesh, spans, target, estimated, volume, pins, hold: held!.reach };
-  if (starOn(opts, rec.id)) starSections(f, obstacles);
   opts.onRaw?.(cloneField(f));
   settle(f, obstacles);
   return f;
 }
-
-// Authored (the user's ruling of 2026-12-18): the four broad sheet muscles stay on today's sections with the star switch on; sa26 found the star build roughly doubles back overlap at raw and these sheets end at 2-9 mm with the switch off.
-// The deltoid joins them (sa35, authored): its star sections overlap triceps and infraspinatus by 2-7 mm where today's sections leave under 1 mm (sa32).
-const SHEET_MUSCLES: ReadonlySet<string> = new Set(["trapezius", "latissimus-dorsi", "rhomboids", "serratus-anterior", "deltoid"]);
-
-// Authored (the user's ruling of 2026-12-18, sa32 diagnosis, sa33): the muscles that cross the hip joint keep today's sections with the star switch on; their star sections at t<0.1, 30-70 mm from the hip, raised the rest-group overlap by about 10 mm each. The ids are muscle record ids (a record is built as one field, so iliopsoas takes psoas and iliacus together and short-rotators takes the gemelli, obturator internus and quadratus femoris together).
-const HIP_MUSCLES: ReadonlySet<string> = new Set(["iliopsoas", "short-rotators", "piriformis", "gluteus-minimus"]);
-
-/** Whether the muscle's field is built with star sections: the switch is on and the muscle is not one of SHEET_MUSCLES or HIP_MUSCLES. */
-function starOn(opts: FieldOptions, id: string): boolean { return opts.sections === "star" && !SHEET_MUSCLES.has(id) && !HIP_MUSCLES.has(id); }
 
 /**
  * Moves the muscle out of what lies beneath wherever either face went into it (DESIGN §4.5): the wrap
@@ -603,27 +560,26 @@ function starOn(opts: FieldOptions, id: string): boolean { return opts.sections 
  */
 /** How far short of a bone's surface settling keeps each face, m (settle's default margin). */
 export const SETTLE_MARGIN = 0.0003;
-export function settle(f: MuscleField, ob: Obstacles, margin = SETTLE_MARGIN, keepEnds = false): void {
+export function settle(f: MuscleField, ob: Obstacles, margin = SETTLE_MARGIN): void {
   // Settling moves each node out of the bone by its own depth, so where a muscle wraps a bone its neighbouring nodes can be
   // pushed unequally and a cross-section turned inside out (validate/folds.ts). Such a push is taken only in part: the
   // largest share of it (a half, a quarter, none) that adds no inverted section.
-  if (f.star) { settleStar(f, ob, margin, () => { const n1 = f.ns + 1; for (let j = 0; j < f.nu; j++) for (const s of [0, f.ns]) flushEnd(f, ob, j * n1 + s, margin); remeasure(f); }, () => invertedSections(meshOf(f, false)).length); return; }
   const was = { mid: Float64Array.from(f.mid), normal: Float64Array.from(f.normal), half: Float64Array.from(f.half) };
   const inverted = invertedSections(meshOf(f, false)).length;
-  settleAll(f, ob, margin, keepEnds);
+  settleAll(f, ob, margin);
   if (invertedSections(meshOf(f, false)).length <= inverted) return;
   const full = { mid: Float64Array.from(f.mid), half: Float64Array.from(f.half) };
   for (const share of [0.75, 0.5, 0.25, 0]) {
     for (let i = 0; i < f.mid.length; i++) f.mid[i] = was.mid[i] + (full.mid[i] - was.mid[i]) * share;
     for (let i = 0; i < f.half.length; i++) f.half[i] = was.half[i] + (full.half[i] - was.half[i]) * share;
     f.normal.set(was.normal);
-    repin(f, keepEnds);
+    repin(f);
     remeasure(f);
     if (invertedSections(meshOf(f, false)).length <= inverted) return;
   }
 }
 
-function settleAll(f: MuscleField, ob: Obstacles, margin: number, keepEnds: boolean): void {
+function settleAll(f: MuscleField, ob: Obstacles, margin: number): void {
   const n1 = f.ns + 1;
   for (let j = 0; j < f.nu; j++) for (const s of [0, f.ns]) flushEnd(f, ob, j * n1 + s, margin);
   for (let j = 0; j < f.nu; j++) for (let s = 0; s < n1; s++) {
@@ -642,15 +598,8 @@ function settleAll(f: MuscleField, ob: Obstacles, margin: number, keepEnds: bool
       for (let c = 0; c < 3; c++) f.mid[o + c] += g[c] * worst * free;
     }
   }
-  repin(f, keepEnds);
+  repin(f);
   // Again after the pins' neighbours and the normals were set again, which turns the end's faces a little.
-  for (let j = 0; j < f.nu; j++) for (const s of [0, f.ns]) flushEnd(f, ob, j * n1 + s, margin);
-  remeasure(f);
-}
-
-/** A star field's end rows flushed on the bone once more, after the last stage that can move them (the collision pass), and its volume measured again. */
-export function flushStarEnds(f: MuscleField, ob: Obstacles, margin = SETTLE_MARGIN): void {
-  const n1 = f.ns + 1;
   for (let j = 0; j < f.nu; j++) for (const s of [0, f.ns]) flushEnd(f, ob, j * n1 + s, margin);
   remeasure(f);
 }
@@ -667,25 +616,20 @@ const END_HALF = 0.00001;
  * Only the two end stations: everywhere else the muscle moves out of the bone (settle) and keeps its thickness.
  */
 function flushEnd(f: MuscleField, ob: Obstacles, node: number, margin: number): void {
-  f.half[node] = flushHalf(ob, f.mid, f.normal, node, f.half[node], margin);
-}
-/** flushEnd's rule on its own: the half thickness an end node keeps (the sheet builder applies it while it fits the
- *  volume, so settling has nothing left to thin: GATE.md §0.75). */
-export function flushHalf(ob: Obstacles, mid: Float64Array, normal: Float64Array, node: number, half: number, margin: number): number {
-  const o = node * 3;
+  const { mid, normal } = f, o = node * 3;
   const allowed = Math.min(margin, ob.exact(mid[o], mid[o + 1], mid[o + 2]));
-  let h = half;
+  let h = f.half[node];
   for (let rep = 0; rep < 4; rep++) {
-    if (h <= END_HALF) return h;
+    if (h <= END_HALF) break;
     let worst = 0;
     for (const sign of [1, -1]) {
       const d = ob.exact(mid[o] + normal[o] * h * sign, mid[o + 1] + normal[o + 1] * h * sign, mid[o + 2] + normal[o + 2] * h * sign);
       worst = Math.max(worst, allowed - d);
     }
-    if (worst <= 1e-6) return h;
+    if (worst <= 1e-6) break;
     h = Math.max(END_HALF, h - worst);
   }
-  return h;
+  f.half[node] = h;
 }
 
 /** Pulls each path taut between its pinned ends, keeping every point `clear(j, s)` outside the obstacles. */
@@ -852,7 +796,7 @@ export function slabVolumes(f: MuscleField): number[] {
 }
 
 /** Normals again after the mid-surface was moved, each kept on the side it was. */
-export function refit(f: MuscleField, keepEnds = false): void {
+export function refit(f: MuscleField): void {
   const old = new Float64Array(f.normal), nu = f.nu, n1 = f.ns + 1;
   const p = (j: number, s: number): V3 => [f.mid[(j * n1 + s) * 3], f.mid[(j * n1 + s) * 3 + 1], f.mid[(j * n1 + s) * 3 + 2]];
   for (let j = 0; j < nu; j++) for (let s = 0; s < n1; s++) {
@@ -863,7 +807,6 @@ export function refit(f: MuscleField, keepEnds = false): void {
     if (n[0] * old[o] + n[1] * old[o + 1] + n[2] * old[o + 2] < 0) n = mul(n, -1);
     f.normal.set(n, o);
   }
-  if (keepEnds && f.endNormals === "inner") endRowsInner(f);
   remeasure(f);
 }
 
@@ -946,21 +889,12 @@ function normalsAgain(mid: Float64Array, normal: Float64Array, nu: number, n1: n
  * nodes onto them again, the neighbours carried. The passes move these nodes little (`hold`), so this is a
  * small correction, never a stretch.
  */
-export function repin(f: MuscleField, keepEnds = false): void {
+export function repin(f: MuscleField): void {
   const n1 = f.ns + 1;
   for (let pass = 0; pass < 2; pass++) {
     hold(f.mid, f.normal, f.half, f.outer, f.pins, heldBy(f.pins, f.nu, n1), f.nu, n1);
     normalsAgain(f.mid, f.normal, f.nu, n1);
-    if (keepEnds && f.endNormals === "inner") endRowsInner(f);
   }
   remeasure(f);
 }
 
-/** The sheet builder's end-row rule again (MuscleField.endNormals "inner"): each end row the next station's normal. */
-export function endRowsInner(f: MuscleField): void {
-  const n1 = f.ns + 1;
-  for (let j = 0; j < f.nu; j++) {
-    f.normal.copyWithin(j * n1 * 3, (j * n1 + 1) * 3, (j * n1 + 2) * 3);
-    f.normal.copyWithin((j * n1 + f.ns) * 3, (j * n1 + f.ns - 1) * 3, (j * n1 + f.ns) * 3);
-  }
-}

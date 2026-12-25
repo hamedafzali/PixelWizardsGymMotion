@@ -4,8 +4,7 @@ import type { SourceId } from "./sources.js";
 // A number is never bare: it carries its unit, its spread where known, and the
 // sources it came from, so every value in the anatomy can be traced back.
 
-/** Bumped whenever a record shape changes; part of every cache key. */
-export const SCHEMA_VERSION = 1;
+/** The version of the record shapes a record was written against. */
 export type SchemaVersion = number;
 
 /** Where a value comes from. `measured` means read from the source as published; `derived` means computed from published values (say how in `note`); `estimated` means our judgement guided by the source. */

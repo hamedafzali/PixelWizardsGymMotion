@@ -101,7 +101,7 @@ export function condition(measures: readonly MeasureId[], s: SexStats, known: Pa
   const K: number[] = [], U: number[] = [];
   measures.forEach((m, i) => (known[m] === undefined ? U : K).push(i));
   for (const m of Object.keys(known)) if (!measures.includes(m as MeasureId)) throw new Error(`unknown measure "${m}"`);
-  const nk = K.length, nu = U.length;
+  const nk = K.length;
   const mean = {} as Record<MeasureId, number>, sd = {} as Record<MeasureId, number>;
   const C: number[][] = U.map((i) => U.map((j) => cov(i, j)));
   const mu = U.map((i) => s.mean[i]);

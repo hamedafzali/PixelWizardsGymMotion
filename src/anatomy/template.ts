@@ -84,9 +84,6 @@ export function encodeTemplate(t: Template): Uint8Array {
   return out;
 }
 
-/** Vertex `i` of a position array. */
-export const vertexAt = (positions: Float32Array, i: number): V3 => [positions[3 * i], positions[3 * i + 1], positions[3 * i + 2]];
-
 /** Area-weighted vertex normals of a quad mesh, unit length. */
 export function quadNormals(positions: Float32Array, quads: Uint16Array): Float32Array {
   const n = new Float32Array(positions.length);

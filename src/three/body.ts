@@ -1,9 +1,9 @@
 import { MUSCLES } from "../muscles.js";
 import type { Body } from "../body.js";
 import { bindPose, BONE, boneFrames, MAIN_BONES, type BoneFrame } from "../frames.js";
-import { BODY, sideSign, solve, type Skeleton } from "../rig.js";
+import { BODY, solve, type Skeleton } from "../rig.js";
 import type { Muscle, V3 } from "../types.js";
-import { add, cross, dist, dot, len, mul, norm, sub } from "../vec.js";
+import { add, dist, dot, mul, norm, sub } from "../vec.js";
 import { field, meshField, primDist, refine, type Prim } from "../sdf.js";
 
 export { bindPose, BONE, boneFrames, frontFor, MAIN_BONES, type BoneFrame } from "../frames.js";

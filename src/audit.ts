@@ -1,8 +1,8 @@
 import type { Motion, Part, Pose, V3 } from "./types.js";
 import { JOINTS, type Body } from "./body.js";
-import { BODY, hipFlexion, KNEE_FLOOR, local, solve, trunkDepth, type Skeleton } from "./rig.js";
+import { BODY, hipFlexion, KNEE_FLOOR, solve, trunkDepth, type Skeleton } from "./rig.js";
 import { cycleLength, sample } from "./timeline.js";
-import { cross, dist, dot, len, lerp, mix, mul, norm, sub } from "./vec.js";
+import { cross, dist, dot, len, lerp, mix, norm, sub } from "./vec.js";
 
 // How human a motion is, measured: joints inside their range, the body
 // balanced over what holds it up, planted feet that stay put, nothing through
@@ -54,8 +54,6 @@ export function centreOfMass(sk: Skeleton): V3 {
 
 const deg = (r: number) => (r * 180) / Math.PI;
 const angle = (a: V3, b: V3) => deg(Math.acos(Math.min(1, Math.max(-1, dot(norm(a), norm(b))))));
-/** The part of `v` square to the unit `axis`. */
-const across = (v: V3, axis: V3): V3 => sub(v, mul(axis, dot(v, axis)));
 
 /** Joint angles in degrees, per side [left, right]. */
 export interface JointAngles {

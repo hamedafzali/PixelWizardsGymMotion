@@ -48,9 +48,6 @@
   #p3list tr:hover { background: #1b2735; }
   #p3list tr.sel { background: #2a3a10; }
   .chip { display: inline-block; padding: 0 6px; margin: 1px 2px 1px 0; border-radius: 6px; font-size: 11px; background: #243042; }
-  .chip.sheet { background: #c3e201; color: #0A1119; }
-  .chip.sections { background: #4ad1c0; color: #0A1119; }
-  .chip.baseline { background: #5a6478; }
   .chip.fail { background: #b8433c; }
   .chip.pass { background: #2f7d4a; }
   .chip.part { cursor: pointer; }
@@ -71,7 +68,7 @@
     <option value="phase3">Phase 3 anatomy (experimental)</option>
     <optgroup label="Earlier views (review and automated tools)" id="legacyModes">
     <option value="layers">Layers (old shape-based muscles)</option>
-    <option value="architecture">Muscle architecture, main thread (any builder)</option>
+    <option value="architecture">Muscle architecture, main thread</option>
     <option value="attachments">6 · Attachments</option>
     <option value="landmarks">9 · Landmarks and soft-tissue depths</option>
     <option value="section">10 · Cross-section (old muscles)</option>
@@ -79,11 +76,6 @@
     </optgroup>
   </select>
   <div id="modePhase3">
-    <label>Builder <select id="p3Builder" aria-label="Builder">
-      <option value="sheet">Sheet builder (eleventh-pass candidate)</option>
-      <option value="sections">Section builder (seventh-pass candidate)</option>
-      <option value="baseline">Baseline (production, for comparison)</option>
-    </select></label>
     <label>View <select id="p3View" aria-label="View">
       <option value="muscles">All muscles</option>
       <option value="muscle">Selected muscle only</option>
@@ -94,13 +86,12 @@
       <option value="failures">Validation failures</option>
     </select></label>
     <label>Colour <select id="p3Paint" aria-label="Colour by">
-      <option value="builder">Builder</option><option value="status">Validation status</option><option value="parts">Parts</option><option value="architecture">Architecture</option><option value="tissue">Flesh and tendon</option>
+      <option value="plain">One colour</option><option value="status">Validation status</option><option value="parts">Parts</option><option value="architecture">Architecture</option><option value="tissue">Flesh and tendon</option>
     </select></label>
     <label>Stage <select id="p3Stage" aria-label="Stage">
-      <option value="final">Final (packed, laid, collided)</option><option value="raw">Raw (as the builder made it)</option>
+      <option value="final">Final (packed, laid, collided)</option><option value="raw">Raw (as built)</option>
     </select></label>
     <label>Sides <select id="p3Sides" aria-label="Sides"><option value="both">Both</option><option value="left">Left only</option><option value="right">Right only</option></select></label>
-    <label class="check"><input id="p3Incomplete" type="checkbox" checked /> Show muscles not yet rebuilt (baseline builder)</label>
     <div class="row" id="p3Marks">
       <label class="check"><input id="p3mFolds" type="checkbox" checked /> Folds</label>
       <label class="check"><input id="p3mBone" type="checkbox" checked /> Bone</label>
@@ -182,7 +173,7 @@
   <div id="p3Inspect"></div>
   <h2>Muscles</h2>
   <select id="p3Filter" aria-label="List filter">
-    <option value="">Every belly</option><option value="new">Built by the new builder</option><option value="incomplete">Incomplete (not rebuilt)</option><option value="failing">Failing any check</option>
+    <option value="">Every belly</option><option value="failing">Failing any check</option>
     <option value="folds">Folds</option><option value="bone">Bone penetration</option><option value="volume">Volume</option><option value="attachment">Attachment</option><option value="continuity">Continuity</option><option value="overlap">Overlap</option><option value="missing">Missing geometry</option>
   </select>
   <div id="p3list"></div>
@@ -198,10 +189,10 @@
   // scripts/portraits.mjs drives it too: `await shot(region, yaw)` frames a
   // region with the orthographic camera (heights read true) and hides the panel.
   //
-  // Opens on the Phase 3 anatomy (experimental): the muscles as the sheet builder candidate makes them, with every
-  // belly's builder, validation and failures inspectable (docs/anatomy/gates/phase3/GATE.md, demo). Its query:
-  //   ?builder=sheet|sections|baseline  &view=muscles|muscle|skeleton|attachments|fibres|sections|failures
-  //   &paint=builder|status|parts|architecture|tissue  &stage=final|raw  &side=left|right|both  &incomplete=0
+  // Opens on the Phase 3 anatomy (experimental): the generated muscles, with every
+  // belly's validation and failures inspectable (docs/anatomy/gates/phase3/GATE.md, demo). Its query:
+  //   ?view=muscles|muscle|skeleton|attachments|fibres|sections|failures
+  //   &paint=plain|status|parts|architecture|tissue  &stage=final|raw  &side=left|right|both
   //   &muscle=trapezius or &muscle=serratus-anterior/superior (selected)  &fit=male|female|varied (the body)
   // The earlier views need ?mode=… (layers, architecture, attachments, landmarks, section, template); the
   // automated tools (scripts/anatomy/shots.mjs, examples/bench.html, scripts/portraits.mjs) ask for them.
@@ -517,7 +508,7 @@
     if (mode === "architecture" && arch.userData.build !== made.build) arch.userData.pending = buildArchitecture();
     if (mode === "phase3") {
       const b = P3.built;
-      if (!b || b.build !== made.build || b.builder !== p3Builder() || b.sides !== p3SidesNow()) P3.pending = p3Build();
+      if (!b || b.build !== made.build || b.sides !== p3SidesNow()) P3.pending = p3Build();
       else p3Apply();
     }
     document.body.classList.toggle("phase3", mode === "phase3");
@@ -601,11 +592,9 @@
     $("status").textContent = `Muscle architecture: ${all.length} bellies from ${order.length} records${sides.length > 1 ? " a side" : ""}, ${((performance.now() - t0) / 1000).toFixed(1)} s. ${all.filter((o) => o.userData.muscle.estimated).length} with estimated volume.`;
   }
 
-  // ── Phase 3 anatomy (experimental, the default view): the muscles as the chosen builder makes them ──
+  // ── Phase 3 anatomy (experimental, the default view): the muscles of the current skeleton ──
   // Built off the page in anatomy-phase3-worker.js, one worker a side, through fieldsInOrder (packing, laying,
-  // collide) and validated as the gate does (src/anatomy/validate/report.ts). Each belly carries the builder
-  // that made it: a muscle the sheet builder has no layout for is the baseline builder's, drawn and listed as
-  // incomplete, never passed off as new. Results are kept in the browser (IndexedDB) under a hash of the code,
+  // collide) and validated as the gate does (src/anatomy/validate/report.ts). Results are kept in the browser (IndexedDB) under a hash of the code,
   // the records and the skeleton, so the same body comes back at once.
   const p3 = new THREE.Group();
   const p3Marks = new THREE.Group();
@@ -619,32 +608,19 @@
   const p3RingSel = new THREE.LineBasicMaterial({ color: 0xc3e201, depthTest: false });
   const p3Pts = (hex, size) => new THREE.PointsMaterial({ color: hex, size, sizeAttenuation: false, depthTest: false });
   const MARK = { folds: p3Pts(0xff3bd4, 4), bone: p3Pts(0xffe23b, 11), reach: p3Pts(0x3be8ff, 9), overlap: p3Pts(0xff8a1f, 9) };
-  const BUILDER_HUE = { sheet: [0.72, 0.24, 0.2], sections: [0.2, 0.62, 0.58], baseline: [0.42, 0.46, 0.54] };
-  // ?trap=parts: the trapezius per-part candidate (eleventh pass: each part in its own chart, the ascending fibres
-  // converging on the tubercle, joins blended); otherwise the one-chart baseline.
-  // ?lat=nearest: the latissimus insertion candidate (twelfth pass, GATE.md §0.84: an end node that starts in bone
-  // leaves by the nearest surface). One override at a time: `only` is one list, and endNearest on the trapezius (or
-  // perPart on the latissimus) would be an untested combination; ?trap=parts wins when both are given.
-  const P3_OVERRIDE = q.get("trap") === "parts" ? { perPart: true, only: ["trapezius"] } : q.get("lat") === "nearest" ? { endNearest: true, only: ["latissimus-dorsi"] } : null;
-  const P3_WHICH = P3_OVERRIDE?.perPart ? "trapezius per part, converging, blended joins" : P3_OVERRIDE?.endNearest ? "trapezius one chart; latissimus ends by the nearest surface" : "trapezius one chart";
-  const BUILDER_NAME = { sheet: `sheet builder (twelfth-pass candidate; ${P3_WHICH})`, sections: "section builder (seventh-pass candidate)", baseline: "baseline builder (production)" };
+  const PLAIN = [0.72, 0.24, 0.2];
   const CHECKS = ["folds", "bone", "volume", "attachment", "continuity", "overlap", "missing"];
   const recName = (id) => MUSCLE_LIST.find((r) => r.id === id)?.name ?? id;
   const keyOf = (it) => `${it.side}|${it.report.id}/${it.report.belly}`;
   const label = (it) => `${recName(it.report.id)}${it.report.belly !== it.report.id ? ` · ${it.report.belly}` : ""} (${it.side ? "right" : "left"})`;
-  const p3Builder = () => $("p3Builder").value;
-  // Incomplete: not made by the builder chosen (a muscle the sheet builder has no layout for), or made but failing.
-  const isNew = (it) => it.report.builtBy !== "baseline" || p3Builder() === "baseline";
   const stageOf = (it) => ($("p3Stage").value === "raw" && it.raw ? "raw" : "final");
   const reportOf = (it) => (stageOf(it) === "raw" ? it.rawReport : it.report);
   const failsOf = (it) => [...reportOf(it).fails, ...(stageOf(it) === "final" && it.overlap.length ? ["overlap"] : [])];
 
-  if (["sheet", "sections", "baseline"].includes(q.get("builder"))) $("p3Builder").value = q.get("builder");
   if ([...$("p3View").options].some((o) => o.value === q.get("view"))) $("p3View").value = q.get("view");
   if ([...$("p3Paint").options].some((o) => o.value === q.get("paint"))) $("p3Paint").value = q.get("paint");
   if (q.get("stage") === "raw") $("p3Stage").value = "raw";
   if (["left", "right", "both"].includes(q.get("side"))) $("p3Sides").value = q.get("side");
-  if (q.get("incomplete") === "0") $("p3Incomplete").checked = false;
 
   const p3Store = (() => {
     const req = (r) => new Promise((res, rej) => ((r.onsuccess = () => res(r.result)), (r.onerror = () => rej(r.error))));
@@ -653,13 +629,13 @@
       r.onupgradeneeded = () => r.result.createObjectStore("sides");
       return req(r);
     })();
-    const files = ["fascicles", "sheet", "sections", "mesh", "pack", "collide", "obstacles", "solid", "attachments"].map((f) => `../dist/anatomy/muscle/${f}.js`)
+    const files = ["fascicles", "mesh", "pack", "collide", "clear", "obstacles", "solid", "attachments"].map((f) => `../dist/anatomy/muscle/${f}.js`)
       .concat(["report", "folds", "bone", "muscles"].map((f) => `../dist/anatomy/validate/${f}.js`), ["../dist/sdf.js", "./anatomy-phase3-worker.js"]);
     const code = Promise.all(files.map((p) => fetch(new URL(p, import.meta.url), { cache: "no-store" }).then((r) => r.text())));
     return {
-      async key(sk, side, builder) {
+      async key(sk, side) {
         try {
-          const text = [...(await code), JSON.stringify(MUSCLE_LIST), JSON.stringify(sk), side, builder, JSON.stringify(P3_OVERRIDE)].join("\n");
+          const text = [...(await code), JSON.stringify(MUSCLE_LIST), JSON.stringify(sk), side].join("\n");
           return [...new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(text)))].map((b) => b.toString(16).padStart(2, "0")).join("");
         } catch {
           return null;
@@ -683,8 +659,8 @@
   let p3Workers = [];
 
   /** One side, from the store or a worker: its field messages and its done message. */
-  async function p3Side(sk, side, builder, gen) {
-    const key = await p3Store.key(sk, side, builder);
+  async function p3Side(sk, side, gen) {
+    const key = await p3Store.key(sk, side);
     const kept = await p3Store.get(key);
     if (kept) return { ...kept, cached: true };
     const w = new Worker(new URL("./anatomy-phase3-worker.js", import.meta.url), { type: "module" });
@@ -699,7 +675,7 @@
         else if (data.type === "error") resolve({ fields, done: null, error: data.message });
       };
       w.onerror = (e) => resolve({ fields, done: null, error: e.message || "the worker failed to load" });
-      w.postMessage({ sk, side, builder, packed: true, override: P3_OVERRIDE });
+      w.postMessage({ sk, side, packed: true });
     });
     w.terminate();
     if (out && !out.error) p3Store.put(key, out);
@@ -711,7 +687,7 @@
     if (P3.done < P3.sides.length) $("status").textContent = `Phase 3: building ${P3.sides.map((s) => `${s ? "right" : "left"} ${P3.progress[s] ?? 0}`).join(", ")} bellies… (about a minute; kept for next time)`;
   }
 
-  /** Builds both sides' muscles on the current skeleton with the chosen builder. */
+  /** Builds both sides' muscles on the current skeleton. */
   async function p3Build() {
     const gen = ++P3.gen;
     for (const w of p3Workers) w.terminate();
@@ -719,14 +695,13 @@
     for (const it of P3.items) for (const g of [it.mesh?.geometry, it.lines?.geometry]) g?.dispose();
     p3.clear();
     p3Marks.clear();
-    const builder = p3Builder();
     const sides = $("p3Sides").value === "left" ? [0] : $("p3Sides").value === "right" ? [1] : [0, 1];
-    Object.assign(P3, { items: [], overlaps: [], missing: new Set(), ms: [], cached: [], done: 0, sides, progress: {}, error: null, built: { build: made.build, builder, sides: sides.join() } });
+    Object.assign(P3, { items: [], overlaps: [], missing: new Set(), ms: [], cached: [], done: 0, sides, progress: {}, error: null, built: { build: made.build, sides: sides.join() } });
     p3Status();
     const t0 = performance.now();
     await Promise.all(
       sides.map(async (side) => {
-        const res = await p3Side(made.sk, side, builder, gen);
+        const res = await p3Side(made.sk, side, gen);
         if (!res || gen !== P3.gen) return;
         if (res.error) P3.error = res.error;
         for (const f of res.fields) P3.items.push({ side, final: f.final, raw: f.raw, report: f.report, rawReport: f.rawReport, overlap: [] });
@@ -776,18 +751,17 @@
   /** Shows, paints and marks what the panel asks for; fills the summary, the list and the inspector. */
   function p3Apply() {
     const view = $("p3View").value, paint = $("p3Paint").value, sel = P3.selected;
-    const showIncomplete = $("p3Incomplete").checked;
     const ghosted = view === "attachments" || view === "failures" || view === "sections" || view === "fibres";
     for (const it of P3.items) {
       // A side's fields arrive before both sides are drawn (p3Draw runs once all are in); those not drawn yet wait for it.
       if (!it.mesh) continue;
-      const m = it[stageOf(it)], r = reportOf(it), fails = failsOf(it);
+      const m = it[stageOf(it)], fails = failsOf(it);
       const only = view === "muscle" || view === "sections" ? it === sel : true;
-      const visible = view !== "skeleton" && only && (showIncomplete || isNew(it) || it === sel);
+      const visible = view !== "skeleton" && only;
       it.mesh.visible = visible;
       it.mesh.material = ghosted && !(view === "fibres" && it === sel) ? p3Ghost : p3Solid;
       it.lines.visible = visible && view === "fibres" && (!sel || it === sel);
-      it.mesh.name = `${label(it)} · ${BUILDER_NAME[r.builtBy]}${isNew(it) ? "" : " · INCOMPLETE: not rebuilt yet"} · ${[...new Set(m.spans.map((s) => s.type))].join(", ")}${fails.length ? ` · fails: ${fails.join(", ")}` : " · passes"}`;
+      it.mesh.name = `${label(it)} · ${[...new Set(m.spans.map((s) => s.type))].join(", ")}${fails.length ? ` · fails: ${fails.join(", ")}` : " · passes"}`;
       const col = it.mesh.geometry.getAttribute("color");
       const dim = sel && it !== sel && view !== "failures" ? 0.45 : 1;
       for (let v = 0; v < m.tissue.length; v++) {
@@ -796,7 +770,7 @@
           : paint === "architecture" ? ARCH_HUES[m.spans[part]?.type] ?? FLESH
           : paint === "status" ? (fails.length ? [0.78, 0.2, 0.18] : [0.25, 0.65, 0.35])
           : paint === "tissue" ? FLESH
-          : BUILDER_HUE[r.builtBy];
+          : PLAIN;
         const t = m.tissue[v] * (paint === "tissue" ? 1 : 0.45);
         let k = dim * (it === sel && P3.part >= 0 && part !== P3.part ? 0.35 : 1);
         col.setXYZ(v, (base[0] + (SINEW[0] - base[0]) * t) * k, (base[1] + (SINEW[1] - base[1]) * t) * k, (base[2] + (SINEW[2] - base[2]) * t) * k);
@@ -806,7 +780,7 @@
     p3Overlays(view);
     const sw = (c, l) => `<span style="color:${css(c)}">■</span> ${l}`;
     $("p3Key").innerHTML =
-      (paint === "builder" ? `${sw(BUILDER_HUE[p3Builder()], BUILDER_NAME[p3Builder()])}${p3Builder() !== "baseline" ? ` ${sw(BUILDER_HUE.baseline, "baseline builder: incomplete, not rebuilt yet")}` : ""}`
+      (paint === "plain" ? sw(PLAIN, "every muscle")
       : paint === "status" ? `${sw([0.25, 0.65, 0.35], "passes every check")} ${sw([0.78, 0.2, 0.18], "fails a check")}`
       : paint === "architecture" ? Object.entries(ARCH_HUES).map(([k, c]) => sw(c, k)).join(" ")
       : paint === "tissue" ? `${sw(FLESH, "flesh")} ${sw(SINEW, "tendon, aponeurosis")}` : "each part of a muscle its own colour") +
@@ -858,23 +832,21 @@
   const mm = (x) => `${(x * 1000).toFixed(1)} mm`;
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   function p3Panel() {
-    const builder = p3Builder(), its = P3.items, stage = $("p3Stage").value;
+    const its = P3.items, stage = $("p3Stage").value;
     const fit = $("fit").value, bodyName = fit ? $("fit").selectedOptions[0].textContent : "Reference body (bodyOf)";
-    $("badgeSub").textContent = `${BUILDER_NAME[builder]} · ${bodyName} · gate not passed`;
+    $("badgeSub").textContent = `${bodyName} · gate not passed`;
     if (P3.done < P3.sides.length && !P3.error) {
       $("p3Summary").innerHTML = `<h2>Validation status</h2><p class="key">Building…</p>`;
       $("p3list").innerHTML = $("p3Inspect").innerHTML = "";
       return;
     }
     const count = (k) => its.filter((it) => failsOf(it).includes(k)).length;
-    const fresh = its.filter(isNew), passing = its.filter((it) => !failsOf(it).length);
-    const freshPass = fresh.filter((it) => !failsOf(it).length);
+    const passing = its.filter((it) => !failsOf(it).length);
     $("p3Summary").innerHTML =
       `<h2>Validation status · ${stage === "raw" ? "raw (as built)" : "final"}</h2>` +
-      `<p class="key">EXPERIMENTAL. ${BUILDER_NAME[builder]}. Not merged; the production default is the baseline builder, unchanged. Gate: <b class="bad">not passed</b> (docs/anatomy/gates/phase3/GATE.md).</p>` +
+      `<p class="key">EXPERIMENTAL. Gate: <b class="bad">not passed</b> (docs/anatomy/gates/phase3/GATE.md).</p>` +
       `<table><tr><th>Bellies</th><td>${its.length} (${P3.sides.length === 2 ? "both sides" : P3.sides[0] ? "right" : "left"})</td></tr>` +
-      (builder !== "baseline" ? `<tr><th>By the ${builder} builder</th><td>${fresh.length}: ${[...new Set(fresh.map((it) => recName(it.report.id)))].join(", ")}</td></tr><tr><th>Incomplete</th><td>${its.length - fresh.length} still the baseline builder's</td></tr>` : "") +
-      `<tr><th>Pass every check</th><td class="${passing.length ? "" : "bad"}">${passing.length} of ${its.length}${builder !== "baseline" ? ` (new builder: ${freshPass.length} of ${fresh.length})` : ""}</td></tr>` +
+      `<tr><th>Pass every check</th><td class="${passing.length ? "" : "bad"}">${passing.length} of ${its.length}</td></tr>` +
       CHECKS.map((k) => `<tr><th>${k}</th><td class="${count(k) ? "bad" : "ok"}">${count(k)} fail</td></tr>`).join("") +
       `<tr><th>Overlap pairs &gt;1 mm</th><td>${P3.overlaps.length}${stage === "raw" ? " (final stage)" : ""}</td></tr>` +
       `<tr><th>Records not built</th><td class="${P3.missing.size ? "bad" : "ok"}">${P3.missing.size ? [...P3.missing].map(recName).join(", ") : "none"}</td></tr>` +
@@ -882,9 +854,9 @@
       (P3.error ? `<p class="bad">${esc(P3.error)}</p>` : "");
     const filter = $("p3Filter").value;
     const rows = its
-      .filter((it) => !filter || (filter === "new" ? isNew(it) : filter === "incomplete" ? !isNew(it) : filter === "failing" ? failsOf(it).length : failsOf(it).includes(filter)))
-      .sort((a, b) => isNew(b) - isNew(a) || label(a).localeCompare(label(b)));
-    $("p3list").innerHTML = `<table>${rows.map((it) => `<tr data-k="${esc(keyOf(it))}" class="${it === P3.selected ? "sel" : ""}"><td>${esc(label(it))}</td><td><span class="chip ${reportOf(it).builtBy}">${reportOf(it).builtBy}</span>${isNew(it) ? "" : `<span class="chip">incomplete</span>`}${failsOf(it).map((f) => `<span class="chip fail">${f}</span>`).join("") || `<span class="chip pass">passes</span>`}</td></tr>`).join("")}</table>`;
+      .filter((it) => !filter || (filter === "failing" ? failsOf(it).length : failsOf(it).includes(filter)))
+      .sort((a, b) => label(a).localeCompare(label(b)));
+    $("p3list").innerHTML = `<table>${rows.map((it) => `<tr data-k="${esc(keyOf(it))}" class="${it === P3.selected ? "sel" : ""}"><td>${esc(label(it))}</td><td>${failsOf(it).map((f) => `<span class="chip fail">${f}</span>`).join("") || `<span class="chip pass">passes</span>`}</td></tr>`).join("")}</table>`;
     for (const tr of $("p3list").querySelectorAll("tr")) tr.onclick = () => p3Select(P3.items.find((it) => keyOf(it) === tr.dataset.k));
     p3Inspect();
   }
@@ -898,8 +870,7 @@
     $("p3Inspect").innerHTML =
       `<h2>${esc(label(it))}</h2>` +
       `<table>${row("Record", `${esc(rec?.name ?? r.id)} <span class="key">(${esc(r.id)})</span>`)}${row("Belly", esc(r.belly))}` +
-      row("Builder", `<span class="chip ${r.builtBy}">${r.builtBy}</span> ${BUILDER_NAME[r.builtBy]}${isNew(it) ? "" : ` <b class="bad">incomplete: no ${p3Builder()} layout yet</b>`}`) +
-      row("Stage", stageOf(it) === "raw" ? "raw: as the builder made it, before settling, packing, collide" : "final: settled, packed, laid, collided") +
+      row("Stage", stageOf(it) === "raw" ? "raw: as built, before settling, packing, collide" : "final: settled, packed, laid, collided") +
       row("Parts", m.spans.map((s, i) => `<span class="chip part" data-i="${i}" aria-pressed="${P3.part === i}">${esc(s.part)} · ${s.type}</span>`).join("")) +
       row("Folds", `${r.selfX} crossing pairs · ${r.crossed} crossed, ${r.inverted} inverted rings · twist ${r.twist.toFixed(0)}° · ${r.backward} backward steps`, f.has("folds")) +
       row("Bone", `${mm(r.bone)} deepest${r.boneName ? ` (${esc(r.boneName)})` : ""} · ${r.boneOver} points over 0.5 mm`, f.has("bone")) +
@@ -1409,8 +1380,8 @@
   $("attachOnly").onchange = () => placeOverlays();
   $("archOnly").onchange = $("archPaint").onchange = $("archFibres").onchange = paintArchitecture;
   $("archBuild").onclick = buildArchitecture;
-  $("p3Builder").onchange = $("p3Sides").onchange = () => (P3.pending = p3Build());
-  $("p3View").onchange = $("p3Paint").onchange = $("p3Incomplete").onchange = $("p3Filter").onchange = p3Apply;
+  $("p3Sides").onchange = () => (P3.pending = p3Build());
+  $("p3View").onchange = $("p3Paint").onchange = $("p3Filter").onchange = p3Apply;
   for (const id of ["p3mFolds", "p3mBone", "p3mOverlap", "p3mReach"]) $(id).onchange = p3Apply;
   $("p3Stage").onchange = p3Draw;
   $("sectionAxis").onchange = () => {

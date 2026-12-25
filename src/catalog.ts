@@ -30,10 +30,6 @@ const tower = (from: V3, handle: "bar" | "rope" | "single" | "none" = "bar", to:
   handle,
   tower: true,
 });
-const handles = (pivotL: V3, end: "handle" | "roller" | "pad" = "handle"): Part[] => [
-  { kind: "lever", pivot: pivotL, to: "handL", end },
-  { kind: "lever", pivot: [-pivotL[0], pivotL[1], pivotL[2]], to: "handR", end },
-];
 const rack: Part = { kind: "rack", height: 1.38, width: 1.2, z: -0.12 };
 const thrustBench: Part = { kind: "benchBox", at: [0, 0.22, -0.72], size: [0.9, 0.44, 0.36] };
 

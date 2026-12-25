@@ -146,7 +146,7 @@ export function retarget(m: Motion, body: Body, equipment: Part[] = []): Motion 
       [pelvis, feet] = [stride(p.pelvis), [stride(p.feet[0]), stride(p.feet[1])]];
       if (f) hands = ([0, 1] as const).map((i) => add(hands[i], plus(move, f.shoulder[i], f.arm[i])));
     } else if (f) {
-      const { sk, leg, reach, limb, arm, shoulder, kneel, down, planted } = f;
+      const { sk, leg, reach, arm, shoulder, kneel, down, planted } = f;
       const move = held(f);
       pelvis = add(pelvis, move);
       // A foot off the floor goes with the hips and reaches as far as its leg

@@ -233,9 +233,9 @@ export const DEPOTS: Readonly<Record<string, DepotRecord>> = Object.fromEntries(
 
 // ---- Thin areas: capped, so bony landmarks stay visible ------------------------
 
-const CAPNOTE = (id: string, male: number, female: number, why: string) => ({ male: mm(male, est(why)), female: mm(female, est(why)) });
+const CAPNOTE = (male: number, female: number, why: string) => ({ male: mm(male, est(why)), female: mm(female, est(why)) });
 function thin(id: string, name: string, region: StructureRecord["region"], place: FatPlace, male: number, female: number, why: string): ThinAreaRecord {
-  const cap = CAPNOTE(id, male, female, why);
+  const cap = CAPNOTE(male, female, why);
   return { id, kind: "depot", name, region, layer: 9, place, cap, growth: { perSD: 0.12, cite: est("bone sits just under the skin; the cap rises only slightly with adiposity (DESIGN §7.5: thin areas stay thin)") }, cite: [...cap.male.cite], since: SINCE, approx: "cap values are estimates (no site series read)" };
 }
 const LM = "the landmark soft-tissue depth in landmarks.ts (a few mm over palpable bone in lean adults), less 1–1.5 mm of skin";
@@ -283,10 +283,10 @@ export interface VisceralRecord extends StructureRecord {
 }
 
 const VOLUME = (male: number, female: number): Record<Sex, Q> => {
-  const note = (sex: Sex, mean: number, bmi: number, z: number) => `Shen et al. 2009 adult mean ${mean} L at BMI ${bmi}, brought back to the reference (z = 0) by exp(-g * ${z}), where z is that sample's BMI above the reference over its BMI SD`;
+  const note = (mean: number, bmi: number, z: number) => `Shen et al. 2009 adult mean ${mean} L at BMI ${bmi}, brought back to the reference (z = 0) by exp(-g * ${z}), where z is that sample's BMI above the reference over its BMI SD`;
   return {
-    male: { v: male / 1e6, unit: "m3", cite: [SHEN_VAT("Table 1, adult males VAT 2.1 L, BMI 25.6", note("male", 2.1, 25.6, (25.6 - 24.3) / 3.7))] },
-    female: { v: female / 1e6, unit: "m3", cite: [SHEN_VAT("Table 1, adult females VAT 1.4 L, BMI 25.5", note("female", 1.4, 25.5, (25.5 - 22.0) / 5.4))] },
+    male: { v: male / 1e6, unit: "m3", cite: [SHEN_VAT("Table 1, adult males VAT 2.1 L, BMI 25.6", note(2.1, 25.6, (25.6 - 24.3) / 3.7))] },
+    female: { v: female / 1e6, unit: "m3", cite: [SHEN_VAT("Table 1, adult females VAT 1.4 L, BMI 25.5", note(1.4, 25.5, (25.5 - 22.0) / 5.4))] },
   };
 };
 const G_VAT = (sd: number, mean: number, which: string): Q => ({ v: Math.log(1 + sd / mean), unit: "ratio", cite: [SHEN_VAT(`Table 1, adult ${which} VAT (SD ${sd} over mean ${mean} L)`, "ln(1 + SD / mean): the log change for one SD of visceral volume; an upper bound for its change per SD of subcutaneous adiposity")] });

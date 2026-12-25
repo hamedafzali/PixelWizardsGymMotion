@@ -4,7 +4,7 @@ import { bindPose } from "../dist/frames.js";
 import { bodyOf, solve } from "../dist/index.js";
 import {
   attachmentPoints, attachmentReach, attachmentsOf, boneDepth, boneDepthOutsideEntheses, continuity, ENTHESIS_CAP_LIMIT, foldsOf, TWIST_LIMIT, ENTHESIS_EXCEPTIONS, ENTHESIS_RADIUS, fieldsInOrder, fitSkeleton, landmarkPositions,
-  BONE_LIMIT, boneCrossing, LANDMARKS, layerOf, meshOf, MUSCLE_LIST, MUSCLE_RECORDS, Obstacles, overlap, ringsOf, signedVolume, Solid, TAPER_LIMIT, THICKNESS_REFERENCES, thicknessAt, thicknessLimit,
+  BEND_LIMIT, BONE_LIMIT, boneCrossing, REVERSAL_LIMIT, LANDMARKS, layerOf, meshOf, MUSCLE_LIST, MUSCLE_RECORDS, Obstacles, overlap, ringsOf, signedVolume, Solid, TAPER_LIMIT, THICKNESS_REFERENCES, thicknessAt, thicknessLimit,
 } from "../dist/anatomy/index.js";
 
 // Phase 3 foundation (gate, §2–§4): the muscles are built on the Phase 2 skeleton and reach the Phase 2
@@ -189,11 +189,11 @@ for (const b of built) {
       assert.deepEqual(off, []);
     });
 
-    it("every muscle's sections change smoothly: no pinch, no section change faster than TAPER_LIMIT per length, no bend over 30° (validate/muscles.ts continuity)", () => {
+    it("every muscle's sections change smoothly: no pinch, no section change faster than TAPER_LIMIT per length, no crease at a bend (BEND_LIMIT) or line doubling back (validate/muscles.ts continuity)", () => {
       const off = [];
       b.meshes.forEach((m, k) => {
         const c = continuity(ringsOf(m));
-        if (c.pinches.length || c.taper > TAPER_LIMIT || c.bend > 30) off.push(`${label(b.fields[k])}: pinches ${c.pinches.join(" ") || "none"}, taper ${c.taper.toFixed(2)} at ${c.taperAt}, bend ${c.bend.toFixed(0)}° at ${c.bendAt}`);
+        if (c.pinches.length || c.taper > TAPER_LIMIT || c.crease > BEND_LIMIT || c.bend > REVERSAL_LIMIT) off.push(`${label(b.fields[k])}: pinches ${c.pinches.join(" ") || "none"}, taper ${c.taper.toFixed(2)} at ${c.taperAt}, crease ${c.crease.toFixed(2)} at ${c.creaseAt}, bend ${c.bend.toFixed(0)}° at ${c.bendAt}`);
       });
       assert.deepEqual(off, []);
     });

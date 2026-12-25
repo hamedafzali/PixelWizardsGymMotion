@@ -1180,7 +1180,6 @@ function sled(p: Part & { kind: "sled" }): Built {
 }
 
 function bench(p: Part & { kind: "bench" }): Built {
-  const m = M();
   const g = new THREE.Group();
   const at = p.at ?? [0, 0.46, 0.08];
   const inc = rad(p.incline ?? 0);

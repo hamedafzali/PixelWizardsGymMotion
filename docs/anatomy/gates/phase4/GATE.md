@@ -248,3 +248,20 @@ The Rajagopal model's licence was read (MIT, Stanford University 2015) and credi
 - **Suite:** 1059 tests, 1025 pass, 34 fail; no new failure.
 - **The default field hash changes** (it was `a090945b…`), since the default muscles do.
 - **Still failing (34):** strict crossing 4 (bone passing between vertices), overlap over 1 mm 5, continuity 4, folds 16, thickness 4, star spike 1. All but the spike are the builder redesign described in phase3/GATE.md. The spike is accepted by ruling.
+
+### 2026-12-25: two test targets corrected, dead code removed, muscle fixes tried (34 known failures → 33)
+
+- **No failure was fixed in this pass.** The count drops by one because the star-spike test went with the star sections it tested. The spike itself was never repaired.
+- **Targets corrected (continuity check), with [muscle-limits.test.mjs](../../../../test/muscle-limits.test.mjs) as evidence:**
+  - Bend: "30° between stations" depended on the station count, failed clean made-up tendons that turn as obturator internus and gracilis do, and missed a thick belly creasing below 30°. Now a bend fails when the section reaches past the centre of the bend (`BEND_LIMIT = 1`, geometry) or the line turns back more than 90° (`REVERSAL_LIMIT`, authored).
+  - Pinch: not counted beside a tendon end (a neighbour under 2 % of the largest section).
+  - Still failing under the corrected check: 30 / 28 / 32 / 24 muscles (ref / male / female / varied).
+- **Targets checked and kept:** self-crossing, folded sections, backward steps, taper, 45° twist, thickness, 1 mm overlap, 0.5 mm bone depth.
+- **Removed:** the opt-in sheet, sections and star builders with their five test files, viewer controls and script options; unused exports, locals and parameters. On the reference body none beat the default overall: star had less overlap (87.5 against 123.5 mm) but left 24 muscles with a vertex in a bone. The default muscles' hashes are identical on all four bodies. Earlier notes in the gate documents describe the removed builders as history; the code is in git at 6e8db25.
+- **Muscle fixes tried in a scratch copy, none adopted:**
+  - Elastic collision on every muscle (ref): twist failures 26 → 9, but overlap 44 pairs → 100–118, worst 14–23 mm. Hips and thighs do not settle.
+  - The same on the upper body only (male, all muscles measured): self-crossing 55 → 47 muscles, overlap 33 pairs / 73.3 mm → 60 / 162.9 mm, worst 16.3 mm, 2 inverted sections, 1 volume out.
+  - One muscle at a time, kept only if nothing gets worse: 7–8 muscles accepted on ref, 11 on male. No test turns green.
+  - Conclusion: the hip and thigh muscles do not fit in their starting layout. They would need laying again in layers round the bone.
+- **The layered body in `demo/` does not use these muscles.** `demo/build.mjs` builds from the first set (`MUSCULATURE`, `anatomy/muscles.ts`); the failing checks measure only the second (`anatomy/muscle/`). The first set has not been put through these checks.
+- **Suite:** 1034 tests, 33 known failures: folds 16, overlap 5, strict crossing 4, continuity 4, thickness 4. Two speed tests also failed in the full run, on a loaded machine, and passed when run alone.

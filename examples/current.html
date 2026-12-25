@@ -38,10 +38,6 @@
     <option value="female">female 1.63 m: fitSkeleton</option>
   </select>
 
-  <h2>Muscle sections</h2>
-  <label><input type="radio" name="sections" value="default" checked> default (today's sections)</label>
-  <label><input type="radio" name="sections" value="star"> <code>sections: "star"</code> (opt-in, not the default)</label>
-
   <h2>Layers</h2>
   <label><input type="checkbox" id="skeleton" checked> skeleton</label>
   <label><input type="checkbox" id="muscles" checked> muscles</label>
@@ -68,7 +64,7 @@
   <h2>What is drawn</h2>
   <small>
     skeleton: <code>layerOf("skeleton", sk)</code> meshed by <code>meshField(prims, 0.006)</code>.<br>
-    muscles: <code>musclesOf(sk, bones, opts)</code> where opts is <code>{}</code> or <code>{ sections: "star" }</code>; the 114 meshes (both sides) are concatenated.<br>
+    muscles: <code>musclesOf(sk, bones)</code>; the 114 meshes (both sides) are concatenated.<br>
     skin: <code>envelopeOf(sk, { h: 0.008 })</code>, bind pose.<br>
     Bodies: <code>bodyOf({})</code>, <code>fitSkeleton({ sex, stature }).body</code>; skeleton <code>solve(bindPose(body), body)</code>.<br>
     Display-only: colours (one flat bone colour, one skin colour; muscle flesh/tendon blend from the library's per-vertex <code>tissue</code>, or a hue from a hash of the muscle id); lights; skin transparency. Normals are the library's own. Meshing steps (h) are chosen so the three layers together stay within 150,000 vertices on the reference body.<br>
@@ -122,11 +118,11 @@
   worker.onerror = (e) => { for (const p of pending.values()) p.reject(new Error(e.message)); };
   const ask = (job) => new Promise((resolve, reject) => { const id = ++jobId; pending.set(id, { resolve, reject }); worker.postMessage({ id, ...job }); });
 
-  // ── built layers, kept per (body, layer, sections) ──
+  // ── built layers, kept per (body, layer) ──
   const built = new Map(); // key -> { mesh, vertices, ms, meshes? }
   const drawn = { skeleton: null, muscles: null, skin: null };
-  const state = () => ({ body: $("body").value, star: document.querySelector('input[name=sections]:checked').value === "star" });
-  const keyOf = (layer, s) => `${s.body}|${layer}|${layer === "muscles" ? s.star : "-"}`;
+  const state = () => ({ body: $("body").value });
+  const keyOf = (layer, s) => `${s.body}|${layer}`;
 
   function geometryOf(layer, d) {
     const g = new THREE.BufferGeometry();
@@ -150,8 +146,8 @@
   async function ensure(layer, s) {
     const key = keyOf(layer, s);
     if (built.has(key)) return built.get(key);
-    $("status").textContent = `building ${layer} (${s.body}${layer === "muscles" && s.star ? ", star" : ""}) …`;
-    const data = await ask({ body: s.body, layer, star: s.star, h: H[layer] });
+    $("status").textContent = `building ${layer} (${s.body}) …`;
+    const data = await ask({ body: s.body, layer, h: H[layer] });
     const mesh = new THREE.Mesh(geometryOf(layer, data), MATERIAL[layer]);
     mesh.name = layer;
     const entry = { mesh, data, vertices: data.position.length / 3, ms: data.ms, meshes: data.meshes };
@@ -197,23 +193,20 @@
 
   // ── controls ──
   for (const id of ["body", "skeleton", "muscles", "skin"]) $(id).addEventListener("change", refresh);
-  document.querySelectorAll("input[name=sections]").forEach((r) => r.addEventListener("change", refresh));
   $("opacity").addEventListener("input", () => { MATERIAL.skin.opacity = Number($("opacity").value); });
   $("paint").addEventListener("change", () => { for (const e of built.values()) if (e.data.ids) paintMuscles(e); });
   document.querySelectorAll("button[data-yaw]").forEach((b) => b.addEventListener("click", () => view(Number(b.dataset.yaw))));
 
-  // URL: ?body=male&sections=star&skeleton=0&muscles=1&skin=1&yaw=35
+  // URL: ?body=male&skeleton=0&muscles=1&skin=1&yaw=35
   if (q.get("body")) $("body").value = q.get("body");
-  if (q.get("sections") === "star") document.querySelector('input[name=sections][value=star]').checked = true;
   for (const l of ["skeleton", "muscles", "skin"]) if (q.has(l)) $(l).checked = q.get(l) === "1";
   if (q.get("paint")) $("paint").value = q.get("paint");
 
   renderer.setAnimationLoop(() => { sun.position.copy(camera.position).add(new THREE.Vector3(1, 2, 1)); renderer.render(scene, camera); });
   window.ready = refresh();
   /** For scripted checks: sets the controls and resolves when everything asked for is built and drawn. */
-  window.set = async ({ body, star, skeleton, muscles, skin }) => {
+  window.set = async ({ body, skeleton, muscles, skin }) => {
     if (body) $("body").value = body;
-    if (star !== undefined) document.querySelector(`input[name=sections][value=${star ? "star" : "default"}]`).checked = true;
     for (const [l, v] of Object.entries({ skeleton, muscles, skin })) if (v !== undefined) $(l).checked = v;
     await refresh();
   };

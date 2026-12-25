@@ -2,7 +2,7 @@
 // Every array posted back is exactly what a library call returned (see the table
 // in current.html); the only thing added here is the muscle ids, concatenated.
 //
-//   { id, body: "reference"|"male"|"female", layer: "skeleton"|"muscles"|"skin", star?, h? }
+//   { id, body: "reference"|"male"|"female", layer: "skeleton"|"muscles"|"skin", h? }
 import { bodyOf, meshField, solve } from "../dist/index.js";
 import { bindPose } from "../dist/frames.js";
 import { envelopeOf, fitSkeleton, layerOf, musclesOf } from "../dist/anatomy/index.js";
@@ -35,7 +35,7 @@ self.onmessage = ({ data: job }) => {
       out = { position: e.position, normal: e.normal, index: e.index };
     } else {
       const bones = (w.bones ??= layerOf("skeleton", w.sk)).prims;
-      const ms = musclesOf(w.sk, bones, job.star ? { sections: "star" } : {});
+      const ms = musclesOf(w.sk, bones);
       const n = ms.reduce((s, m) => s + m.position.length / 3, 0);
       const position = new Float32Array(n * 3), normal = new Float32Array(n * 3), tissue = new Float32Array(n), owner = new Uint16Array(n);
       const index = new Uint32Array(ms.reduce((s, m) => s + m.index.length, 0));

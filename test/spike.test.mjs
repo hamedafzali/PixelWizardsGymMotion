@@ -5,8 +5,8 @@ import { bodyOf, solve } from "../dist/index.js";
 import { fitSkeleton, layerOf, musclesOf } from "../dist/anatomy/index.js";
 
 // Spikes: a muscle mesh must not have a vertex standing out of its own surface by a long way. The overlap and inversion
-// measures do not see one (a spike lies in free space and turns no section inside out), and the male body's star sections
-// had one: the adductor longus, a 24 cm needle out of the left groin (demo1, sa56). Read from a mesh as built, with no
+// measures do not see one (a spike lies in free space and turns no section inside out); an experimental builder, since
+// removed, once grew one 24 cm long. Read from a mesh as built, with no
 // help from how it was built: a vertex (s, c) of the tube's stations × points around lies d(s, c) from its ring's vertex
 // mean; its peak is how much more that is than the greatest of the four vertices next to it on the grid (the two beside it
 // in its ring and the two at its own angle on the stations either side). Interior stations only: the end rows are tendon.
@@ -41,10 +41,10 @@ function skeletonOf(name) {
 }
 
 describe("muscle meshes have no spikes", () => {
-  for (const name of Object.keys(BODIES)) for (const star of [false, true]) {
-    it(`${name}, ${star ? "star sections" : "default sections"}: no vertex stands out of its neighbours by more than ${PEAK_LIMIT * 1000} mm`, () => {
+  for (const name of Object.keys(BODIES)) {
+    it(`${name}: no vertex stands out of its neighbours by more than ${PEAK_LIMIT * 1000} mm`, () => {
       const { sk, bones } = skeletonOf(name);
-      const meshes = musclesOf(sk, bones, star ? { sections: "star" } : {});
+      const meshes = musclesOf(sk, bones);
       const worst = meshes.map((m) => ({ m, ...peakOf(m) })).sort((a, b) => b.peak - a.peak);
       const over = worst.filter((w) => w.peak > PEAK_LIMIT);
       assert.equal(over.length, 0, `${over.length} meshes with a spike (limit ${PEAK_LIMIT * 1000} mm; the greatest peak here ${(worst[0].peak * 1000).toFixed(0)} mm): ` + over.map((w) => `${w.m.id}/${w.m.belly}/${w.m.side} ${(w.peak * 1000).toFixed(0)} mm at station ${w.s}, point ${w.c}, ${(w.d * 1000).toFixed(0)} mm from its ring's centre`).join("; "));

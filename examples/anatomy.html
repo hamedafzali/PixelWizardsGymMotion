@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Gym Motion anatomy (Phase 3, experimental)</title>
+<title>Gym Motion anatomy</title>
 <script type="importmap">
 { "imports": {
   "three": "/node_modules/three/build/three.module.js",
@@ -30,33 +30,7 @@
   #modeSection, #modeTemplate { display: grid; gap: 6px; }
   #modeSection[hidden], #modeTemplate[hidden] { display: none; }
   #hover { position: absolute; padding: 4px 10px; border-radius: 999px; background: #0A1119d9; color: var(--accent); pointer-events: none; font-size: 13px; }
-  .shooting #panel, .shooting #hover, .shooting #p3 { display: none; }
-  /* Phase 3 (experimental): the badge, the inspector on the right, the muscle list. */
-  #badge { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); padding: 6px 14px; border-radius: 999px; background: #ff9f1ae6; color: #0A1119; font-weight: 700; font-size: 13px; letter-spacing: .02em; pointer-events: none; text-align: center; max-width: calc(100% - 600px); }
-  #badge small { display: block; font-weight: 500; font-size: 11px; }
-  @media (max-width: 1100px) { #badge { max-width: calc(100% - 24px); } }
-  .shooting #badge { top: 6px; left: 6px; transform: none; max-width: calc(100% - 12px); padding: 3px 10px; font-size: 11px; border-radius: 8px; text-align: left; }
-  .shooting #badge small { font-size: 10px; }
-  #p3 { position: absolute; top: 12px; right: 12px; width: 360px; max-height: calc(100% - 24px); overflow: auto; padding: 14px; border-radius: 16px; background: #111A25ee; display: grid; gap: 10px; font-size: 13px; }
-  #p3[hidden], #badge[hidden], #modePhase3[hidden] { display: none; }
-  #p3 h2 { font-size: 14px; margin: 4px 0 0; }
-  #p3 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
-  #p3 td, #p3 th { padding: 2px 4px; text-align: left; vertical-align: top; }
-  #p3 th { color: var(--muted); font-weight: 500; }
-  #p3list { max-height: 240px; overflow: auto; border: 1px solid #243042; border-radius: 10px; }
-  #p3list tr { cursor: pointer; }
-  #p3list tr:hover { background: #1b2735; }
-  #p3list tr.sel { background: #2a3a10; }
-  .chip { display: inline-block; padding: 0 6px; margin: 1px 2px 1px 0; border-radius: 6px; font-size: 11px; background: #243042; }
-  .chip.fail { background: #b8433c; }
-  .chip.pass { background: #2f7d4a; }
-  .chip.part { cursor: pointer; }
-  .chip.part[aria-pressed="true"] { outline: 2px solid var(--accent); }
-  .bad { color: #ff7a6b; }
-  .ok { color: #7fd99a; }
-  #modePhase3 { display: grid; gap: 6px; }
-  #modePhase3 label:not(.check) { grid-template-columns: 52px 1fr; }
-  .phase3 #panel { width: 300px; }
+  .shooting #panel, .shooting #hover { display: none; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -65,56 +39,11 @@
 <aside id="panel">
   <h1>Anatomy</h1>
   <select id="mode" aria-label="View mode">
-    <option value="phase3">Phase 3 anatomy (experimental)</option>
-    <optgroup label="Earlier views (review and automated tools)" id="legacyModes">
-    <option value="layers">Layers (old shape-based muscles)</option>
-    <option value="architecture">Muscle architecture, main thread</option>
-    <option value="attachments">6 · Attachments</option>
+    <option value="layers">Layers</option>
     <option value="landmarks">9 · Landmarks and soft-tissue depths</option>
-    <option value="section">10 · Cross-section (old muscles)</option>
+    <option value="section">10 · Cross-section</option>
     <option value="template">Template map (hm08, for review)</option>
-    </optgroup>
   </select>
-  <div id="modePhase3">
-    <label>View <select id="p3View" aria-label="View">
-      <option value="muscles">All muscles</option>
-      <option value="muscle">Selected muscle only</option>
-      <option value="skeleton">Skeleton only</option>
-      <option value="attachments">Attachment regions</option>
-      <option value="fibres">Fibre directions</option>
-      <option value="sections">Cross-sections (selected muscle)</option>
-      <option value="failures">Validation failures</option>
-    </select></label>
-    <label>Colour <select id="p3Paint" aria-label="Colour by">
-      <option value="plain">One colour</option><option value="status">Validation status</option><option value="parts">Parts</option><option value="architecture">Architecture</option><option value="tissue">Flesh and tendon</option>
-    </select></label>
-    <label>Stage <select id="p3Stage" aria-label="Stage">
-      <option value="final">Final (packed, laid, collided)</option><option value="raw">Raw (as built)</option>
-    </select></label>
-    <label>Sides <select id="p3Sides" aria-label="Sides"><option value="both">Both</option><option value="left">Left only</option><option value="right">Right only</option></select></label>
-    <div class="row" id="p3Marks">
-      <label class="check"><input id="p3mFolds" type="checkbox" checked /> Folds</label>
-      <label class="check"><input id="p3mBone" type="checkbox" checked /> Bone</label>
-      <label class="check"><input id="p3mOverlap" type="checkbox" checked /> Overlap</label>
-      <label class="check"><input id="p3mReach" type="checkbox" checked /> Attachment</label>
-    </div>
-    <p class="key" id="p3Key"></p>
-  </div>
-  <div id="modeAttachments" class="row" hidden>
-    <select id="attachOnly" aria-label="Muscle"><option value="">Every muscle</option></select>
-    <p class="key"><span style="color:#ff6b5a">●</span> origin <span style="color:#4aa8ff">●</span> insertion</p>
-  </div>
-  <div id="modeArchitecture" hidden>
-    <select id="archOnly" aria-label="Muscle"><option value="">Every muscle</option></select>
-    <select id="archPaint" aria-label="Colour by">
-      <option value="tissue">Flesh and tendon</option><option value="parts">Parts of each muscle</option><option value="architecture">Architecture</option><option value="source">Volume: measured or estimated</option>
-    </select>
-    <div class="row">
-      <label class="check"><input id="archFibres" type="checkbox" checked /> Fascicles</label>
-      <button id="archBuild">Rebuild in this pose</button>
-    </div>
-    <p class="key" id="archKey"></p>
-  </div>
   <div id="modeLandmarks" class="row" hidden>
     <p class="key"><span style="color:#ff5a4a">●</span> bony <span style="color:#ffd84a">●</span> on the skin, at its depth <span style="color:#5ad18a">●</span> constructed</p>
   </div>
@@ -167,17 +96,6 @@
   </select>
   <p id="status"></p>
 </aside>
-<p id="badge" hidden>EXPERIMENTAL · Phase 3 anatomy, not approved<small id="badgeSub"></small></p>
-<aside id="p3" hidden aria-label="Phase 3 inspector">
-  <div id="p3Summary"></div>
-  <div id="p3Inspect"></div>
-  <h2>Muscles</h2>
-  <select id="p3Filter" aria-label="List filter">
-    <option value="">Every belly</option><option value="failing">Failing any check</option>
-    <option value="folds">Folds</option><option value="bone">Bone penetration</option><option value="volume">Volume</option><option value="attachment">Attachment</option><option value="continuity">Continuity</option><option value="overlap">Overlap</option><option value="missing">Missing geometry</option>
-  </select>
-  <div id="p3list"></div>
-</aside>
 <p id="hover" hidden></p>
 <script type="module">
   // The body's anatomy layers on their own: drag to orbit, scroll to zoom,
@@ -189,13 +107,7 @@
   // scripts/portraits.mjs drives it too: `await shot(region, yaw)` frames a
   // region with the orthographic camera (heights read true) and hides the panel.
   //
-  // Opens on the Phase 3 anatomy (experimental): the generated muscles, with every
-  // belly's validation and failures inspectable (docs/anatomy/gates/phase3/GATE.md, demo). Its query:
-  //   ?view=muscles|muscle|skeleton|attachments|fibres|sections|failures
-  //   &paint=plain|status|parts|architecture|tissue  &stage=final|raw  &side=left|right|both
-  //   &muscle=trapezius or &muscle=serratus-anterior/superior (selected)  &fit=male|female|varied (the body)
-  // The earlier views need ?mode=… (layers, architecture, attachments, landmarks, section, template); the
-  // automated tools (scripts/anatomy/shots.mjs, examples/bench.html, scripts/portraits.mjs) ask for them.
+  // Opens on the layers (bones, muscles, skin). Its query:
   //
   //   ?body=height=1.6,arms=1.1   another body (bodyOf)
   //   ?fit=male|female|varied     a Phase 2 fitted body (fitSkeleton) instead; the same pipeline builds it
@@ -204,15 +116,11 @@
   //   ?layers=skeleton            the layers shown (skeleton,muscles,skin)
   //   ?fat=1.5&female=1           more fat than average, laid on as a woman's
   //   ?marks=0                    hide the landmarks
-  //   ?mode=architecture          the muscles as Phase 3 generates them (DESIGN.md §4), with
-  //                               &muscle=deltoid,pectoralis-major (only these) &paint=tissue|parts|architecture|source
-  //                               &fibres=0 &side=left (one side only: half the wait) &alone=1 (built on the
-  //                               bones alone, without the muscles beneath) &packed=0 (limb segments not packed)
-  //   ?mode=attachments           a view mode (DESIGN.md §11.6): attachments (6), landmarks (9),
+  //   ?mode=landmarks             another view mode (DESIGN.md §11.6): landmarks (9),
   //                               section (10, with &axis=transverse|coronal|sagittal&at=0..1), template
   //                               (the hm08 map, with &overlay=masks|contacts|none)
   import { bodyOf, cycleLength, DEVICE, EXERCISE_IDS, FAT, landmarksOf, layerOf, MOTIONS, resolveMotion, sample, solve } from "../dist/index.js";
-  import { attachmentPoints, attachmentsOf, fieldsInOrder, fitSkeleton, LANDMARKS, landmarkPositions, meshOf, MUSCLE_LIST, parseTemplate, quadNormals, quadTriangles } from "../dist/anatomy/index.js";
+  import { fitSkeleton, LANDMARKS, landmarkPositions, parseTemplate, quadNormals, quadTriangles } from "../dist/anatomy/index.js";
   import { bindPose, boneFrames } from "../dist/frames.js";
   import * as THREE from "three";
   import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -223,7 +131,7 @@
   const DEFAULTS = { height: bodyOf({}).height, arms: 1, legs: 1, shoulders: 1, hips: 1 };
   const SLIDERS = Object.keys(DEFAULTS);
   for (const k of SLIDERS) $(k).value = spec[k] ?? DEFAULTS[k];
-  // The fitted bodies the Phase 3 foundation test builds (test/muscle-foundation.test.mjs), the same specification.
+  // Bodies fitted to a person's measurements (fitSkeleton).
   const FITS = {
     male: { sex: "male", stature: 1.756 },
     female: { sex: "female", stature: 1.63 },
@@ -233,11 +141,8 @@
 
   const nice = (id) => id.replace(/^e-/, "").replace(/-/g, " ");
   $("motion").innerHTML = `<option value="bind">Bind pose (A-pose)</option>` + EXERCISE_IDS.map((id) => `<option value="${id}">${nice(id)}${DEVICE[id] ? ` — ${DEVICE[id]}` : ""}</option>`).join("");
-  // Phase 3 builds and measures in the bind pose unless an exercise is asked for.
-  const phase3First = !q.get("mode") || q.get("mode") === "phase3";
-  $("motion").value = q.get("pose") === "bind" ? "bind" : q.get("id") && MOTIONS[q.get("id")] ? q.get("id") : phase3First ? "bind" : "e-curl";
-  // The landmarks are the layers view's; the Phase 3 view shows them only when asked (?marks=1).
-  $("marks").checked = phase3First ? q.get("marks") === "1" : q.get("marks") !== "0";
+  $("motion").value = q.get("pose") === "bind" ? "bind" : q.get("id") && MOTIONS[q.get("id")] ? q.get("id") : "e-curl";
+  $("marks").checked = q.get("marks") !== "0";
   const shown = (q.get("layers") ?? "skeleton,muscles").split(",");
   for (const name of ["skeleton", "muscles", "skin"]) $(`${name}On`).checked = shown.includes(name);
   $("fat").value = q.get("fat") ?? 1;
@@ -334,22 +239,18 @@
   const red = new THREE.MeshBasicMaterial({ color: 0xff5a4a, depthTest: false });
 
   // ── View modes (DESIGN.md §11.6) ──
-  let mode = ["layers", "architecture", "attachments", "landmarks", "section", "template"].includes(q.get("mode")) ? q.get("mode") : "phase3";
+  let mode = ["layers", "landmarks", "section", "template"].includes(q.get("mode")) ? q.get("mode") : "layers";
   $("mode").value = mode;
-  // 6 and 9 show the bones as a ghost, so what's on and in them shows through.
+  // 9 shows the bones as a ghost, so what's on and in them shows through.
   const ghost = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, transparent: true, opacity: 0.35, depthWrite: false });
-  const attach = new THREE.Group(); // 6: one group per attachment and side, its points and the line or outline through them
   const depths = new THREE.Group(); // 9: landmarks, bony to skin
   const caps = new THREE.Group(); // 10: the cut faces
   const template = new THREE.Group(); // the hm08 map
-  scene.add(attach, depths, caps, template);
+  scene.add(depths, caps, template);
   const small = new THREE.SphereGeometry(0.0035, 10, 6);
-  const END = { origin: 0xff6b5a, insertion: 0x4aa8ff };
-  const endMat = Object.fromEntries(Object.entries(END).map(([k, c]) => [k, { dot: new THREE.MeshBasicMaterial({ color: c }), line: new THREE.LineBasicMaterial({ color: c }) }]));
   const KIND = { bony: 0xff5a4a, surface: 0xffd84a, constructed: 0x5ad18a };
   const kindMat = Object.fromEntries(Object.entries(KIND).map(([k, c]) => [k, new THREE.MeshBasicMaterial({ color: c, depthTest: false })]));
   const depthLine = new THREE.LineBasicMaterial({ color: 0xffd84a, depthTest: false, transparent: true, opacity: 0.8 });
-  for (const r of MUSCLE_LIST) $("attachOnly").insertAdjacentHTML("beforeend", `<option value="${r.id}">${r.name}</option>`);
 
   // 10: a plane cuts every layer, and each layer's cut face is filled in its own colour. The faces are found with the
   // stencil buffer: a layer's back faces beyond the plane count up and its front faces count down, so where the count
@@ -491,9 +392,8 @@
   /** Shows what the mode asks for, and meshes what it needs. */
   function applyMode() {
     mode = $("mode").value;
-    for (const [id, m] of [["modePhase3", "phase3"], ["p3", "phase3"], ["badge", "phase3"], ["modeArchitecture", "architecture"], ["modeAttachments", "attachments"], ["modeLandmarks", "landmarks"], ["modeSection", "section"], ["modeTemplate", "template"]]) $(id).hidden = mode !== m;
-    const ghosted = mode === "attachments" || mode === "landmarks";
-    for (const b of bones) b.mesh.material = ghosted ? ghost : material;
+    for (const [id, m] of [["modeLandmarks", "landmarks"], ["modeSection", "section"], ["modeTemplate", "template"]]) $(id).hidden = mode !== m;
+    for (const b of bones) b.mesh.material = mode === "landmarks" ? ghost : material;
     for (const m of [material, fleshMaterial, skinMaterial, ghost]) {
       m.clippingPlanes = mode === "section" ? clipping : null;
       m.needsUpdate = true;
@@ -505,416 +405,6 @@
     }
     if (mode === "template") paintTemplate();
     else report();
-    if (mode === "architecture" && arch.userData.build !== made.build) arch.userData.pending = buildArchitecture();
-    if (mode === "phase3") {
-      const b = P3.built;
-      if (!b || b.build !== made.build || b.sides !== p3SidesNow()) P3.pending = p3Build();
-      else p3Apply();
-    }
-    document.body.classList.toggle("phase3", mode === "phase3");
-    // The old shape-based muscles and the skin belong to the earlier views.
-    for (const id of ["musclesOn", "skinOn", "fat", "female"]) $(id).closest("label").hidden = mode === "phase3";
-  }
-  const p3SidesNow = () => ($("p3Sides").value === "left" ? [0] : $("p3Sides").value === "right" ? [1] : [0, 1]).join();
-
-  // ── 3: the muscles as generated from the records (DESIGN.md §4): fields of fascicles wrapped over the bones ──
-  const arch = new THREE.Group();
-  scene.add(arch);
-  const archMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0, side: THREE.DoubleSide });
-  const archLine = new THREE.LineBasicMaterial({ color: 0x3d0f0c, transparent: true, opacity: 0.5 });
-  const FLESH = [0.64, 0.2, 0.17], SINEW = [0.9, 0.87, 0.78];
-  const PART_HUES = [[0.72, 0.22, 0.2], [0.85, 0.5, 0.2], [0.75, 0.68, 0.25], [0.35, 0.6, 0.35], [0.25, 0.55, 0.7], [0.45, 0.35, 0.7], [0.7, 0.3, 0.6]];
-  const ARCH_HUES = { fusiform: [0.72, 0.22, 0.2], strap: [0.85, 0.5, 0.2], flat: [0.75, 0.68, 0.25], convergent: [0.35, 0.6, 0.35], unipennate: [0.25, 0.55, 0.7], bipennate: [0.45, 0.35, 0.7], multipennate: [0.7, 0.3, 0.6] };
-  const css = (c) => `rgb(${c.map((v) => Math.round(v * 255)).join(",")})`;
-  $("archOnly").innerHTML += MUSCLE_LIST.map((r) => `<option value="${r.id}">${r.name}</option>`).join("");
-  if (["tissue", "parts", "architecture", "source"].includes(q.get("paint"))) $("archPaint").value = q.get("paint");
-  $("archFibres").checked = q.get("fibres") !== "0";
-  const archIds = (q.get("muscle") ?? "").split(",").filter(Boolean);
-
-  function paintArchitecture() {
-    const paint = $("archPaint").value, only = $("archOnly").value;
-    for (const o of arch.children) {
-      o.visible = (only ? o.userData.id === only : !archIds.length || archIds.includes(o.userData.id)) && (o.isMesh || $("archFibres").checked);
-      if (!o.isMesh) continue;
-      const m = o.userData.muscle, col = o.geometry.getAttribute("color");
-      for (let v = 0; v < m.tissue.length; v++) {
-        const base = paint === "parts" ? PART_HUES[m.part[v] % PART_HUES.length] : paint === "architecture" ? ARCH_HUES[m.spans[m.part[v]].arch.type] : paint === "source" ? (m.estimated ? [0.8, 0.55, 0.2] : [0.3, 0.6, 0.4]) : FLESH;
-        const t = m.tissue[v] * (paint === "tissue" ? 1 : 0.6);
-        col.setXYZ(v, base[0] + (SINEW[0] - base[0]) * t, base[1] + (SINEW[1] - base[1]) * t, base[2] + (SINEW[2] - base[2]) * t);
-      }
-      col.needsUpdate = true;
-    }
-    const sw = (c, label) => `<span style="color:${css(c)}">■</span> ${label}`;
-    $("archKey").innerHTML =
-      paint === "tissue" ? `${sw(FLESH, "flesh")} ${sw(SINEW, "tendon, aponeurosis, septum")}`
-      : paint === "architecture" ? Object.entries(ARCH_HUES).map(([k, c]) => sw(c, k)).join(" ")
-      : paint === "source" ? `${sw([0.3, 0.6, 0.4], "volume from the record's numbers")} ${sw([0.8, 0.55, 0.2], "volume estimated (F39)")}`
-      : "each part of a muscle its own colour";
-  }
-
-  /** Builds every muscle on the current skeleton, deepest first, a few at a time so the page stays live. */
-  async function buildArchitecture() {
-    const gen = (arch.userData.gen = (arch.userData.gen ?? 0) + 1);
-    arch.userData.build = made.build;
-    for (const o of arch.children) o.geometry.dispose();
-    arch.clear();
-    const bonePrims = layerOf("skeleton", sk).prims;
-    const sides = q.get("side") === "left" ? [0] : q.get("side") === "right" ? [1] : [0, 1];
-    const opts = { alone: q.get("alone") === "1", ids: q.get("alone") === "1" ? archIds : undefined, unpacked: q.get("packed") === "0" };
-    const t0 = performance.now();
-    let n = 0;
-    for (const side of sides) {
-      for (const f of fieldsInOrder(sk, bonePrims, side, opts)) {
-        const m = meshOf(f), rec = MUSCLE_LIST.find((r) => r.id === f.id);
-        const geo = new THREE.BufferGeometry();
-        geo.setAttribute("position", new THREE.BufferAttribute(m.position, 3));
-        geo.setAttribute("normal", new THREE.BufferAttribute(m.normal, 3));
-        geo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(m.position.length), 3));
-        geo.setIndex(new THREE.BufferAttribute(m.index, 1));
-        const mesh = new THREE.Mesh(geo, archMaterial);
-        const ml = (v) => `${Math.round(v * 1e6)} ml`;
-        mesh.name = `${rec.name}${m.belly !== rec.id ? ` · ${m.belly}` : ""} (${side ? "right" : "left"}) · ${[...new Set(m.spans.map((s) => s.arch.type))].join(", ")} · ${ml(m.volume)}${m.estimated ? " (estimated)" : ""}`;
-        mesh.userData = { id: rec.id, muscle: m };
-        arch.add(mesh);
-        const pts = [];
-        for (const l of m.lines) for (let i = 3; i < l.length; i += 3) pts.push(l[i - 3], l[i - 2], l[i - 1], l[i], l[i + 1], l[i + 2]);
-        const lines = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(pts), 3)), archLine);
-        lines.userData = { id: rec.id };
-        arch.add(lines);
-        $("status").textContent = `Muscle architecture: ${++n} bellies…`;
-        await new Promise((r) => setTimeout(r));
-        if (gen !== arch.userData.gen) return;
-      }
-    }
-    const order = MUSCLE_LIST;
-    paintArchitecture();
-    const all = arch.children.filter((o) => o.isMesh);
-    $("status").textContent = `Muscle architecture: ${all.length} bellies from ${order.length} records${sides.length > 1 ? " a side" : ""}, ${((performance.now() - t0) / 1000).toFixed(1)} s. ${all.filter((o) => o.userData.muscle.estimated).length} with estimated volume.`;
-  }
-
-  // ── Phase 3 anatomy (experimental, the default view): the muscles of the current skeleton ──
-  // Built off the page in anatomy-phase3-worker.js, one worker a side, through fieldsInOrder (packing, laying,
-  // collide) and validated as the gate does (src/anatomy/validate/report.ts). Results are kept in the browser (IndexedDB) under a hash of the code,
-  // the records and the skeleton, so the same body comes back at once.
-  const p3 = new THREE.Group();
-  const p3Marks = new THREE.Group();
-  scene.add(p3, p3Marks);
-  const P3 = { gen: 0, items: [], overlaps: [], missing: new Set(), ms: [], cached: [], done: 0, sides: [], selected: null, part: -1, station: -1, error: null, pending: null, built: null };
-  const p3Solid = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0, side: THREE.DoubleSide });
-  const p3Ghost = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0, side: THREE.DoubleSide, transparent: true, opacity: 0.22, depthWrite: false });
-  const p3Fibre = new THREE.LineBasicMaterial({ color: 0xfff1c9, transparent: true, opacity: 0.85 });
-  const p3Ring = new THREE.LineBasicMaterial({ color: 0x9fd0ff, depthTest: false, transparent: true, opacity: 0.8 });
-  const p3RingBad = new THREE.LineBasicMaterial({ color: 0xff3b6b, depthTest: false });
-  const p3RingSel = new THREE.LineBasicMaterial({ color: 0xc3e201, depthTest: false });
-  const p3Pts = (hex, size) => new THREE.PointsMaterial({ color: hex, size, sizeAttenuation: false, depthTest: false });
-  const MARK = { folds: p3Pts(0xff3bd4, 4), bone: p3Pts(0xffe23b, 11), reach: p3Pts(0x3be8ff, 9), overlap: p3Pts(0xff8a1f, 9) };
-  const PLAIN = [0.72, 0.24, 0.2];
-  const CHECKS = ["folds", "bone", "volume", "attachment", "continuity", "overlap", "missing"];
-  const recName = (id) => MUSCLE_LIST.find((r) => r.id === id)?.name ?? id;
-  const keyOf = (it) => `${it.side}|${it.report.id}/${it.report.belly}`;
-  const label = (it) => `${recName(it.report.id)}${it.report.belly !== it.report.id ? ` · ${it.report.belly}` : ""} (${it.side ? "right" : "left"})`;
-  const stageOf = (it) => ($("p3Stage").value === "raw" && it.raw ? "raw" : "final");
-  const reportOf = (it) => (stageOf(it) === "raw" ? it.rawReport : it.report);
-  const failsOf = (it) => [...reportOf(it).fails, ...(stageOf(it) === "final" && it.overlap.length ? ["overlap"] : [])];
-
-  if ([...$("p3View").options].some((o) => o.value === q.get("view"))) $("p3View").value = q.get("view");
-  if ([...$("p3Paint").options].some((o) => o.value === q.get("paint"))) $("p3Paint").value = q.get("paint");
-  if (q.get("stage") === "raw") $("p3Stage").value = "raw";
-  if (["left", "right", "both"].includes(q.get("side"))) $("p3Sides").value = q.get("side");
-
-  const p3Store = (() => {
-    const req = (r) => new Promise((res, rej) => ((r.onsuccess = () => res(r.result)), (r.onerror = () => rej(r.error))));
-    const db = (async () => {
-      const r = indexedDB.open("anatomy-phase3", 1);
-      r.onupgradeneeded = () => r.result.createObjectStore("sides");
-      return req(r);
-    })();
-    const files = ["fascicles", "mesh", "pack", "collide", "clear", "obstacles", "solid", "attachments"].map((f) => `../dist/anatomy/muscle/${f}.js`)
-      .concat(["report", "folds", "bone", "muscles"].map((f) => `../dist/anatomy/validate/${f}.js`), ["../dist/sdf.js", "./anatomy-phase3-worker.js"]);
-    const code = Promise.all(files.map((p) => fetch(new URL(p, import.meta.url), { cache: "no-store" }).then((r) => r.text())));
-    return {
-      async key(sk, side) {
-        try {
-          const text = [...(await code), JSON.stringify(MUSCLE_LIST), JSON.stringify(sk), side].join("\n");
-          return [...new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(text)))].map((b) => b.toString(16).padStart(2, "0")).join("");
-        } catch {
-          return null;
-        }
-      },
-      async get(key) {
-        try { return key ? await req((await db).transaction("sides").objectStore("sides").get(key)) : undefined; } catch { return undefined; }
-      },
-      async put(key, value) {
-        try {
-          if (!key) return;
-          const t = (await db).transaction("sides", "readwrite"), st = t.objectStore("sides");
-          // Keep the last 8 sides (four bodies, both sides).
-          const keys = await req(st.getAllKeys());
-          for (const k of keys.slice(0, Math.max(0, keys.length - 7))) st.delete(k);
-          st.put({ ...value, at: Date.now() }, key);
-        } catch {}
-      },
-    };
-  })();
-  let p3Workers = [];
-
-  /** One side, from the store or a worker: its field messages and its done message. */
-  async function p3Side(sk, side, gen) {
-    const key = await p3Store.key(sk, side);
-    const kept = await p3Store.get(key);
-    if (kept) return { ...kept, cached: true };
-    const w = new Worker(new URL("./anatomy-phase3-worker.js", import.meta.url), { type: "module" });
-    p3Workers.push(w);
-    const fields = [];
-    const out = await new Promise((resolve) => {
-      w.onmessage = ({ data }) => {
-        if (gen !== P3.gen) return resolve(null);
-        if (data.type === "progress") (P3.progress[side] = data.n), p3Status();
-        else if (data.type === "field") fields.push(data);
-        else if (data.type === "done") resolve({ fields, done: data });
-        else if (data.type === "error") resolve({ fields, done: null, error: data.message });
-      };
-      w.onerror = (e) => resolve({ fields, done: null, error: e.message || "the worker failed to load" });
-      w.postMessage({ sk, side, packed: true });
-    });
-    w.terminate();
-    if (out && !out.error) p3Store.put(key, out);
-    return out;
-  }
-
-  function p3Status() {
-    if (P3.error) return ($("status").textContent = `Phase 3 build failed: ${P3.error}`);
-    if (P3.done < P3.sides.length) $("status").textContent = `Phase 3: building ${P3.sides.map((s) => `${s ? "right" : "left"} ${P3.progress[s] ?? 0}`).join(", ")} bellies… (about a minute; kept for next time)`;
-  }
-
-  /** Builds both sides' muscles on the current skeleton. */
-  async function p3Build() {
-    const gen = ++P3.gen;
-    for (const w of p3Workers) w.terminate();
-    p3Workers = [];
-    for (const it of P3.items) for (const g of [it.mesh?.geometry, it.lines?.geometry]) g?.dispose();
-    p3.clear();
-    p3Marks.clear();
-    const sides = $("p3Sides").value === "left" ? [0] : $("p3Sides").value === "right" ? [1] : [0, 1];
-    Object.assign(P3, { items: [], overlaps: [], missing: new Set(), ms: [], cached: [], done: 0, sides, progress: {}, error: null, built: { build: made.build, sides: sides.join() } });
-    p3Status();
-    const t0 = performance.now();
-    await Promise.all(
-      sides.map(async (side) => {
-        const res = await p3Side(made.sk, side, gen);
-        if (!res || gen !== P3.gen) return;
-        if (res.error) P3.error = res.error;
-        for (const f of res.fields) P3.items.push({ side, final: f.final, raw: f.raw, report: f.report, rawReport: f.rawReport, overlap: [] });
-        if (res.done) {
-          P3.overlaps.push(...res.done.overlaps.map((o) => ({ ...o, side })));
-          for (const id of res.done.missing) P3.missing.add(id);
-          P3.ms.push(res.done.ms);
-        }
-        P3.cached.push(!!res.cached);
-        P3.done++;
-        p3Status();
-      }),
-    );
-    if (gen !== P3.gen) return;
-    for (const o of P3.overlaps) for (const it of P3.items) if (it.side === o.side && [o.a, o.b].includes(`${it.report.id}/${it.report.belly}`)) it.overlap.push(o);
-    P3.wall = performance.now() - t0;
-    if (q.get("muscle") && !P3.selected) {
-      const [id, belly] = q.get("muscle").split("/");
-      P3.selected = P3.items.find((it) => it.report.id === id && (!belly || it.report.belly === belly)) ?? null;
-    }
-    p3Draw();
-    const n = P3.items.length;
-    $("status").textContent = P3.error ? `Phase 3 build failed: ${P3.error}` : `Phase 3: ${n} bellies, ${P3.cached.every(Boolean) ? "kept from last time" : `built in ${(P3.wall / 1000).toFixed(0)} s`}. Click a muscle to inspect it.`;
-  }
-
-  /** Makes the scene objects for the stage shown. */
-  function p3Draw() {
-    for (const it of P3.items) for (const g of [it.mesh?.geometry, it.lines?.geometry]) g?.dispose();
-    p3.clear();
-    for (const it of P3.items) {
-      const m = it[stageOf(it)];
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute("position", new THREE.BufferAttribute(m.position, 3));
-      geo.setAttribute("normal", new THREE.BufferAttribute(m.normal, 3));
-      geo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(m.position.length), 3));
-      geo.setIndex(new THREE.BufferAttribute(m.index, 1));
-      it.mesh = new THREE.Mesh(geo, p3Solid);
-      it.mesh.userData.item = it;
-      const pts = [];
-      for (const l of m.lines) for (let i = 3; i < l.length; i += 3) pts.push(l[i - 3], l[i - 2], l[i - 1], l[i], l[i + 1], l[i + 2]);
-      it.lines = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(pts), 3)), p3Fibre);
-      p3.add(it.mesh, it.lines);
-    }
-    p3Apply();
-  }
-
-  /** Shows, paints and marks what the panel asks for; fills the summary, the list and the inspector. */
-  function p3Apply() {
-    const view = $("p3View").value, paint = $("p3Paint").value, sel = P3.selected;
-    const ghosted = view === "attachments" || view === "failures" || view === "sections" || view === "fibres";
-    for (const it of P3.items) {
-      // A side's fields arrive before both sides are drawn (p3Draw runs once all are in); those not drawn yet wait for it.
-      if (!it.mesh) continue;
-      const m = it[stageOf(it)], fails = failsOf(it);
-      const only = view === "muscle" || view === "sections" ? it === sel : true;
-      const visible = view !== "skeleton" && only;
-      it.mesh.visible = visible;
-      it.mesh.material = ghosted && !(view === "fibres" && it === sel) ? p3Ghost : p3Solid;
-      it.lines.visible = visible && view === "fibres" && (!sel || it === sel);
-      it.mesh.name = `${label(it)} · ${[...new Set(m.spans.map((s) => s.type))].join(", ")}${fails.length ? ` · fails: ${fails.join(", ")}` : " · passes"}`;
-      const col = it.mesh.geometry.getAttribute("color");
-      const dim = sel && it !== sel && view !== "failures" ? 0.45 : 1;
-      for (let v = 0; v < m.tissue.length; v++) {
-        const part = m.part[v];
-        let base = paint === "parts" ? PART_HUES[part % PART_HUES.length]
-          : paint === "architecture" ? ARCH_HUES[m.spans[part]?.type] ?? FLESH
-          : paint === "status" ? (fails.length ? [0.78, 0.2, 0.18] : [0.25, 0.65, 0.35])
-          : paint === "tissue" ? FLESH
-          : PLAIN;
-        const t = m.tissue[v] * (paint === "tissue" ? 1 : 0.45);
-        let k = dim * (it === sel && P3.part >= 0 && part !== P3.part ? 0.35 : 1);
-        col.setXYZ(v, (base[0] + (SINEW[0] - base[0]) * t) * k, (base[1] + (SINEW[1] - base[1]) * t) * k, (base[2] + (SINEW[2] - base[2]) * t) * k);
-      }
-      col.needsUpdate = true;
-    }
-    p3Overlays(view);
-    const sw = (c, l) => `<span style="color:${css(c)}">■</span> ${l}`;
-    $("p3Key").innerHTML =
-      (paint === "plain" ? sw(PLAIN, "every muscle")
-      : paint === "status" ? `${sw([0.25, 0.65, 0.35], "passes every check")} ${sw([0.78, 0.2, 0.18], "fails a check")}`
-      : paint === "architecture" ? Object.entries(ARCH_HUES).map(([k, c]) => sw(c, k)).join(" ")
-      : paint === "tissue" ? `${sw(FLESH, "flesh")} ${sw(SINEW, "tendon, aponeurosis")}` : "each part of a muscle its own colour") +
-      (view === "failures" ? `<br><span style="color:#ff3bd4">●</span> crossing triangles (folds) <span style="color:#ffe23b">●</span> deepest point in bone <span style="color:#3be8ff">●</span> attachment point not reached <span style="color:#ff8a1f">●</span> overlap over 1 mm` : "") +
-      (view === "sections" ? `<br><span style="color:#9fd0ff">—</span> mesh ring at each station <span style="color:#ff3b6b">—</span> station failing a fold check <span style="color:#c3e201">—</span> station picked. Rings are the mesh's stations, not yet measured square to the fibres (§2 of the eighth-pass decisions, pending).` : "");
-    p3Panel();
-  }
-
-  /** Attachment points, rings and failure markers for the view. */
-  function p3Overlays(view) {
-    p3Marks.clear();
-    const sel = P3.selected;
-    const pick = (it) => !sel || it === sel;
-    const shown = P3.items.filter((it) => it.mesh?.visible || it === sel);
-    if (view === "failures") {
-      const add = (kind, xs) => {
-        if (!xs.length) return;
-        p3Marks.add(new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(xs), 3)), MARK[kind]));
-      };
-      const its = shown.filter(pick), r = (it) => reportOf(it).at;
-      if ($("p3mFolds").checked) add("folds", its.flatMap((it) => r(it).folds));
-      if ($("p3mBone").checked) add("bone", its.flatMap((it) => (reportOf(it).fails.includes("bone") ? r(it).bone : [])));
-      if ($("p3mReach").checked) add("reach", its.flatMap((it) => r(it).reach));
-      if ($("p3mOverlap").checked && $("p3Stage").value === "final") add("overlap", its.flatMap((it) => it.overlap.flatMap((o) => o.at ?? [])));
-    }
-    if (view === "sections" && sel) {
-      const m = sel[stageOf(sel)], r = reportOf(sel), bad = new Set(r.at.foldStations);
-      for (let s = 0; s < m.along; s++) {
-        const ring = [];
-        for (let c = 0; c < m.around; c++) ring.push(new THREE.Vector3(m.position[(s * m.around + c) * 3], m.position[(s * m.around + c) * 3 + 1], m.position[(s * m.around + c) * 3 + 2]));
-        const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ring), s === P3.station ? p3RingSel : bad.has(s) ? p3RingBad : p3Ring);
-        l.renderOrder = 4;
-        p3Marks.add(l);
-      }
-    }
-    // Attachment regions: the records' own points (Phase 2), as the attachments view draws them.
-    attach.visible = mode === "phase3" && view === "attachments";
-    if (attach.visible) {
-      for (const g of attach.children) {
-        g.visible = sel ? g.userData.muscle === sel.report.id && g.userData.side === sel.side : P3.sides.includes(g.userData.side);
-        if (!g.visible) continue;
-        const pts = attachmentPoints(g.userData.a, sk, g.userData.side, body).map((p) => new THREE.Vector3(...p));
-        pts.forEach((p, i) => g.children[i].position.copy(p));
-        g.children[pts.length]?.geometry.setFromPoints(pts);
-      }
-    }
-  }
-
-  const mm = (x) => `${(x * 1000).toFixed(1)} mm`;
-  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  function p3Panel() {
-    const its = P3.items, stage = $("p3Stage").value;
-    const fit = $("fit").value, bodyName = fit ? $("fit").selectedOptions[0].textContent : "Reference body (bodyOf)";
-    $("badgeSub").textContent = `${bodyName} · gate not passed`;
-    if (P3.done < P3.sides.length && !P3.error) {
-      $("p3Summary").innerHTML = `<h2>Validation status</h2><p class="key">Building…</p>`;
-      $("p3list").innerHTML = $("p3Inspect").innerHTML = "";
-      return;
-    }
-    const count = (k) => its.filter((it) => failsOf(it).includes(k)).length;
-    const passing = its.filter((it) => !failsOf(it).length);
-    $("p3Summary").innerHTML =
-      `<h2>Validation status · ${stage === "raw" ? "raw (as built)" : "final"}</h2>` +
-      `<p class="key">EXPERIMENTAL. Gate: <b class="bad">not passed</b> (docs/anatomy/gates/phase3/GATE.md).</p>` +
-      `<table><tr><th>Bellies</th><td>${its.length} (${P3.sides.length === 2 ? "both sides" : P3.sides[0] ? "right" : "left"})</td></tr>` +
-      `<tr><th>Pass every check</th><td class="${passing.length ? "" : "bad"}">${passing.length} of ${its.length}</td></tr>` +
-      CHECKS.map((k) => `<tr><th>${k}</th><td class="${count(k) ? "bad" : "ok"}">${count(k)} fail</td></tr>`).join("") +
-      `<tr><th>Overlap pairs &gt;1 mm</th><td>${P3.overlaps.length}${stage === "raw" ? " (final stage)" : ""}</td></tr>` +
-      `<tr><th>Records not built</th><td class="${P3.missing.size ? "bad" : "ok"}">${P3.missing.size ? [...P3.missing].map(recName).join(", ") : "none"}</td></tr>` +
-      `<tr><th>Build</th><td>${P3.cached.every(Boolean) ? "kept from last time" : `${(Math.max(0, ...P3.ms) / 1000).toFixed(0)} s in the workers (wall)`}</td></tr></table>` +
-      (P3.error ? `<p class="bad">${esc(P3.error)}</p>` : "");
-    const filter = $("p3Filter").value;
-    const rows = its
-      .filter((it) => !filter || (filter === "failing" ? failsOf(it).length : failsOf(it).includes(filter)))
-      .sort((a, b) => label(a).localeCompare(label(b)));
-    $("p3list").innerHTML = `<table>${rows.map((it) => `<tr data-k="${esc(keyOf(it))}" class="${it === P3.selected ? "sel" : ""}"><td>${esc(label(it))}</td><td>${failsOf(it).map((f) => `<span class="chip fail">${f}</span>`).join("") || `<span class="chip pass">passes</span>`}</td></tr>`).join("")}</table>`;
-    for (const tr of $("p3list").querySelectorAll("tr")) tr.onclick = () => p3Select(P3.items.find((it) => keyOf(it) === tr.dataset.k));
-    p3Inspect();
-  }
-
-  function p3Inspect() {
-    const it = P3.selected;
-    if (!it) return ($("p3Inspect").innerHTML = `<p class="key">Click a muscle (or a row) to inspect it.</p>`);
-    const r = reportOf(it), m = it[stageOf(it)], f = new Set(failsOf(it));
-    const row = (k, v, bad) => `<tr><th>${k}</th><td class="${bad === undefined ? "" : bad ? "bad" : "ok"}">${v}</td></tr>`;
-    const rec = MUSCLE_LIST.find((x) => x.id === r.id);
-    $("p3Inspect").innerHTML =
-      `<h2>${esc(label(it))}</h2>` +
-      `<table>${row("Record", `${esc(rec?.name ?? r.id)} <span class="key">(${esc(r.id)})</span>`)}${row("Belly", esc(r.belly))}` +
-      row("Stage", stageOf(it) === "raw" ? "raw: as built, before settling, packing, collide" : "final: settled, packed, laid, collided") +
-      row("Parts", m.spans.map((s, i) => `<span class="chip part" data-i="${i}" aria-pressed="${P3.part === i}">${esc(s.part)} · ${s.type}</span>`).join("")) +
-      row("Folds", `${r.selfX} crossing pairs · ${r.crossed} crossed, ${r.inverted} inverted rings · twist ${r.twist.toFixed(0)}° · ${r.backward} backward steps`, f.has("folds")) +
-      row("Bone", `${mm(r.bone)} deepest${r.boneName ? ` (${esc(r.boneName)})` : ""} · ${r.boneOver} points over 0.5 mm`, f.has("bone")) +
-      row("Volume", `${Math.round(r.volume * 1e6)} of ${Math.round(r.target * 1e6)} ml (${r.ratio.toFixed(3)}×)${r.estimated ? " · target estimated (F39)" : ""}`, f.has("volume")) +
-      row("Attachment", `worst point ${mm(r.reach)} from the muscle · pinned edge ${mm(r.pin)} off`, f.has("attachment")) +
-      row("Continuity", `${r.pinches} pinches · taper ${r.taper.toFixed(2)} (limit 1) · bend ${r.bend.toFixed(0)}°`, f.has("continuity")) +
-      row("Overlap", it.overlap.length ? it.overlap.map((o) => `${esc(o.a === `${r.id}/${r.belly}` ? o.b : o.a)} ${mm(o.depth)}`).join("<br>") : "none over 1 mm", f.has("overlap")) +
-      row("Fibre", `worst excess over pennation ${r.fibre.toFixed(0)}°`) +
-      row("Build", it.report.buildMs != null ? `${Math.round(it.report.buildMs)} ms (wall, in the worker; approximate)` : "—") +
-      `</table>` +
-      ($("p3View").value === "sections" ? `<label>Station <input id="p3Station" type="range" min="-1" max="${m.along - 1}" step="1" value="${P3.station}" /><output>${P3.station < 0 ? "none" : P3.station}</output></label><p class="key" id="p3StationInfo"></p>` : "");
-    for (const c of $("p3Inspect").querySelectorAll(".chip.part")) c.onclick = () => ((P3.part = P3.part === +c.dataset.i ? -1 : +c.dataset.i), p3Apply());
-    const st = $("p3Station");
-    const info = () => ($("p3StationInfo").textContent = P3.station < 0 ? "Pick a station to light its ring." : `Station ${P3.station} of ${m.along - 1}${r.at.foldStations.includes(P3.station) ? ": fails a fold check here" : ""}.`);
-    if (st) {
-      info();
-      st.oninput = () => {
-        P3.station = +st.value;
-        st.nextElementSibling.textContent = P3.station < 0 ? "none" : P3.station;
-        p3Overlays("sections");
-        info();
-      };
-    }
-  }
-
-  /** For the automated tools (scripts/anatomy/shots.mjs): pick a belly by id ("trapezius", "serratus-anterior/superior") and side. */
-  window.phase3 = {
-    select(id, side = 0) {
-      const [rid, belly] = id.split("/");
-      P3.selected = null; // select, never toggle off
-      p3Select(P3.items.find((it) => it.side === side && it.report.id === rid && (!belly || it.report.belly === belly)) ?? null);
-    },
-    station(s) {
-      P3.station = s;
-      p3Apply();
-    },
-    reports: () => P3.items.map((it) => ({ side: it.side, ...it.report, raw: it.rawReport, overlap: it.overlap.map((o) => ({ a: o.a, b: o.b, depth: o.depth })) })),
-  };
-  function p3Select(it) {
-    P3.selected = it && it !== P3.selected ? it : it ? null : null;
-    P3.part = -1;
-    P3.station = -1;
-    p3Apply();
-    if (P3.selected) $("p3Inspect").scrollIntoView({ block: "start" });
   }
 
   // ── State ──
@@ -1019,7 +509,6 @@
   let progress = { done: 0, total: 0, cached: 0, t0: 0, ms: 0, layers: {} };
 
   function report() {
-    if (mode === "phase3" && P3.done < P3.sides.length) return;
     const { done, total, cached, t0 } = progress;
     if (total && done === total) progress.ms = performance.now() - t0;
     const verts = [...bones.map((b) => b.mesh), ...muscles.children, ...skinned.children].reduce((n, m) => n + m.geometry.attributes.position.count, 0);
@@ -1050,7 +539,7 @@
       return;
     }
     if (name === "skeleton") {
-      const mesh = new THREE.Mesh(geo, mode === "attachments" || mode === "landmarks" ? ghost : material);
+      const mesh = new THREE.Mesh(geo, mode === "landmarks" ? ghost : material);
       mesh.matrixAutoUpdate = false;
       countWith(mesh, "skeleton");
       skeleton.add(mesh);
@@ -1172,23 +661,6 @@
       m.renderOrder = 2;
       marks.add(m);
     }
-    // 6: every attachment of every muscle record, each side.
-    attach.clear();
-    for (const r of MUSCLE_LIST)
-      for (const { label, a } of attachmentsOf(r))
-        for (const side of [0, 1]) {
-          const g = new THREE.Group();
-          const end = label.includes(".origin[") ? "origin" : "insertion";
-          g.name = `${r.name} (${side ? "right" : "left"}) · ${end} on the ${a.bone}, ${a.kind}, ${a.tissue}${a.note ? ` · ${a.note}` : ""}`;
-          g.userData = { a, side, muscle: r.id };
-          for (let i = 0; i < a.at.length; i++) {
-            const m = new THREE.Mesh(small, endMat[end].dot);
-            m.name = g.name;
-            g.add(m);
-          }
-          if (a.kind !== "point") g.add(new (a.kind === "area" ? THREE.LineLoop : THREE.Line)(new THREE.BufferGeometry(), endMat[end].line));
-          attach.add(g);
-        }
     // 9: the landmarks, with each surface one joined to the bony one it lies over.
     depths.clear();
     for (const l of Object.values(LANDMARKS))
@@ -1208,11 +680,9 @@
         }
       }
     pose();
-    if (mode === "architecture") arch.userData.pending = buildArchitecture();
-    if (mode === "phase3") P3.pending = p3Build();
 
     // The bones are queued first, so the skeleton stands up before the muscles fill in.
-    const names = ["skeleton", ...(mode === "phase3" ? [] : ["muscles", "skin"].filter((n) => $(`${n}On`).checked))];
+    const names = ["skeleton", ...["muscles", "skin"].filter((n) => $(`${n}On`).checked)];
     for (const n of names) made.layers.add(n);
     const plans = [];
     for (const n of names) plans.push(await plan(n));
@@ -1243,19 +713,8 @@
     $("time").value = motion ? (time % cycle) / cycle : 0;
   }
 
-  /** Moves the attachments (6) and the landmarks (9) to the current skeleton; only the mode's own, as they cost. */
+  /** Moves the landmarks (9) to the current skeleton; only in their own mode, as they cost. */
   function placeOverlays() {
-    if (mode === "attachments") {
-      const only = $("attachOnly").value;
-      for (const g of attach.children) {
-        g.visible = !only || g.userData.muscle === only;
-        if (!g.visible) continue;
-        const pts = attachmentPoints(g.userData.a, sk, g.userData.side, body).map((p) => new THREE.Vector3(...p));
-        pts.forEach((p, i) => g.children[i].position.copy(p));
-        const line = g.children[pts.length];
-        if (line) line.geometry.setFromPoints(pts);
-      }
-    }
     if (mode === "landmarks") {
       const at = landmarkPositions(sk, body);
       for (const o of depths.children) {
@@ -1330,13 +789,10 @@
     guides.position.set(controls.target.x, 0, controls.target.z).addScaledVector(dir, -0.4);
     const body3d = mode !== "template";
     guides.visible = body3d && mode !== "section" && $("guides").checked;
-    marks.visible = (mode === "layers" || mode === "phase3") && $("marks").checked;
-    p3.visible = p3Marks.visible = mode === "phase3";
+    marks.visible = mode === "layers" && $("marks").checked;
     skeleton.visible = body3d && $("skeletonOn").checked;
-    muscles.visible = body3d && mode !== "attachments" && mode !== "landmarks" && mode !== "architecture" && $("musclesOn").checked;
-    arch.visible = mode === "architecture" && $("musclesOn").checked;
-    skinned.visible = body3d && mode !== "attachments" && $("skinOn").checked;
-    attach.visible = mode === "attachments" || (mode === "phase3" && $("p3View").value === "attachments");
+    muscles.visible = body3d && mode !== "landmarks" && $("musclesOn").checked;
+    skinned.visible = body3d && $("skinOn").checked;
     depths.visible = mode === "landmarks";
     // A layer's cut face shows only with the layer.
     caps.visible = mode === "section";
@@ -1377,13 +833,6 @@
     pose();
     if (mode === "template") frameTemplate(0);
   };
-  $("attachOnly").onchange = () => placeOverlays();
-  $("archOnly").onchange = $("archPaint").onchange = $("archFibres").onchange = paintArchitecture;
-  $("archBuild").onclick = buildArchitecture;
-  $("p3Sides").onchange = () => (P3.pending = p3Build());
-  $("p3View").onchange = $("p3Paint").onchange = $("p3Filter").onchange = p3Apply;
-  for (const id of ["p3mFolds", "p3mBone", "p3mOverlap", "p3mReach"]) $(id).onchange = p3Apply;
-  $("p3Stage").onchange = p3Draw;
   $("sectionAxis").onchange = () => {
     $("sectionAt").value = $("sectionAxis").value === "transverse" ? 0.56 : 0.5;
     placeSection();
@@ -1413,23 +862,10 @@
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
     // Skinned muscles are slow to hit-test, so only once the pointer rests.
     clearTimeout(still);
-    if (mode === "architecture") return show(ray.intersectObjects(arch.children.filter((o) => o.isMesh && o.visible))[0], e);
-    if (mode === "phase3") return show(ray.intersectObjects(P3.items.map((it) => it.mesh).filter((m) => m?.visible))[0], e);
-    if (mode === "attachments") return show(ray.intersectObjects(attach.children.filter((g) => g.visible).flatMap((g) => g.children.filter((c) => c.isMesh)))[0], e);
     if (mode === "landmarks") return show(ray.intersectObjects(depths.children.filter((c) => c.isMesh))[0], e);
     if (mode === "template") return show(ray.intersectObjects(template.getObjectByName("pins")?.children ?? [])[0], e);
     if (muscles.visible) still = setTimeout(() => show(ray.intersectObjects(muscles.children)[0], e), 150);
     show(marks.visible && ray.intersectObjects(marks.children)[0], e);
-  });
-  // Phase 3: a click (not a drag) picks the muscle under the pointer, or clears the pick.
-  let down = null;
-  renderer.domElement.addEventListener("pointerdown", (e) => (down = [e.clientX, e.clientY]));
-  renderer.domElement.addEventListener("pointerup", (e) => {
-    if (mode !== "phase3" || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return;
-    const r = renderer.domElement.getBoundingClientRect();
-    ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
-    const hit = ray.intersectObjects(P3.items.map((it) => it.mesh).filter((m) => m?.visible && m.material === p3Solid))[0] ?? ray.intersectObjects(P3.items.map((it) => it.mesh).filter((m) => m?.visible))[0];
-    p3Select(hit?.object.userData.item ?? null);
   });
   function show(hit, e) {
     $("hover").hidden = !hit;
@@ -1442,8 +878,6 @@
   window.ready = setBody().then(async () => {
     if (mode !== "layers") applyMode();
     pose();
-    if (mode === "architecture") await arch.userData.pending;
-    if (mode === "phase3") await P3.pending;
     if (mode === "template") await loadTemplate().then(paintTemplate);
   });
   frame("body", 0);

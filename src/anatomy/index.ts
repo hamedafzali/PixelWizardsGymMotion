@@ -35,18 +35,9 @@ export { MEASURE_IDS, MEASURES, type Measure, type MeasureId, type MeasureKind }
 export { resolve as resolveMeasures, type Conditional, type Population, type PopulationId } from "./reference/populations/population.js";
 export { REGIONS, type Cite, type Q, type Region, type Sex, type StructureKind, type StructureRecord, type Unit } from "./reference/schema.js";
 export { citeProblems, coverage, REGISTRY, registryProblems, SOURCES, type Source, type SourceId, type SourceUse } from "./reference/sources.js";
-// Muscle records and compartments (DESIGN.md §3, §4.4), as data: no geometry yet.
-export { MUSCLE_LIST, MUSCLES as MUSCLE_RECORDS, type Action, type Architecture, type ArchitectureNumbers, type At, type Attachment, type CompartmentId, type Dof, type JointId, type MuscleId, type MusclePart, type MuscleRecord, type Relation, type Tendon } from "./reference/muscles/index.js";
-export { COMPARTMENT_LIST, COMPARTMENTS, type CompartmentRecord } from "./reference/compartments.js";
-export { atProblems, attachmentPoints, attachmentsOf, refPoint } from "./muscle/attachments.js";
-export { ACROSS, ALONG, fieldsOf, groupVolume, referenceVolume, remeasure, settle, slabVolumes, type FieldOptions, type MuscleField, type Span } from "./muscle/fascicles.js";
-export { buildOrder, fieldsInOrder, meshOf, musclesOf, obstacleOf, type MuscleMesh, type MusclesOptions } from "./muscle/mesh.js";
-export { Obstacles } from "./muscle/obstacles.js";
-export { inSegment, packSegment, segmentsOf, type PlaneReport, type Segment } from "./muscle/pack.js";
 export { anthropometricPose, FITTED, fitSkeleton, fittingPose, MEASURED_AS, measuresOf, type FitSpec, type SkeletonFit } from "./fit.js";
 export { encodeTemplate, parseTemplate, quadNeighbours, quadNormals, quadTriangles, TEMPLATE_FORMAT, type Template, type TemplateHeader } from "./template.js";
 export * from "./validate/index.js";
-export { fasciaOf, meshReport, type Fascia, type FasciaOptions } from "./fascia.js";
 // Fat (DESIGN.md §7.5): depots as data, and the thickness field built on them. Opt-in; nothing existing calls it.
 export { ADIPOSITY_GROWTH, BACKGROUND, DEEP_PADS, DEPOT_LIST, DEPOTS, FAT_STRUCTURES, SKINFOLD_TO_SUBCUTANEOUS, THIN, THIN_LIST, VISCERAL, type DeepPadRecord, type DepotRecord, type FatMaterial, type FatPlace, type FatPoint, type ThinAreaRecord, type VisceralRecord } from "./reference/fat.js";
 export { fatDetail, fatFieldOf, fatThickness, padsOf, subcutaneousVolume, visceralPush, visceralVolume, type FatDetail, type FatField, type FatOptions, type PadPlacement } from "./fat.js";

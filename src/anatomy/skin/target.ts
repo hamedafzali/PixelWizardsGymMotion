@@ -5,9 +5,8 @@ import { Bvh } from "./bvh.js";
 
 // The surface the template is fitted to (DESIGN.md §6.2 "target surface S"),
 // behind one interface: the closest point on it, the outward normal there,
-// and the signed distance (positive outside). The real target (the fascia
-// offset by the fat field, plus skin) will implement the same interface; for
-// the spike, today's voxel skin (envelopeOf) stands in for it.
+// and the signed distance (positive outside). The voxel
+// skin (envelopeOf) is one such surface, and any closed mesh is another.
 
 export interface TargetHit {
   point: V3;

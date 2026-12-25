@@ -5,17 +5,14 @@ import {
   ANSUR2,
   checklistTable,
   CHECKLIST,
-  COMPARTMENT_LIST,
   dependents,
   girth,
   meshCheck,
   mirrorError,
   momentArm,
-  MUSCLE_LIST,
   outside,
   pathLength,
   perimeter,
-  recordProblems,
   ringArea,
   sameTopology,
   section,
@@ -148,35 +145,6 @@ describe("anthropometric validation", () => {
   it("names the measures an axis moved that it doesn't own", () => {
     const before = { stature: 1.7, waistcircumference: 0.8, chestcircumference: 0.9 };
     assert.deepEqual(dependents(before, { stature: 1.75, waistcircumference: 0.801, chestcircumference: 0.91 }, ["stature"]), ["chestcircumference"]);
-  });
-});
-
-describe("anatomical validation", () => {
-  it("finds nothing wrong with the shipped records", () => {
-    assert.deepEqual(recordProblems(), []);
-  });
-
-  it("catches a broken record", () => {
-    const clone = (x) => JSON.parse(JSON.stringify(x));
-    const records = clone(MUSCLE_LIST);
-    const comps = clone(COMPARTMENT_LIST);
-    const m = records[0];
-    m.parts[0].insertion = [];
-    m.parts[0].origin[0].at[0] = { lm: "noSuchLandmark" };
-    m.relations.push({ kind: "deep-to", of: "noSuchMuscle" });
-    m.layer += 5;
-    const p = recordProblems(records, comps).join("\n");
-    assert.match(p, new RegExp(`${m.id}\\.${m.parts[0].id}: needs an origin and an insertion`));
-    assert.match(p, /noSuchLandmark/);
-    assert.match(p, /noSuchMuscle: no such record/);
-    assert.match(p, new RegExp(`${m.id}: record says .* compartment says`));
-    // One muscle in two compartments, and one in none.
-    const c2 = clone(COMPARTMENT_LIST);
-    c2[1].members[0].push(c2[0].members[0][0]);
-    assert.match(recordProblems(MUSCLE_LIST, c2).join("\n"), /in two compartments/);
-    const c3 = clone(COMPARTMENT_LIST);
-    const gone = c3[0].members[0].shift();
-    assert.match(recordProblems(MUSCLE_LIST, c3).join("\n"), new RegExp(`${gone}: in no compartment`));
   });
 });
 

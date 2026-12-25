@@ -1,8 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { bindPose } from "../dist/frames.js";
-import { bodyOf, solve } from "../dist/index.js";
-import { envelopeOf, layerOf, musclesOf } from "../dist/anatomy/index.js";
+import { bodyOf, meshField, solve } from "../dist/index.js";
+import { envelopeOf, layerOf } from "../dist/anatomy/index.js";
 import { weightFieldOf } from "../dist/anatomy/skin/weights.js";
 
 // DESIGN.md §6.3: one weight field for every layer, solved once per body.
@@ -13,7 +13,12 @@ describe("shared weight field", () => {
   const F = weightFieldOf(sk, { h });
   const env = envelopeOf(sk, { h: 0.01 });
   const bones = layerOf("skeleton", sk);
-  const muscles = musclesOf(sk, bones.prims, { ids: ["biceps-brachii", "deltoid", "rectus-femoris"], sides: [0], alone: true });
+  const layer = layerOf("muscles", sk);
+  const muscles = ["biceps brachii", "deltoid", "rectus femoris"].map((name) => {
+    const part = layer.parts.findIndex((p) => p.name === name && p.side === 0);
+    assert.ok(part >= 0, `no left ${name}`);
+    return meshField(layer.prims.filter((_, i) => layer.part[i] === part), 0.006);
+  });
   const pts = [];
   for (let i = 0; i < env.position.length / 3; i += 23) pts.push([env.position[3 * i], env.position[3 * i + 1], env.position[3 * i + 2]]);
   for (const m of muscles) for (let i = 0; i < m.position.length / 3; i += 5) pts.push([m.position[3 * i], m.position[3 * i + 1], m.position[3 * i + 2]]);

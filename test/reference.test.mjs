@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { ANSUR2 } from "../dist/anatomy/reference/populations/ansur2.js";
 import { MEASURES, MEASURE_IDS } from "../dist/anatomy/reference/populations/measures.js";
 import { resolve } from "../dist/anatomy/reference/populations/population.js";
-import { citeProblems, coverage, REGISTRY, registryProblems } from "../dist/anatomy/reference/sources.js";
+import { citeProblems, coverage, REGISTRY, registryProblems, releaseBlockers } from "../dist/anatomy/reference/sources.js";
 
 // The reference-data foundation (DESIGN.md §8.2, §9): the source registry and
 // its rules, and the population model the skeleton's proportions come from.
@@ -47,6 +47,33 @@ describe("source registry", () => {
 
   it("counts how much is still estimated", () => {
     assert.deepEqual(coverage([{ src: "ansur2", basis: "measured" }, { src: "authored", basis: "estimated" }, { src: "ward2009", basis: "estimated" }]), { measured: 1, derived: 0, estimated: 2 });
+  });
+});
+
+describe("release blocks", () => {
+  it("no source is release-blocked now (F15)", () => {
+    // The Rajagopal model's licence was read on 2026-12-24 (MIT, in NOTICE.md) and the owner cleared its block.
+    assert.deepEqual(Object.keys(REGISTRY).filter((id) => REGISTRY[id].blocked), []);
+  });
+
+  it("reports a cited source that is blocked, and only that one", () => {
+    const source = REGISTRY.ward2009, cites = [{ src: "ansur2", basis: "measured" }, { src: "ward2009", basis: "derived" }];
+    assert.deepEqual(releaseBlockers(cites), []);
+    source.blocked = "for this test";
+    try {
+      assert.deepEqual(releaseBlockers(cites), ["ward2009"]);
+    } finally {
+      delete source.blocked;
+    }
+  });
+});
+
+describe("notice", () => {
+  it("keeps the credits and the licence that numbers in the git history need", () => {
+    const notice = readFileSync(new URL("../NOTICE.md", import.meta.url), "utf8");
+    for (const id of ["miller2024", "ward2009", "opensim-arm26", "opensim-rajagopal2016"]) assert.match(notice, new RegExp(`\\*\\*${id}\\*\\*`));
+    assert.match(notice, /Copyright \(c\) 2015, Stanford University/);
+    assert.match(notice, /The above copyright notice and this permission notice shall be included/);
   });
 });
 

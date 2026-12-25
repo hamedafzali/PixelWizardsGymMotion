@@ -265,3 +265,29 @@ The Rajagopal model's licence was read (MIT, Stanford University 2015) and credi
   - Conclusion: the hip and thigh muscles do not fit in their starting layout. They would need laying again in layers round the bone.
 - **The layered body in `demo/` does not use these muscles.** `demo/build.mjs` builds from the first set (`MUSCULATURE`, `anatomy/muscles.ts`); the failing checks measure only the second (`anatomy/muscle/`). The first set has not been put through these checks.
 - **Suite:** 1034 tests, 33 known failures: folds 16, overlap 5, strict crossing 4, continuity 4, thickness 4. Two speed tests also failed in the full run, on a loaded machine, and passed when run alone.
+
+### 2026-12-25: the generated muscles removed (33 known failures → 0)
+
+- **The 33 failures are gone because the feature is gone. None was repaired.** The owner chose to keep one set of muscles, the first (`src/anatomy/muscles.ts`), which the layered body and the machines use.
+- **Removed:** `src/anatomy/muscle/`, the muscle records and compartments, `fascia.ts`, their validators (bone, entheses, folds, muscles, report, thickness, records), eight test files, the phase3 scripts, `check-attachments.mjs`, and the viewer's Phase 3, architecture and attachment modes. The code is in git at 59cfc97.
+- **Lost with it:** fibre directions by fascicle, measured muscle volumes, and the strict muscle checks (0.5 mm bone depth, 1 mm overlap, folds, continuity, thickness). No test now holds the first set to them.
+- **Kept:** the release-block mechanism and its tests (now in `test/reference.test.mjs`), and every credit in NOTICE.md, since earlier commits hold the numbers.
+- **Public names dropped from the package entry:** `COMPARTMENTS`, `MUSCLE_RECORDS`. The published 0.1.0 has neither.
+- **Tests changed, limits not:** the femur-shaft test and the weight-field test borrowed tools or meshes from the removed set. They now use the shapes' own distance field and the first set's meshes.
+- **The exercise body is unchanged:** `demo/build.mjs reference` gives a byte-identical file before and after.
+- **Suite:** 734 tests, 733 pass in the full run. The one failure was a speed test on a loaded machine; its file passes when run alone.
+
+**The first set, measured for the first time** (102 muscles, both sides; surface points from a 5 mm mesh, depth by the shapes' distance field, which is approximate inside a union):
+
+| Body, pose | Muscles > 0.5 mm in bone | Surface points in bone | Worst | Pairs overlapping > 1 mm | > 10 mm | Worst |
+|---|---|---|---|---|---|---|
+| ref, bind | 87 | 3.7 % | 19.7 mm | 168 | 47 | 25.6 mm |
+| male, bind | 86 | 3.7 % | 18.1 mm | 168 | 45 | 25.1 mm |
+| female, bind | 86 | 3.7 % | 17.0 mm | 165 | 38 | 23.3 mm |
+| varied, bind | 87 | 3.7 % | 18.4 mm | 166 | 46 | 24.8 mm |
+| ref, squat | 92 | 4.2 % | 18.1 mm | 221 | 88 | 25.7 mm |
+| ref, leg extension | 89 | 3.8 % | 22.7 mm | 173 | 55 | 25.7 mm |
+| ref, curl | 86 | 3.9 % | 18.4 mm | 166 | 54 | 25.6 mm |
+
+- Deepest in bone (ref): rectus abdominis 19.7, splenius and semispinalis 18.3, gastrocnemius 17.4, posterior deltoid 14.4 mm. Deepest overlaps: rectus femoris and vastus lateralis with vastus intermedius (about 25), gastrocnemius with soleus (22), adductor magnus with gracilis and semimembranosus (20).
+- These are drawn shapes, authored to look right from outside; they were never kept apart. Attachments are counted too, so some depth in bone is by design. No limit has been set for them.

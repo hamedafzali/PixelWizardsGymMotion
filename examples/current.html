@@ -48,7 +48,6 @@
   </label>
 
   <h2>Phase 4 layers</h2>
-  <label class="off"><input type="checkbox" disabled> fascia</label>
   <label class="off"><input type="checkbox" disabled> fat depots</label>
   <label class="off"><input type="checkbox" disabled> fitted skin</label>
   <small>Disabled slot: these modules have not landed. Nothing is drawn for them. They will be wired here when they do.</small>
@@ -64,10 +63,10 @@
   <h2>What is drawn</h2>
   <small>
     skeleton: <code>layerOf("skeleton", sk)</code> meshed by <code>meshField(prims, 0.006)</code>.<br>
-    muscles: <code>musclesOf(sk, bones)</code>; the 114 meshes (both sides) are concatenated.<br>
+    muscles: <code>layerOf("muscles", sk)</code>, each muscle meshed by <code>meshField(prims, 0.01)</code>; the meshes are concatenated.<br>
     skin: <code>envelopeOf(sk, { h: 0.008 })</code>, bind pose.<br>
     Bodies: <code>bodyOf({})</code>, <code>fitSkeleton({ sex, stature }).body</code>; skeleton <code>solve(bindPose(body), body)</code>.<br>
-    Display-only: colours (one flat bone colour, one skin colour; muscle flesh/tendon blend from the library's per-vertex <code>tissue</code>, or a hue from a hash of the muscle id); lights; skin transparency. Normals are the library's own. Meshing steps (h) are chosen so the three layers together stay within 150,000 vertices on the reference body.<br>
+    Display-only: colours (one flat bone colour, one skin colour; muscle flesh/tendon blend from <code>sinewOf</code>, or a hue from a hash of the muscle id); lights; skin transparency. Normals are the library's own. Meshing steps (h) are chosen so the three layers together stay within 150,000 vertices on the reference body.<br>
     Times: the worker's elapsed time (<code>performance.now</code>; a browser worker cannot read CPU time, so this is wall-clock on a mostly idle core). CPU times are in REPORT.md.
   </small>
 </div>

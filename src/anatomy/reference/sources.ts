@@ -72,17 +72,17 @@ export const SOURCES = {
     citation: "OpenSim Arm26 model (arm26.osim), adapted from Holzbaur KRS, Murray WM, Delp SL, Ann Biomed Eng 2005;33(6):829–840, as distributed in opensim-org/opensim-models.",
     url: "https://github.com/opensim-org/opensim-models/tree/d9b05d470b1a481c222372c85b75772faf8f7792/Models/Arm26", licence: "CC-BY-3.0", use: "ship-numbers", status: "in-hand", retrieved: "2026-11-07",
     pinned: { version: "opensim-models d9b05d470b1a481c222372c85b75772faf8f7792", file: "Models/Arm26/arm26.osim", sha256: "e2224d0044eb393b05d64926c3fa1682c451a9adc7f510e5517ef9958d3d41b9" },
-    notes: "Elbow muscles (triceps' three heads, biceps' two heads, brachialis): max isometric force, optimal fibre length, pennation. The file's credits give CC BY 3.0 and the Holzbaur 2005 origin; attribution in NOTICE.md. The file is not committed.",
+    notes: "Elbow muscles (triceps' three heads, biceps' two heads, brachialis): max isometric force, optimal fibre length, pennation. Nothing shipped now: the muscle records that used it were removed on 2026-12-25; earlier commits hold its numbers. The file's credits give CC BY 3.0 and the Holzbaur 2005 origin; attribution in NOTICE.md. The file is not committed.",
   },
   ward2009: {
     citation: "Ward SR, Eng CM, Smallwood LH, Lieber RL. Are current measurements of lower extremity muscle architecture accurate? Clin Orthop Relat Res 2009;467(4):1074–1082.",
     url: "https://doi.org/10.1007/s11999-008-0594-8", doi: "10.1007/s11999-008-0594-8", licence: "copyright (facts cited)", use: "ship-numbers", status: "in-hand", retrieved: "2026-12-15",
-    notes: "Fibre length, pennation and PCSA for 27 lower-limb muscles from 21 cadavers. Table 3 read from PMC2650051 (author manuscript). Shipped: the hip and thigh muscles' normalised fibre length and pennation, and mass ratios used to share a Miller 2024 volume (src/anatomy/reference/muscles/build.ts). Facts cited; no text or table reproduced.",
+    notes: "Fibre length, pennation and PCSA for 27 lower-limb muscles from 21 cadavers. Table 3 read from PMC2650051 (author manuscript). Nothing shipped now: the muscle records that used it were removed on 2026-12-25; earlier commits hold the hip and thigh muscles' normalised fibre length and pennation, and mass ratios. Facts cited; no text or table reproduced.",
   },
   miller2024: {
     citation: "Miller R, Balshaw TG, Massey GJ, Maeo S, Lanza MB, Haug B, Johnston M, Allen SJ, Folland JP. Sex differences in muscle morphology between male and female sprinters. J Appl Physiol 2024. PMC11365543.",
     url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11365543/", doi: "10.1152/japplphysiol.00009.2023", licence: "CC-BY-4.0", use: "ship-numbers", status: "in-hand", retrieved: "2026-12-15",
-    notes: "MRI muscle volumes of trained sprinters (31 men, 1.78 ± 0.06 m; 22 women, 1.68 ± 0.06 m; Table 1). Shipped: the men's mean unilateral volumes of the hip and thigh muscles (Table 2), in src/anatomy/reference/muscles/build.ts, and the men's mean stature as the volumes' reference stature. A trained cohort, accepted for F15 (2026-12-15 ruling); muscularity variation is Phase 5's.",
+    notes: "MRI muscle volumes of trained sprinters (31 men, 1.78 ± 0.06 m; 22 women, 1.68 ± 0.06 m; Table 1). Nothing shipped now: the muscle records that used it were removed on 2026-12-25; earlier commits hold the men's mean unilateral hip and thigh volumes (Table 2) and mean stature. A trained cohort, accepted for F15 (2026-12-15 ruling); muscularity variation is Phase 5's.",
   },
   arnold2010: {
     citation: "Arnold EM, Ward SR, Lieber RL, Delp SL. A model of the lower limb for analysis of human movement. Ann Biomed Eng 2010;38(2):269–279.",

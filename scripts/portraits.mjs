@@ -80,8 +80,7 @@ const browser = await chromium.launch({ args: ["--use-angle=metal", "--enable-gp
 try {
   const page = await browser.newPage({ viewport: { width: 640, height: 640 } });
   page.on("pageerror", (e) => console.error(`\n${e.message}`));
-  // The anatomy page opens on its Phase 3 view; the portraits are of the layers.
-  const query = new URLSearchParams(Object.entries({ mode: anatomy ? "layers" : "", body, pose, layers }).filter(([, v]) => v));
+  const query = new URLSearchParams(Object.entries({ body, pose, layers }).filter(([, v]) => v));
   await page.goto(`http://localhost:${port}/examples/${anatomy ? "anatomy" : "portrait"}.html?${query}`);
   await page.evaluate(() => window.ready);
   await mkdir(out, { recursive: true });

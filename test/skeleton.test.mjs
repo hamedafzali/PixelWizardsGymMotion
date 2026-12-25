@@ -170,7 +170,7 @@ describe("sites", () => {
 // and the lower of the two (anterior), the tolerance 3 mm on a 430 mm femur.
 describe("the femur shaft against the Visible Human Male (F27)", async () => {
   const { fitSkeleton, landmarkPositions, layerOf } = await import("../dist/anatomy/index.js");
-  const { Obstacles } = await import("../dist/anatomy/muscle/obstacles.js");
+  const { bounds, field } = await import("../dist/sdf.js");
   const { bindPose } = await import("../dist/frames.js");
   const sub = (a, b) => a.map((x, i) => x - b[i]), add = (a, b) => a.map((x, i) => x + b[i]), mul = (a, s) => a.map((x) => x * s);
   const norm = (a) => mul(a, 1 / Math.hypot(...a));
@@ -187,13 +187,17 @@ describe("the femur shaft against the Visible Human Male (F27)", async () => {
       ml = norm(sub(ml, mul(axis, dot(ml, axis))));
       let ap = norm(cross(axis, ml));
       if (dot(sub(lm.patellaR, knee), ap) < 0) ap = mul(ap, -1);
-      const ob = new Obstacles(layerOf("skeleton", sk).prims);
+      // The shapes within 8 cm of the thigh's line are the only ones a sample below can be inside.
+      const prims = layerOf("skeleton", sk).prims, near = prims.flatMap((s, i) => {
+        const [lo, hi] = bounds(s);
+        return [0, 1, 2].every((c) => lo[c] < Math.max(hip[c], knee[c]) + 0.08 && hi[c] > Math.min(hip[c], knee[c]) - 0.08) ? [i] : [];
+      });
       for (const [f, [wantMl, wantAp]] of Object.entries(VH)) {
         const o = add(hip, mul(axis, f * L));
         let n = 0, su = 0, sv = 0;
         for (let u = -0.04; u <= 0.06; u += 0.001) for (let v = -0.04; v <= 0.05; v += 0.001) {
           const p = add(o, add(mul(ml, u), mul(ap, v)));
-          if (ob.exact(p[0], p[1], p[2]) < 0) { n++; su += u; sv += v; }
+          if (field(prims, near, p[0], p[1], p[2]) < 0) { n++; su += u; sv += v; }
         }
         close(su / n / L, wantMl, TOL, `lateral at ${f}`);
         assert.ok(sv / n / L >= wantAp - TOL, `anterior at ${f}: ${(sv / n / L).toFixed(4)} vs at least ${wantAp - TOL}`);

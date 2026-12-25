@@ -101,3 +101,19 @@ export function girth(positions: Positions, faces: Faces, arity: Arity, origin: 
   const ring = rings.reduce((a, b) => (perimeter(b) < perimeter(a) ? b : a));
   return { ring, length: perimeter(ring) };
 }
+
+/**
+ * The area a closed mesh covers in a plane, m²: its section's rings, holes taken out
+ * (a ring inside an odd number of others is a hole). For tissue composition at the
+ * standard levels (mid-arm, mid-thigh, mid-calf, L3): take each layer's area and subtract
+ * the layers within it.
+ */
+export function sectionArea(positions: Positions, faces: Faces, arity: Arity, origin: V3, n: V3): number {
+  const rings = section(positions, faces, arity, origin, n);
+  let area = 0;
+  for (const r of rings) {
+    const depth = rings.filter((o) => o !== r && encloses(o, r[0].p, n)).length;
+    area += (depth % 2 ? -1 : 1) * ringArea(r, n);
+  }
+  return area;
+}

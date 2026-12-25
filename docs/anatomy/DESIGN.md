@@ -1,5 +1,7 @@
 # Anatomy engine — architecture for Phase 2 onwards (approved 2026-11-07, revision 2)
 
+> **Status, 2026-12-25.** The generated muscles (§3, §4), compartments and fascia (§4.4) and the checks written for them were built, then removed at the owner's request. The body uses one set of muscles, `src/anatomy/muscles.ts`. Those sections stay as a record of the design; the code is in git at 59cfc97.
+
 This document turns the [Phase 1 audit](AUDIT.md) and the decisions below into an architecture. Revision 1 was reviewed. This revision adds the requested refinements A–F, the answers to the open points (D4–D7) and an extensibility section (§13). Phase 2 is a foundation phase: data, landmarks, populations, the template and validation, but **no new muscle geometry**.
 
 ## 0. Decisions and requirements

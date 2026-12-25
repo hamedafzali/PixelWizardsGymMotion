@@ -1,7 +1,7 @@
 // Bone weights for the moving layers, and the file that holds them. Columns: the 19 frames of boneFrames, then two twist
 // frames in each forearm (a third and two thirds of the way from the forearm's turn to the hand's).
 import fs from "fs";
-import {BALL,twistFrames} from "./frames.mjs";
+import {BALL,twistFrames} from "./frames.mjs";import {BODY} from "../dist/rig.js";
 export const COLS=29;
 const UP=[3,4],SWING=[23,24],HALF=[25,26],FOOT=[13,14],TOES=[27,28],FORE=[5,6],HAND=[7,8],TW=[[19,21],[20,22]];
 let skel=null;
@@ -21,6 +21,19 @@ function spreadUpper(W,pos,sk){const n=pos.length/3;for(let v=0;v<n;v++)for(cons
   W[v*COLS+UP[i]]=0;W[v*COLS+B[k]]+=a*(1-f);W[v*COLS+B[k+1]]+=a*f}}
 /** The toes past the ball of the foot follow their own frame. */
 function toes(W,pos,F,scale){const n=pos.length/3;for(let v=0;v<n;v++)for(const i of[0,1]){const a=W[v*COLS+FOOT[i]];if(a<=0)continue;const f=F[13+i],y=[0,1,2].reduce((m,c)=>m+(pos[3*v+c]-f.o[c])*f.y[c],0)/scale,t=Math.max(0,Math.min(1,(y-BALL.y+.016)/.032));W[v*COLS+FOOT[i]]=a*(1-t);W[v*COLS+TOES[i]]=a*t}}
+/** How much of the knee's bend the kneecap takes (AUTHORED: in life it flexes by about two thirds of the knee's angle, gliding down its groove). */
+const GLIDE=.65;
+/** Whether a shape of the skeleton is the kneecap's (places in the thigh's frame, metres on the reference figure). */
+export const kneecap=(sk,f=twistFrames(sk))=>s=>{const c=s.c??s.a,k=sk.body.scale;return c&&!s.sub&&[0,1].some(i=>{const[x,y,z]=inThigh(f[9+i],c,sk);return Math.hypot(x/k,y-.432,z/k-.029)<.01})};
+const inThigh=(f,p,sk)=>{const d=[0,1,2].map(c=>p[c]-f.o[c]),e=a=>d[0]*a[0]+d[1]*a[1]+d[2]*a[2];return[e(f.x),e(f.y)*BODY.thigh/sk.body.thigh,e(f.z)]};
+/** Everything of the kneecap bends with it. */
+export function onKneecap(W,pos,sk){const f=twistFrames(sk);for(let v=0;v<pos.length/3;v++){const p=[pos[3*v],pos[3*v+1],pos[3*v+2]],i=Math.hypot(...p.map((x,c)=>x-sk.knee[0][c]))<Math.hypot(...p.map((x,c)=>x-sk.knee[1][c]))?0:1;W.fill(0,v*COLS,(v+1)*COLS);W[v*COLS+9+i]=1-GLIDE;W[v*COLS+11+i]=GLIDE}}
+/** The tendons over the front of the knee run from the thigh to the kneecap, along it, and on to the shin: their share of the bend rises the same way, so they lie on the bone when it is bent. */
+export function kneeTendons(W,pos,sk){const F=twistFrames(sk),k=sk.body.scale,st=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+  for(let v=0;v<pos.length/3;v++)for(const i of[0,1]){const[x,y,z]=inThigh(F[9+i],[pos[3*v],pos[3*v+1],pos[3*v+2]],sk);if(y<.31||y>.52)continue;
+    const m=st(.012,.024,z/k)*(1-st(.026,.036,Math.abs(x)/k))*st(.31,.35,y)*(1-st(.505,.52,y));if(m<=0)continue;
+    const s=GLIDE*st(.345,.41,y)+(1-GLIDE)*st(.45,.492,y);
+    for(let j=0;j<COLS;j++)W[v*COLS+j]*=1-m;W[v*COLS+9+i]+=m*(1-s);W[v*COLS+11+i]+=m*s}}
 export async function moving(sk,which,body,place,layers){
   const head={body,place,layers:{}},parts=[];let at=0;const put=a=>{const o=at,b=Buffer.from(a.buffer,a.byteOffset,a.byteLength);parts.push(b);at+=b.length;const pad=(4-at%4)%4;if(pad){parts.push(Buffer.alloc(pad));at+=pad}return[o,a.length]};
   for(const[name,make]of Object.entries(layers)){const m=make(),pos=Float32Array.from(m.position),n=pos.length/3;spread(m.W,pos,sk);if(name!=='bones')spreadUpper(m.W,pos,sk);toes(m.W,pos,twistFrames(sk),sk.body.scale);

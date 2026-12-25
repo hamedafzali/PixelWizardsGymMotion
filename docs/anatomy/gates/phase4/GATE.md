@@ -291,3 +291,18 @@ The Rajagopal model's licence was read (MIT, Stanford University 2015) and credi
 
 - Deepest in bone (ref): rectus abdominis 19.7, splenius and semispinalis 18.3, gastrocnemius 17.4, posterior deltoid 14.4 mm. Deepest overlaps: rectus femoris and vastus lateralis with vastus intermedius (about 25), gastrocnemius with soleus (22), adductor magnus with gracilis and semimembranosus (20).
 - These are drawn shapes, authored to look right from outside; they were never kept apart. Attachments are counted too, so some depth in bone is by design. No limit has been set for them.
+
+## Muscles checked by eye in the squat, leg extension and curl (2026-12-25)
+
+Muscle and bone layers looked at close up on the reference, male and female bodies; only faults that showed were corrected. Sizes and paths changed here are authored, by eye.
+
+- Bent knee: the kneecap was fixed to the thigh, so its tendons bowed out in a hoop. It now glides as the knee bends (`GLIDE`, authored), the quadriceps tendons reach it and the patellar ligament is seated on the tibial tuberosity. The kneecap stays inside the skin in the squat, leg extension, leg press and curl on all three bodies.
+- Front of the thigh: vastus intermedius reached the surface beside rectus femoris; it is now deep to it.
+- Lower ribs and the upper corner of the shoulder blade came through the external oblique and trapezius; the muscles now pass over them, and the ribs are drawn in with the waist.
+- Pinholes in the flat muscles: drawn at least 8 mm thick in the demo, on a 5 mm grid for the female body.
+
+Against the table above (reference body): pairs overlapping over 10 mm squat 88 → 82, leg extension 55 → 49, curl 54 → 48; worst overlap about 25.7 → 22.2 mm; pairs over 1 mm up by two in each; share of points in bone unchanged. All 108 exercises: floor contact within 1 mm of before; over-stretched skin edges 7001 → 7088 reference, 6843 → 6765 male, 7427 → 7304 female.
+
+Tests: 732 of 734 in the full run, on a loaded machine; the two that failed are CPU-time budgets on layers not changed here, and both pass when run alone.
+
+Not changed: blunt muscle ends (triceps, calves, forearms) and overlaps hidden under other muscles.

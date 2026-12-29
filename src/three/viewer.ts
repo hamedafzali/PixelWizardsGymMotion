@@ -12,6 +12,7 @@ import { cycleLength, type Frame } from "../timeline.js";
 import type { ExerciseInput, MotionSpec } from "../types.js";
 import { PALETTE } from "./equipment.js";
 import { bodyReady, dualQuaternionSkinning, preloadBody, type FigureMaker } from "./figure.js";
+import { LEVELS, Pace } from "./pace.js";
 import { GymScene } from "./scene.js";
 import { floorTexture } from "./textures.js";
 
@@ -47,9 +48,10 @@ export interface GymViewerOptions {
    * "high" adds ambient occlusion and multisampled post-processing, so
    * contact areas (armpits, under the bench, between plates) darken the way
    * they do under studio light. "standard" renders straight to the canvas,
-   * cheaper on low-end phones. Default "high".
+   * cheaper on low-end phones. "auto" starts as "high" and gives up
+   * sharpness, then occlusion, only while frames are slow. Default "high".
    */
-  quality?: "high" | "standard";
+  quality?: "high" | "standard" | "auto";
   /** Upper bound for devicePixelRatio. Default 2. */
   maxPixelRatio?: number;
   /** Accessible description of the canvas. */
@@ -105,6 +107,9 @@ export class GymViewer {
   private floor!: THREE.Texture;
   private composer: EffectComposer | null = null;
   private ao: GTAOPass | null = null;
+  private pace: Pace | null = null;
+  private level = 0;
+  private running = false;
   private waiting: Parameters<GymViewer["setContent"]>[0] | null = null;
   private disposed = false;
 
@@ -132,7 +137,11 @@ export class GymViewer {
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
 
     this.lights();
-    if ((options.quality ?? "high") === "high") this.postProcessing();
+    // Occlusion draws the scene a second time; the shadows from the first still hold (see `render`).
+    this.renderer.shadowMap.autoUpdate = false;
+    if (options.quality === "standard") this.plain();
+    else this.postProcessing();
+    if (options.quality === "auto") this.pace = new Pace();
     const first = () => {
       if (this.scene && reduce && options.playing === undefined) this.scene.seek(this.scene.peakTime);
     };
@@ -231,7 +240,7 @@ export class GymViewer {
   resize(): void {
     const w = Math.max(1, this.container.clientWidth);
     const h = Math.max(1, this.container.clientHeight);
-    this.renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, this.opts.maxPixelRatio ?? 2));
+    this.renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, this.opts.maxPixelRatio ?? 2, LEVELS[this.level].pixelRatio));
     this.renderer.setSize(w, h, false);
     if (this.composer) {
       this.composer.setPixelRatio(this.renderer.getPixelRatio());
@@ -247,6 +256,7 @@ export class GymViewer {
     this.placeCamera();
     // A walk goes forwards on the spot; the floor passes back under it.
     if (this.scene) this.floor.offset.y = -(this.scene.frame.travelled % 1);
+    this.renderer.shadowMap.needsUpdate = true;
     if (this.composer) this.composer.render();
     else this.renderer.render(this.three, this.camera);
   }
@@ -256,8 +266,7 @@ export class GymViewer {
     cancelAnimationFrame(this.raf);
     for (const c of this.cleanups) c();
     this.scene?.dispose();
-    this.ao?.dispose();
-    this.composer?.dispose();
+    this.plain();
     this.three.environment?.dispose();
     this.renderer.dispose();
     this.canvas.remove();
@@ -297,9 +306,8 @@ export class GymViewer {
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     s.add(floor);
-    // Fog is tone mapped like every lit surface; pre-invert the curve so the
-    // floor fades into exactly the requested background colour.
-    this.fog = new THREE.Fog(untoneMapped(new THREE.Color(bg), EXPOSURE), 4, 10);
+    // Its colour depends on how the picture is drawn: see `postProcessing` and `plain`.
+    this.fog = new THREE.Fog(bg, 4, 10);
     s.fog = this.fog;
     this.cleanups.push(() => {
       tex.dispose();
@@ -339,11 +347,43 @@ export class GymViewer {
     ao.normalMaterial.customProgramCacheKey = () => "pwgm-normal-dq";
     composer.addPass(ao);
     composer.addPass(new OutputPass());
+    // Here fog is tone mapped like every lit surface; pre-invert the curve so
+    // the floor fades into exactly the requested background colour.
+    this.fog.color.copy(untoneMapped(this.background(), EXPOSURE));
     // Through the composer the clear colour would be encoded twice; draw the
     // background as a scene colour, tone mapped along with the fog.
     this.three.background = this.fog.color.clone();
     this.composer = composer;
     this.ao = ao;
+  }
+
+  /** Back to drawing straight to the canvas. */
+  private plain() {
+    this.ao?.dispose();
+    this.composer?.dispose();
+    this.ao = this.composer = null;
+    this.three.background = null;
+    // Straight to the canvas, three.js mixes fog in after tone mapping.
+    this.fog.color.copy(this.background());
+  }
+
+  private background() {
+    return new THREE.Color(this.opts.background ?? PALETTE.background);
+  }
+
+  /** Draws at one of the `LEVELS` from now on. */
+  private drawAt(level: number) {
+    this.level = level;
+    const { occlusion, shadowMap } = LEVELS[level];
+    if (!occlusion && this.composer) this.plain();
+    else if (occlusion && !this.composer) this.postProcessing();
+    const { shadow } = this.key;
+    if (shadow.mapSize.x !== shadowMap) {
+      shadow.mapSize.set(shadowMap, shadowMap);
+      shadow.map?.dispose();
+      shadow.map = null;
+    }
+    this.resize();
   }
 
   /** Aims the key and fill at the exercise and keeps the key's shadow tight round it. */
@@ -385,12 +425,17 @@ export class GymViewer {
     this.dirty = true;
     if (!this.raf && this.visible && typeof requestAnimationFrame === "function") {
       this.last = performance.now();
+      this.running = false;
       this.raf = requestAnimationFrame(this.tick);
     }
   }
 
   private tick = (now: number) => {
     this.raf = 0;
+    if (this.pace && this.running) {
+      const level = this.pace.frame(now - this.last);
+      if (level !== this.level) this.drawAt(level);
+    }
     const dt = Math.min(0.1, Math.max(0, (now - this.last) / 1000));
     this.last = now;
     if (!this.drag) this.yaw.step(this.yawTarget, dt);
@@ -408,6 +453,8 @@ export class GymViewer {
     this.dirty = false;
     // Keep going while something moves; a paused, settled view costs nothing.
     const moving = this.playing || !!this.drag || !this.yaw.settled(this.yawTarget, 0.02);
+    // Only a frame that follows another tells how long one takes.
+    this.running = this.visible && moving;
     if (this.visible && (moving || this.dirty)) this.raf = requestAnimationFrame(this.tick);
   };
 

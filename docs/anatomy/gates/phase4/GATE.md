@@ -376,3 +376,26 @@ Lowest skin, mm from the floor (the mat is 12 mm thick), reference / male / fema
 Burpee over a whole rep at 240 frames: hands −3 mm at worst, toes −7 mm for a moment on landing (reference), 0 to −1 on the others. `demo/check.mjs` takes 8 samples a rep, too few for the hands' eased turn, and reads −13 to −18 mm there. All 108 exercises: elsewhere nothing deeper than 5 mm; hands on handles unchanged; over-stretched skin edges 6999 → 7036 reference, 6662 → 6790 male, 7982 → 8135 female, mostly in the push-up and plank. Cost under 0.1 ms a frame. Tests: 734 of 734; none of them covers this step.
 
 Left: in the glute bridge the back of the head presses about 1 cm into the mat.
+
+## Phone speed (2026-12-29)
+
+Measured in Chrome with a phone-sized page (390 × 844 at 3×), a 4× slower processor and a 20 Mbit/s, 60 ms network, male body in the squat unless said. The graphics chip was a desktop one, so this shows loading and processor time, not how smoothly a real phone draws.
+
+| | Before | After |
+| --- | --- | --- |
+| Page ready, skin | 12.9 s | 2.2–2.6 s (three bodies) |
+| Page ready, muscles and bones | 12.7 s | 3.2 s |
+| Downloaded, skin | 26.1 MB | 1.4 MB |
+| Changing exercise | 0.75–1.0 s | 0.08–0.27 s |
+| Triangles a frame, skin | 813k | 610k |
+| Page memory | 75 MB | 44 MB |
+
+- Each layer is its own packed file (`demo/pack.mjs`), fetched when first shown. Positions are off by at most 0.004 mm, bone weights by 0.0001.
+- A layer's shape is built when first shown and kept from one exercise to the next.
+- Shadows are drawn once a frame; the shading pass used to draw them again.
+- `quality: "auto"` steps down while frames are slower than 40 a second, and goes back up for good if the steps win nothing. Its thresholds are authored, not taken from real phones. With software drawing it went to the lowest step as intended.
+- `scripts/serve.mjs` compresses text.
+
+The same frames before and after, seven body, exercise and layer combinations: 0.05–0.36% of pixels differ by more than 8 of 255. All 108 exercises: floor, hands and largest stretch unchanged; over-stretched edges 7036 → 7034, 6790 → 6793, 8135 → 8138. Clothes cover the same skin.
+
+Left: not tried on a real phone.

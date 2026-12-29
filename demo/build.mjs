@@ -1,4 +1,4 @@
-// node demo/build.mjs <reference|male|female>: bones, muscles, fat and skin of one body, fat and skin in gym clothes, into demo/data/<body>.bin
+// node demo/build.mjs <reference|male|female>: bones, muscles, fat and skin of one body, fat and skin in gym clothes, into demo/data/<body>.<layer>.bin
 import fs from "node:fs";fs.mkdirSync(new URL("data/",import.meta.url),{recursive:true});import {dress} from "./clothes.mjs";import {grip} from "./hands.mjs";import {COLS,wide,moving,sampler,handOnly,kneecap,onKneecap,kneeTendons} from "./moving.mjs";import {placeHead,withHead,finishHead} from "./head.mjs";import {LEAN,trained,waist,warp} from "./shape.mjs";
 const R=new URL("..",import.meta.url).pathname;
 const {primDist}=await import(R+"dist/sdf.js"),{MUSCLES}=await import(R+"dist/muscles.js");
@@ -14,7 +14,7 @@ r.positions=withHead(T,r.positions,head,f);
 const t=r.report;console.log(which,Object.entries(t.toTarget).map(([k,v])=>`${k} ${v.mean.toFixed(1)}`).join(", "),"| inverted",t.inverted,"| over",t.stages.at(-1).overLimit,"| failures",t.failures.join());
 
 // The same body to move: every layer carries bone weights, and the hands are closed round a handle.
-moving(sk,which,body,{s:head.s,o:head.o},{
+await moving(sk,which,body,{s:head.s,o:head.o},{
   bones:()=>{const l=A.layerOf("skeleton",sk),cap=kneecap(sk),rest=l.prims.filter(s=>!cap(s)),m=meshField(rest,.006),k=A.skinOf(l,rest,m,.004),W=wide(k.index,k.weight,4);
     // The lower ribs are drawn in with the waist, or they come through the muscles over them.
     const p=warp(m.position,slim);for(let v=0;v<p.length/3;v++)if(W[v*COLS]>.5)m.position.set(p.subarray(3*v,3*v+3),3*v);

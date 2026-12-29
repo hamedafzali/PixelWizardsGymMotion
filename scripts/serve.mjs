@@ -3,6 +3,8 @@
 // opens the browser (set NO_OPEN=1 to skip).
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
+import { promisify } from 'node:util'
+import { gzip } from 'node:zlib'
 import { extname, join, normalize } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawn } from 'node:child_process'
@@ -32,8 +34,11 @@ const server = createServer(async (req, res) => {
       return
     }
     const body = await readFile(filePath)
-    res.writeHead(200, { 'content-type': MIME[extname(filePath)] || 'application/octet-stream' })
-    res.end(body)
+    const type = MIME[extname(filePath)]
+    // Text shrinks to about a quarter, as on any web host.
+    const zip = type && /\bgzip\b/.test(String(req.headers['accept-encoding']))
+    res.writeHead(200, { 'content-type': type || 'application/octet-stream', ...(zip && { 'content-encoding': 'gzip', vary: 'accept-encoding' }) })
+    res.end(zip ? await promisify(gzip)(body) : body)
   } catch {
     res.writeHead(404, { 'content-type': 'text/plain' }).end('Not found')
   }

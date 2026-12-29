@@ -54,6 +54,14 @@
     <button data-view="side">Side</button>
   </div>
 </main>
+<script>
+  // The body starts loading before the code does.
+  {
+    const link = document.createElement("link");
+    Object.assign(link, { rel: "preload", as: "fetch", crossOrigin: "anonymous", href: `/demo/data/${new URLSearchParams(location.search).get("body") ?? "reference"}.skin.bin` });
+    document.head.append(link);
+  }
+</script>
 <script type="module">
   import { DEVICE, EXERCISE_IDS, MOTIONS } from "../dist/index.js";
   import { GymViewer } from "../dist/three/index.js";
@@ -68,7 +76,12 @@
   const show = window.show = { bones: true, muscles: true, fat: false, skin: true, opacity: 1, style: STYLES[q.get("style")] ? q.get("style") : "middleeastern" };
   show.beard = q.has("beard") ? q.get("beard") === "1" : STYLES[show.style].beard;
   const bodies = {};
-  const get = (b) => (bodies[b] ??= loadBody(b));
+  // What each look shows. The floor and the grip are worked out from the skin, so it always comes; the rest when it is looked at.
+  const looks = (v) => ({ bones: v !== "fat" && v !== "skin", muscles: v === "muscles" || v === "see", fat: v === "fat", skin: v === "skin" || v === "see", opacity: v === "see" ? 0.35 : 1 });
+  const needs = (o) => ["skin", ...["bones", "muscles", "fat"].filter((l) => o[l])];
+  const get = async (b) => { const d = (bodies[b] ??= await loadBody(b, ["skin"])); await d.more(needs(show)); return d; };
+  $("look").value = q.get("look") ?? "skin";
+  Object.assign(show, looks($("look").value));
   const which = q.get("body") ?? "reference";
   $("cue").textContent = "Loading…";
   let built = await get(which);
@@ -77,7 +90,15 @@
   const data = resize(built, shape.values);
   const ids = new Map();
   bodies.now = data;
-  const viewer = new GymViewer(stage, { body: data.body, figure: (h, who, spec) => layeredFigure(bodies.now, show, (s) => s.id)(h, who, spec), spec: { ...MOTIONS[q.get("id") ?? "e-legpress"], id: q.get("id") ?? "e-legpress" }, onCue: (c) => ($("cue").textContent = c) , playing: q.has("still") ? false : undefined});
+  let maker, madeOf;
+  const figure = (h, who, spec) => {
+    if (madeOf !== bodies.now) {
+      maker?.free();
+      maker = layeredFigure((madeOf = bodies.now), show, (s) => s.id);
+    }
+    return maker(h, who, spec);
+  };
+  const viewer = new GymViewer(stage, { quality: "auto", body: data.body, figure, spec: { ...MOTIONS[q.get("id") ?? "e-legpress"], id: q.get("id") ?? "e-legpress", device: DEVICE[q.get("id") ?? "e-legpress"] }, onCue: (c) => ($("cue").textContent = c) , playing: q.has("still") ? false : undefined});
   stage.prepend(viewer.canvas);
   window.viewer = viewer;
   $("cue").textContent = viewer.scene ? "" : "Loading…";
@@ -92,6 +113,9 @@
   function showExercise(id) {
     current = id;
     viewer.setContent({ spec: { ...MOTIONS[id], id, device: DEVICE[id] }, label: `Animated 3D guide: ${nice(id)}` });
+    about(id);
+  }
+  function about(id) {
     $("device").textContent = DEVICE[id] ?? "";
     $("device").hidden = !DEVICE[id];
     viewer.ready.then(() => {
@@ -119,21 +143,44 @@
       viewer.setView(b.dataset.view);
       for (const o of document.querySelectorAll("[data-view]")) o.setAttribute("aria-pressed", o === b);
     };
+  // Runs a choice that may have to fetch something; when another is made meanwhile, only the last one counts.
+  let asked = 0;
+  let look = $("look").value;
+  async function choose(fetching, then) {
+    const mine = ++asked;
+    $("cue").textContent = "Loading…";
+    let said = "";
+    try {
+      const got = await fetching;
+      if (mine === asked) then(got);
+      said = viewer.scene?.frame.cue ?? "";
+    } catch (e) {
+      said = `Could not load: ${e.message}`;
+      if (mine === asked) { $("who").value = built.which; $("look").value = look; }
+    }
+    if (mine === asked) $("cue").textContent = said;
+  }
   $("look").onchange = (e) => {
-    const v = e.target.value;
-    Object.assign(show, { bones: v !== "fat" && v !== "skin", muscles: v === "muscles" || v === "see", fat: v === "fat", skin: v === "skin" || v === "see", opacity: v === "see" ? 0.35 : 1 });
-    viewer.setSpeed(viewer.speed);
-    viewer.setView(viewer.view);
+    const v = e.target.value, now = looks(v), had = Object.keys(built.layers).length;
+    choose(built.more(needs(now)), () => {
+      Object.assign(show, now);
+      look = v;
+      // A reshaped body has to shape its new layers too.
+      if (bodies.now !== built && Object.keys(built.layers).length > had) { bodies.now = resize(built, shape.values); restyle(); }
+      viewer.setView(viewer.view);
+    });
   };
   $("who").value = which;
-  $("who").onchange = async (e) => {
-    const d = await get(e.target.value);
-    built = d;
-    shape.set(d);
-    bodies.now = d;
-    write(q, {});
-    q.set("body", e.target.value);
-    restyle();
+  $("who").onchange = (e) => {
+    const b = e.target.value;
+    choose(get(b), (d) => {
+      built = d;
+      shape.set(d);
+      bodies.now = d;
+      write(q, {});
+      q.set("body", b);
+      restyle();
+    });
   };
   const restyle = () => { $("beard").disabled = $("who").value === "female"; q.set("style", show.style); q.set("beard", show.beard ? "1" : "0"); history.replaceState(null, "", "?" + q); viewer.setContent({ spec: { ...MOTIONS[current], device: DEVICE[current], id: current }, body: bodies.now.body }); };
   $("reset").onclick = () => { shape.set(built); bodies.now = built; write(q, {}); restyle(); };
@@ -143,10 +190,8 @@
   $("beard").disabled = which === "female";
   $("style").onchange = (e) => { show.style = e.target.value; show.beard = $("beard").checked = STYLES[show.style].beard; restyle(); };
   $("beard").onchange = (e) => { show.beard = e.target.checked; restyle(); };
-  $("look").value = q.get("look") ?? "skin";
-  $("look").onchange({ target: $("look") });
   fill();
-  showExercise(current);
+  about(current);
   document.body.dataset.ready = "1";
 </script>
 </body>

@@ -4,7 +4,7 @@ One body built from bones, muscles, fat and skin (dressed in a T-shirt and short
 
 ```bash
 npm run build                      # the library, into dist/
-node demo/build.mjs reference      # each body, into demo/data/ (about 20 MB each, not kept in git)
+node demo/build.mjs reference      # each body, into demo/data/ (about 4 MB each, not kept in git)
 node demo/build.mjs male
 node demo/build.mjs female
 node scripts/serve.mjs             # then open /demo/index.html
@@ -15,4 +15,8 @@ node scripts/serve.mjs             # then open /demo/index.html
 - **Style** is a ready-made face, skin, hair and eye colour (`styles.mjs`). Each is one typical face, made by eye, not a measure of a people.
 - `node demo/check.mjs <body> <samples> [exercise ids]` runs the exercises without a browser and reports the floor, stretched skin and empty hands. `SHAPE='{"height":1.6,"fat":1}'` in front checks another shape.
 
-Known limits: on some floor exercises (crunch, dead bug, hollow hold, plank, burpee) the body sinks 2–7 cm into the floor. With the shape sliders at their ends that grows to about 9 cm, and the hands can miss the weight in the goblet squat, dumbbell hip extension and trap-bar deadlift. There is one haircut for each sex. Speed on phones has not been measured.
+Each layer is a small file of its own (0.4 to 1.7 MB, `pack.mjs`), fetched when it is first shown. `exercise.html` starts with the skin alone. While frames are slow it draws a little less: first a softer picture, then no soft shading in the corners, then smaller shadows.
+
+On a simulated phone (4× slower processor, 20 Mbit/s) the exercise page is ready in about 2.4 s after 1.4 MB. That test drew with a desktop graphics chip, so it says nothing about how smoothly a real phone plays.
+
+Known limits: on the floor exercises the body stays within 5 mm of the floor, except for a moment in the burpee (7 mm). With the shape sliders at their ends that was not measured again, and the hands can miss the weight in the goblet squat, dumbbell hip extension and trap-bar deadlift. There is one haircut for each sex.

@@ -1,8 +1,8 @@
 // SHAPE='{"height":1.6,"fat":1}' node demo/check.mjs <body> <samples> [ids]
 // Runs every exercise with the layered body and measures the skin: floor, stretch, turned-over triangles, handles.
-import fs from "node:fs";import * as T from "three";import {moves,readBody,basis,hold0,ground} from "./figure.mjs";import {twistFrames} from "./frames.mjs";import {rester} from "./floor.mjs";import {resize} from "./factors.mjs";
+import fs from "node:fs";import * as T from "three";import {moves,bodyFrom,basis,hold0,ground} from "./figure.mjs";import {twistFrames} from "./frames.mjs";import {rester} from "./floor.mjs";import {resize} from "./factors.mjs";
 import {GymScene} from "../dist/three/index.js";import {EXERCISE_IDS,MOTIONS,DEVICE} from "../dist/index.js";
-const which=process.argv[2]??"reference",N=+(process.argv[3]??8),raw=fs.readFileSync(new URL(`data/${which}.bin`,import.meta.url)),data=resize(Object.assign(readBody(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length)),{which}),JSON.parse(process.env.SHAPE??"{}")),only=process.argv.slice(4);
+const which=process.argv[2]??"reference",N=+(process.argv[3]??8),data=resize(await bodyFrom(which,["skin"],f=>fs.readFileSync(new URL("data/"+f,import.meta.url))),JSON.parse(process.env.SHAPE??"{}")),only=process.argv.slice(4);
 const L=data.layers.skin,n=L.position.length/3,inv=L.bind.map(f=>basis(f,new T.Matrix4()).invert());
 const M=new Float32Array(16*29);export function pose(pos,F){moves(F,inv,M);
   const out=new Float32Array(3*n),r=new T.Quaternion(),d=new T.Quaternion(),v=new T.Vector3();

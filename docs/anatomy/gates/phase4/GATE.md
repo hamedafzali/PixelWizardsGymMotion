@@ -316,3 +316,13 @@ Reference body, against the section above: pairs overlapping over 10 mm squat 82
 Tests: 732 of 734 in the full run; the two that failed are the same CPU-time budgets, and both pass when run alone.
 
 Not changed: the blunt ends of the thigh muscles, and overlaps hidden under other muscles.
+
+## Thigh muscle ends tapered (2026-12-29)
+
+The same `taper` set for the quadriceps, adductors (not pectineus), hamstrings, sartorius, gracilis and tensor fasciae latae; authored, by eye. Rectus femoris, vastus lateralis, vastus medialis and adductor longus are also drawn with more rows (5 steps a span, was 3). Looked at close up on the reference, male and female bodies in the squat and leg extension.
+
+Reference body, against the section above: pairs overlapping over 10 mm squat 80 → 72, leg extension 47 → 45, curl 47 → 43; worst overlap unchanged at 22.4 mm; share of points in bone 4.2 / 3.8 / 3.9 %. All 108 exercises: floor contact unchanged; over-stretched skin edges up by about 1 % at most: 7074 → 7150 reference, 6770 → 6811 male, 7307 → 7333 female.
+
+Tests: 734 of 734.
+
+Not changed: the upper end of the iliotibial band is ragged where it sinks into vastus lateralis, and overlaps hidden under other muscles.

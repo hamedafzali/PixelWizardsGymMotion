@@ -1,17 +1,22 @@
 # Changelog
 
-## 0.1.0 — unreleased
+## 0.2.0 — 2026-12-29
 
-First release.
+A new body, built from bones, muscles, fat and skin, is the figure everywhere.
 
-- Licence: PolyForm Noncommercial 1.0.0, free for personal and other noncommercial use. The copy of 0.1.0 first put on npm was MIT and stays so.
-- Core (no dependencies): 114 exercise motions as plain data, 30+ movement patterns, two-bone IK rig, timeline with cues and lift progress (`Frame.load`), muscle highlight map, damped `Spring`.
-- Motion phases: a rep or loop as named parts, each with a target position (number or name), time, cue, effort, breath, ease and optional own keys. `checkPhases`, `phasesOf`, `withTempo`, `peakTime`. The old tempo/cues/effort format still plays.
-- The body downloads once per page and is shared by all viewers (`preloadBody`, `bodyReady`, `GymViewer.ready`). `GymViewer.scene` is undefined until it is here.
-- `pixelwizards-gym-motion/three`: a figure with muscle highlighting; gym equipment built from data — selectorised weight stacks that rise with each rep, cable towers with pulleys, lever machines mounted to their frames, a leg-press sled, racks, Smith machine, cardio machines; `GymScene` (no renderer needed) and `GymViewer` (renderer, lights, drag-to-orbit, views, reduced motion, renders only when visible and moving).
-- Machine detail pass: cable towers have post rails with pop-pin carriages and swivel pulleys, and stacks have side shrouds; a full cable crossover; dedicated stations for the T-bar row, hack squat, standing and seated calf raise, glute kickback, lying leg curl, hyperextension, hip thrust, rotary torso, captain's chair and cable row bench; padded stands and box benches in place of plain boxes; rebuilt treadmill, bike, elliptical and stair climber whose cranks and pedals follow the feet.
-- Contacts: parts mark where the body meets them, and `GymScene.contacts()`, `measureContacts`, `limbCapsule`, `touch`, `touchEach` and `settle` measure and enforce them. A test sweeps every exercise over a cycle. Followers (pads, lever rollers, kettlebells) now rest on the limb they press: `offset` gives the side and contact sets the distance. Cable single handles held in both hands are a V-handle. Fixed gaps the sweep found: cable grips out of the hands, lying leg curl handles, kickback forearm pads, cable row and bike seat heights, captain's chair back pad, chest-supported pads, bench dip and split squat benches, the floor glute bridge, the hyperextension pad, and the triceps machine (now two arm pads). The knee never goes through the floor (`KNEE_FLOOR`).
-- `pixelwizards-gym-motion/react`: `<GymMotion>` component.
+### When you update from 0.1.0
+
+- **Licence.** Now PolyForm Noncommercial 1.0.0: free for personal and other noncommercial use. Commercial use needs permission. 0.1.0 was released under MIT and stays so.
+- **The body is a download.** A viewer fetches about 0.8 MB, once per page, where 0.1.0 built the body in a Web Worker. Production builds with Vite 5 and webpack 5 find the file by themselves. Vite's dev server needs `optimizeDeps: { exclude: ["pixelwizards-gym-motion"] }`. With other tools, copy `assets/bodies` to your site (see Files in the README). `viewer.ready` rejects if the download fails.
+- **Removed:** `buildFigure` and `SKIN`, with the sculpted figure they made. Use `layeredFigure` from `pixelwizards-gym-motion/layered`. Muscles no longer bulge under load.
+- **`GymScene` draws only the equipment** unless you give it a `figure`. `GymViewer` and `<GymMotion>` show the body by themselves.
+- `preloadBody` now resolves to the layered body's data, not a mesh, and takes options (`name`, `base`, `read`, `layers`).
+- The package is larger, a 13.5 MB download (1.2 MB unpacked before, 16.3 MB now), because it carries three bodies in four layers each. An app's users download only the layers it shows.
+
+### Added and changed
+
+- `pixelwizards-gym-motion/layered`: the body, in layers (bones, muscles, fat, dressed skin), with worked muscles lit up through the skin and clothes. `loadBody` fetches a male, female or reference body layer by layer, `layeredFigure` shows it, `reshape` changes its height, build and weight, and `STYLES` has six looks.
+- `GymScene` and `GymViewer` take a `figure` maker, to show a body of your choice.
 - Naturalness audit: `auditMotion` measures a motion over one cycle for reach misses, joints past their range (`jointAngles`, `RANGES`), the centre of mass outside the support (`centreOfMass`, de Leva segment masses), planted feet and hands that slide, the floor, limbs in the trunk and jolts. `npm run audit` reports every exercise; a test holds each to its recorded baseline. `npm run snapshots` renders stills of every exercise, side by side with an earlier run.
 - Drawing speed: shadows are drawn once a frame instead of twice with `quality: "high"`, with the same picture. New `quality: "auto"` starts as "high" and gives up sharpness, then occlusion, only while frames are slow. With "standard" the floor fades into the background colour, where it used to end in a brownish edge.
 - Lighting: Khronos PBR Neutral tone mapping where three.js has it (r162+), keeping skin hues; a fill light; a higher key, so shadows pool under the body; brighter ambient and reflections. The camera fits the framing box rather than its bounding sphere, and shows at most 0.45 m of equipment past the body, so racks and towers no longer shrink it. `Framing` has a `box`.
@@ -102,9 +107,19 @@ First release.
 - Both hands of the figure have the thumb on the correct side. Before, it sat where the little finger belongs.
 - Machines fit the user better: the bike's saddle, bars, console and pedals and the stair climber's rails are set to the rider, paired pads share a post clear of the knees, and grips are marked where the hands close.
 - Exercises that work both sides alike are solved alike on both sides, so the body no longer slides sideways on the preacher curl, curl machine, triceps machine, cable curl or pushdown.
-- `GymScene` and `GymViewer` take a `figure` maker. Without one, a viewer shows the layered body and a scene draws only the equipment.
-- `pixelwizards-gym-motion/layered`: the body, in layers (bones, muscles, fat, dressed skin), with worked muscles lit up through the skin and clothes. It replaces the earlier sculpted figure (`buildFigure`, `SKIN`), which is gone. `loadBody` fetches a male, female or reference body layer by layer, `layeredFigure` shows it, `reshape` changes its height, build and weight, and `STYLES` has six looks. Its files add about 12 MB to the package; an app's users download only the layers it shows.
 - `GymViewer.setContent` and `<GymMotion>` take a `figure` and a `body`, and `<GymMotion>` takes `quality`. A figure made for one body brings that body along.
 - A `MotionSpec` from the library has its `id`.
 - Fixed: `setContent` called before the viewer was ready lost the `body` the viewer was given.
 - `demo/`: the layered body on every machine, with sliders for height, shoulders, hips, limb lengths, muscle and body fat, and six face styles. See `demo/README.md`.
+
+## 0.1.0 — 2026-10-31
+
+First release.
+
+- Core (no dependencies): 114 exercise motions as plain data, 30+ movement patterns, two-bone IK rig, timeline with cues and lift progress (`Frame.load`), muscle highlight map, damped `Spring`.
+- Motion phases: a rep or loop as named parts, each with a target position (number or name), time, cue, effort, breath, ease and optional own keys. `checkPhases`, `phasesOf`, `withTempo`, `peakTime`. The old tempo/cues/effort format still plays.
+- The body mesh builds in a Web Worker (`preloadBody`, `bodyReady`, `GymViewer.ready`), so the page no longer freezes for about 2 s while it loads. `GymViewer.scene` is undefined until then.
+- `pixelwizards-gym-motion/three`: sculpted figure with muscle highlighting; gym equipment built from data — selectorised weight stacks that rise with each rep, cable towers with pulleys, lever machines mounted to their frames, a leg-press sled, racks, Smith machine, cardio machines; `GymScene` (no renderer needed) and `GymViewer` (renderer, lights, drag-to-orbit, views, reduced motion, renders only when visible and moving).
+- Machine detail pass: cable towers have post rails with pop-pin carriages and swivel pulleys, and stacks have side shrouds; a full cable crossover; dedicated stations for the T-bar row, hack squat, standing and seated calf raise, glute kickback, lying leg curl, hyperextension, hip thrust, rotary torso, captain's chair and cable row bench; padded stands and box benches in place of plain boxes; rebuilt treadmill, bike, elliptical and stair climber whose cranks and pedals follow the feet.
+- Contacts: parts mark where the body meets them, and `GymScene.contacts()`, `measureContacts`, `limbCapsule`, `touch`, `touchEach` and `settle` measure and enforce them. A test sweeps every exercise over a cycle. Followers (pads, lever rollers, kettlebells) now rest on the limb they press: `offset` gives the side and contact sets the distance. Cable single handles held in both hands are a V-handle. Fixed gaps the sweep found: cable grips out of the hands, lying leg curl handles, kickback forearm pads, cable row and bike seat heights, captain's chair back pad, chest-supported pads, bench dip and split squat benches, the floor glute bridge, the hyperextension pad, and the triceps machine (now two arm pads). The knee never goes through the floor (`KNEE_FLOOR`).
+- `pixelwizards-gym-motion/react`: `<GymMotion>` component.

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 — 2026-12-29
+## 1.0.0 — 2026-12-29
 
 A new body, built from bones, muscles, fat and skin, is the figure everywhere.
 

@@ -20,7 +20,7 @@ export interface LayerMesh {
   tint?: Uint8Array | null;
   /** The positions with the hands open. */
   open?: Float32Array | null;
-  /** Each point's muscle group (its place in `MUSCLES`, 255 none), plus 100 where it is mostly tendon. */
+  /** Each point's muscle group (its place in `MUSCLES`, 255 none), plus 100 where it is mostly tendon. On the skin, the muscle beneath. */
   group?: Uint8Array | null;
 }
 

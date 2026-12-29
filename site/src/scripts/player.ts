@@ -2,7 +2,7 @@ import { DEVICE, MOTIONS } from "pixelwizards-gym-motion";
 import { GymViewer, type View } from "pixelwizards-gym-motion/three";
 
 // Mounts a live 3D player in a `.stage` element. The poster stays until the
-// body has built (it loads in a worker), then fades out under the canvas.
+// body has downloaded, then fades out under the canvas.
 export interface Player {
   viewer: GymViewer;
   show(id: string, spec?: unknown): void;
@@ -12,9 +12,10 @@ export function mountPlayer(stage: HTMLElement, id: string, label = (i: string) 
   const cue = stage.querySelector<HTMLElement>(".cue");
   const tempo = stage.querySelector<HTMLElement>(".tempo");
   const device = stage.querySelector<HTMLElement>(".device");
-  const viewer = new GymViewer(stage, { spec: MOTIONS[id], onCue: (c: string) => cue && (cue.textContent = c) });
+  const viewer = new GymViewer(stage, { spec: MOTIONS[id], quality: "auto", onCue: (c: string) => cue && (cue.textContent = c) });
   stage.prepend(viewer.canvas);
-  viewer.ready.then(() => stage.classList.add("live"));
+  // Without the body the poster simply stays.
+  viewer.ready.then(() => stage.classList.add("live"), (e) => console.warn(e));
 
   function show(next: string, spec?: unknown) {
     const s = (spec ?? MOTIONS[next]) as (typeof MOTIONS)[string];
@@ -23,7 +24,7 @@ export function mountPlayer(stage: HTMLElement, id: string, label = (i: string) 
     viewer.ready.then(() => {
       const r = viewer.repSeconds;
       if (tempo) tempo.textContent = r ? `${r.toFixed(1)}s / rep` : "";
-    });
+    }, () => {});
   }
   show(id);
 

@@ -34,7 +34,7 @@ export interface Body extends Readonly<Segments> {
 /** Height of the reference figure, metres. */
 export const REFERENCE_HEIGHT = 1.78;
 
-/** The reference figure: an adult male of average build, whom the exercises are written for and the mesh is sculpted on. */
+/** The reference figure: an adult male of average build, whom the exercises are written for. */
 const REFERENCE: Segments = {
   hipHalf: 0.095,
   shoulderHalf: 0.19,

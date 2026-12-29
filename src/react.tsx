@@ -15,7 +15,7 @@ export interface GymMotionProps {
   highlight?: Highlight;
   /** Who does it (see `bodyOf`). Default the figure's own body if it has one, else the reference figure. */
   body?: Body;
-  /** Makes the figure, e.g. a `layeredFigure` (default the built-in one). Keep it the same object from render to render. */
+  /** Makes the figure, e.g. a `layeredFigure` (default the body `preloadBody` fetches). Keep it the same object from render to render. */
   figure?: FigureMaker;
   /** Omit to play unless the user prefers reduced motion. */
   playing?: boolean;

@@ -1,4 +1,5 @@
 // node demo/build.mjs <reference|male|female>: bones, muscles, fat and skin of one body, fat and skin in gym clothes, into assets/bodies/<body>.<layer>.bin
+import {worked} from "./worked.mjs";
 import fs from "node:fs";fs.mkdirSync(new URL("../assets/bodies/",import.meta.url),{recursive:true});import {dress} from "./clothes.mjs";import {grip} from "./hands.mjs";import {COLS,wide,moving,sampler,handOnly,kneecap,onKneecap,kneeTendons} from "./moving.mjs";import {placeHead,withHead,finishHead} from "./head.mjs";import {LEAN,trained,waist,warp} from "./shape.mjs";
 const R=new URL("..",import.meta.url).pathname;
 const {primDist}=await import(R+"dist/sdf.js"),{MUSCLES}=await import(R+"dist/muscles.js");
@@ -25,6 +26,7 @@ await moving(sk,which,body,{s:head.s,o:head.o},{
   fat:()=>{const p=Float32Array.from(e.position,(v,i)=>v-e.normal[i]*.0015),W=sampled(p),d=dress(sk,p,e.index,W,COLS);return{...d,W:d.carried}},
   skin:()=>{const g=grip(T,MAP,r.positions,sk),W=sampled(r.positions);handOnly(W,MAP);const d=finishHead(dress(sk,g.positions,ix,W,COLS),head,f,COLS),o=finishHead(dress(sk,r.positions,ix),head,f);if(o.position.length!==d.position.length)throw Error('open and closed hands differ');return{...d,W:d.carried,hands:g.frames,open:o.position}},
 });
+await worked(which);
 /** Per vertex, the muscle group of the nearest muscle (its place in MUSCLES, 255 none), plus 100 where it is mostly tendon. Red fibre takes the group of the nearest fibre, not of a tendon lying beside it. */
 function groups(l,m){const sinew=A.sinewOf(l,l.prims,m),p=m.position;return settle(Array.from({length:p.length/3},(_,v)=>{let best=1e9,g=255;for(const i of m.near(v)){const s=l.prims[i];if(s.sub)continue;const d=primDist(s,p[3*v],p[3*v+1],p[3*v+2])+(sinew[v]<=.5&&l.sinew[s.tag]>.5?1:0);if(d<best){best=d;const n=l.parts[l.part[s.tag]]?.group;g=n?MUSCLES.indexOf(n):99}}return g+(sinew[v]>.5?100:0)}),m.index)}
 /** The groups with their specks and frayed borders gone: a few times over, each vertex takes the group most of its neighbours have, tendon and fibre each among their own. */

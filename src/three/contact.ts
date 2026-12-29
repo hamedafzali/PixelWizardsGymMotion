@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { Skeleton } from "../rig.js";
 import type { V3 } from "../types.js";
 import { add, mix, mul, norm, sub } from "../vec.js";
-import { frontFor } from "./body.js";
+import { frontFor } from "../frames.js";
 
 // Contacts: where equipment and body meet. A part marks the places on its
 // own geometry that a body surface belongs against — a grip in a hand, a

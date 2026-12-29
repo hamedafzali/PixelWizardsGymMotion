@@ -22,7 +22,7 @@ export interface Frame {
   phaseName: string;
   /** The current phase's effort, 0 → 1. */
   effort: number;
-  /** Effort swelling and easing through the phase, 0 → 1: drives the highlight glow and muscle flex. */
+  /** Effort swelling and easing through the phase, 0 → 1: drives the highlight glow. */
   pulse: number;
   /** Completed reps (or laps) before this frame. */
   rep: number;

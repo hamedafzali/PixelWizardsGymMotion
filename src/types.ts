@@ -193,7 +193,7 @@ export interface Phase {
   ease?: PhaseEase;
   /** Coaching label; a phase without one keeps the previous phase's. */
   cue?: string;
-  /** How hard the target muscles work, 0 → 1. Drives the highlight pulse and the muscle flex. Default 0. */
+  /** How hard the target muscles work, 0 → 1. Drives the highlight glow. Default 0. */
   effort?: number;
   /** Breathing. Defaults: out while working, in while moving easy, held in a hold; free in a loop. */
   breath?: Breath;

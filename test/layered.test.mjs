@@ -2,8 +2,8 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { bodyOf, EXERCISE_IDS, motionSpecFor, MOTIONS } from "../dist/index.js";
-import { GymScene } from "../dist/three/index.js";
-import { BODY_LAYERS, BODY_NAMES, layeredFigure, loadBody, reshape, SHAPE_FACTORS, shapeOf, STYLES } from "../dist/layered/index.js";
+import { bodyReady, GymScene, preloadBody } from "../dist/three/index.js";
+import { BODY_LAYERS, BODY_NAMES, fitted, layeredFigure, loadBody, reshape, SHAPE_FACTORS, shapeOf, STYLES } from "../dist/layered/index.js";
 
 const read = (file) => readFile(new URL(`../assets/bodies/${file}`, import.meta.url));
 const visible = (scene) => {
@@ -92,11 +92,88 @@ describe("layered body", () => {
     scene.dispose();
   });
 
-  it("refuses another body, and an unknown style", async () => {
+  it("fits any body a scene asks for", async () => {
+    const d = await loadBody("reference", { layers: ["bones"], read });
+    assert.equal(fitted(d, bodyOf()), d, "its own size is left alone");
+    const figure = layeredFigure(d);
+    for (const spec of [{ height: 1.55 }, { height: 1.95, legs: 1.1 }, { shoulders: 1.15, arms: 0.95 }]) {
+      const body = bodyOf(spec);
+      const f = fitted(d, body);
+      const label = JSON.stringify(spec);
+      assert.equal(f.body, body);
+      for (const l of ["skin", "bones"]) assert.ok(f.layers[l].position.every(Number.isFinite), `${label} ${l}`);
+      const { position: p, index } = f.layers.skin;
+      let [low, high, wide, was] = [9, 0, 0, 0];
+      for (const v of index) {
+        low = Math.min(low, p[3 * v + 1]);
+        high = Math.max(high, p[3 * v + 1]);
+      }
+      assert.ok(Math.abs(high - body.height) < 0.02, `${label}: top ${high} for ${body.height}`);
+      assert.ok(Math.abs(low) < 0.02, `${label}: soles at ${low}`);
+      // Broad shoulders make a broad chest, not just arms set further out.
+      const q = d.layers.skin.position;
+      f.layers.skin.tint.forEach((t, v) => {
+        if (t !== 1 || Math.abs(q[3 * v + 1] - 1.3) > 0.03 || d.layers.skin.skinWeight[4 * v] < 0.9) return;
+        wide = Math.max(wide, Math.abs(p[3 * v]));
+        was = Math.max(was, Math.abs(q[3 * v]));
+      });
+      if (spec.shoulders) assert.ok(wide > was * 1.05, `chest ${was} → ${wide}`);
+      const scene = new GymScene({ spec: MOTIONS["e-squat"], body, figure });
+      scene.seek(scene.peakTime);
+      assert.ok(quats(scene, "skin").every(Number.isFinite), label);
+      scene.dispose();
+    }
+    figure.free();
+  });
+
+  it("knows every style", async () => {
     const d = await loadBody("male", { read });
-    assert.throws(() => new GymScene({ spec: MOTIONS["e-squat"], body: bodyOf({ height: 1.6 }), figure: layeredFigure(d) }), /not this one/);
     assert.throws(() => new GymScene({ spec: MOTIONS["e-squat"], figure: layeredFigure(d, { style: "none" }) }), /no style "none"/);
     for (const style of Object.keys(STYLES)) new GymScene({ spec: MOTIONS["e-squat"], figure: layeredFigure(d, { style }) }).dispose();
+  });
+
+  it("lights up the worked muscles through the skin and clothes", async () => {
+    for (const name of BODY_NAMES) {
+      const d = await loadBody(name, { read });
+      const { group, tint, skinIndex, skinWeight } = d.layers.skin;
+      const { MUSCLES } = await import("../dist/muscles.js");
+      const shown = new Set(group);
+      for (const m of MUSCLES.filter((m) => m !== "full body" && m !== "cardio")) assert.ok(shown.has(MUSCLES.indexOf(m)), `${name}: ${m} shows on the skin`);
+      group.forEach((g, v) => {
+        if (g === 255) return;
+        assert.ok(tint[v] < 3, `${name}: hair and eyes lie over no muscle`);
+        const main = [0, 1, 2, 3].reduce((a, b) => (skinWeight[4 * v + b] > skinWeight[4 * v + a] ? b : a));
+        assert.ok(![2, 7, 8].includes(skinIndex[4 * v + main]), `${name}: nor do the head and hands`);
+      });
+    }
+    const d = await loadBody("reference", { read });
+    const drawn = (look, highlight) => {
+      const scene = new GymScene({ spec: MOTIONS["e-squat"], highlight, figure: layeredFigure(d, look) });
+      const { color, glow } = scene.root.getObjectByName("skin").geometry.attributes;
+      scene.dispose();
+      return { color: [...color.array], lit: glow.array.filter((x) => x > 0).length };
+    };
+    const plain = drawn({}, {});
+    assert.equal(plain.lit, 0);
+    const quads = drawn({}, { quads: 2 });
+    assert.ok(quads.lit > 200);
+    assert.notDeepEqual(quads.color, plain.color);
+    assert.deepEqual(drawn({ worked: false }, { quads: 2 }), plain);
+  });
+
+  it("fetches the default body once, and again after a failure", async () => {
+    let fails = 1;
+    let asked = 0;
+    const slow = (f) => (asked++, fails-- > 0 ? Promise.reject(new Error("offline")) : read(f));
+    await assert.rejects(preloadBody({ read: slow }), /offline/);
+    assert.equal(bodyReady(), false);
+    const wait = preloadBody({ read: slow });
+    assert.equal(bodyReady(), false, "returns before it is here");
+    const body = await wait;
+    assert.ok(bodyReady());
+    assert.equal(body.name, "reference");
+    assert.equal(await preloadBody(), body);
+    assert.equal(asked, 2);
   });
 
   it("reshapes every layer alike, those fetched later too", async () => {

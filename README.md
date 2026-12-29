@@ -6,9 +6,9 @@ press, lat pulldown, cable stations, chest press, pec deck, Smith machine,
 cardio machines and more. It covers 114 exercises.
 
 - **Core** (`pixelwizards-gym-motion`) has no dependencies. It turns an exercise into poses and a skeleton you can draw any way you like.
-- **three.js** (`pixelwizards-gym-motion/three`) draws the figure and the equipment, and adds a ready-made viewer.
+- **three.js** (`pixelwizards-gym-motion/three`) draws the body and the equipment, and adds a ready-made viewer.
 - **React** (`pixelwizards-gym-motion/react`) wraps the viewer in a `<GymMotion>` component.
-- **Layered body** (`pixelwizards-gym-motion/layered`) is a more lifelike figure for the viewer, built from bones, muscles, fat and skin.
+- **Layered body** (`pixelwizards-gym-motion/layered`) is the body itself, built from bones, muscles, fat and skin: pick who it is, how it looks and which layers show.
 
 ```sh
 npm install pixelwizards-gym-motion three        # add react for the component
@@ -45,8 +45,21 @@ viewer.toggle();       // pause / play
 viewer.dispose();
 ```
 
-To use your own renderer and loop, add a `GymScene` to your scene and call
-`gymScene.step(dt)` once per frame.
+The viewer downloads the body by itself (about 0.8 MB, once for all viewers).
+Vite's dev server needs one setting for that, see [Files](#files).
+
+To use your own renderer and loop, give a `GymScene` a figure, add its `root` to your scene and
+call `step(dt)` once per frame:
+
+```ts
+import { GymScene, preloadBody } from "pixelwizards-gym-motion/three";
+import { layeredFigure } from "pixelwizards-gym-motion/layered";
+
+const gymScene = new GymScene({ spec, figure: layeredFigure(await preloadBody()) });
+scene.add(gymScene.root);
+```
+
+Without a `figure`, a `GymScene` draws only the equipment.
 
 ### Core only
 
@@ -70,9 +83,12 @@ give it a spec without an exercise.
 
 ## The layered body
 
-A second figure for the viewer: bones, muscles, fat and skin (in a T-shirt and
-shorts), all moved by the same skeleton. There are three bodies, `"male"`,
-`"female"` and `"reference"`.
+The body is bones, muscles, fat and skin (in a T-shirt and shorts), all moved
+by the same skeleton. The muscles an exercise works light up, through the skin
+and clothes too. There are three bodies, `"male"`, `"female"` and
+`"reference"`. Viewers show the skin of `"reference"` unless you say otherwise.
+To change that for every viewer, call `preloadBody({ name: "female" })` before
+the first one. For more say, make the figure yourself:
 
 ```ts
 import { GymViewer } from "pixelwizards-gym-motion/three";
@@ -102,16 +118,20 @@ useEffect(() => {
 return figure && <GymMotion exercise={exercise} figure={figure} quality="auto" />;
 ```
 
-- `look` picks the layers (`bones`, `muscles`, `fat`, `skin`) and the skin's `opacity`, and is read every frame. It also sets the `style` (face, skin, hair and eyes, see `STYLES`) and `beard`, which apply from the next exercise shown.
+- `look` picks the layers (`bones`, `muscles`, `fat`, `skin`) and the skin's `opacity`, and is read every frame. It also sets the `style` (face, skin, hair and eyes, see `STYLES`) and `beard`, and whether the `worked` muscles light up on the skin (default true); these apply from the next exercise shown.
+- A body is fitted to whatever size the viewer or scene asks for (`body`, see [The body](#the-body)).
 - `reshape(body, { height: 1.9, muscle: 1.1, fat: 0.4 })` returns the body in another shape. `SHAPE_FACTORS` lists the factors and their ranges. Make a new figure from it and pass it to `viewer.setContent({ figure })`.
 - Call `figure.free()` when you stop using a figure.
 
-**Files.** Each layer is a file of 0.4 to 1.7 MB in the package's
+### Files
+
+Each layer is a file of 0.4 to 1.7 MB in the package's
 `assets/bodies`, fetched only when asked for. Production builds with Vite 5
 and webpack 5 find and copy the files by themselves. Vite's dev server needs
 `optimizeDeps: { exclude: ["pixelwizards-gym-motion"] }`. With other tools, copy
 `assets/bodies` to your site and pass its address:
-`loadBody("male", { base: "/bodies/" })`. In Node, pass a reader:
+`loadBody("male", { base: "/bodies/" })`, or `preloadBody({ base: "/bodies/" })`
+for the body viewers show by default. In Node, pass a reader:
 `loadBody("male", { read: (file) => readFile("bodies/" + file) })`.
 
 ## Exercises it does not know
@@ -149,7 +169,7 @@ const pausedSquat: MotionSpec = {
 
 - `to` is a number from 0 (start of the path) to 1 (far end), or a name: `start`, `mid`, `end`, `rest` (where the load sits), `peak` (the far side from it), plus any you add in `positions`. Leave it out to hold.
 - `time` is in seconds. `cue` carries over from the previous phase when left out.
-- `effort` (0 → 1, default 0) drives `Frame.working`, the highlight glow and the muscle flex.
+- `effort` (0 → 1, default 0) drives `Frame.working` and the highlight glow.
 - `breath` is `"in"`, `"out"` or `"hold"`. By default a rep breathes out on effort, in otherwise, and holds in a pause. A loop breathes freely.
 - `ease` is `"linear"` (follow the keys as written), `"smooth"` or `"explosive"`.
 - `keys` gives a phase its own poses, for a part that leaves the path.
@@ -231,7 +251,7 @@ for example the soles, shins, calves, knees, the seat and the back. Each
 comes with the direction out of the body there, so a device can meet any
 body.
 
-Pass a body to the viewer or a scene to show it. The figure's mesh is fitted
+Pass a body to the viewer or a scene to show it. The figure is fitted
 to its lengths: long legs, broad shoulders or narrow hips, not a uniformly
 stretched figure. Devices are set up for it, and the motion is fitted to it:
 scaled about where it bears its weight, then each key adjusted so the hips
@@ -273,7 +293,8 @@ The leg extension and seated leg curl in the catalog are driven this way
 - Users who prefer reduced motion get a paused frame at the working end of the rep.
 - Horizontal drags orbit the camera; vertical drags still scroll the page.
 - The viewer renders only while it is on screen and something is moving.
-- The body mesh (about 200k vertices) is built once per page, and fitted to each other body in about 60 ms, in a Web Worker, so the page stays responsive. The viewer shows the empty studio until it is ready, and `viewer.ready` resolves when the figure is on screen. Call `preloadBody()` from `pixelwizards-gym-motion/three` early, for example on app start, to have the body ready before the first viewer. Where a worker cannot load (Node, a strict CSP, some bundler setups), the body builds on the main thread instead, which takes about 2 s.
+- The body is downloaded once per page (about 0.8 MB for the skin; other layers only when shown). The viewer shows the empty studio until it is here, and `viewer.ready` resolves when the figure is on screen, or rejects if the download fails. Call `preloadBody()` from `pixelwizards-gym-motion/three` early, for example on app start, to have it ready before the first viewer.
+- `quality: "auto"` draws a little less while frames are slow.
 
 ## Demo
 

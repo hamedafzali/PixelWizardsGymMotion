@@ -5,12 +5,12 @@ const featured = ["e-legpress", "e-cablefly", "e-pulldown", "e-deadlift", "e-bur
 const count = EXERCISES.length;
 const machines = EXERCISES.filter((e) => e.device).length;
 const features = [
-  ["A body, not a mannequin", "A sculpted, skinned figure with a real spine, shoulder blades and joint limits. Worked muscles light up and flex under load."],
+  ["A body, not a mannequin", "A figure built from bones, muscles, fat and skin, with a real spine, shoulder blades and joint limits. Worked muscles light up under load."],
   ["Machines that move with you", "Weight stacks rise each rep, cables run through their pulleys, levers swing on their pivots and pedals follow the feet."],
   ["Contact you can trust", "Every grip, pad, seat and pedal declares where the body belongs. A test plays each exercise through and fails on any gap."],
   ["Plain data in, motion out", "An exercise is a few lines of JSON: a movement pattern, its equipment and named phases with time, cue, effort and breath."],
   ["Zero-dependency core", "Poses, IK and timing are pure TypeScript. Use the three.js renderer, the React component, or draw the skeleton yourself."],
-  ["Made to be embedded", "Renders only while visible, respects reduced motion, builds the body in a Web Worker and labels itself for screen readers."],
+  ["Made to be embedded", "Renders only while visible, respects reduced motion, shares one body between all its viewers and labels itself for screen readers."],
 ];
 ---
 <Base title="Gym Motion" description={`Animated 3D guides for ${count} gym exercises — machines, free weights and bodyweight — from plain data. Free for noncommercial use, for three.js and React.`}>

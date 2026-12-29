@@ -1,5 +1,5 @@
 // Renders a still of every exercise to public/posters/<slug>.jpg, plus
-// public/og.jpg. The pages show these until the live 3D body has built.
+// public/og.jpg. The pages show these until the live 3D body has loaded.
 //
 //   npm run posters                 # all exercises
 //   npm run posters -- legpress row # just these slugs

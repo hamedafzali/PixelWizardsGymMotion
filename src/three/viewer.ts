@@ -11,7 +11,9 @@ import { Spring } from "../spring.js";
 import { cycleLength, type Frame } from "../timeline.js";
 import type { ExerciseInput, MotionSpec } from "../types.js";
 import { PALETTE } from "./equipment.js";
-import { bodyReady, dualQuaternionSkinning, preloadBody, type FigureMaker } from "./figure.js";
+import { layeredFigure, type LayeredFigureMaker } from "../layered/figure.js";
+import { preloadBody, preloaded } from "../layered/preload.js";
+import { dualQuaternionSkinning, type FigureMaker } from "./figure.js";
 import { LEVELS, Pace } from "./pace.js";
 import { GymScene } from "./scene.js";
 import { floorTexture } from "./textures.js";
@@ -58,7 +60,7 @@ export interface GymViewerOptions {
   label?: string;
   /** The coaching cue changed, e.g. "Press". */
   onCue?(cue: string): void;
-  /** Makes the figure (default the built-in one). With one given, the built-in body is never built. */
+  /** Makes the figure (default a `layeredFigure` of the body `preloadBody` fetches). With one given, the default body is not fetched. */
   figure?: FigureMaker;
   /** Every rendered frame. */
   onFrame?(frame: Frame): void;
@@ -82,9 +84,9 @@ export class GymViewer {
   readonly renderer: THREE.WebGLRenderer;
   readonly camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 30);
   readonly three = new THREE.Scene();
-  /** The exercise on show. Undefined until `ready` resolves when the body was still being built. */
+  /** The exercise on show. Undefined until `ready` resolves when the body was still on its way. */
   scene?: GymScene;
-  /** Resolves once the figure is on screen. The body mesh builds in a worker the first time. */
+  /** Resolves once the figure is on screen: the first viewer waits for the body to download. Rejects if that fails. */
   readonly ready: Promise<void>;
 
   private opts: GymViewerOptions;
@@ -111,6 +113,8 @@ export class GymViewer {
   private level = 0;
   private running = false;
   private figure: FigureMaker | undefined;
+  /** The default figure, made for this viewer when it was given none. */
+  private own: LayeredFigureMaker | undefined;
   private waiting: Parameters<GymViewer["setContent"]>[0] | null = null;
   private disposed = false;
 
@@ -121,8 +125,7 @@ export class GymViewer {
     this.opts = options;
     this.speed = options.speed ?? 1;
     this.view = options.view ?? "angle";
-    const reduce = reducedMotion();
-    this.playing = options.playing ?? !reduce;
+    this.playing = options.playing ?? !reducedMotion();
 
     this.canvas = document.createElement("canvas");
     this.canvas.setAttribute("role", "img");
@@ -143,24 +146,26 @@ export class GymViewer {
     if (options.quality === "standard") this.plain();
     else this.postProcessing();
     if (options.quality === "auto") this.pace = new Pace();
-    const first = () => {
-      if (this.scene && reduce && options.playing === undefined) this.scene.seek(this.scene.peakTime);
-    };
-    if (options.figure || bodyReady()) {
-      this.setContent(options);
-      first();
+    const here = preloaded();
+    if (options.figure || here) {
+      this.setContent({ ...options, figure: options.figure ?? (this.own = layeredFigure(here!)) });
       this.ready = Promise.resolve();
     } else {
-      // Show the empty studio while the body builds off the main thread.
+      // Show the empty studio while the body is on its way.
       if (!options.spec && !options.exercise) throw new Error("GymViewer: pass an `exercise` or a `spec`.");
       this.waiting = options;
-      this.ready = preloadBody().then(() => {
-        const next = this.waiting;
-        this.waiting = null;
-        if (this.disposed || !next) return;
-        this.setContent(next);
-        first();
-      });
+      this.ready = preloadBody().then(
+        (data) => {
+          const next = this.waiting;
+          this.waiting = null;
+          if (this.disposed || !next) return;
+          this.setContent({ ...next, figure: (this.own = layeredFigure(data)) });
+        },
+        (e) => {
+          // It does not matter if there is a figure to show by now, or nothing to show it in.
+          if (this.waiting && !this.disposed) throw e;
+        },
+      );
     }
 
     this.observe();
@@ -174,15 +179,11 @@ export class GymViewer {
   /** Show another exercise, spec, body or figure. Keeps the play state and view; a body or figure stays until another is given. */
   setContent(content: Pick<GymViewerOptions, "exercise" | "spec" | "body" | "highlight" | "label" | "figure">): void {
     if (this.waiting) {
-      // Still building the body: show this instead once it is ready.
-      const { spec, exercise, body, figure } = this.waiting;
-      this.waiting = {
-        ...content,
-        ...(content.spec || content.exercise ? {} : { spec, exercise }),
-        figure: content.figure ?? figure,
-        body: content.body ?? content.figure?.body ?? body,
-      };
-      return;
+      // The body is still on its way: show this instead once it is here, or now if this brings a figure.
+      const { spec, exercise, body } = this.waiting;
+      content = { ...content, ...(content.spec || content.exercise ? {} : { spec, exercise }), body: content.body ?? content.figure?.body ?? body };
+      this.waiting = content.figure ? null : content;
+      if (this.waiting) return;
     }
     const { exercise, spec, highlight, label } = content;
     const figure = content.figure ?? this.figure;
@@ -191,8 +192,11 @@ export class GymViewer {
     if (!s) throw new Error("GymViewer: pass an `exercise` or a `spec`.");
     const t = exercise?.primaryMuscle ? { primary: exercise.primaryMuscle, secondary: exercise.secondaryMuscles ?? [] } : musclesFor(s);
     const h = highlight ?? highlightFor(t.primary, t.secondary);
+    const first = !this.scene;
     this.scene?.dispose();
     this.scene = new GymScene({ spec: s, body, highlight: h, figure });
+    // With reduced motion the first exercise is held at the working end of the rep.
+    if (first && this.opts.playing === undefined && reducedMotion()) this.scene.seek(this.scene.peakTime);
     this.figure = figure;
     this.three.add(this.scene.root);
     const name = exercise?.name ?? "the exercise";
@@ -274,6 +278,7 @@ export class GymViewer {
     cancelAnimationFrame(this.raf);
     for (const c of this.cleanups) c();
     this.scene?.dispose();
+    this.own?.free();
     this.plain();
     this.three.environment?.dispose();
     this.renderer.dispose();

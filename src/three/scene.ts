@@ -8,7 +8,7 @@ import { peakTime, sample, type Frame } from "../timeline.js";
 import type { Motion, MotionSpec, Part } from "../types.js";
 import { measureContacts, type ContactGap, type ContactMark } from "./contact.js";
 import { buildPart, type Built } from "./equipment.js";
-import { buildFigure, type Figure, type FigureMaker, type Grips } from "./figure.js";
+import type { Figure, FigureMaker, Grips } from "./figure.js";
 
 // One exercise as a three.js group: the figure, its equipment, and a clock.
 // It needs no renderer, so it can be stepped and inspected anywhere (tests,
@@ -16,13 +16,13 @@ import { buildFigure, type Figure, type FigureMaker, type Grips } from "./figure
 
 export interface GymSceneOptions {
   spec: MotionSpec;
-  /** Who does it (see `bodyOf`). Devices are fitted to them, the motion scaled to them and the mesh shaped to them. Default the figure's own body if it has one, else the reference figure. */
+  /** Who does it (see `bodyOf`). Devices, motion and figure are fitted to them. Default the figure's own body if it has one, else the reference figure. */
   body?: Body;
   /** Muscles to colour on the figure. */
   highlight?: Highlight;
   /** How weight stacks follow the rep. A little underdamped so they settle. */
   loadSpring?: SpringSpec;
-  /** Makes the figure (default the built-in one, `buildFigure`). */
+  /** Makes the figure: `layeredFigure(await loadBody("reference"))`, say. Without one the scene moves and draws only the equipment. */
   figure?: FigureMaker;
 }
 
@@ -81,21 +81,22 @@ export class GymScene {
   frame!: Frame;
   skeleton!: Skeleton;
 
-  private figure: Figure;
+  private figure: Figure | undefined;
   private parts: Built[];
   private load: Spring;
 
-  constructor({ spec, figure = buildFigure, body = figure.body ?? BODY, highlight = {}, loadSpring = LOAD_SPRING }: GymSceneOptions) {
+  constructor({ spec, figure, body = figure?.body ?? BODY, highlight = {}, loadSpring = LOAD_SPRING }: GymSceneOptions) {
     this.spec = spec;
     this.body = body;
     const { motion, equipment } = resolveMotion(spec, body);
     this.motion = motion;
     this.equipment = equipment;
     this.framing = framingOf(motion, body);
-    this.figure = figure(highlight, body, spec);
+    this.figure = figure?.(highlight, body, spec);
     this.parts = equipment.map(buildPart);
     this.load = new Spring(loadSpring);
-    this.root.add(this.figure.group, ...this.parts.map((p) => p.object));
+    if (this.figure) this.root.add(this.figure.group);
+    for (const p of this.parts) this.root.add(p.object);
     this.seek(0);
     this.framing = withEquipment(this.framing, this.parts);
   }
@@ -127,7 +128,7 @@ export class GymScene {
     this.skeleton = sk;
     const ctx = { load: dt > 0 ? this.load.step(f.load, dt) : this.load.value };
     for (const p of this.parts) p.update?.(sk, ctx);
-    this.figure.update(sk, f.pulse, this.grips(sk));
+    this.figure?.update(sk, f.pulse, this.grips(sk));
     return f;
   }
 
@@ -221,7 +222,7 @@ export class GymScene {
 
   /** Frees the figure's geometry and material. Equipment shares cached geometry. */
   dispose(): void {
-    this.figure.dispose();
+    this.figure?.dispose();
     this.root.removeFromParent();
   }
 }

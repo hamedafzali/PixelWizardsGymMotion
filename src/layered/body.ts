@@ -64,7 +64,7 @@ async function fetchLayer(name: LayeredBodyName, layer: BodyLayer, base?: string
   const r = await fetch(url);
   if (!r.ok) throw new Error(`${file}: ${r.status}`);
   // Many servers answer a wrong address with the app's own page.
-  if (r.headers.get("content-type")?.startsWith("text/html")) throw new Error(`${file}: ${url} is a web page, not the body file. Copy the package's assets/bodies to your site and pass its address as \`base\`.`);
+  if (r.headers.get("content-type")?.startsWith("text/html")) throw new Error(`${file}: ${url} is a web page, not the body file. With Vite's dev server, add the package to \`optimizeDeps.exclude\`; elsewhere, copy the package's assets/bodies to your site and pass its address as \`base\`.`);
   return r.arrayBuffer();
 }
 

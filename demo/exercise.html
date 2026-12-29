@@ -37,6 +37,7 @@
     <select id="style" aria-label="Style"></select>
     <label><input type="checkbox" id="beard" /> Beard</label>
     <select id="look" aria-label="Layers"><option value="skin">Skin</option><option value="see">See-through skin</option><option value="muscles">Muscles and bones</option><option value="fat">Fat</option><option value="bones">Bones</option></select>
+    <label><input type="checkbox" id="worked" checked /> Worked muscles</label>
     <label><input type="checkbox" id="machines" checked /> Machines only</label>
   </div>
   <details class="bar" id="shape"><summary>Body shape</summary><div class="bar" id="factors"></div><button id="reset">Reset shape</button></details>
@@ -74,6 +75,7 @@
   const q = new URLSearchParams(location.search);
   const show = window.show = { bones: true, muscles: true, fat: false, skin: true, opacity: 1, style: STYLES[q.get("style")] ? q.get("style") : "middleeastern" };
   show.beard = q.has("beard") ? q.get("beard") === "1" : STYLES[show.style].beard;
+  show.worked = q.get("worked") !== "0";
   const bodies = {};
   // What each look shows. The floor and the grip are worked out from the skin, so it always comes; the rest when it is looked at.
   const looks = (v) => ({ bones: v !== "fat" && v !== "skin", muscles: v === "muscles" || v === "see", fat: v === "fat", skin: v === "skin" || v === "see", opacity: v === "see" ? 0.35 : 1 });
@@ -187,6 +189,8 @@
   $("beard").checked = show.beard;
   $("beard").disabled = which === "female";
   $("style").onchange = (e) => { show.style = e.target.value; show.beard = $("beard").checked = STYLES[show.style].beard; restyle(); };
+  $("worked").checked = show.worked;
+  $("worked").onchange = (e) => { show.worked = e.target.checked; q.set("worked", show.worked ? "1" : "0"); restyle(); };
   $("beard").onchange = (e) => { show.beard = e.target.checked; restyle(); };
   fill();
   about(current);

@@ -1,6 +1,6 @@
 // Renders close-ups of the figure — the head from the front, three-quarter
 // and side, the torso, and the whole body — into snapshots/<label>/, beside
-// another label's when given. For judging the sculpt.
+// another label's when given. For judging the body.
 //
 //   npm run build && node scripts/portraits.mjs --label before
 //   node scripts/portraits.mjs --label after --compare before

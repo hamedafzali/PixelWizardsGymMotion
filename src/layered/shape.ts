@@ -1,15 +1,14 @@
 import { fittingPose } from "../anatomy/fit.js";
-import { bodyOf, REFERENCE_HEIGHT, type Segments } from "../body.js";
+import { bodyOf, REFERENCE_HEIGHT, type Body, type Segments } from "../body.js";
 import type { BoneFrame } from "../frames.js";
 import { solve } from "../rig.js";
 import type { V3 } from "../types.js";
 import { comb, dot, sub } from "../vec.js";
-import type { BodyLayer, BodyLayerMesh, LayeredBody } from "./body.js";
+import { BODY_LAYERS, type BodyLayer, type BodyLayerMesh, type LayeredBody } from "./body.js";
 import { clamp, ease, FRAME_COUNT, twistFrames } from "./frames.js";
 
 // A built body made taller, broader, longer in the limbs, more muscled or
-// heavier, all its layers alike, as `fitBody` does for the sculpted figure:
-// every point follows its bones from the old rest pose to the new, stretched
+// heavier, all its layers alike: every point follows its bones from the old rest pose to the new, stretched
 // along and across them.
 
 /** Height in metres; the rest against the body as built: 1 as it is, and for fat 0. */
@@ -53,6 +52,8 @@ const MAIN = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 0, 0, 0, 0, 5, 6
 const TRUNK = 0;
 const NECK = 1;
 const HEAD = 2;
+const FEET: ReadonlySet<number> = new Set([13, 14]);
+const SEGMENTS = ["hipHalf", "shoulderHalf", "torso", "neck", "head", "upperArm", "forearm", "thigh", "shin", "ankle", "foot"] as const;
 type Limb = "upperArm" | "forearm" | "thigh" | "shin";
 const LIMB: Readonly<Record<number, Limb>> = { 3: "upperArm", 4: "upperArm", 5: "forearm", 6: "forearm", 9: "thigh", 10: "thigh", 11: "shin", 12: "shin" };
 
@@ -73,7 +74,7 @@ const world = (f: BoneFrame, l: V3): V3 => comb([f.o, 1], [f.x, l[0]], [f.y, l[1
 
 /**
  * A body in another shape. Anything left out stays as built, and values are kept to `SHAPE_FACTORS`' ranges.
- * Always shape the body as loaded, not one already shaped. The result fetches further layers of its own.
+ * Always shape the body as loaded, not one already shaped. Layers fetched later take the shape too.
  */
 export function reshape(data: LayeredBody, want: Partial<BodyShape>): LayeredBody {
   const built = shapeOf(data);
@@ -83,11 +84,25 @@ export function reshape(data: LayeredBody, want: Partial<BodyShape>): LayeredBod
 
   const B = data.body;
   const k = s.height / B.height;
-  const female = data.name === "female";
   const ratio: Partial<Record<keyof Segments, number>> = { hipHalf: s.hips, shoulderHalf: s.shoulders, upperArm: s.arms, forearm: s.arms, thigh: s.legs, shin: s.legs };
   const segments: Partial<Segments> = {};
-  for (const n of ["hipHalf", "shoulderHalf", "torso", "neck", "head", "upperArm", "forearm", "thigh", "shin", "ankle", "foot"] as const) segments[n] = B[n] * k * (ratio[n] ?? 1);
-  const body = bodyOf({ height: B.scale * k * REFERENCE_HEIGHT, segments });
+  for (const n of SEGMENTS) segments[n] = B[n] * k * (ratio[n] ?? 1);
+  return moved(data, bodyOf({ height: B.scale * k * REFERENCE_HEIGHT, segments }), s.muscle, s.fat);
+}
+
+/** Whether two bodies measure the same. */
+export const sameSize = (a: Body, b: Body): boolean => a === b || (Math.abs(a.height - b.height) < 1e-6 && SEGMENTS.every((n) => Math.abs(a[n] - b[n]) < 1e-6));
+
+/** A built body with its lengths and breadths fitted to `body` (see `bodyOf`), as `layeredFigure` does when a viewer or scene asks for another. */
+export const fitted = (data: LayeredBody, body: Body): LayeredBody => (sameSize(data.body, body) ? data : moved(data, body, 1, 0));
+
+/** The body moved to another's rest pose and size, with this much muscle and fat. */
+function moved(data: LayeredBody, body: Body, muscled: number, fatter: number): LayeredBody {
+  const B = data.body;
+  const k = body.scale / B.scale;
+  const female = data.name === "female";
+  /** A segment's length against the built body's, beyond the size of the whole. */
+  const ratio = Object.fromEntries(SEGMENTS.map((n) => [n, body[n] / (B[n] * k)])) as Record<(typeof SEGMENTS)[number], number>;
   const before = twistFrames(solve(fittingPose(B), B));
   const after = solve(fittingPose(body), body);
   const afterFrames = twistFrames(after);
@@ -95,8 +110,8 @@ export function reshape(data: LayeredBody, want: Partial<BodyShape>): LayeredBod
   /** How much a point `l` of a main frame grows across the bone: [side, front and back]. AUTHORED, by eye. */
   const grow = (m: number, l: V3, layer: BodyLayer): [number, number] => {
     if (layer === "bones") return [1, 1];
-    const muscle = s.muscle - 1;
-    const fat = layer === "muscles" ? 0 : s.fat;
+    const muscle = muscled - 1;
+    const fat = layer === "muscles" ? 0 : fatter;
     if (m === TRUNK) {
       const t = l[1] / B.torso;
       const front = ease((l[2] / B.scale + 0.03) / 0.09);
@@ -121,9 +136,14 @@ export function reshape(data: LayeredBody, want: Partial<BodyShape>): LayeredBod
     const [side, deep] = grow(m, l, layer);
     let across = k;
     let along = k;
-    if (m === TRUNK) across = k * (s.hips + (s.shoulders - s.hips) * clamp(l[1] / B.torso, 0, 1));
-    else along = k * (ratio[LIMB[m]] ?? 1);
-    return world(to[m], [l[0] * across * side, l[1] * along, l[2] * k * deep]);
+    let through = k;
+    if (m === TRUNK) {
+      across = k * (ratio.hipHalf + (ratio.shoulderHalf - ratio.hipHalf) * clamp(l[1] / B.torso, 0, 1));
+      along = k * ratio.torso;
+    } else if (m === NECK) along = k * ratio.neck;
+    else if (LIMB[m]) along = k * ratio[LIMB[m]];
+    else if (m === HEAD || FEET.has(m)) across = along = through = k * ratio[m === HEAD ? "head" : "foot"];
+    return world(to[m], [l[0] * across * side, l[1] * along, l[2] * through * deep]);
   };
 
   const reshaped = (layer: BodyLayer, l: BodyLayerMesh): BodyLayerMesh => {
@@ -153,20 +173,18 @@ export function reshape(data: LayeredBody, want: Partial<BodyShape>): LayeredBod
     return { ...l, position: shift(l.position), open: l.open && shift(l.open), bind };
   };
 
+  // Each layer is shaped when it is first looked at, those fetched later too.
   const layers: LayeredBody["layers"] = {};
-  const take = () => {
-    for (const [name, l] of Object.entries(data.layers) as [BodyLayer, BodyLayerMesh][]) layers[name] ??= reshaped(name, l);
-  };
-  take();
+  const done: LayeredBody["layers"] = {};
+  for (const name of BODY_LAYERS)
+    Object.defineProperty(layers, name, {
+      enumerable: true,
+      get: () => {
+        const l = data.layers[name];
+        return l && (done[name] ??= reshaped(name, l));
+      },
+    });
   const head = data.place;
-  return {
-    ...data,
-    body,
-    layers,
-    place: { s: head.s * k, o: world(afterFrames[HEAD], local(before[HEAD], head.o).map((v) => v * k) as V3) },
-    load: async (more) => {
-      await data.load(more);
-      take();
-    },
-  };
+  const h = k * ratio.head;
+  return { ...data, body, layers, place: { s: head.s * h, o: world(afterFrames[HEAD], local(before[HEAD], head.o).map((v) => v * h) as V3) } };
 }

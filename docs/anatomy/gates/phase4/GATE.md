@@ -334,3 +334,18 @@ The upper half of the band ran up to 7 mm under the surface of vastus lateralis 
 Reference body, against the section above: pairs overlapping over 10 mm squat 72 → 70, leg extension 45 → 43, curl 43 → 41; worst overlap unchanged. All 108 exercises: floor contact unchanged; over-stretched skin edges 7150 → 7150 reference, 6811 → 6809 male, 7333 → 7335 female. Tests: 734 of 734.
 
 Not changed: overlaps hidden under other muscles.
+
+## Shoulder and back in four exercises (2026-12-29)
+
+Looked at close up on the reference, male and female bodies in the shoulder press, lat pulldown, chest press and row. Fixed what showed:
+
+- The deltoid turned forward with the upper arm and left the back of the joint bare. Its rings now follow where the arm points, not its turn about its own length (`swing` in `layer.ts`).
+- The upper arm bone came through the deltoid with the arm overhead. In the demo, the outer side of the shoulder now follows the arm from the humeral head down.
+- The latissimus had a white hoop at the armpit; it is now fleshy there. The top of the trapezius stood out in two points; it now lies on the neck and skull.
+- In the demo, frayed borders between muscle colours are smoothed, and a small island of one colour inside another muscle takes that muscle's colour (one was a trapezius patch on the female latissimus).
+
+The new points and distances are authored, by eye.
+
+Reference body, against the section above: pairs overlapping over 10 mm bind 34 → 34, squat 70 → 72, leg extension 43 → 42, curl 41 → 42; worst overlap unchanged at 22.4 mm; share of points in bone 4.2 / 3.7 / 3.9 %. All 108 exercises: floor contact within 2 mm; over-stretched skin edges 7150 → 6999 reference, 6809 → 6662 male, 7335 → 7982 female (at most 31 more in one exercise, on the torso; the worst stretch is no more than 0.2 higher). Tests: 734 of 734.
+
+Not changed: overlaps hidden under other muscles.

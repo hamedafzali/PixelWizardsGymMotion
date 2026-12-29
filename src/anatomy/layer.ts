@@ -21,8 +21,8 @@ const SIDED = new Set<BoneName>(["scap", "upper", "fore", "hand", "thigh", "shin
 export type Tissue = "bone" | "cartilage" | "disc" | "tooth" | "muscle" | "tendon";
 export const TISSUES: Tissue[] = ["bone", "cartilage", "disc", "tooth", "muscle", "tendon"];
 
-/** A point in the part's own bone, or in another bone of the same side. */
-export type Pt = V3 | { bone: BoneName; p: V3 };
+/** A point in the part's own bone, or in another bone of the same side; on the upper arm `swing` leaves out the arm's turn about its own length. */
+export type Pt = V3 | { bone: BoneName; p: V3; swing?: boolean };
 
 interface Common {
   /** Smooth-union radius, metres. */
@@ -246,7 +246,7 @@ export function place(parts: readonly Part[], sk: Skeleton, body: Body = sk.body
           const at = (q: Pt): V3 => {
             const [bone, p] = Array.isArray(q) ? [part.bone, q] : [q.bone, q.p];
             const l = stretched(bone, body, p);
-            return world(frames[boneIndex(bone, i)], [l[0] * flipOf(bone), l[1], l[2]]);
+            return world(!Array.isArray(q) && q.swing ? unturned(frames[boneIndex(bone, i)], frames[0], sideSign(i)) : frames[boneIndex(bone, i)], [l[0] * flipOf(bone), l[1], l[2]]);
           };
           const k = s.k ?? 0.006;
           const whole = s.tissue === "tendon" ? 1 : 0;
@@ -419,6 +419,22 @@ export function sinewOf(layer: Placed, prims: readonly Prim[], mesh: SurfaceMesh
     out[v] = all ? smooth((sum / all - 0.25) / 0.45) : 0;
   }
   return out;
+}
+
+/**
+ * The upper arm's frame without its turn about its own length: x out and z
+ * forward on the chest with the arm hanging, carried to where the arm points
+ * by the shortest way from 45° out to the side (so the pose it cannot be told
+ * in, the arm across and up behind the neck, is one no shoulder reaches).
+ */
+function unturned(arm: BoneFrame, chest: BoneFrame, side: number): BoneFrame {
+  const [c, s] = [Math.SQRT1_2, Math.SQRT1_2 * side];
+  const y0 = add(mul(chest.y, -c), mul(chest.x, s));
+  const x0 = add(mul(chest.x, c * side), mul(chest.y, c));
+  const v = cross(y0, arm.y);
+  const q = Math.max(1 + dot(y0, arm.y), 1e-3);
+  const turn = (a: V3): V3 => norm(add(add(mul(a, q - 1), cross(v, a)), mul(v, dot(v, a) / q)));
+  return { o: arm.o, x: turn(x0), y: arm.y, z: turn(chest.z) };
 }
 
 const world = (f: BoneFrame, p: V3): V3 => add(f.o, add(add(mul(f.x, p[0]), mul(f.y, p[1])), mul(f.z, p[2])));

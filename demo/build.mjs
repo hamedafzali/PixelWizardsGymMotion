@@ -26,6 +26,17 @@ moving(sk,which,body,{s:head.s,o:head.o},{
   skin:()=>{const g=grip(T,MAP,r.positions,sk),W=sampled(r.positions);handOnly(W,MAP);const d=finishHead(dress(sk,g.positions,ix,W,COLS),head,f,COLS),o=finishHead(dress(sk,r.positions,ix),head,f);if(o.position.length!==d.position.length)throw Error('open and closed hands differ');return{...d,W:d.carried,hands:g.frames,open:o.position}},
 });
 /** Per vertex, the muscle group of the nearest muscle (its place in MUSCLES, 255 none), plus 100 where it is mostly tendon. Red fibre takes the group of the nearest fibre, not of a tendon lying beside it. */
-function groups(l,m){const sinew=A.sinewOf(l,l.prims,m),p=m.position;return Array.from({length:p.length/3},(_,v)=>{let best=1e9,g=255;for(const i of m.near(v)){const s=l.prims[i];if(s.sub)continue;const d=primDist(s,p[3*v],p[3*v+1],p[3*v+2])+(sinew[v]<=.5&&l.sinew[s.tag]>.5?1:0);if(d<best){best=d;const n=l.parts[l.part[s.tag]]?.group;g=n?MUSCLES.indexOf(n):99}}return g+(sinew[v]>.5?100:0)})}
+function groups(l,m){const sinew=A.sinewOf(l,l.prims,m),p=m.position;return settle(Array.from({length:p.length/3},(_,v)=>{let best=1e9,g=255;for(const i of m.near(v)){const s=l.prims[i];if(s.sub)continue;const d=primDist(s,p[3*v],p[3*v+1],p[3*v+2])+(sinew[v]<=.5&&l.sinew[s.tag]>.5?1:0);if(d<best){best=d;const n=l.parts[l.part[s.tag]]?.group;g=n?MUSCLES.indexOf(n):99}}return g+(sinew[v]>.5?100:0)}),m.index)}
+/** The groups with their specks and frayed borders gone: a few times over, each vertex takes the group most of its neighbours have, tendon and fibre each among their own. */
+function settle(g,index){const near=g.map(()=>new Set());for(let k=0;k<index.length;k+=3)for(const[a,b]of[[0,1],[1,2],[2,0]]){near[index[k+a]].add(index[k+b]);near[index[k+b]].add(index[k+a])}
+  for(let n=0;n<4;n++)g=g.map((x,v)=>{const c=new Map([[x,1.5]]);for(const u of near[v])if((g[u]>99)===(x>99))c.set(g[u],(c.get(g[u])??0)+1);let best=x;for(const[y,k]of c)if(k>c.get(best))best=y;return best});
+  // An island inside one other muscle takes that muscle's group, as long as its own muscle shows elsewhere: up to 600 vertices of fibre, 60 of tendon.
+  const at=new Int32Array(g.length).fill(-1),all=[],most=new Map();
+  for(let v=0;v<g.length;v++){if(at[v]>=0)continue;const own=[v],rim=new Map();at[v]=all.length;for(const x of own)for(const u of near[x])if(g[u]!==g[v])rim.set(g[u],(rim.get(g[u])??0)+1);else if(at[u]<0){at[u]=all.length;own.push(u)}
+    all.push([own,rim]);most.set(g[v],Math.max(most.get(g[v])??0,own.length))}
+  const out=g.slice();
+  for(const[own,rim]of all){const x=g[own[0]];if(!rim.size||own.length>(x>99?60:600)||own.length*4>most.get(x))continue;
+    const[y,k]=[...rim].sort((p,q)=>q[1]-p[1])[0];if(y>98||k<.9*[...rim.values()].reduce((p,q)=>p+q))continue;if(process.env.ISLANDS)console.log("island",x,"in",y,own.length);for(const v of own)out[v]=y}
+  return out}
 /** Two meshes as one. */
 function join(a,b){const n=a.position.length/3;return{position:Float32Array.from([...a.position,...b.position]),index:Uint32Array.from([...a.index,...Array.from(b.index,i=>i+n)]),W:Float64Array.from([...a.W,...b.W])}}

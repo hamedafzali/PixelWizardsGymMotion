@@ -23,6 +23,8 @@ const Pv = at("pelvis");
 const Nk = at("neck");
 const Sc = at("scap");
 const Up = at("upper");
+/** The upper arm without its turn: x out, z forward, whichever way the elbow faces. */
+const Sw = (x: number, y: number, z: number): Pt => ({ bone: "upper", p: [x, y, z], swing: true });
 const Fo = at("fore");
 const Hn = at("hand");
 const Th = at("thigh");
@@ -115,18 +117,18 @@ const BACK_MUSCLES: Part[] = [
     "scap",
     sheet(
       [
-        [Hd(1.0, 1.2, -9.6), Nk(0.006, 0.1, -0.062), Nk(0.005, 0.04, -0.099), T(0.005, 0.466, -0.117), T(0.005, 0.386, -0.129), T(0.005, 0.317, -0.127), T(0.005, 0.257, -0.108)],
-        [Hd(3.0, 0.5, -8.8), Nk(0.03, 0.09, -0.062), Nk(0.045, 0.035, -0.09), T(0.05, 0.474, -0.132), T(0.05, 0.39, -0.138), T(0.045, 0.33, -0.133), T(0.03, 0.28, -0.116)],
+        [Hd(0.5, 0.6, -8.8), Nk(0.003, 0.1, -0.062), Nk(0.005, 0.04, -0.099), T(0.005, 0.466, -0.117), T(0.005, 0.386, -0.129), T(0.005, 0.317, -0.127), T(0.005, 0.257, -0.108)],
+        [Hd(2.6, 0.1, -8.1), Nk(0.03, 0.09, -0.062), Nk(0.045, 0.035, -0.09), T(0.05, 0.474, -0.132), T(0.05, 0.39, -0.138), T(0.045, 0.33, -0.133), T(0.03, 0.28, -0.116)],
         [Nk(0.045, 0.1, -0.048), Nk(0.075, 0.05, -0.058), Sc(0.105, 0.524, -0.1), Sc(0.102, 0.494, -0.12), Sc(0.09, 0.455, -0.134), Sc(0.075, 0.42, -0.138), Sc(0.06, 0.38, -0.133)],
         [Sc(0.135, 0.507, 0.022), Sc(0.165, 0.51, 0.006), Sc(0.19, 0.508, -0.012), Sc(0.17, 0.503, -0.046), Sc(0.14, 0.497, -0.078), Sc(0.105, 0.49, -0.108), Sc(0.078, 0.483, -0.124)],
       ],
       [
         [0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.0015],
-        [0.005, 0.006, 0.006, 0.005, 0.004, 0.0035, 0.003],
+        [0.0025, 0.006, 0.006, 0.005, 0.004, 0.0035, 0.003],
         [0.01, 0.011, 0.009, 0.006, 0.005, 0.0045, 0.004],
         [0.003, 0.0035, 0.0035, 0.003, 0.003, 0.003, 0.003],
       ],
-      [[0.4, 0.2, 0.9, 0.9, 0.2, 0.1, 0.7], [0, 0, 0.5, 0.45, 0, 0, 0.1], [0, 0, 0, 0, 0, 0, 0], [0.2, 0.2, 0.3, 0.3, 0.4, 0.7, 0.9]],
+      [[1, 0.2, 0.9, 0.9, 0.2, 0.1, 0.7], [1, 0, 0.5, 0.45, 0, 0, 0.1], [0, 0, 0, 0, 0, 0, 0], [0.2, 0.2, 0.3, 0.3, 0.4, 0.7, 0.9]],
     ),
   ),
   muscle(
@@ -161,7 +163,8 @@ const BACK_MUSCLES: Part[] = [
         [0.005, 0.008, 0.009, 0.008, 0.007, 0.006],
         [0.006, 0.006, 0.006, 0.006, 0.006, 0.006],
       ],
-      [[0, 0.4, 1, 1, 1, 0.6], [0, 0, 0.5, 0.8, 0.5, 0.1], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [1, 1, 1, 1, 1, 1]],
+      // Fleshy right into the back of the armpit: its flat tendon is short and lies hidden against the humerus.
+      [[0, 0.4, 1, 1, 1, 0.6], [0, 0, 0.5, 0.8, 0.5, 0.1], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0.3, 0.3, 0.3, 0.3, 0.3, 0.3]],
     ),
     tendon([Up(-0.022, 0.065, -0.025), Up(-0.012, 0.062, 0.0), Up(-0.006, 0.06, 0.012)], 0.004, 0.003),
   ),
@@ -312,7 +315,12 @@ const FRONT_MUSCLES: Part[] = [
 
 // ── Shoulder and arm ────────────────────────────────────────────────────────
 
-/** The deltoid's cap round the shoulder, front to back: its origin on the clavicle, acromion and spine, rings over the head of the humerus, and its insertion. */
+/**
+ * The deltoid's cap round the shoulder, front to back: its origin on the
+ * clavicle, acromion and spine, rings over the head of the humerus, and its
+ * insertion. The rings hang from the shoulder blade and do not turn with the
+ * arm; only the insertion does.
+ */
 const DELTOID_ROWS: Pt[][] = [
   [Sc(0.13, 0.504, 0.035), Sc(0.165, 0.507, 0.017), Sc(0.2, 0.506, -0.006), Sc(0.19, 0.503, -0.038), Sc(0.15, 0.497, -0.08), Sc(0.115, 0.49, -0.11)],
   // Each ring narrows toward the lateral head, so the three heads close into a V on the insertion.
@@ -324,8 +332,10 @@ const DELTOID_ROWS: Pt[][] = [
     [0.112, 0.022, 0.42],
   ].map(([y, r, s]) =>
     [-35, 10, 55, 95, 135, 170].map((deg0) => {
+      // The hindmost fibres run straight from the spine of the blade to the arm, across the hollow behind the joint.
+      if (y === 0 && deg0 === 170) return Sc(0.158, 0.443, -0.083);
       const deg = 60 + (deg0 - 60) * s;
-      return Up(r * Math.sin((deg * Math.PI) / 180) + 0.006, y, (r + (deg0 < 30 ? 0.005 : 0)) * Math.cos((deg * Math.PI) / 180) - 0.003);
+      return Sw(r * Math.sin((deg * Math.PI) / 180) + 0.006, y, (r + (deg0 < 30 ? 0.005 : 0)) * Math.cos((deg * Math.PI) / 180) - 0.003);
     }),
   ),
   [Up(0.019, 0.128, 0.009), Up(0.02, 0.129, 0.008), Up(0.021, 0.13, 0.006), Up(0.021, 0.13, 0.004), Up(0.02, 0.129, 0.003), Up(0.019, 0.128, 0.002)],

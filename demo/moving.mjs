@@ -19,6 +19,12 @@ function spread(W,pos,sk){const n=pos.length/3;for(let v=0;v<n;v++)for(const i o
 function spreadUpper(W,pos,sk){const n=pos.length/3;for(let v=0;v<n;v++)for(const i of[0,1]){const a=W[v*COLS+UP[i]];if(a<=0)continue;
   const S=sk.shoulder[i],E=sk.elbow[i],d=[0,1,2].map(c=>E[c]-S[c]),L2=d.reduce((s,x)=>s+x*x,0),t=[0,1,2].reduce((m,c)=>m+(pos[3*v+c]-S[c])*d[c],0)/L2,x=Math.max(0,Math.min(2,(t-.1)/.35)),k=Math.min(1,Math.floor(x)),f=x-k,B=[SWING[i],HALF[i],UP[i]];
   W[v*COLS+UP[i]]=0;W[v*COLS+B[k]]+=a*(1-f);W[v*COLS+B[k+1]]+=a*f}}
+/** Over the outer side of the shoulder the soft layers go with the arm from the head of the humerus down, or the bone comes up through them when the arm is raised (distances TUNED). */
+function shoulderCap(W,pos,sk){const k=sk.body.scale,st=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+  for(const i of[0,1]){const S=sk.shoulder[i],s=i?-1:1,d=[0,1,2].map(c=>sk.elbow[i][c]-S[c]),L=Math.hypot(...d),y=d.map(x=>x/L),o=[s-s*y[0]*y[0],-s*y[0]*y[1],-s*y[0]*y[2]],O=Math.hypot(...o);
+    for(let v=0;v<pos.length/3;v++){const q=[0,1,2].map(c=>pos[3*v+c]-S[c]),h=q[0]*y[0]+q[1]*y[1]+q[2]*y[2];if(h<-.02*k||h>.16*k)continue;
+      const R=Math.sqrt(Math.max(1e-9,q[0]*q[0]+q[1]*q[1]+q[2]*q[2]-h*h)),out=(q[0]*o[0]+q[1]*o[1]+q[2]*o[2])/O/R,m=st(.2,.8,out)*st(-.01*k,.045*k,h)*(1-st(.09*k,.16*k,h))*(1-st(.1*k,.13*k,R));if(m<=0)continue;
+      for(let j=0;j<COLS;j++)W[v*COLS+j]*=1-m;W[v*COLS+UP[i]]+=m}}}
 /** The toes past the ball of the foot follow their own frame. */
 function toes(W,pos,F,scale){const n=pos.length/3;for(let v=0;v<n;v++)for(const i of[0,1]){const a=W[v*COLS+FOOT[i]];if(a<=0)continue;const f=F[13+i],y=[0,1,2].reduce((m,c)=>m+(pos[3*v+c]-f.o[c])*f.y[c],0)/scale,t=Math.max(0,Math.min(1,(y-BALL.y+.016)/.032));W[v*COLS+FOOT[i]]=a*(1-t);W[v*COLS+TOES[i]]=a*t}}
 /** How much of the knee's bend the kneecap takes (AUTHORED: in life it flexes by about two thirds of the knee's angle, gliding down its groove). */
@@ -36,7 +42,7 @@ export function kneeTendons(W,pos,sk){const F=twistFrames(sk),k=sk.body.scale,st
     for(let j=0;j<COLS;j++)W[v*COLS+j]*=1-m;W[v*COLS+9+i]+=m*(1-s);W[v*COLS+11+i]+=m*s}}
 export async function moving(sk,which,body,place,layers){
   const head={body,place,layers:{}},parts=[];let at=0;const put=a=>{const o=at,b=Buffer.from(a.buffer,a.byteOffset,a.byteLength);parts.push(b);at+=b.length;const pad=(4-at%4)%4;if(pad){parts.push(Buffer.alloc(pad));at+=pad}return[o,a.length]};
-  for(const[name,make]of Object.entries(layers)){const m=make(),pos=Float32Array.from(m.position),n=pos.length/3;spread(m.W,pos,sk);if(name!=='bones')spreadUpper(m.W,pos,sk);toes(m.W,pos,twistFrames(sk),sk.body.scale);
+  for(const[name,make]of Object.entries(layers)){const m=make(),pos=Float32Array.from(m.position),n=pos.length/3;spread(m.W,pos,sk);if(name!=='bones'){shoulderCap(m.W,pos,sk);spreadUpper(m.W,pos,sk)}toes(m.W,pos,twistFrames(sk),sk.body.scale);
     const I=new Uint8Array(4*n),w=new Float32Array(4*n);
     for(let v=0;v<n;v++){const r=[];for(let j=0;j<COLS;j++)if(m.W[v*COLS+j]>1e-4)r.push([m.W[v*COLS+j],j]);r.sort((a,b)=>b[0]-a[0]);r.length=Math.min(4,r.length);const s=r.reduce((x,y)=>x+y[0],0);if(!s)throw Error(name+": vertex without a bone "+v);r.forEach(([x,j],k)=>{I[4*v+k]=j;w[4*v+k]=x/s})}
     const bind=twistFrames(sk,m.hands);

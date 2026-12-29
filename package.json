@@ -75,7 +75,7 @@
     "react",
     "typescript"
   ],
-  "license": "MIT",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "author": "hamed.afzali <afzali.hamed@gmail.com>",
   "peerDependencies": {
     "react": ">=18",

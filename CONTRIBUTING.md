@@ -2,7 +2,7 @@
 
 Thanks for helping. Everything in this package is procedural and self-made:
 no third-party or paid 3D models, textures or motion capture. Please keep it
-that way — contributions must be your own work under the MIT licence.
+that way — contributions must be your own work under this project's licence (PolyForm Noncommercial 1.0.0).
 
 ## Setup
 

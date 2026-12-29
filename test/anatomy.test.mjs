@@ -224,7 +224,9 @@ describe("skin layer", () => {
   const breadth = (pts) => Math.max(...pts.map((p) => p[0])) - Math.min(...pts.map((p) => p[0]));
 
   it("meshes a closed surface within budget, normals out", () => {
-    assert.ok(ms < 15000, `${ms.toFixed(0)} ms of CPU`);
+    // GitHub's shared runners are slower: 15.4 s there on 2026-12-29, about 4 s on a laptop.
+    const budget = process.env.GITHUB_ACTIONS ? 30000 : 15000;
+    assert.ok(ms < budget, `${ms.toFixed(0)} ms of CPU, budget ${budget}`);
     const uses = new Map();
     const I = skin.index;
     for (let t = 0; t < I.length; t += 3)

@@ -1,5 +1,5 @@
-// node demo/build.mjs <reference|male|female>: bones, muscles, fat and skin of one body, fat and skin in gym clothes, into demo/data/<body>.<layer>.bin
-import fs from "node:fs";fs.mkdirSync(new URL("data/",import.meta.url),{recursive:true});import {dress} from "./clothes.mjs";import {grip} from "./hands.mjs";import {COLS,wide,moving,sampler,handOnly,kneecap,onKneecap,kneeTendons} from "./moving.mjs";import {placeHead,withHead,finishHead} from "./head.mjs";import {LEAN,trained,waist,warp} from "./shape.mjs";
+// node demo/build.mjs <reference|male|female>: bones, muscles, fat and skin of one body, fat and skin in gym clothes, into assets/bodies/<body>.<layer>.bin
+import fs from "node:fs";fs.mkdirSync(new URL("../assets/bodies/",import.meta.url),{recursive:true});import {dress} from "./clothes.mjs";import {grip} from "./hands.mjs";import {COLS,wide,moving,sampler,handOnly,kneecap,onKneecap,kneeTendons} from "./moving.mjs";import {placeHead,withHead,finishHead} from "./head.mjs";import {LEAN,trained,waist,warp} from "./shape.mjs";
 const R=new URL("..",import.meta.url).pathname;
 const {primDist}=await import(R+"dist/sdf.js"),{MUSCLES}=await import(R+"dist/muscles.js");
 const {bodyOf,solve,meshField}=await import(R+"dist/index.js"),A=await import(R+"dist/anatomy/index.js");

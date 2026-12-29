@@ -26,6 +26,12 @@ describe("release archive", () => {
     for (const f of ["package.json", "LICENSE", "README.md", "dist/index.js", "dist/index.d.ts"]) assert.ok(files.has(f), `${f} missing from the archive`);
   });
 
+  it("contains the layered body and every file it fetches", () => {
+    for (const f of ["dist/layered/index.js", "dist/layered/index.d.ts"]) assert.ok(files.has(f), `${f} missing from the archive`);
+    for (const body of ["reference", "male", "female"])
+      for (const layer of ["bones", "muscles", "fat", "skin"]) assert.ok(files.has(`assets/bodies/${body}.${layer}.bin`), `${body}.${layer}.bin missing from the archive`);
+  });
+
   it("contains the anatomy's assets and notices (F23)", () => {
     for (const f of ["assets/anatomy/hm08-body.bin", "assets/anatomy/hm08-map.json", "NOTICE.md"]) assert.ok(files.has(f), `${f} missing from the archive`);
   });

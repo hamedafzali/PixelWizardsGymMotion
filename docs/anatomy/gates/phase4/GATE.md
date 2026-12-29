@@ -399,3 +399,13 @@ Measured in Chrome with a phone-sized page (390 × 844 at 3×), a 4× slower pro
 The same frames before and after, seven body, exercise and layer combinations: 0.05–0.36% of pixels differ by more than 8 of 255. All 108 exercises: floor, hands and largest stretch unchanged; over-stretched edges 7036 → 7034, 6790 → 6793, 8135 → 8138. Clothes cover the same skin.
 
 Left: not tried on a real phone.
+
+## In the package (2026-12-29)
+
+The layered body moved from `demo/` to `src/layered/`, published as `pixelwizards-gym-motion/layered`, with its files in `assets/bodies/`. The demo now uses that entry point.
+
+- All 114 exercises on the three bodies, and on a reshaped male and female: `demo/check.mjs` prints exactly what it did before the move.
+- Seven rendered frames before and after: 0.05–0.33% of pixels differ by more than 8 of 255, the same as two runs of the old copy (0.05–0.34%).
+- The packed archive, installed in an empty app: production builds with Vite 5.4 and webpack 5.105 show the body, change its layers and exercise, and reshape it. Vite's dev server needs the package left out of its pre-bundling (README).
+- Archive 1.2 → 13.5 MB (16.4 MB unpacked).
+- Tests: 751 of 751, 11 of them new.

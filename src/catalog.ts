@@ -34,7 +34,7 @@ const rack: Part = { kind: "rack", height: 1.38, width: 1.2, z: -0.12 };
 const thrustBench: Part = { kind: "benchBox", at: [0, 0.22, -0.72], size: [0.9, 0.44, 0.36] };
 
 // ── The library ────────────────────────────────────────────────────────────
-export const MOTIONS: Record<string, MotionSpec> = {
+const LIBRARY: Record<string, MotionSpec> = {
   // Legs — machines
   "e-legpress": { pattern: "machine", params: { device: "legPress" } },
   "e-legcurl": { pattern: "machine", params: { device: "seatedLegCurl" } },
@@ -290,6 +290,7 @@ export const MOTIONS: Record<string, MotionSpec> = {
     ],
   },
 };
+export const MOTIONS: Record<string, MotionSpec> = Object.fromEntries(Object.entries(LIBRARY).map(([id, spec]) => [id, { id, ...spec }]));
 
 // ── Machines everywhere ────────────────────────────────────────────────────
 

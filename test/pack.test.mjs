@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { pack, unpack } from "../demo/pack.mjs";
+import { pack, unpack } from "../dist/layered/pack.js";
 
 test("a packed layer comes back the same, to a hundredth of a millimetre", async () => {
   // A strip of triangles whose points are listed backwards, two bones, negative places, and a hand that opens.

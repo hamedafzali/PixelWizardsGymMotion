@@ -325,7 +325,11 @@ export interface Figure {
 }
 
 /** Makes a figure of `who` for an exercise: pass one to `GymScene` or `GymViewer` to show another body. */
-export type FigureMaker = (highlight: Highlight, who: Body, spec: MotionSpec) => Figure;
+export interface FigureMaker {
+  (highlight: Highlight, who: Body, spec: MotionSpec): Figure;
+  /** The body it is made for, when it is made for just one: scenes and viewers then use it unless told otherwise. */
+  readonly body?: Body;
+}
 
 /** A figure of `who` (the reference body by default): its mesh is fitted to the body's lengths and built on first use. */
 export function buildFigure(highlight: Highlight, who: Body = BODY): Figure {

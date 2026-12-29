@@ -21,7 +21,7 @@ PixelWizards Gym Motion is licensed under the PolyForm Noncommercial License 1.0
 
 ## Assets
 
-- **makehuman-hm08**: the MakeHuman 1.3.0 base mesh hm08, by the MakeHuman Community, released under CC0 1.0 (https://github.com/makehumancommunity/makehuman). We use only its topology, as a template, fitted to our own anatomy. CC0 doesn't require credit, but we give it.
+- **makehuman-hm08**: the MakeHuman 1.3.0 base mesh hm08, by the MakeHuman Community, released under CC0 1.0 (https://github.com/makehumancommunity/makehuman). We use only its topology, as a template, fitted to our own anatomy. The skin in `assets/bodies/` is that fitted template; the other layers there are generated from our own anatomy. CC0 doesn't require credit, but we give it.
 
 ## Used for validation only, never redistributed
 

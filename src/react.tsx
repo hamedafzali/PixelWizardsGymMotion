@@ -1,6 +1,8 @@
 import { useEffect, useRef, type CSSProperties } from "react";
+import type { Body } from "./body.js";
 import type { Highlight } from "./muscles.js";
-import { GymViewer, type ExerciseWithMuscles, type View } from "./three/viewer.js";
+import type { FigureMaker } from "./three/figure.js";
+import { GymViewer, type ExerciseWithMuscles, type GymViewerOptions, type View } from "./three/viewer.js";
 import type { Frame } from "./timeline.js";
 import type { MotionSpec } from "./types.js";
 
@@ -11,6 +13,10 @@ export interface GymMotionProps {
   exercise?: ExerciseWithMuscles;
   spec?: MotionSpec;
   highlight?: Highlight;
+  /** Who does it (see `bodyOf`). Default the figure's own body if it has one, else the reference figure. */
+  body?: Body;
+  /** Makes the figure, e.g. a `layeredFigure` (default the built-in one). Keep it the same object from render to render. */
+  figure?: FigureMaker;
   /** Omit to play unless the user prefers reduced motion. */
   playing?: boolean;
   speed?: number;
@@ -18,6 +24,8 @@ export interface GymMotionProps {
   background?: string;
   interactive?: boolean;
   shadows?: boolean;
+  /** See `GymViewerOptions`. Default "high". */
+  quality?: GymViewerOptions["quality"];
   label?: string;
   onCue?(cue: string): void;
   onFrame?(frame: Frame): void;
@@ -31,12 +39,15 @@ export function GymMotion({
   exercise,
   spec,
   highlight,
+  body,
+  figure,
   playing,
   speed = 1,
   view = "angle",
   background,
   interactive,
   shadows,
+  quality,
   label,
   onCue,
   onFrame,
@@ -58,12 +69,15 @@ export function GymMotion({
       exercise,
       spec,
       highlight,
+      body,
+      figure,
       playing,
       speed,
       view,
       background,
       interactive,
       shadows,
+      quality,
       label,
       onCue: (c) => cb.current.onCue?.(c),
       onFrame: (f) => cb.current.onFrame?.(f),
@@ -76,7 +90,7 @@ export function GymMotion({
       onReady?.(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [background, interactive, shadows]);
+  }, [background, interactive, shadows, quality]);
 
   // Content changes swap the scene in place.
   const first = useRef(true);
@@ -85,8 +99,8 @@ export function GymMotion({
       first.current = false;
       return;
     }
-    viewer.current?.setContent({ exercise, spec, highlight, label });
-  }, [exercise, spec, highlight, label]);
+    viewer.current?.setContent({ exercise, spec, highlight, body, figure, label });
+  }, [exercise, spec, highlight, body, figure, label]);
 
   useEffect(() => {
     if (playing === true) viewer.current?.play();

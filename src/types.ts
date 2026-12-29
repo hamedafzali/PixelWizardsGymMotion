@@ -153,6 +153,8 @@ export type Params = Record<string, ParamValue>;
 
 /** Everything needed to show one exercise. Plain data — serialisable, editable later. */
 export interface MotionSpec {
+  /** The library movement this is or was made from, e.g. "e-squat". The layered body reads it to know how the feet and hands meet the floor. */
+  id?: string;
   pattern: PatternId;
   params?: Params;
   equipment?: Part[];

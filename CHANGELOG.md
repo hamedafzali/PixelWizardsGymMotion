@@ -108,4 +108,8 @@ First release.
 - Machines fit the user better: the bike's saddle, bars, console and pedals and the stair climber's rails are set to the rider, paired pads share a post clear of the knees, and grips are marked where the hands close.
 - Exercises that work both sides alike are solved alike on both sides, so the body no longer slides sideways on the preacher curl, curl machine, triceps machine, cable curl or pushdown.
 - `GymScene` and `GymViewer` take a `figure` maker, to show another body in place of the built-in one.
-- `demo/`: a body in layers (bones, muscles, fat, dressed skin) that works on every machine, with sliders for height, shoulders, hips, limb lengths, muscle and body fat, and six face styles. See `demo/README.md`.
+- `pixelwizards-gym-motion/layered`: a lifelike body in layers (bones, muscles, fat, dressed skin) as a figure for `GymViewer`, `GymScene` and `<GymMotion>`. `loadBody` fetches a male, female or reference body layer by layer, `layeredFigure` shows it, `reshape` changes its height, build and weight, and `STYLES` has six looks. Its files add about 12 MB to the package; an app's users download only the layers it shows.
+- `GymViewer.setContent` and `<GymMotion>` take a `figure` and a `body`, and `<GymMotion>` takes `quality`. A figure made for one body brings that body along.
+- A `MotionSpec` from the library has its `id`.
+- Fixed: `setContent` called before the viewer was ready lost the `body` the viewer was given.
+- `demo/`: the layered body on every machine, with sliders for height, shoulders, hips, limb lengths, muscle and body fat, and six face styles. See `demo/README.md`.

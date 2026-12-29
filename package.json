@@ -25,7 +25,12 @@
     "./react": {
       "types": "./dist/react.d.ts",
       "default": "./dist/react.js"
-    }
+    },
+    "./layered": {
+      "types": "./dist/layered/index.d.ts",
+      "default": "./dist/layered/index.js"
+    },
+    "./assets/*": "./assets/*"
   },
   "typesVersions": {
     "*": {
@@ -34,6 +39,9 @@
       ],
       "react": [
         "./dist/react.d.ts"
+      ],
+      "layered": [
+        "./dist/layered/index.d.ts"
       ]
     }
   },

@@ -1,7 +1,7 @@
 // Bone weights for the moving layers, and the file that holds them. Columns: the 19 frames of boneFrames, then two twist
 // frames in each forearm (a third and two thirds of the way from the forearm's turn to the hand's).
 import fs from "fs";
-import {BALL,twistFrames} from "./frames.mjs";import {pack} from "./pack.mjs";import {BODY} from "../dist/rig.js";
+import {BALL,twistFrames} from "../dist/layered/frames.js";import {pack} from "../dist/layered/pack.js";import {BODY} from "../dist/rig.js";
 export const COLS=29;
 const UP=[3,4],SWING=[23,24],HALF=[25,26],FOOT=[13,14],TOES=[27,28],FORE=[5,6],HAND=[7,8],TW=[[19,21],[20,22]];
 let skel=null;
@@ -40,11 +40,11 @@ export function kneeTendons(W,pos,sk){const F=twistFrames(sk),k=sk.body.scale,st
     const m=st(.012,.024,z/k)*(1-st(.026,.036,Math.abs(x)/k))*st(.31,.35,y)*(1-st(.505,.52,y));if(m<=0)continue;
     const s=GLIDE*st(.345,.41,y)+(1-GLIDE)*st(.45,.492,y);
     for(let j=0;j<COLS;j++)W[v*COLS+j]*=1-m;W[v*COLS+9+i]+=m*(1-s);W[v*COLS+11+i]+=m*s}}
-/** Works out each layer's weights and writes it as data/<which>.<layer>.bin (see pack.mjs). */
+/** Works out each layer's weights and writes it as assets/bodies/<which>.<layer>.bin (see src/layered/pack.ts). */
 export async function moving(sk,which,body,place,layers){
   for(const[name,make]of Object.entries(layers)){const m=make(),pos=Float32Array.from(m.position),n=pos.length/3;spread(m.W,pos,sk);if(name!=='bones'){shoulderCap(m.W,pos,sk);spreadUpper(m.W,pos,sk)}toes(m.W,pos,twistFrames(sk),sk.body.scale);
     const I=new Uint8Array(4*n),w=new Float32Array(4*n);
     for(let v=0;v<n;v++){const r=[];for(let j=0;j<COLS;j++)if(m.W[v*COLS+j]>1e-4)r.push([m.W[v*COLS+j],j]);r.sort((a,b)=>b[0]-a[0]);r.length=Math.min(4,r.length);const s=r.reduce((x,y)=>x+y[0],0);if(!s)throw Error(name+": vertex without a bone "+v);r.forEach(([x,j],k)=>{I[4*v+k]=j;w[4*v+k]=x/s})}
     const bind=twistFrames(sk,m.hands);
-    fs.writeFileSync(new URL(`data/${which}.${name}.bin`,import.meta.url),await pack({body,place,bind},{position:pos,index:m.index,skinIndex:I,skinWeight:w,tint:m.tint,open:m.open,group:m.group}));
+    fs.writeFileSync(new URL(`../assets/bodies/${which}.${name}.bin`,import.meta.url),await pack({body,place,bind},{position:pos,index:m.index,skinIndex:I,skinWeight:w,tint:m.tint,open:m.open,group:m.group}));
     console.log(which,"moving",name,n,"vertices",m.index.length/3,"triangles")}}

@@ -58,16 +58,15 @@
   // The body starts loading before the code does.
   {
     const link = document.createElement("link");
-    Object.assign(link, { rel: "preload", as: "fetch", crossOrigin: "anonymous", href: `/demo/data/${new URLSearchParams(location.search).get("body") ?? "reference"}.skin.bin` });
+    Object.assign(link, { rel: "preload", as: "fetch", crossOrigin: "anonymous", href: `/assets/bodies/${new URLSearchParams(location.search).get("body") ?? "reference"}.skin.bin` });
     document.head.append(link);
   }
 </script>
 <script type="module">
   import { DEVICE, EXERCISE_IDS, MOTIONS } from "../dist/index.js";
   import { GymViewer } from "../dist/three/index.js";
-  import { loadBody, layeredFigure } from "./figure.mjs";
-  import { STYLES } from "./styles.mjs";
-  import { resize, sliders, read, write } from "./factors.mjs";
+  import { layeredFigure, loadBody, reshape, STYLES } from "../dist/layered/index.js";
+  import { sliders, read, write } from "./factors.mjs";
 
   const $ = (id) => document.getElementById(id);
   const stage = $("stage");
@@ -78,27 +77,26 @@
   const bodies = {};
   // What each look shows. The floor and the grip are worked out from the skin, so it always comes; the rest when it is looked at.
   const looks = (v) => ({ bones: v !== "fat" && v !== "skin", muscles: v === "muscles" || v === "see", fat: v === "fat", skin: v === "skin" || v === "see", opacity: v === "see" ? 0.35 : 1 });
-  const needs = (o) => ["skin", ...["bones", "muscles", "fat"].filter((l) => o[l])];
-  const get = async (b) => { const d = (bodies[b] ??= await loadBody(b, ["skin"])); await d.more(needs(show)); return d; };
+  const needs = (o) => ["bones", "muscles", "fat"].filter((l) => o[l]);
+  const get = async (b) => { const d = (bodies[b] ??= await loadBody(b)); await d.load(needs(show)); return d; };
   $("look").value = q.get("look") ?? "skin";
   Object.assign(show, looks($("look").value));
   const which = q.get("body") ?? "reference";
   $("cue").textContent = "Loading…";
   let built = await get(which);
-  const shape = sliders($("factors"), () => { bodies.now = resize(built, shape.values); write(q, shape.values); restyle(); });
+  const shape = sliders($("factors"), () => { wear(reshape(built, shape.values)); write(q, shape.values); restyle(); });
   shape.set(built, read(q));
-  const data = resize(built, shape.values);
-  const ids = new Map();
-  bodies.now = data;
-  let maker, madeOf;
-  const figure = (h, who, spec) => {
-    if (madeOf !== bodies.now) {
-      maker?.free();
-      maker = layeredFigure((madeOf = bodies.now), show, (s) => s.id);
-    }
-    return maker(h, who, spec);
-  };
-  const viewer = new GymViewer(stage, { quality: "auto", body: data.body, figure, spec: { ...MOTIONS[q.get("id") ?? "e-legpress"], id: q.get("id") ?? "e-legpress", device: DEVICE[q.get("id") ?? "e-legpress"] }, onCue: (c) => ($("cue").textContent = c) , playing: q.has("still") ? false : undefined});
+  // The body on show, and the figure made of it.
+  let now, figure;
+  function wear(data) {
+    if (data === now) return;
+    figure?.free();
+    now = data;
+    figure = layeredFigure(data, show);
+  }
+  wear(reshape(built, shape.values));
+  const specOf = (id) => ({ ...MOTIONS[id], device: DEVICE[id] });
+  const viewer = new GymViewer(stage, { quality: "auto", figure, spec: specOf(q.get("id") ?? "e-legpress"), onCue: (c) => ($("cue").textContent = c), playing: q.has("still") ? false : undefined });
   stage.prepend(viewer.canvas);
   window.viewer = viewer;
   $("cue").textContent = viewer.scene ? "" : "Loading…";
@@ -112,7 +110,7 @@
   let current = new URLSearchParams(location.search).get("id") ?? "e-legpress";
   function showExercise(id) {
     current = id;
-    viewer.setContent({ spec: { ...MOTIONS[id], id, device: DEVICE[id] }, label: `Animated 3D guide: ${nice(id)}` });
+    viewer.setContent({ spec: specOf(id), label: `Animated 3D guide: ${nice(id)}` });
     about(id);
   }
   function about(id) {
@@ -156,17 +154,17 @@
       said = viewer.scene?.frame.cue ?? "";
     } catch (e) {
       said = `Could not load: ${e.message}`;
-      if (mine === asked) { $("who").value = built.which; $("look").value = look; }
+      if (mine === asked) { $("who").value = built.name; $("look").value = look; }
     }
     if (mine === asked) $("cue").textContent = said;
   }
   $("look").onchange = (e) => {
-    const v = e.target.value, now = looks(v), had = Object.keys(built.layers).length;
-    choose(built.more(needs(now)), () => {
-      Object.assign(show, now);
+    const v = e.target.value, layers = looks(v);
+    // The shape or body may change while a layer is on its way; then the new one needs it too.
+    const fetchFor = async () => { for (let d; d !== now; ) await (d = now).load(needs(layers)); };
+    choose(fetchFor(), () => {
+      Object.assign(show, layers);
       look = v;
-      // A reshaped body has to shape its new layers too.
-      if (bodies.now !== built && Object.keys(built.layers).length > had) { bodies.now = resize(built, shape.values); restyle(); }
       viewer.setView(viewer.view);
     });
   };
@@ -176,14 +174,14 @@
     choose(get(b), (d) => {
       built = d;
       shape.set(d);
-      bodies.now = d;
+      wear(d);
       write(q, {});
       q.set("body", b);
       restyle();
     });
   };
-  const restyle = () => { $("beard").disabled = $("who").value === "female"; q.set("style", show.style); q.set("beard", show.beard ? "1" : "0"); history.replaceState(null, "", "?" + q); viewer.setContent({ spec: { ...MOTIONS[current], device: DEVICE[current], id: current }, body: bodies.now.body }); };
-  $("reset").onclick = () => { shape.set(built); bodies.now = built; write(q, {}); restyle(); };
+  const restyle = () => { $("beard").disabled = $("who").value === "female"; q.set("style", show.style); q.set("beard", show.beard ? "1" : "0"); history.replaceState(null, "", "?" + q); viewer.setContent({ spec: specOf(current), figure }); };
+  $("reset").onclick = () => { shape.set(built); wear(built); write(q, {}); restyle(); };
   $("style").innerHTML = Object.entries(STYLES).map(([k, s]) => `<option value="${k}">${s.label} style</option>`).join("");
   $("style").value = show.style;
   $("beard").checked = show.beard;

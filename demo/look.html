@@ -2,11 +2,11 @@
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/":"/node_modules/three/"}}</script>
 <script type="module">
 // The dressed body standing still, from several sides: ?body=male&part=head|body
-import * as T from "three";import {loadBody} from "./figure.mjs";import {styled,colours} from "./styles.mjs";
+import * as T from "three";import {loadBody} from "../dist/layered/index.js";import {styled,colours} from "../dist/layered/styles.js";
 const q=new URLSearchParams(location.search),W=innerWidth,H=innerHeight,part=q.get("part")??"body",bodies=(q.get("body")??"male").split(","),yaws=(q.get("yaw")??(part==="head"?"0,40,90,180":"0,35,90,180")).split(",").map(Number);
 const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(devicePixelRatio);r.setSize(W,H);r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;document.body.append(r.domElement);r.autoClear=false;r.setScissorTest(true);
 const cache={},rows=bodies.length,cols=yaws.length;
-for(const[j,b]of bodies.entries()){const d=await(cache[b]??=loadBody(b,["skin"])),style=q.get("style")?.split(",")[j]??"middleeastern",lady=b==="female",l=styled(d.layers.skin,d.place,style,lady,q.get("beard")!=="0"),s=new T.Scene();s.background=new T.Color(0x20252d);
+for(const[j,b]of bodies.entries()){const d=await(cache[b]??=loadBody(b)),style=q.get("style")?.split(",")[j]??"middleeastern",lady=b==="female",l=styled(d.layers.skin,d.place,style,lady,q.get("beard")!=="0"),s=new T.Scene();s.background=new T.Color(0x20252d);
   const g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(l.open??l.position,3));g.setIndex(new T.BufferAttribute(l.index,1));g.computeVertexNormals();
   const n=l.position.length/3,c=new Float32Array(3*n),B=colours(style,lady);l.tint.forEach((t,v)=>B[t].toArray(c,3*v));g.setAttribute("color",new T.BufferAttribute(c,3));
   const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.62,side:T.DoubleSide}));m.castShadow=m.receiveShadow=true;s.add(m);

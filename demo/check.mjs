@@ -1,9 +1,9 @@
 // SHAPE='{"height":1.6,"fat":1}' node demo/check.mjs <body> <samples> [ids]
 // Runs every exercise with the layered body and measures the skin: floor, stretch, turned-over triangles, handles.
-import fs from "node:fs";import * as T from "three";import {moves,bodyFrom,basis,hold0,ground} from "./figure.mjs";import {twistFrames} from "./frames.mjs";import {rester} from "./floor.mjs";import {resize} from "./factors.mjs";
+import fs from "node:fs";import * as T from "three";import {loadBody,reshape} from "../dist/layered/index.js";import {inverses,moves} from "../dist/layered/figure.js";import {twistFrames} from "../dist/layered/frames.js";import {rester} from "../dist/layered/floor.js";import {groundOf} from "../dist/layered/exercises.js";
 import {GymScene} from "../dist/three/index.js";import {EXERCISE_IDS,MOTIONS,DEVICE} from "../dist/index.js";
-const which=process.argv[2]??"reference",N=+(process.argv[3]??8),data=resize(await bodyFrom(which,["skin"],f=>fs.readFileSync(new URL("data/"+f,import.meta.url))),JSON.parse(process.env.SHAPE??"{}")),only=process.argv.slice(4);
-const L=data.layers.skin,n=L.position.length/3,inv=L.bind.map(f=>basis(f,new T.Matrix4()).invert());
+const which=process.argv[2]??"reference",N=+(process.argv[3]??8),data=reshape(await loadBody(which,{read:f=>fs.readFileSync(new URL("../assets/bodies/"+f,import.meta.url))}),JSON.parse(process.env.SHAPE??"{}")),only=process.argv.slice(4);
+const L=data.layers.skin,n=L.position.length/3,inv=inverses(L.bind);
 const M=new Float32Array(16*29);export function pose(pos,F){moves(F,inv,M);
   const out=new Float32Array(3*n),r=new T.Quaternion(),d=new T.Quaternion(),v=new T.Vector3();
   for(let i=0;i<n;i++){const s=[0,0,0,0,0,0,0,0];for(let j=0;j<4;j++){const w=L.skinWeight[4*i+j];if(!w)continue;const b=16*L.skinIndex[4*i+j];for(let k=0;k<8;k++)s[k]+=w*M[b+k]}
@@ -13,7 +13,7 @@ const edges=[...E.keys()].map(k=>[Math.floor(k/n),k%n]),len=(P,a,b)=>Math.hypot(
 const main=i=>{let m=0,q=0;for(let j=0;j<4;j++)if(L.skinWeight[4*i+j]>m)m=L.skinWeight[4*i+j],q=L.skinIndex[4*i+j];return q};
 const NAME=["torso","neck","head","arm","arm","fore","fore","hand","hand","thigh","thigh","shin","shin","foot","foot","pelvis","lumbar","scap","scap","fore","fore","fore","fore","arm","arm","arm","arm","toes","toes"];
 const rows=[];
-for(const id of only.length?only:EXERCISE_IDS){let g=null;const down=rester(L,hold0(id),id,ground(id)),rest=Object.assign([...L.bind],{floor:ground(id),turns:[],eased:[],toes:[]}),row={id,floor:1,long:1,at:"",big:0,none:0,low:""};
+for(const id of only.length?only:EXERCISE_IDS){let g=null;const down=rester(L,id),rest={bind:L.bind,floor:groundOf(id),turns:[],eased:[],toes:[]},row={id,floor:1,long:1,at:"",big:0,none:0,low:""};
   const fig=()=>({group:new T.Group(),dispose(){},update(sk,p,gr){g=[sk,gr]}}),S=new GymScene({spec:{...MOTIONS[id],device:DEVICE[id]},body:data.body,figure:fig}),rep=S.motion.keys.at(-1)?.t??4,per=S.peakTime*2||4;
   for(let k=0;k<N;k++){S.seek(per*k/N);const[sk0,gr]=g,{sk,held}=down(sk0,gr),F=twistFrames(sk,held,rest),src=gr[0]||gr[1]?L.position:L.open,P=pose(src,F);row.none+=(!gr[0])+(!gr[1]);
     for(let i=0;i<n;i++)if(P[3*i+1]<row.floor)row.floor=P[3*i+1],row.low=NAME[main(i)];let c=0;

@@ -16,7 +16,7 @@ import { buildFigure, type Figure, type FigureMaker, type Grips } from "./figure
 
 export interface GymSceneOptions {
   spec: MotionSpec;
-  /** Who does it (see `bodyOf`). Devices are fitted to them, the motion scaled to them and the mesh shaped to them. Default the reference figure. */
+  /** Who does it (see `bodyOf`). Devices are fitted to them, the motion scaled to them and the mesh shaped to them. Default the figure's own body if it has one, else the reference figure. */
   body?: Body;
   /** Muscles to colour on the figure. */
   highlight?: Highlight;
@@ -85,7 +85,7 @@ export class GymScene {
   private parts: Built[];
   private load: Spring;
 
-  constructor({ spec, body = BODY, highlight = {}, loadSpring = LOAD_SPRING, figure = buildFigure }: GymSceneOptions) {
+  constructor({ spec, figure = buildFigure, body = figure.body ?? BODY, highlight = {}, loadSpring = LOAD_SPRING }: GymSceneOptions) {
     this.spec = spec;
     this.body = body;
     const { motion, equipment } = resolveMotion(spec, body);

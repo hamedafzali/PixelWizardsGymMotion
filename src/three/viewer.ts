@@ -30,7 +30,7 @@ export interface GymViewerOptions {
   exercise?: ExerciseWithMuscles;
   /** … or a motion spec directly. */
   spec?: MotionSpec;
-  /** Who does it (see `bodyOf`): the figure, the motion and any device are fitted to them. Default the reference figure. */
+  /** Who does it (see `bodyOf`): the figure, the motion and any device are fitted to them. Default the figure's own body if it has one, else the reference figure. */
   body?: Body;
   /** Muscles to colour. Defaults to the exercise's primary and secondary muscles. */
   highlight?: Highlight;
@@ -110,6 +110,7 @@ export class GymViewer {
   private pace: Pace | null = null;
   private level = 0;
   private running = false;
+  private figure: FigureMaker | undefined;
   private waiting: Parameters<GymViewer["setContent"]>[0] | null = null;
   private disposed = false;
 
@@ -170,22 +171,29 @@ export class GymViewer {
 
   // ── Public controls ──────────────────────────────────────────────────────
 
-  /** Show another exercise or spec. Keeps the play state and view. */
-  setContent(content: Pick<GymViewerOptions, "exercise" | "spec" | "body" | "highlight" | "label">): void {
+  /** Show another exercise, spec, body or figure. Keeps the play state and view; a body or figure stays until another is given. */
+  setContent(content: Pick<GymViewerOptions, "exercise" | "spec" | "body" | "highlight" | "label" | "figure">): void {
     if (this.waiting) {
       // Still building the body: show this instead once it is ready.
-      this.waiting = content.spec || content.exercise ? content : { ...content, spec: this.waiting.spec, exercise: this.waiting.exercise };
+      const { spec, exercise, body, figure } = this.waiting;
+      this.waiting = {
+        ...content,
+        ...(content.spec || content.exercise ? {} : { spec, exercise }),
+        figure: content.figure ?? figure,
+        body: content.body ?? content.figure?.body ?? body,
+      };
       return;
     }
     const { exercise, spec, highlight, label } = content;
-    // A body stays until another is given.
-    const body = content.body ?? this.scene?.body;
+    const figure = content.figure ?? this.figure;
+    const body = content.body ?? content.figure?.body ?? this.scene?.body;
     const s = spec ?? (exercise ? motionSpecFor(exercise) : this.scene?.spec);
     if (!s) throw new Error("GymViewer: pass an `exercise` or a `spec`.");
     const t = exercise?.primaryMuscle ? { primary: exercise.primaryMuscle, secondary: exercise.secondaryMuscles ?? [] } : musclesFor(s);
     const h = highlight ?? highlightFor(t.primary, t.secondary);
     this.scene?.dispose();
-    this.scene = new GymScene({ spec: s, body, highlight: h, figure: this.opts.figure });
+    this.scene = new GymScene({ spec: s, body, highlight: h, figure });
+    this.figure = figure;
     this.three.add(this.scene.root);
     const name = exercise?.name ?? "the exercise";
     this.canvas.setAttribute(

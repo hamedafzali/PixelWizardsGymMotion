@@ -8,6 +8,7 @@ cardio machines and more. It covers 114 exercises.
 - **Core** (`pixelwizards-gym-motion`) has no dependencies. It turns an exercise into poses and a skeleton you can draw any way you like.
 - **three.js** (`pixelwizards-gym-motion/three`) draws the figure and the equipment, and adds a ready-made viewer.
 - **React** (`pixelwizards-gym-motion/react`) wraps the viewer in a `<GymMotion>` component.
+- **Layered body** (`pixelwizards-gym-motion/layered`) is a more lifelike figure for the viewer, built from bones, muscles, fat and skin.
 
 ```sh
 npm install pixelwizards-gym-motion three        # add react for the component
@@ -66,6 +67,52 @@ breathes as each phase says and never freezes in a hold. Pass
 `musclesFor(spec)` returns the muscles a movement works, as
 `{ primary, secondary }`. The viewer uses it to highlight muscles when you
 give it a spec without an exercise.
+
+## The layered body
+
+A second figure for the viewer: bones, muscles, fat and skin (in a T-shirt and
+shorts), all moved by the same skeleton. There are three bodies, `"male"`,
+`"female"` and `"reference"`.
+
+```ts
+import { GymViewer } from "pixelwizards-gym-motion/three";
+import { layeredFigure, loadBody } from "pixelwizards-gym-motion/layered";
+
+const body = await loadBody("male");              // fetches the skin
+const look = { style: "mediterranean" };
+const viewer = new GymViewer(document.querySelector("#stage")!, {
+  exercise: { id: "e-pulldown", name: "Lat pulldown" },
+  figure: layeredFigure(body, look),
+  quality: "auto",
+});
+
+// Show the muscles over the bones instead.
+await body.load(["bones", "muscles"]);
+Object.assign(look, { bones: true, muscles: true, skin: false });
+viewer.play();
+```
+
+In React, keep the figure in state so that it stays the same object:
+
+```tsx
+const [figure, setFigure] = useState<LayeredFigureMaker>();
+useEffect(() => {
+  loadBody("male").then((body) => setFigure(() => layeredFigure(body)));
+}, []);
+return figure && <GymMotion exercise={exercise} figure={figure} quality="auto" />;
+```
+
+- `look` picks the layers (`bones`, `muscles`, `fat`, `skin`) and the skin's `opacity`, and is read every frame. It also sets the `style` (face, skin, hair and eyes, see `STYLES`) and `beard`, which apply from the next exercise shown.
+- `reshape(body, { height: 1.9, muscle: 1.1, fat: 0.4 })` returns the body in another shape. `SHAPE_FACTORS` lists the factors and their ranges. Make a new figure from it and pass it to `viewer.setContent({ figure })`.
+- Call `figure.free()` when you stop using a figure.
+
+**Files.** Each layer is a file of 0.4 to 1.7 MB in the package's
+`assets/bodies`, fetched only when asked for. Production builds with Vite 5
+and webpack 5 find and copy the files by themselves. Vite's dev server needs
+`optimizeDeps: { exclude: ["pixelwizards-gym-motion"] }`. With other tools, copy
+`assets/bodies` to your site and pass its address:
+`loadBody("male", { base: "/bodies/" })`. In Node, pass a reader:
+`loadBody("male", { read: (file) => readFile("bodies/" + file) })`.
 
 ## Exercises it does not know
 

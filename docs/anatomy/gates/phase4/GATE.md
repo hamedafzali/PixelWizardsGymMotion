@@ -349,3 +349,30 @@ The new points and distances are authored, by eye.
 Reference body, against the section above: pairs overlapping over 10 mm bind 34 → 34, squat 70 → 72, leg extension 43 → 42, curl 41 → 42; worst overlap unchanged at 22.4 mm; share of points in bone 4.2 / 3.7 / 3.9 %. All 108 exercises: floor contact within 2 mm; over-stretched skin edges 7150 → 6999 reference, 6809 → 6662 male, 7335 → 7982 female (at most 31 more in one exercise, on the torso; the worst stretch is no more than 0.2 higher). Tests: 734 of 734.
 
 Not changed: overlaps hidden under other muscles.
+
+## Resting on the floor (2026-12-29)
+
+The poses are written for a slimmer figure, so the layered body sank into the floor. The demo now sets each body down on what it is on, measured from its own skin (`demo/floor.mjs`), after the pose and before the skin moves:
+
+- Lying and seated exercises lift the trunk until the back or seat rests on the mat; planted feet stay.
+- Feet are raised by as much as their soles would go under the floor, at machines and benches too. The two calf raises are left out: their heels are meant to drop below the step.
+- Plank and side plank rest on the forearms, palms flat, fingers in line with the forearm. In a push-up the body comes down with its hands.
+- Burpee hands turn flat on the way down instead of after landing.
+- Corrections come and go over a few frames, so that joints do not snap.
+
+The body moves in the demo only; the poses in `src` are unchanged. Heights and speeds are authored or tuned by eye.
+
+Lowest skin, mm from the floor (the mat is 12 mm thick), reference / male / female, before → after:
+
+| Exercise | Before | After |
+| --- | --- | --- |
+| Crunch | −46 / −45 / −52 | 5 / 5 / 4 |
+| Russian twist | −12 / −13 / −20 | 8 / 10 / 8 |
+| Plank | −15 / −22 / −23 | 0 / 0 / 1 |
+| Side plank | −15 / −21 / −23 | 0 / 0 / 2 |
+| Lunge, rear toes | −27 / −26 / −21 | −3 / −1 / −2 |
+| Bench press, feet | −18 / −23 / −21 | −3 / −3 / −3 |
+
+Burpee over a whole rep at 240 frames: hands −3 mm at worst, toes −7 mm for a moment on landing (reference), 0 to −1 on the others. `demo/check.mjs` takes 8 samples a rep, too few for the hands' eased turn, and reads −13 to −18 mm there. All 108 exercises: elsewhere nothing deeper than 5 mm; hands on handles unchanged; over-stretched skin edges 6999 → 7036 reference, 6662 → 6790 male, 7982 → 8135 female, mostly in the push-up and plank. Cost under 0.1 ms a frame. Tests: 734 of 734; none of them covers this step.
+
+Left: in the glute bridge the back of the head presses about 1 cm into the mat.

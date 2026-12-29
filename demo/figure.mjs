@@ -2,14 +2,16 @@
 import * as T from "three";
 import {dualQuaternionSkinning} from "../dist/three/index.js";
 import {MUSCLES} from "../dist/muscles.js";
-import {twistFrames,hands} from "./frames.mjs";import {styled,colours} from "./styles.mjs";
+import {twistFrames,hands} from "./frames.mjs";import {rester,onMat,MAT,ELBOWS} from "./floor.mjs";import {styled,colours} from "./styles.mjs";
 export const LAYERS=["bones","muscles","fat","skin"];
 export const COL={bones:0xe8dcc4,muscles:0x9c3f35,fat:0xe9c46a,skin:0xd0a07c};
 const UNDER=new Set(["e-curl","e-bbcurl","e-ezcurl","e-preacher","e-cablecurl","e-curlm","e-chinup","e-wristcurl","e-cablerow"]);
 /** Bare hands on the floor, and what the feet stand on when it is not the floor (metres; the machines' own heights). */
-const FLOOR=new Set(["e-pushup","e-burpee","e-mountain"]),GROUND={"e-calfraise":.109,"e-seatcalf":.109,"e-treadmill":.17};
+const FLOOR=new Set(["e-pushup","e-burpee","e-mountain","e-plank","e-sideplank"]),GROUND={"e-calfraise":.109,"e-seatcalf":.109,"e-treadmill":.17};
 const NEUTRAL=new Set(["e-cablefly","e-pecdeck","e-row","e-closepulldown","e-trapdeadlift","e-elliptical","e-rotary","e-gobletsquat","e-hammercurl","e-farmer","e-lunge","e-splitsquat","e-stepup","e-shrug","e-legpress","e-legcurl","e-legext","e-hacksquat","e-adduct","e-abduct","e-glutekick","e-kneeraise"]);
-export const hold0=id=>hands(UNDER.has(id)?"under":NEUTRAL.has(id)?"neutral":"over",FLOOR.has(id)?0:null),ground=id=>GROUND[id]??0;
+/** Hands that come down to the floor turn flat on the way (from this height, metres; TUNED). */
+const LAND={"e-burpee":.4};
+export const hold0=id=>hands(UNDER.has(id)?"under":NEUTRAL.has(id)?"neutral":"over",FLOOR.has(id)?ground(id):null,LAND[id],ELBOWS.has(id)),ground=id=>GROUND[id]??(onMat(id)?MAT:0);
 export async function loadBody(which,base="/demo/data/"){
   const r=await fetch(`${base}${which}.bin`);if(!r.ok)throw Error(`${which}: ${r.status}`);return Object.assign(readBody(await r.arrayBuffer()),{which})}
 export function readBody(buf){
@@ -26,7 +28,7 @@ export function moves(F,inv,out){F.forEach((f,i)=>{m0.multiplyMatrices(basis(f,m
   for(const[c,p]of PARENT){let d=0;for(let k=0;k<4;k++)d+=out[16*c+k]*out[16*p+k];if(d<0)for(let k=0;k<8;k++)out[16*c+k]*=-1}return out}
 /** `show` is read every frame: {bones,muscles,fat,skin: on or off, opacity: the skin's}; its style and beard when the figure is made. */
 export function layeredFigure(data,show,idOf){
-  return(highlight,who,spec)=>{const group=new T.Group(),id=idOf?.(spec),hold=hold0(id),parts=[],pulse={value:0};
+  return(highlight,who,spec)=>{const group=new T.Group(),id=idOf?.(spec),rest=rester(data.layers.skin,hold0(id),id,ground(id)),parts=[],pulse={value:0};
     const lady=data.which==="female";for(const name of LAYERS){let l=data.layers[name];if(!l)continue;if(name==="skin")l=styled(l,data.place,show.style,lady,show.beard);const g=new T.BufferGeometry();
       g.setAttribute("position",new T.BufferAttribute(l.position,3));g.setIndex(new T.BufferAttribute(l.index,1));
       g.computeVertexNormals();const closed=g.attributes.normal;let open=null;
@@ -42,9 +44,9 @@ export function layeredFigure(data,show,idOf){
       const d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});d.onBeforeCompile=dualQuaternionSkinning;d.customProgramCacheKey=()=>"layered-depth-dq";
       const bones=Array.from({length:l.bind.length},()=>{const b=new T.Bone();b.matrixAutoUpdate=false;group.add(b);return b}),mesh=new T.SkinnedMesh(g,m);
       const skeleton=new T.Skeleton(bones,bones.map(()=>new T.Matrix4()));skeleton.update=function(){if(this.boneTexture)this.boneTexture.needsUpdate=true};mesh.bind(skeleton,new T.Matrix4());mesh.customDepthMaterial=d;mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.name=name;group.add(mesh);
-      parts.push({name,rest:Object.assign([...l.bind],{floor:GROUND[id]??0,turns:[],eased:[],toes:[]}),mesh,bones,g,m,d,shut,open,inv:l.bind.map(f=>basis(f,new T.Matrix4()).invert())})}
+      parts.push({name,rest:Object.assign([...l.bind],{floor:ground(id),turns:[],eased:[],toes:[]}),mesh,bones,g,m,d,shut,open,inv:l.bind.map(f=>basis(f,new T.Matrix4()).invert())})}
     
-    return{group,update(sk,p,grips){const held=hold(sk,grips);
+    return{group,update(sk0,p,grips){const{sk,held}=rest(sk0,grips);
         for(const q of parts){const on=q.name==="skin"||q.name==="fat"||true;q.mesh.visible=!!show[q.name]&&on;
           if(!q.mesh.visible)continue;
           if(q.open){const w=grips&&(grips[0]||grips[1])?q.shut:q.open;if(q.g.attributes.position!==w[0]){q.g.setAttribute("position",w[0]);q.g.setAttribute("normal",w[1])}}

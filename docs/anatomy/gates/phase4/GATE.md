@@ -326,3 +326,11 @@ Reference body, against the section above: pairs overlapping over 10 mm squat 80
 Tests: 734 of 734.
 
 Not changed: the upper end of the iliotibial band is ragged where it sinks into vastus lateralis, and overlaps hidden under other muscles.
+
+## Iliotibial band laid on the muscle (2026-12-29)
+
+The upper half of the band ran up to 7 mm under the surface of vastus lateralis and came out of it ragged. Its path now follows the measured surface of vastus lateralis (the same in the reference, male and female bodies), and the lower end of tensor fasciae latae is moved out with it so the two still meet. In the demo, points drawn as red fibre now take their muscle group from the nearest fibre, not from a tendon beside it, which had left flecks of the wrong colour along the band.
+
+Reference body, against the section above: pairs overlapping over 10 mm squat 72 → 70, leg extension 45 → 43, curl 43 → 41; worst overlap unchanged. All 108 exercises: floor contact unchanged; over-stretched skin edges 7150 → 7150 reference, 6811 → 6809 male, 7333 → 7335 female. Tests: 734 of 734.
+
+Not changed: overlaps hidden under other muscles.

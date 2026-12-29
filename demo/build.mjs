@@ -25,7 +25,7 @@ moving(sk,which,body,{s:head.s,o:head.o},{
   fat:()=>{const p=Float32Array.from(e.position,(v,i)=>v-e.normal[i]*.0015),W=sampled(p),d=dress(sk,p,e.index,W,COLS);return{...d,W:d.carried}},
   skin:()=>{const g=grip(T,MAP,r.positions,sk),W=sampled(r.positions);handOnly(W,MAP);const d=finishHead(dress(sk,g.positions,ix,W,COLS),head,f,COLS),o=finishHead(dress(sk,r.positions,ix),head,f);if(o.position.length!==d.position.length)throw Error('open and closed hands differ');return{...d,W:d.carried,hands:g.frames,open:o.position}},
 });
-/** Per vertex, the muscle group of the nearest muscle (its place in MUSCLES, 255 none), plus 100 where it is mostly tendon. */
-function groups(l,m){const sinew=A.sinewOf(l,l.prims,m),p=m.position;return Array.from({length:p.length/3},(_,v)=>{let best=1e9,g=255;for(const i of m.near(v)){const s=l.prims[i];if(s.sub)continue;const d=primDist(s,p[3*v],p[3*v+1],p[3*v+2]);if(d<best){best=d;const n=l.parts[l.part[s.tag]]?.group;g=n?MUSCLES.indexOf(n):99}}return g+(sinew[v]>.5?100:0)})}
+/** Per vertex, the muscle group of the nearest muscle (its place in MUSCLES, 255 none), plus 100 where it is mostly tendon. Red fibre takes the group of the nearest fibre, not of a tendon lying beside it. */
+function groups(l,m){const sinew=A.sinewOf(l,l.prims,m),p=m.position;return Array.from({length:p.length/3},(_,v)=>{let best=1e9,g=255;for(const i of m.near(v)){const s=l.prims[i];if(s.sub)continue;const d=primDist(s,p[3*v],p[3*v+1],p[3*v+2])+(sinew[v]<=.5&&l.sinew[s.tag]>.5?1:0);if(d<best){best=d;const n=l.parts[l.part[s.tag]]?.group;g=n?MUSCLES.indexOf(n):99}}return g+(sinew[v]>.5?100:0)})}
 /** Two meshes as one. */
 function join(a,b){const n=a.position.length/3;return{position:Float32Array.from([...a.position,...b.position]),index:Uint32Array.from([...a.index,...Array.from(b.index,i=>i+n)]),W:Float64Array.from([...a.W,...b.W])}}

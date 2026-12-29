@@ -1,5 +1,5 @@
 // Zero-dependency static server for the demo. Serves the package root so
-// examples/index.html can import ../dist and three from node_modules, then
+// demo/exercise.html can import ../dist and three from node_modules, then
 // opens the browser (set NO_OPEN=1 to skip).
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
@@ -11,7 +11,7 @@ import { spawn } from 'node:child_process'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const port = Number(process.env.PORT) || 4180
-const entry = process.env.ENTRY || '/examples/index.html'
+const entry = process.env.ENTRY || '/demo/exercise.html'
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',

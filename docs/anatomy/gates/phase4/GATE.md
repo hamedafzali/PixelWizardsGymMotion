@@ -23,7 +23,7 @@ The Phase 4 gate (DESIGN.md §12) is the audit's K1–K9 closed plus anthropomet
 | sa53 | Fat depots (`fat.ts`, `reference/fat.ts`) | merged |
 | sa54 | Shared weight field (`skin/weights.ts`) | merged |
 | sa55 | Skin-fit spike (`skin/fit.ts` and helpers) | merged as a spike; two spec items NOT met (stretch, landmark pins) |
-| demo1 | Current-state viewer (`examples/current.html`) | merged |
+| demo1 | Current-state viewer (`examples/current.html`) | merged; page removed 2026-12-29 |
 | sa56 + sa57 | Star-mode spike check and collide caps | merged; reference star spike still fails |
 
 **Quiet-machine re-runs (2026-12-18, load average about 3):** `test/body.test.mjs` and `test/anatomy.test.mjs` pass 28/28 on each of the sa52, sa53, sa54 and sa55 copies, so the extra "meshes within budget" failures were load flakes. Solo CPU on the reference body: sa54 weight field 0.80–0.90 s; sa52 fascia 9.0–9.3 s against a 13.0 s muscle build (about +70 %); sa55 fit 5.0 s (3.3 s of it safeguard checks) plus 3.7 s for the stand-in target.

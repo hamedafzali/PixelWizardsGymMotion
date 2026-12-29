@@ -3,8 +3,7 @@
 One body built from bones, muscles, fat and skin (dressed in a T-shirt and shorts), shown layer by layer and working on the gym machines.
 
 ```bash
-npm run build                      # the library, into dist/
-node scripts/serve.mjs             # then open /demo/index.html
+npm run demo                       # builds and opens exercise.html
 ```
 
 The pages use the package's own `layered` entry point (`src/layered/`). The bodies come ready-built in `assets/bodies/`. To build them again after changing the anatomy:

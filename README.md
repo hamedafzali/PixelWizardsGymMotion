@@ -278,8 +278,10 @@ The leg extension and seated leg curl in the catalog are driven this way
 ## Demo
 
 ```sh
-npm run demo        # builds, serves examples/index.html, opens the browser
+npm run demo        # builds, then opens the layered body on the gym machines
 ```
+
+While it runs, `/demo/index.html` shows the four layers side by side.
 
 ## Website
 

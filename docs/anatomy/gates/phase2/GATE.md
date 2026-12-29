@@ -1,5 +1,7 @@
 # Phase 2 gate: Foundations (2026-11-07)
 
+> The pictures these notes mention are not kept in the repository.
+
 Phase 2 builds the data and tools the realistic body will stand on, and **no new muscle geometry** ([DESIGN.md §12](../../DESIGN.md#12-phases)). The muscles, skin and bones on screen are still the Phase 1 procedural layers that the [audit](../../AUDIT.md) recorded. What is new sits beneath them:
 - where things are: landmarks;
 - how big people are: ANSUR II;
@@ -54,18 +56,16 @@ Unless stated otherwise, these show the reference body (1.78 m) at the start of 
 
 | # | Sheet | Shows | Findings it shows |
 |---|---|---|---|
-| 1 | [01-template-masks](01-template-masks.jpg) | **Re-rendered 2026-11-13.** hm08 with its corrected map: landmark vertices (dots coloured by method, rule in yellow; magenta only for a far line miss that is not mesh spacing: none now), girth loops (yellow), region masks; front, left, back, the head front and left, 3/4 | F19 (slim template), F22 (no inframammary fold), F24 (face mask rechecked: it ends at the corrected jaw line), F38 (zygion and gonion now on the cheekbone and the jaw's angle) |
-| 2 | [02-template-contacts](02-template-contacts.jpg) | **Re-rendered 2026-11-13** (landmark dots moved; contacts unchanged). Contact pairs: axillae, elbows, groin, knees, under the breast | F22 (the inframammary pair is reserved; the fold itself is missing) |
-| 3 | [03-attachments](03-attachments.jpg) | Mode 6: every record's origins (red) and insertions (blue) on the reference skeleton | F13, F14 (records), F16 (thin rib cage front, short lumbar transverse processes), F17 (anconeus, pectineus) |
-| 4 | [04-landmarks](04-landmarks.jpg) | Mode 9: bony landmarks (red), surface landmarks (yellow) on their depth lines, constructed (green) | F1, F2 (joint centres), F4, F5 (landmarks on the bone), F6 (knee landmarks high), F7 (C7 low), F9 (elbow), F20 (scapula), F28 (midThigh) |
-| 5 | [05-sections](05-sections.jpg) | Mode 10: transverse at mid-thigh, chest and waist; coronal through the hips; sagittal at the midline and through the left leg | F22 (mouth interior), F25 (trunk cavity reads as fat), F26 (empty band at the knees), F27 (femur medial and anterior) |
-| 6 | [06-landmarks-head-trunk](06-landmarks-head-trunk.jpg) | **Re-rendered 2026-11-13 from the corrected map.** Template landmark vertices, labelled by review status (white: no flag; amber: check; magenta). Panels: face front and left, left shoulder, shoulders and chest, neck and back, trunk left, pelvis front, left and behind | Resolution of F35 (trunk), F36 (acromion on the bone's edge), F38 (zygion on the cheekbone, gonion at the jaw's angle); F21 (xiphisternale level with the nipples) |
-| 7 | [07-landmarks-limbs](07-landmarks-limbs.jpg) | **Re-rendered 2026-11-13 from the corrected map (including the heel).** The same for the left limbs: the elbow front, outside and behind; the wrist and hand front and outside; the palm side; the knee inside, front, outside and behind; the ankle and foot front, outside and behind | Resolution of F31 (epicondyles across the hinge; metacarpalHead3 on the knuckle), F33, F34 (knee cluster in order); the heel on pternion |
+| 1 | 01-template-masks | **Re-rendered 2026-11-13.** hm08 with its corrected map: landmark vertices (dots coloured by method, rule in yellow; magenta only for a far line miss that is not mesh spacing: none now), girth loops (yellow), region masks; front, left, back, the head front and left, 3/4 | F19 (slim template), F22 (no inframammary fold), F24 (face mask rechecked: it ends at the corrected jaw line), F38 (zygion and gonion now on the cheekbone and the jaw's angle) |
+| 2 | 02-template-contacts | **Re-rendered 2026-11-13** (landmark dots moved; contacts unchanged). Contact pairs: axillae, elbows, groin, knees, under the breast | F22 (the inframammary pair is reserved; the fold itself is missing) |
+| 3 | 03-attachments | Mode 6: every record's origins (red) and insertions (blue) on the reference skeleton | F13, F14 (records), F16 (thin rib cage front, short lumbar transverse processes), F17 (anconeus, pectineus) |
+| 4 | 04-landmarks | Mode 9: bony landmarks (red), surface landmarks (yellow) on their depth lines, constructed (green) | F1, F2 (joint centres), F4, F5 (landmarks on the bone), F6 (knee landmarks high), F7 (C7 low), F9 (elbow), F20 (scapula), F28 (midThigh) |
+| 5 | 05-sections | Mode 10: transverse at mid-thigh, chest and waist; coronal through the hips; sagittal at the midline and through the left leg | F22 (mouth interior), F25 (trunk cavity reads as fat), F26 (empty band at the knees), F27 (femur medial and anterior) |
+| 6 | 06-landmarks-head-trunk | **Re-rendered 2026-11-13 from the corrected map.** Template landmark vertices, labelled by review status (white: no flag; amber: check; magenta). Panels: face front and left, left shoulder, shoulders and chest, neck and back, trunk left, pelvis front, left and behind | Resolution of F35 (trunk), F36 (acromion on the bone's edge), F38 (zygion on the cheekbone, gonion at the jaw's angle); F21 (xiphisternale level with the nipples) |
+| 7 | 07-landmarks-limbs | **Re-rendered 2026-11-13 from the corrected map (including the heel).** The same for the left limbs: the elbow front, outside and behind; the wrist and hand front and outside; the palm side; the knee inside, front, outside and behind; the ankle and foot front, outside and behind | Resolution of F31 (epicondyles across the hinge; metacarpalHead3 on the knuckle), F33, F34 (knee cluster in order); the heel on pternion |
 
 Of these, 01–05 are the five sheets from before this review, and 06 and 07 were added for it. 01, 02, 06 and 07 show the template map and were re-rendered after the corrections; 03–05 show the reference body, which the corrections don't touch, and are unchanged. The tests (F3, F10, F11, F11a, F30), the registry and package (F12, F15, F18, F23) and the benchmark (F29) have no picture; their evidence is named in §7.
 
-![template masks](01-template-masks.jpg)
-![sections](05-sections.jpg)
 
 The visual checklist of §11.4 (`CHECKLIST`, `checklistTable()`) starts at Phase 3, when muscle geometry exists.
 
@@ -325,7 +325,7 @@ Everything else you asked for before the checkpoint is done: F31, F33–F38 reso
 **2026-12-24:** the two Rajagopal rules below are lifted (§6). They stay as the record.
 
 - **No push of the Rajagopal numbers.** The repository is public. `src/anatomy/reference/muscles/build.ts` holds the 28 hip and thigh parts' numbers from Rajagopal 2016 (F15). A local checkpoint commit may include them, but no branch containing them is pushed to GitHub until redistribution rights are verified. The blocking mechanism stays: `blocked` in `sources.ts`, `releaseBlockers()`, NOTICE.md, and the tests in `test/muscles.test.mjs`.
-- **History must be rewritten before any push (2026-12-15).** Since F15 the working tree holds no Rajagopal number (the hip and thigh numbers come from Miller 2024 and Ward 2009), but the local commits `0142c45` (Phase 2 checkpoint) and `d7a085c` (Phase 3 checkpoint) still contain them. Before any branch is pushed to a remote, those commits must be squashed or rewritten so that no pushed commit contains a Rajagopal-derived number, and the pushed history must be checked for them. Until redistribution rights are verified, a branch that still contains either commit as-is is never pushed.
+- **History must be rewritten before any push (2026-12-15).** Since F15 the working tree holds no Rajagopal number (the hip and thigh numbers come from Miller 2024 and Ward 2009), but the local commits `177f93c` (Phase 2 checkpoint) and `ab2d5c8` (Phase 3 checkpoint) still contain them. Before any branch is pushed to a remote, those commits must be squashed or rewritten so that no pushed commit contains a Rajagopal-derived number, and the pushed history must be checked for them. Until redistribution rights are verified, a branch that still contains either commit as-is is never pushed.
 - **`package.json` is not modified and not included** in the checkpoint commit.
 
 ### Later release and performance blockers

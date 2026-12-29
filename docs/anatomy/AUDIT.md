@@ -1,5 +1,7 @@
 # Anatomy audit — Phase 1 baseline (2026-11-07)
 
+> The pictures these notes mention are not kept in the repository.
+
 This is the starting point for rebuilding the anatomy as an anatomically grounded body engine. It records what the current layers look like, why they look that way, how far they are from human measurements, and the architecture changes proposed before any of it is rewritten.
 
 Nothing in `src/anatomy/` is production-ready. The motion engine (`bodyOf`, `solver.ts`, `device.ts`, `retarget.ts`, the catalog, the audit) is not affected by this report and is preserved by the plan.
@@ -12,17 +14,15 @@ All images were rendered from `examples/anatomy.html` (reference body, 1.78 m, b
 
 | Sheet | Content |
 |---|---|
-| [01-skin-views](audit/01-skin-views.jpg) | skin: front, 3/4, left, back, 3/4 back, right |
-| [02-muscle-views](audit/02-muscle-views.jpg) | muscles, same views |
-| [03-skeleton-views](audit/03-skeleton-views.jpg) | skeleton: front, left, back |
-| [04-skin-regions](audit/04-skin-regions.jpg) | skin: head, torso, pelvis, arm, hand, knee, foot |
-| [05-muscle-regions](audit/05-muscle-regions.jpg) | muscles: same regions |
-| [06-variants](audit/06-variants.jpg) | fat 0.4, fat 2.2, female fat pattern |
-| [07-squat](audit/07-squat.jpg) | skin in the squat (e-squat, t = 0.5 s) |
-| [08-press-curl](audit/08-press-curl.jpg) | seated shoulder press; curl with muscles drawn under the skin |
+| 01-skin-views | skin: front, 3/4, left, back, 3/4 back, right |
+| 02-muscle-views | muscles, same views |
+| 03-skeleton-views | skeleton: front, left, back |
+| 04-skin-regions | skin: head, torso, pelvis, arm, hand, knee, foot |
+| 05-muscle-regions | muscles: same regions |
+| 06-variants | fat 0.4, fat 2.2, female fat pattern |
+| 07-squat | skin in the squat (e-squat, t = 0.5 s) |
+| 08-press-curl | seated shoulder press; curl with muscles drawn under the skin |
 
-![skin views](audit/01-skin-views.jpg)
-![muscle views](audit/02-muscle-views.jpg)
 
 ## 2. Visual and anatomical defects
 

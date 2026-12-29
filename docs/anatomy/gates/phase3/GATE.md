@@ -1,5 +1,7 @@
 # Phase 3 gate: correcting the anatomical foundation (2026-11-16)
 
+> The pictures these notes mention are not kept in the repository.
+
 This gate covers the corrective pass asked for in "Phase 3 — Correct the Anatomical Foundation Before Continuing" (§1–§10). It is not the Phase 3 completion gate: the muscle architecture stays on hold until you have reviewed this.
 
 **Status: PASSED by your ruling of 2026-12-18; Phase 4 approved to start, with open items carried forward.** The star-section work is merged into the branch, uncommitted, and star sections are still opt-in. The items the 2026-12-17 criteria still record as open are listed in the next section. 42 suite failures remain, all pre-existing. F29 is met on both muscle paths.
@@ -57,14 +59,14 @@ No test file changed.
 **Also in force:**
 
 - `sections: "star"` stays opt-in. The library default does not change yet.
-- **Separate public-release blocker:** the Rajagopal-derived numbers (F15/F23). Local commits 0142c45 and d7a085c, and the merge checkpoint after them, need their history rewritten before any push.
+- **Separate public-release blocker:** the Rajagopal-derived numbers (F15/F23). Local commits 177f93c and ab2d5c8, and the merge checkpoint after them, need their history rewritten before any push.
 - `package.json` (your F23 edit) stays uncommitted. The merge checkpoint commit therefore does not contain it. On its own, that commit fails the package test "contains the anatomy's assets and notices (F23)". With the working tree's `package.json` it gives the verified 42 baseline failures.
 
 ## Where Phase 3 stands against its sign-off criteria (2026-12-17)
 
 The criteria are DESIGN.md §12 ("§11.1–11.5 for muscles; the audit's M1–M9 closed on the sheets") and the Phase 3 row of [AUDIT.md](../../AUDIT.md) ("no gaps or overlaps above 2 mm inside a compartment; fibre directions match the records"). The sheets were re-rendered on 2026-12-17 with `scripts/anatomy/shots.mjs --phase phase3` into [demo/](demo/), at round 3 + F29.
 
-**The 42 suite failures understate the gap.** Each per-body test lumps together many muscles. The demo's validation panel (reference body, final stage, [demo/01-page.jpg](demo/01-page.jpg)) counts per muscle:
+**The 42 suite failures understate the gap.** Each per-body test lumps together many muscles. The demo's validation panel (reference body, final stage, demo/01-page.jpg) counts per muscle:
 
 | Check | Bellies failing (of 114) |
 |---|---|
@@ -98,7 +100,7 @@ Only 14 of the 114 bellies come from the sheet builder (trapezius, latissimus do
 | §11.5 biomechanical | The measures exist (`validate/motion.ts`: moment arm, volume change, strain). Muscles are built at the rest pose only, so there is no moment-arm comparison against OpenSim and no ±3 % volume check over a joint's range. | Yes |
 | F29 budget | Met on both paths: 146,540 vertices on the library path and 142,925 on the demo path. | No |
 | Sensitivity (18 stations) | base vs `enS`: 2 new and 3 fixed failing muscles, sum 5. That compares with 19 at 32 stations on the round-3 tree. No regression. | No |
-| Release | Rajagopal-derived numbers (F15/F23) are blocked from push. Local commits 0142c45 and d7a085c need rewriting before any push. | For release |
+| Release | Rajagopal-derived numbers (F15/F23) are blocked from push. Local commits 177f93c and ab2d5c8 need rewriting before any push. | For release |
 
 Other gaps the gate does not test:
 - The demo's layers view still draws the old primitive muscles (`layerOf("muscles")`). The Phase 3 builder appears only in the experimental view. Switching the layers view over belongs to Phase 7 integration.
@@ -1433,7 +1435,7 @@ Details and tables: [sixteenth-pass/pass16-results.md](sixteenth-pass/pass16-res
 - **42 suite failures** remain, all pre-existing.
 - **Release blockers:** F15 (licence and history) and F23.
 - **Solver symmetry (F11b):** recorded in the Phase 2 register under Phase 7, with the F10/F11 device refit ([phase2 GATE.md](../phase2/GATE.md), §7).
-- **Push hygiene:** local commits `0142c45` and `d7a085c` contain Rajagopal numbers; they must be squashed or rewritten before any push ([phase2 GATE.md](../phase2/GATE.md), §8).
+- **Push hygiene:** local commits `177f93c` and `ab2d5c8` contain Rajagopal numbers; they must be squashed or rewritten before any push ([phase2 GATE.md](../phase2/GATE.md), §8).
 
 ## Fifteenth pass summary (2026-11-23)
 
@@ -1451,7 +1453,7 @@ Details and tables: [sixteenth-pass/pass16-results.md](sixteenth-pass/pass16-res
   - **Limitation, documented:** 38 record points lie more than 1.5 mm inside their simplified bone, so a node on them can't pass both the attachment check and the bone check.
 - **Trapezius gap (§0.110):** a parameterised proposal, t·spine length, with t = 0.1 / 0.2 / 0.3 each run 20 times. All three are within noise across the whole body, and the effect depends on the body. No fraction is recommended, and nothing is applied.
 - **Production:** bit-identical, `ebb47154…cd3ce9` (57 files).
-- **Repository:** nothing committed or pushed (HEAD 0142c45). No source change; `package.json` not touched.
+- **Repository:** nothing committed or pushed (HEAD 177f93c). No source change; `package.json` not touched.
 - **Tests:** 995 / 945 pass / 48 fail / 2 todo, the same counts as the fourteenth pass. The adductor magnus tests still fail, as intended. F15 and F23 remain release blockers.
 
 ## 0⁗⁗⁗′. Fifteenth pass: "Fourteenth-pass gate decisions and next instructions" (2026-11-23)
@@ -1488,7 +1490,7 @@ Medians over 20 runs:
 
 ### 0.107 Attachment rows and end caps
 
-Details: [fifteenth-pass/rows-and-caps.md](fifteenth-pass/rows-and-caps.md). Screenshots: [fifteenth-pass/08-rows.jpg](fifteenth-pass/08-rows.jpg).
+Details: [fifteenth-pass/rows-and-caps.md](fifteenth-pass/rows-and-caps.md). Screenshots: fifteenth-pass/08-rows.jpg.
 
 **Construction:** rows are densified between the record points and projected onto the bone. The record points and pins don't move: 0.000 mm off on every run. Nothing is straightened.
 
@@ -1544,7 +1546,7 @@ Details: [fifteenth-pass/offsets.md](fifteenth-pass/offsets.md).
 
 ### 0.110 Trapezius gap proposal (not applied)
 
-Details: [fifteenth-pass/trapezius-gap-proposal.md](fifteenth-pass/trapezius-gap-proposal.md). Screenshots: [fifteenth-pass/09-trapgap.jpg](fifteenth-pass/09-trapgap.jpg).
+Details: [fifteenth-pass/trapezius-gap-proposal.md](fifteenth-pass/trapezius-gap-proposal.md). Screenshots: fifteenth-pass/09-trapgap.jpg.
 
 **Parameter:** t = width of the bare smooth triangle ÷ spine length. It is authored and unvalidated: Gray's gives no width.
 
@@ -1567,7 +1569,7 @@ Details: [fifteenth-pass/trapezius-gap-proposal.md](fifteenth-pass/trapezius-gap
   - Screenshots were taken from that copy, on its own server, not on port 4180.
   - The repo's `ENTRY=/examples/anatomy.html npm run demo` is unchanged.
 - **Production:** bit-identical (`ebb47154…cd3ce9`, 57 files).
-- **Repository:** HEAD 0142c45; nothing committed or pushed; `package.json` untouched.
+- **Repository:** HEAD 177f93c; nothing committed or pushed; `package.json` untouched.
 - **Release blockers:** F15 (Rajagopal data) and F23 (packaging) remain.
 - **Tests:** 995 / 945 pass / 48 fail / 2 todo, the same counts as the fourteenth pass. The adductor magnus tests still fail, as intended. F15 and F23 remain release blockers.
 
@@ -1674,7 +1676,7 @@ The gap stays documented as unresolved.
 - **Deferred:** per-part trapezius and the warp floor are not iterated. The warp floor stays recorded as a serious structural defect. Earlier results and tables are preserved.
 - **Demo:** the experimental builder stays the demo default, labelled. The user's server is untouched.
 - **Production:** bit-identical, `ebb47154…cd3ce9`.
-- **Repository:** HEAD is 0142c45. Nothing is committed, pushed or published, and nothing is merged. `package.json` holds only your edit.
+- **Repository:** HEAD is 177f93c. Nothing is committed, pushed or published, and nothing is merged. `package.json` holds only your edit.
 - **Tests** (scratch tree, `node --test "test/*.test.mjs"`): 995 tests, 945 pass, 48 fail, 2 todo, the same failing tests as the thirteenth pass. The adductor magnus failures are explicit. F15 and F23 stay release blockers. No threshold was changed.
 
 ### 0.104 Decisions for you
@@ -1887,7 +1889,7 @@ All five lifted together: worse again on every sheet (table in the document).
 - The server on port 4180 was not touched, and `dist` was not rebuilt in the repository.
 
 **Repository.**
-- Nothing committed or pushed; HEAD is 0142c45.
+- Nothing committed or pushed; HEAD is 177f93c.
 - `package.json` keeps only your existing edit.
 - No Phase 2 data, attachment definitions, skeleton or template changed.
 - No Phase 4 work.
@@ -2136,9 +2138,9 @@ Regional limitations recorded this pass:
 
 | Sheet | Shows |
 |---|---|
-| [07-latissimus-insertion.jpg](demo/07-latissimus-insertion.jpg) | New. Latissimus on ref: baseline (top) against `?lat=nearest` (bottom), status front, fibres back, failures. The candidate's label shows the override applied. The insertion change is a few millimetres at the humerus, so it is small at this scale. |
-| [04-bodies.jpg](demo/04-bodies.jpg) | Body switching across the four bodies. |
-| [06-trapezius-candidates.jpg](demo/06-trapezius-candidates.jpg) | The trapezius one chart against the per-part candidate (`?trap=parts`). |
+| 07-latissimus-insertion.jpg | New. Latissimus on ref: baseline (top) against `?lat=nearest` (bottom), status front, fibres back, failures. The candidate's label shows the override applied. The insertion change is a few millimetres at the humerus, so it is small at this scale. |
+| 04-bodies.jpg | Body switching across the four bodies. |
+| 06-trapezius-candidates.jpg | The trapezius one chart against the per-part candidate (`?trap=parts`). |
 
 **Experimental structures** (not approved, not merged): the whole sheet builder; the trapezius per-part candidate (`perPart`, `blend`, `blendTaper`); the latissimus `endNearest`; the warp-floor variants `off` and `scaled` (measurement switches only, default `cur`).
 
@@ -2367,13 +2369,13 @@ The search helper is [gq.py](eleventh-pass/gq.py). It only searches the download
 **Startup:**
 - `ENTRY=/examples/anatomy.html npm run demo` was confirmed in a scratch copy of the repo, because `npm run demo` rebuilds `dist` and would have disturbed the server already running on 4180.
 - The page, the worker and the modules served 200.
-- The page reported "Phase 3: 114 bellies, built in 51 s" with no page errors ([demo-startup-check.png](eleventh-pass/demo-startup-check.png)).
+- The page reported "Phase 3: 114 bellies, built in 51 s" with no page errors (demo-startup-check.png).
 
 **Screenshots** ([demo/](demo/), `PLAYWRIGHT=<path to playwright/index.mjs> node scripts/anatomy/shots.mjs --phase phase3`; the script starts its own server and does not rebuild). 01–05 were re-shot; 06 is new:
 
 | Sheet | Shows |
 |---|---|
-| [06-trapezius-candidates.jpg](demo/06-trapezius-candidates.jpg) | Trapezius on the reference body, one chart (top) against the per-part candidate (bottom): parts, fibres and failures. The candidate's ascending fibres gather to the tubercle, and its joins turn without a hard step. In the failure view the remaining folds are marked in pink: near the acromion in the one chart, and fainter along the ascending part in the candidate. |
+| 06-trapezius-candidates.jpg | Trapezius on the reference body, one chart (top) against the per-part candidate (bottom): parts, fibres and failures. The candidate's ascending fibres gather to the tubercle, and its joins turn without a hard step. In the failure view the remaining folds are marked in pink: near the acromion in the one chart, and fainter along the ascending part in the candidate. |
 
 **Tests** (`node --test "test/*.test.mjs"` on the current `dist`, which `npx tsc` built after the last source change; `npm test` itself rebuilds `dist`, which would have disturbed the running demo server):
 - **988 tests, 938 pass, 48 fail, 2 todo.** The tenth pass had 978 / 928 / 48 / 2.
@@ -2421,7 +2423,7 @@ Your rulings on §0.67 are recorded here; each is binding for the next passes.
 Other state:
 - **Baseline:** the production default and bit-identical (`ebb47154…c77cd3ce9`), checked after every build in this pass.
 - **Repository:**
-  - nothing is committed or pushed; HEAD is 0142c45;
+  - nothing is committed or pushed; HEAD is 177f93c;
   - `package.json` is untouched;
   - no Phase 2 data changed;
   - F15 and F23 remain release blockers;
@@ -2562,11 +2564,11 @@ These sheets were re-shot after the last build (`PLAYWRIGHT=<path to playwright/
 
 | Sheet | Shows |
 |---|---|
-| [01-page.jpg](demo/01-page.jpg) | The page as it opens, then the trapezius selected (its parts), the failures view and cross-sections at station 10 |
-| [02-sheets.jpg](demo/02-sheets.jpg) | The five sheet muscles at the final stage, parts coloured |
-| [03-trapezius-raw-final.jpg](demo/03-trapezius-raw-final.jpg) | Trapezius raw, final, and fibres |
-| [04-bodies.jpg](demo/04-bodies.jpg) | All muscles on the four bodies |
-| [05-views.jpg](demo/05-views.jpg) | Skeleton, attachments, fibres, failures, the raw stage, architecture colours |
+| 01-page.jpg | The page as it opens, then the trapezius selected (its parts), the failures view and cross-sections at station 10 |
+| 02-sheets.jpg | The five sheet muscles at the final stage, parts coloured |
+| 03-trapezius-raw-final.jpg | Trapezius raw, final, and fibres |
+| 04-bodies.jpg | All muscles on the four bodies |
+| 05-views.jpg | Skeleton, attachments, fibres, failures, the raw stage, architecture colours |
 
 **What the geometry shows** (reference body, final stage):
 - Every sheet carries the tenth-pass label and the orange "EXPERIMENTAL · not approved · gate not passed" banner.
@@ -2644,7 +2646,7 @@ Your rulings on §0.62 are recorded here; each is binding for the next passes.
 
 Other state:
 - The baseline is still the production default and bit-identical: the hash of all 57 fields is `ebb47154…c77cd3ce9`, checked after every build in this pass.
-- Nothing is committed or pushed; HEAD is 0142c45.
+- Nothing is committed or pushed; HEAD is 177f93c.
 - `package.json` was not touched.
 - No Phase 2 data changed.
 - The two adductor magnus tests still fail, as intended.
@@ -2700,11 +2702,11 @@ That writes to [demo/](demo/).
 
 | Sheet | What it shows |
 |---|---|
-| [demo/01-page.jpg](demo/01-page.jpg) | The whole page: as it opens; trapezius selected with its parts; the failures view; the cross-sections at station 10. |
-| [demo/02-sheets.jpg](demo/02-sheets.jpg) | The five sheet muscles, parts coloured. |
-| [demo/03-trapezius-raw-final.jpg](demo/03-trapezius-raw-final.jpg) | Trapezius raw and final, and its fibres. |
-| [demo/04-bodies.jpg](demo/04-bodies.jpg) | All muscles on the four bodies. |
-| [demo/05-views.jpg](demo/05-views.jpg) | Skeleton, attachments, fibres, failures, raw stage and architecture views. |
+| demo/01-page.jpg | The whole page: as it opens; trapezius selected with its parts; the failures view; the cross-sections at station 10. |
+| demo/02-sheets.jpg | The five sheet muscles, parts coloured. |
+| demo/03-trapezius-raw-final.jpg | Trapezius raw and final, and its fibres. |
+| demo/04-bodies.jpg | All muscles on the four bodies. |
+| demo/05-views.jpg | Skeleton, attachments, fibres, failures, raw stage and architecture views. |
 
 **What the screenshots show about the geometry:**
 - The trapezius is one sheet whose lower fibres run up, not out. This is the fibre reversal from §0.57 that the per-part layouts (item 3) are meant to fix.
@@ -3067,7 +3069,7 @@ Neither was started. Your order makes both depend on fold-free raw and packed sh
 - Every muscle still fails at least one hard constraint on every body. Of the 228 muscle-body cases (57 × 4), 227 do. The one exception is anconeus on the varied body, with the candidate builder.
 - The section-reconstruction candidate was not merged. It stays in scratch, and a copy is under [seventh-pass/candidate/](seventh-pass/candidate/).
 - The only file added to the tree is the adductor magnus regression test, which fails as intended.
-- Nothing is committed or pushed. HEAD is 0142c45, `package.json` is untouched, and Phase 2 data are unchanged.
+- Nothing is committed or pushed. HEAD is 177f93c, `package.json` is untouched, and Phase 2 data are unchanged.
 - No Phase 4 work was done. F15 and F23 remain release blockers.
 
 ### 0.44 Result in brief
@@ -4251,7 +4253,7 @@ A real constrained optimisation needs exact volume restoration (no clamp) and a 
   - [thigh.ts](../../../../src/anatomy/reference/muscles/thigh.ts) (D-75)
   - this GATE.md
 - Not touched: `package.json`, every Phase 2 file (landmarks, skeleton, template), collide.ts, pack.ts, fascicles.ts.
-- Whole working tree against 0142c45:
+- Whole working tree against 177f93c:
   - modified: examples/anatomy.html, package.json (yours), src/anatomy/index.ts, muscle/attachments.ts, the muscle record files arm, back, build, chest, hip, shoulder, thigh and types, validate/index.ts, test/body.test.mjs;
   - untracked: docs/anatomy/gates/phase3/, scripts/bench-body.mjs, muscle/collide, fascicles, mesh, obstacles, pack and solid (.ts), reference/muscles/volume.ts, validate/entheses, folds, muscles and thickness (.ts), test/muscle-architecture.test.mjs, test/muscle-foundation.test.mjs.
 
@@ -4320,9 +4322,8 @@ A real constrained optimisation needs exact volume restoration (no clamp) and a 
 | varied 0.80 | **0** / 48 / 303 | 7 / 65 / 244 |
 | varied 0.71 | **0** / 42 / 200 | 35 / 53 / 209 |
 
-![Decision B sections](decisionB-sections.png)
 
-[decisionB-sections.png](decisionB-sections.png): same planes, current on the left, ribbon on the right. The ribbon's vastus lateralis (orange) is crumpled through itself.
+decisionB-sections.png: same planes, current on the left, ribbon on the right. The ribbon's vastus lateralis (orange) is crumpled through itself.
 
 **Decision.** The ribbon folds the two muscles it was meant to improve, on every body and plane. That is worse than the current code on mesh integrity, which your rule makes decisive.
 - Its lower overlap count is partly an artefact: a crumpled sheet has less of itself where neighbours are.
@@ -4387,7 +4388,7 @@ The full record is in [decisionD.json](decisionD.json). The 23 "needs visual rev
 - every other attachment within 15 mm, before and after the move;
 - the justification, and an image.
 
-Evidence: [decisionD-1.png](decisionD-1.png) and [decisionD-2.png](decisionD-2.png), 60 mm slices. Tan = drawn bone, red = current point, green = proposed point, blue = landmarks, grey = neighbouring attachments.
+Evidence: decisionD-1.png and decisionD-2.png, 60 mm slices. Tan = drawn bone, red = current point, green = proposed point, blue = landmarks, grey = neighbouring attachments.
 
 | Class | Records |
 |---|---|
@@ -4465,9 +4466,9 @@ Reported as a regression, not hidden.
 | Varied | semimembranosus 2.8, subscapularis 1.8, AM ischiocondylar 1.6, obturator internus 0.7, psoas 0.6 |
 
 **Comparison images, regenerated on this code.** The views are front, side, back and three-quarter, comparing the original Phase 3 with now:
-- male: [front](male-01-front.jpg), [side](male-02-side.jpg), [back](male-03-back.jpg), [three-quarter](male-04-three-quarter.jpg);
-- female: [front](female-01-front.jpg), [side](female-02-side.jpg), [back](female-03-back.jpg), [three-quarter](female-04-three-quarter.jpg);
-- varied: [front](varied-01-front.jpg), [side](varied-02-side.jpg), [back](varied-03-back.jpg), [three-quarter](varied-04-three-quarter.jpg).
+- male: front, side, back, three-quarter;
+- female: front, side, back, three-quarter;
+- varied: front, side, back, three-quarter.
 
 **Checks:**
 - **tsc:** clean (`npx tsc -p .`).
@@ -4728,7 +4729,7 @@ The two skin columns count slightly differently: §0.4 omits the cap vertices.
 
 | § | Request | Result | Evidence |
 |---|---|---|---|
-| 1 | Protect the project: keep 0142c45, package.json and the Phase 3 work; no reset, stash, discard, commit or push | **Done** | `git log` still ends at 0142c45. `package.json` keeps only your own edits. The original Phase 3 tree is backed up and checked out in a scratch worktree (wt-C) for the before images. |
+| 1 | Protect the project: keep 177f93c, package.json and the Phase 3 work; no reset, stash, discard, commit or push | **Done** | `git log` still ends at 177f93c. `package.json` keeps only your own edits. The original Phase 3 tree is backed up and checked out in a scratch worktree (wt-C) for the before images. |
 | 2 | Every attachment point on its muscle, ≤ 1 mm; line and area attachments; per-attachment test; no landmark moves, no test weakening | **Pass** | `test/muscle-foundation.test.mjs`: one test per attachment, 4 bodies each, all pass. The worst point on any body is 0.0 mm (§3). |
 | 3 | No snapping; Phase 2 landmarks are the truth; explain the bone mismatch; test that Phase 3 does not change Phase 2 | **Pass** (the mismatch remains, documented) | The snap is removed (`attachmentSurfacePoints` → `attachmentBoneOffset`, which measures and never moves). The foundation tests compare the landmark table, the records, the landmark positions and the attachment points before and after building, and check that every pin is an unmoved attachment point. The mismatch is described in §4. |
 | 4 | Fitted bodies (male, female, varied): reach, volume, bone, overlap, continuity, closure, landmarks; viewer switch on the same pipeline | **Tests in place.** Reach, closure and landmarks pass; volume fails on 1 body; bone, overlap and continuity fail on all 4 | §5. The viewer has a **Body** menu and `?fit=male\|female\|varied`, both using `fitSkeleton(...).body` through the same `fieldsInOrder`. |
@@ -4794,7 +4795,7 @@ All of these are in Phase 3 code. No Phase 2 skeleton, landmark, template or ref
   - The trace weight no longer includes `flat`. Instead, `round` (the blend toward the packed round section) fades with flatness.
   - A new `inCell` holds a flat station's node inside its own cell: it clamps the faces to the cell's chord along the node's normal and keeps the fascial gap.
   - Result on the reference body: overlap went from 37 pairs, worst 6.5 mm, to 35 pairs, worst 4.9 mm. Reach, volume and closure are unchanged.
-- **Vastus medialis `continuous: true` reverted** (`reference/muscles/thigh.ts`, back to 0142c45).
+- **Vastus medialis `continuous: true` reverted** (`reference/muscles/thigh.ts`, back to 177f93c).
   - The flag merged its two parts into one belly, so the attachments of the part that was dropped were missed.
   - This is why the architecture test's packed count changed from 56 to 57. The two VM parts are built separately again. The test was not loosened.
 - **Viewer** (`examples/anatomy.html`):
@@ -4989,9 +4990,9 @@ How they were made:
 
 | Body | Front | Side | Back | Three-quarter |
 |---|---|---|---|---|
-| Fitted man 1.756 m | [male-01-front.jpg](male-01-front.jpg) | [male-02-side.jpg](male-02-side.jpg) | [male-03-back.jpg](male-03-back.jpg) | [male-04-three-quarter.jpg](male-04-three-quarter.jpg) |
-| Fitted woman 1.63 m | [female-01-front.jpg](female-01-front.jpg) | [female-02-side.jpg](female-02-side.jpg) | [female-03-back.jpg](female-03-back.jpg) | [female-04-three-quarter.jpg](female-04-three-quarter.jpg) |
-| Varied 1.72 m | [varied-01-front.jpg](varied-01-front.jpg) | [varied-02-side.jpg](varied-02-side.jpg) | [varied-03-back.jpg](varied-03-back.jpg) | [varied-04-three-quarter.jpg](varied-04-three-quarter.jpg) |
+| Fitted man 1.756 m | male-01-front.jpg | male-02-side.jpg | male-03-back.jpg | male-04-three-quarter.jpg |
+| Fitted woman 1.63 m | female-01-front.jpg | female-02-side.jpg | female-03-back.jpg | female-04-three-quarter.jpg |
+| Varied 1.72 m | varied-01-front.jpg | varied-02-side.jpg | varied-03-back.jpg | varied-04-three-quarter.jpg |
 
 What the sheets show:
 - **Skeleton rows.** Before and after are the same, as they must be. The skeleton and landmarks are untouched.
@@ -5075,7 +5076,7 @@ Each is listed separately. None is classed as a machine-load failure.
 
 ## 14. Changed files
 
-Against **0142c45** (the working tree, `git status`):
+Against **177f93c** (the working tree, `git status`):
 
 | File | State | Notes |
 |---|---|---|
@@ -5104,7 +5105,7 @@ Against **0142c45** (the working tree, `git status`):
 | `docs/anatomy/gates/phase3/hm08-mismatch.json` | new | this pass |
 | `docs/anatomy/gates/phase3/*.jpg` | new | 12 sheets, this pass |
 
-`src/anatomy/reference/muscles/thigh.ts` is **unchanged from 0142c45**. The original Phase 3 had changed it, and this pass reverted that change (§3).
+`src/anatomy/reference/muscles/thigh.ts` is **unchanged from 177f93c**. The original Phase 3 had changed it, and this pass reverted that change (§3).
 
 Against the **original Phase 3 state** (wt-C), this pass changed only these, with lines added and removed:
 
@@ -5120,7 +5121,7 @@ Against the **original Phase 3 state** (wt-C), this pass changed only these, wit
 | `src/anatomy/index.ts` | +1 / −1 |
 | `src/anatomy/validate/index.ts` | +1 / −1 |
 | `test/muscle-architecture.test.mjs` | +1 / −1 |
-| `src/anatomy/reference/muscles/thigh.ts` | +1 / −1 (revert to 0142c45) |
+| `src/anatomy/reference/muscles/thigh.ts` | +1 / −1 (revert to 177f93c) |
 | `test/muscle-foundation.test.mjs` | new |
 | `docs/anatomy/gates/phase3/` | new (this file, the hm08 JSON, the sheets) |
 

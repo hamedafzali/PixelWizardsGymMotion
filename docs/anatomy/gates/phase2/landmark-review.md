@@ -55,13 +55,11 @@ The first review's misplacements are kept as regression cases by their old verte
 
 Dots are coloured by method (red cast, yellow rule, orange shape, cyan feature); labels by status (white no flag, amber check, magenta).
 
-[06-landmarks-head-trunk](06-landmarks-head-trunk.jpg): the face (front and left), the left shoulder, the shoulders and chest, the neck and back, the trunk from the left, and the pelvis (front, left and behind).
+06-landmarks-head-trunk: the face (front and left), the left shoulder, the shoulders and chest, the neck and back, the trunk from the left, and the pelvis (front, left and behind).
 
-![head and trunk](06-landmarks-head-trunk.jpg)
 
-[07-landmarks-limbs](07-landmarks-limbs.jpg): the left limbs (the right mirror them): the elbow (front, outside, behind), the wrist and hand (front, outside), the palm side, the knee (inside, front, outside, behind) and the ankle and foot (front, outside, behind).
+07-landmarks-limbs: the left limbs (the right mirror them): the elbow (front, outside, behind), the wrist and hand (front, outside), the palm side, the knee (inside, front, outside, behind) and the ankle and foot (front, outside, behind).
 
-![limbs](07-landmarks-limbs.jpg)
 
 ## Decisions, carried out and visually verified
 

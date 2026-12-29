@@ -90,4 +90,4 @@ Full tables: [tables/s15-gap.md](tables/s15-gap.md) and [tables/s15-gap-bodies.m
 - Attachment, pins and volume hold in every candidate. Bone, folds and continuity fail exactly as in base, from the same pre-existing causes.
 - **No fraction is recommended.** Choosing t needs an anatomical source that gives the width of the smooth triangle, or an explicit ruling from you to author one. The 41 % and 70 % values from earlier passes remain rejected.
 
-Screenshots of the rendered geometry (scratch build): [09-trapgap.jpg](09-trapgap.jpg).
+Screenshots of the rendered geometry (scratch build): 09-trapgap.jpg.

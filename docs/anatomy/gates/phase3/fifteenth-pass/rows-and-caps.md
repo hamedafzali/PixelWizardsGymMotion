@@ -70,4 +70,4 @@ The noise floor is about 40 new and 40 fixed.
 - No variant is adoptable as it stands. Bone-following rows with 13 paths are the only construction that improves the trapezius and the gluteus maximus without adding paths, but they worsen the latissimus.
 - A follow-up could restrict rows13 to the trapezius and the gluteus maximus. It has not been run, because §2 asked for all three muscles together.
 
-Screenshots of the rendered geometry (scratch build): [08-rows.jpg](08-rows.jpg).
+Screenshots of the rendered geometry (scratch build): 08-rows.jpg.

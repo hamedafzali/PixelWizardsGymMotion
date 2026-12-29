@@ -4,6 +4,7 @@
 
 First release.
 
+- Licence: PolyForm Noncommercial 1.0.0, free for personal and other noncommercial use. The copy of 0.1.0 first put on npm was MIT and stays so.
 - Core (no dependencies): 114 exercise motions as plain data, 30+ movement patterns, two-bone IK rig, timeline with cues and lift progress (`Frame.load`), muscle highlight map, damped `Spring`.
 - Motion phases: a rep or loop as named parts, each with a target position (number or name), time, cue, effort, breath, ease and optional own keys. `checkPhases`, `phasesOf`, `withTempo`, `peakTime`. The old tempo/cues/effort format still plays.
 - The body downloads once per page and is shared by all viewers (`preloadBody`, `bodyReady`, `GymViewer.ready`). `GymViewer.scene` is undefined until it is here.

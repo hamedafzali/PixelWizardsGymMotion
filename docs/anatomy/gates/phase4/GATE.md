@@ -236,7 +236,7 @@ The Observer rendered reference, male and female, in default and star mode: 103 
 
 ### 2026-12-24: F15 cleared
 
-The Rajagopal model's licence was read (MIT, Stanford University 2015) and credited in NOTICE.md, and the owner cleared the block. Earlier notes in the gate documents that say its numbers may not be pushed, or that commits 0142c45 and d7a085c need rewriting, no longer apply. See phase2/GATE.md §6.
+The Rajagopal model's licence was read (MIT, Stanford University 2015) and credited in NOTICE.md, and the owner cleared the block. Earlier notes in the gate documents that say its numbers may not be pushed, or that commits 177f93c and ab2d5c8 need rewriting, no longer apply. See phase2/GATE.md §6.
 
 ### 2026-12-24: the nine bone-depth failures fixed (43 known failures → 34)
 
@@ -257,7 +257,7 @@ The Rajagopal model's licence was read (MIT, Stanford University 2015) and credi
   - Pinch: not counted beside a tendon end (a neighbour under 2 % of the largest section).
   - Still failing under the corrected check: 30 / 28 / 32 / 24 muscles (ref / male / female / varied).
 - **Targets checked and kept:** self-crossing, folded sections, backward steps, taper, 45° twist, thickness, 1 mm overlap, 0.5 mm bone depth.
-- **Removed:** the opt-in sheet, sections and star builders with their five test files, viewer controls and script options; unused exports, locals and parameters. On the reference body none beat the default overall: star had less overlap (87.5 against 123.5 mm) but left 24 muscles with a vertex in a bone. The default muscles' hashes are identical on all four bodies. Earlier notes in the gate documents describe the removed builders as history; the code is in git at 6e8db25.
+- **Removed:** the opt-in sheet, sections and star builders with their five test files, viewer controls and script options; unused exports, locals and parameters. On the reference body none beat the default overall: star had less overlap (87.5 against 123.5 mm) but left 24 muscles with a vertex in a bone. The default muscles' hashes are identical on all four bodies. Earlier notes in the gate documents describe the removed builders as history; the code is in git at 9215376.
 - **Muscle fixes tried in a scratch copy, none adopted:**
   - Elastic collision on every muscle (ref): twist failures 26 → 9, but overlap 44 pairs → 100–118, worst 14–23 mm. Hips and thighs do not settle.
   - The same on the upper body only (male, all muscles measured): self-crossing 55 → 47 muscles, overlap 33 pairs / 73.3 mm → 60 / 162.9 mm, worst 16.3 mm, 2 inverted sections, 1 volume out.
@@ -269,7 +269,7 @@ The Rajagopal model's licence was read (MIT, Stanford University 2015) and credi
 ### 2026-12-25: the generated muscles removed (33 known failures → 0)
 
 - **The 33 failures are gone because the feature is gone. None was repaired.** The owner chose to keep one set of muscles, the first (`src/anatomy/muscles.ts`), which the layered body and the machines use.
-- **Removed:** `src/anatomy/muscle/`, the muscle records and compartments, `fascia.ts`, their validators (bone, entheses, folds, muscles, report, thickness, records), eight test files, the phase3 scripts, `check-attachments.mjs`, and the viewer's Phase 3, architecture and attachment modes. The code is in git at 59cfc97.
+- **Removed:** `src/anatomy/muscle/`, the muscle records and compartments, `fascia.ts`, their validators (bone, entheses, folds, muscles, report, thickness, records), eight test files, the phase3 scripts, `check-attachments.mjs`, and the viewer's Phase 3, architecture and attachment modes. The code is in git at 102221b.
 - **Lost with it:** fibre directions by fascicle, measured muscle volumes, and the strict muscle checks (0.5 mm bone depth, 1 mm overlap, folds, continuity, thickness). No test now holds the first set to them.
 - **Kept:** the release-block mechanism and its tests (now in `test/reference.test.mjs`), and every credit in NOTICE.md, since earlier commits hold the numbers.
 - **Public names dropped from the package entry:** `COMPARTMENTS`, `MUSCLE_RECORDS`. The published 0.1.0 has neither.

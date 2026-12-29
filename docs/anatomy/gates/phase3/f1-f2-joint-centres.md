@@ -149,7 +149,7 @@ Each changed literal is commented in the source as an authored re-tune for the I
 
 ## Audit, 114 exercises (`test/audit-baseline.json` re-recorded)
 
-Recorded after the final device re-tunes (dip machine handles, lying curl pads). Before is the committed baseline at d7a085c.
+Recorded after the final device re-tunes (dip machine handles, lying curl pads). Before is the committed baseline at ab2d5c8.
 
 Notice levels: joints 3°, reach 0.01, balance 0.03, slip 0.01, collide 0.005, jolt 0.6.
 

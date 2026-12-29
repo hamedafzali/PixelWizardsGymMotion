@@ -306,3 +306,13 @@ Against the table above (reference body): pairs overlapping over 10 mm squat 88 
 Tests: 732 of 734 in the full run, on a loaded machine; the two that failed are CPU-time budgets on layers not changed here, and both pass when run alone.
 
 Not changed: blunt muscle ends (triceps, calves, forearms) and overlaps hidden under other muscles.
+
+## Muscle ends tapered (2026-12-29)
+
+A belly used to narrow into its tendon over a fixed tenth of its length, about one row of the drawn surface, so it ended square. Each belly can now set that length (`taper` in `layer.ts`; a tenth unless given), and the red fibre runs down into it. Set for the triceps, forearm, calf and shin muscles; the values are authored, by eye. Looked at close up on the reference, male and female bodies in the curl and squat.
+
+Reference body, against the section above: pairs overlapping over 10 mm squat 82 → 80, leg extension 49 → 47, curl 48 → 47; worst overlap 22.4 mm (was about 22.2); share of points in bone 4.2 / 3.8 / 3.8 %. All 108 exercises: floor contact unchanged; over-stretched skin edges 7088 → 7074 reference, 6765 → 6770 male, 7304 → 7307 female.
+
+Tests: 732 of 734 in the full run; the two that failed are the same CPU-time budgets, and both pass when run alone.
+
+Not changed: the blunt ends of the thigh muscles, and overlaps hidden under other muscles.

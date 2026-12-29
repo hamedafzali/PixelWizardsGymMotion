@@ -45,7 +45,7 @@ export type Shape =
   | (Common & { cone: [a: Pt, b: Pt, ra: number, rb: number] })
   | (Common & { chain: Pt[]; r: [number, number]; steps?: number })
   | (Common & { sheet: Pt[][]; t: number[][]; steps?: number; closed?: boolean; sinew?: number[][] })
-  | (Common & { belly: Pt[]; w: number[]; t: number[]; about: [Pt, Pt]; curl?: number; steps?: number; sinew?: number[]; ends?: [number, number]; cord?: [number, number] });
+  | (Common & { belly: Pt[]; w: number[]; t: number[]; about: [Pt, Pt]; curl?: number; steps?: number; sinew?: number[]; ends?: [number, number]; cord?: [number, number]; taper?: [number, number] });
 
 
 /** Ellipsoid at `c` with semi-axes `r`, turned by `rot` (degrees about x, then y, then z). */
@@ -76,11 +76,12 @@ export const S = (rows: Pt[][], t: number[][], o: Common & { steps?: number; clo
  * half as wide and `t` half as thick at each point, elliptical across and
  * curled round the bone whose axis is `about` by `curl` of its half-width.
  * `ends` is how much of the path, from each end, is tendon: the belly
- * narrows into a cord `cord` (half-width, half-thickness) there, over a
- * tenth of its length, as fibres end obliquely on a tendon. Laid out on the
- * posed body, so it follows the bones its points hang from.
+ * narrows into a cord `cord` (half-width, half-thickness) there, over
+ * `taper` of its length at each end (a tenth unless given); its red fibre
+ * runs down into the taper, as fibres end obliquely on a tendon. Laid out on
+ * the posed body, so it follows the bones its points hang from.
  */
-export const F = (path: Pt[], w: number[], t: number[], about: [Pt, Pt], o: Common & { curl?: number; steps?: number; sinew?: number[]; ends?: [number, number]; cord?: [number, number] } = {}): Shape => ({
+export const F = (path: Pt[], w: number[], t: number[], about: [Pt, Pt], o: Common & { curl?: number; steps?: number; sinew?: number[]; ends?: [number, number]; cord?: [number, number]; taper?: [number, number] } = {}): Shape => ({
   belly: path,
   w,
   t,
@@ -300,10 +301,12 @@ export function place(parts: readonly Part[], sk: Skeleton, body: Body = sk.body
             let len = [0];
             for (let j = 1; j < pts.length; j++) len.push(len[j - 1] + dist(pts[j - 1], pts[j]));
             len = len.map((l) => l / len[len.length - 1]);
-            // The ends: tendon up to `ends` of the way in, the belly swelling out of it over the next tenth.
+            // The ends: tendon up to `ends` of the way in, the belly swelling out of it over the next `taper` (a tenth unless given), red after the first tenth.
             const [e0, e1] = s.ends ?? [0, 0];
-            const into = (f: number, e: number) => (e > 0 ? 1 - smooth((f - e) / 0.1) : 0);
-            const cordOf = len.map((f) => Math.max(into(f, e0), into(1 - f, e1)));
+            const [l0, l1] = s.taper ?? [0.1, 0.1];
+            const into = (f: number, e: number, l: number) => (e > 0 ? 1 - smooth((f - e) / l) : 0);
+            const cordOf = len.map((f) => Math.max(into(f, e0, l0), into(1 - f, e1, l1)));
+            const tendonOf = len.map((f) => Math.max(into(f, e0, 0.1), into(1 - f, e1, 0.1)));
             const [cw, ct] = s.cord ?? [0.0045, 0.0035];
             const W = splineOf(s.w, steps).map((w, j) => w + (Math.min(w, cw) - w) * cordOf[j]);
             const H = splineOf(s.t, steps).map((h, j) => h + (Math.min(h, ct) - h) * cordOf[j]);
@@ -322,7 +325,7 @@ export function place(parts: readonly Part[], sk: Skeleton, body: Body = sk.body
             });
             // Never so thin at the edges that they break up when meshed.
             const t = H.map((h, n) => xs[n].map((x, i) => Math.max(i % 4 ? h * Math.sqrt(1 - (x / W[n]) ** 2) : edge[n], Math.min(h, 0.0035))));
-            const sinew = own.map((v, n) => U.map(() => Math.max(v, cordOf[n])));
+            const sinew = own.map((v, n) => U.map(() => Math.max(v, tendonOf[n])));
             // Five points across an ellipse need little more between them; the rows are splined already.
             sheet(rows, t, sinew, bones.map((b) => U.map(() => b)), 1, false, 1);
           } else {
